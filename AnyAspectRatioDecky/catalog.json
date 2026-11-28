@@ -1011,6 +1011,22 @@
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
+      "id": "the-messenger",
+      "name": "The Messenger - Custom Aspect Ratio",
+      "steam_app_id": "764790",
+      "install_dir": "The Messenger",
+      "executable": "TheMessenger.exe",
+      "source": {
+        "kind": "archive",
+        "path": "The Messenger/The-Messenger-v1.0.0.zip",
+        "sha256": "0da971161bc80514610f0dc8c11ba002ddc2611b34dec3d31fc320556633650c"
+      },
+      "files": ["winhttp.dll", "TheMessenger_ARFix.asi", "TheMessenger_ARFix.ini"],
+      "ini_file": "TheMessenger_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "palworld",
       "name": "Palworld - Custom Resolution",
       "steam_app_id": "1623730",
