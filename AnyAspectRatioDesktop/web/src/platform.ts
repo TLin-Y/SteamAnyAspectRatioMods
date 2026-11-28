@@ -6,6 +6,7 @@ import { errorText } from "../../../AnyAspectRatioDecky/src/services/formatters"
 import { openFolder, virtualDesktops } from "./decky-api";
 import { showModal } from "./decky-ui";
 import { WineOverridesModal } from "./WineOverridesModal";
+import { t } from "../../../AnyAspectRatioDecky/src/i18n";
 
 export type { DesktopActions, ResolutionChoice };
 
@@ -15,7 +16,7 @@ export const INLINE_TEXT_INPUT = true;
 export const DESKTOP_ACTIONS: DesktopActions = {
   openFolder: (game) => {
     if (!game.game_path) return;
-    openFolder(game.game_path).catch((error) => showErrorModal("Could not open the folder", errorText(error)));
+    openFolder(game.game_path).catch((error) => showErrorModal(t("Could not open the folder"), errorText(error)));
   },
   // Games list no overrides on Windows, so the button only shows where Wine runs the game.
   showWineOverrides: (game) => {
@@ -33,5 +34,12 @@ function displayResolution(): ResolutionChoice {
   // The browser reports a whole number of scaled pixels (1707 at 150% for 2560), so scaling back can be
   // half a pixel off; real display modes are even.
   const physical = (size: number) => Math.round((size * scale) / 2) * 2;
-  return { label: "display", width: physical(window.screen.width), height: physical(window.screen.height) };
+  return {
+    // Read when the button is drawn, so it follows a language change.
+    get label() {
+      return t("display");
+    },
+    width: physical(window.screen.width),
+    height: physical(window.screen.height),
+  };
 }

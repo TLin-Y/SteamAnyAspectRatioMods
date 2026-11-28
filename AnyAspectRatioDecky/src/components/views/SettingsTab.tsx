@@ -3,6 +3,7 @@ import {
   ButtonItem,
   ConfirmModal,
   DialogButton,
+  DropdownItem,
   PanelSection,
   PanelSectionRow,
   ToggleField,
@@ -17,6 +18,7 @@ import {
   setOfflineMode,
   updateDependencies,
   getLog,
+  setLanguagePreference,
 } from "../../services/callables";
 import { showErrorModal } from "../../services/modals";
 import { errorText, formatCatalogUpdate } from "../../services/formatters";
@@ -26,6 +28,7 @@ import { GameFoldersSection } from "./GameFoldersSection";
 import { DESKTOP_ACTIONS, type ResolutionChoice } from "../../services/platform";
 import { useRemembered } from "../../services/remembered";
 import type { PluginSettingsInfo, PluginSettingsValues } from "../../services/types";
+import { LANGUAGES, setLanguage, t } from "../../i18n";
 
 type SettingsFormValues = PluginSettingsValues & {
   ini_resolution_width: string;
@@ -35,7 +38,7 @@ type SettingsFormValues = PluginSettingsValues & {
 const PENDING_STYLE = { color: "#ff9830", fontWeight: "bold" } as const;
 
 function modCount(count: number): string {
-  return `${count} mod${count === 1 ? "" : "s"}`;
+  return count === 1 ? t("{count} mod", { count }) : t("{count} mods", { count });
 }
 
 export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
@@ -55,7 +58,7 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
   const [resolutionChoices, setResolutionChoices] = useState<ResolutionChoice[]>([]);
 
   const repositoryLabel = (
-    values.catalog_repository_url || "the configured repository"
+    values.catalog_repository_url || t("the configured repository")
   ).replace("https://github.com/", "");
 
   const showError = (title: string, error: unknown) => {
@@ -80,7 +83,7 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
   };
 
   useEffect(() => {
-    load().catch((error) => showError("Could not load settings", error));
+    load().catch((error) => showError(t("Could not load settings"), error));
     DESKTOP_ACTIONS?.resolutionChoices().then(setResolutionChoices).catch(() => undefined);
   }, []);
 
@@ -108,19 +111,19 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
         next.ini_resolution_height,
       );
       if (result.source_changed && !info?.settings.offline_mode) {
-        setStatus("Settings saved. Fetching the catalog from the new source...");
+        setStatus(t("Settings saved. Fetching the catalog from the new source..."));
         await runUpdate();
       } else {
-        setStatus("Settings saved.");
+        setStatus(t("Settings saved."));
         const archiveDirChanged = next.local_archive_dir !== info?.settings.local_archive_dir;
         await load();
         if (archiveDirChanged) onDataChanged();
       }
-      if (resolutionChanged) setResolutionStatus("Resolution saved.");
+      if (resolutionChanged) setResolutionStatus(t("Resolution saved."));
     } catch (error) {
       await load().catch(() => undefined);
-      if (resolutionChanged) setResolutionStatus("Could not save the resolution.");
-      showError("Could not save settings", error);
+      if (resolutionChanged) setResolutionStatus(t("Could not save the resolution."));
+      showError(t("Could not save settings"), error);
     } finally {
       setBusy(false);
     }
@@ -128,7 +131,7 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
 
   const updateCurrent = async () => {
     setBusy(true);
-    setResolutionStatus("Scanning installed mods...");
+    setResolutionStatus(t("Scanning installed mods..."));
     try {
       const result = await updateCurrentResolution();
       setInfo((current) => current && {
@@ -138,24 +141,26 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
           ini_resolution_update_pending: result.resolution_update_pending,
         },
       });
-      const summary = `Updated ${modCount(result.updated.length)}.` +
-        (result.unchanged.length ? ` ${modCount(result.unchanged.length)} already up to date.` : "");
+      const summary = t("Updated {mods}.", { mods: modCount(result.updated.length) }) +
+        (result.unchanged.length ? " " + t("{mods} already up to date.", { mods: modCount(result.unchanged.length) }) : "");
       const problems = [
-        ...result.failures.map((message) => `Failed: ${message}`),
-        ...result.skipped.map((message) => `Skipped: ${message}`),
+        ...result.failures.map((message) => t("Failed: {message}", { message })),
+        ...result.skipped.map((message) => t("Skipped: {message}", { message })),
       ];
-      setResolutionStatus(problems.length ? `${summary} ${problems.length} need attention.` : summary);
+      setResolutionStatus(problems.length
+        ? `${summary} ${t("{count} need attention.", { count: problems.length })}`
+        : summary);
       showModal(
         <ConfirmModal
           bAlertDialog
-          strTitle="Update current mods"
+          strTitle={t("Update current mods")}
           strDescription={[summary, ...problems].join("\n")}
-          strOKButtonText="OK"
+          strOKButtonText={t("OK")}
         />,
       );
     } catch (error) {
-      setResolutionStatus("Could not update current mods.");
-      showError("Could not update current mods", error);
+      setResolutionStatus(t("Could not update current mods."));
+      showError(t("Could not update current mods"), error);
     } finally {
       setBusy(false);
     }
@@ -163,9 +168,12 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
 
   const confirmUpdateCurrent = () => showModal(
     <ConfirmModal
-      strTitle="Update current mods?"
-      strDescription={`Scan installed mods and update catalogued INI resolution values to ${info?.settings.ini_resolution_width} x ${info?.settings.ini_resolution_height}. Other settings and zero values are kept. This overwrites any existing resolution values in those fields.`}
-      strOKButtonText="Update current"
+      strTitle={t("Update current mods?")}
+      strDescription={t(
+        "Scan installed mods and update catalogued INI resolution values to {width} x {height}. Other settings and zero values are kept. This overwrites any existing resolution values in those fields.",
+        { width: info?.settings.ini_resolution_width ?? "", height: info?.settings.ini_resolution_height ?? "" },
+      )}
+      strOKButtonText={t("Update current")}
       onOK={updateCurrent}
     />,
   );
@@ -201,8 +209,8 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
       showModal(
         <ConfirmModal
           bAlertDialog
-          strTitle="Plugin log (latest lines)"
-          strOKButtonText="Close"
+          strTitle={t("Plugin log (latest lines)")}
+          strOKButtonText={t("Close")}
           strDescription={
             <div>
               <div style={{ fontSize: "0.8em", opacity: 0.7, overflowWrap: "anywhere" }}>
@@ -217,14 +225,14 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
                   overflowWrap: "anywhere",
                 }}
               >
-                {log.content || "The log is empty."}
+                {log.content || t("The log is empty.")}
               </pre>
             </div>
           }
         />,
       );
     } catch (error) {
-      showError("Could not read the log", error);
+      showError(t("Could not read the log"), error);
     }
   };
 
@@ -233,18 +241,30 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
     try {
       const result = await setOfflineMode(enabled);
       setStatus(
-        result.warning ? `Offline mode is off. ${result.warning}` : enabled
-          ? "Offline mode is on. The plugin makes no internet connections."
-          : "Offline mode is off.",
+        result.warning ? `${t("Offline mode is off.")} ${result.warning}` : enabled
+          ? t("Offline mode is on. The plugin makes no internet connections.")
+          : t("Offline mode is off."),
       );
       onDataChanged();
       await load();
     } catch (error) {
-      showError("Could not change offline mode", error);
+      showError(t("Could not change offline mode"), error);
     } finally {
       setBusy(false);
     }
   };
+
+  const changeLanguage = async (code: string) => {
+    try {
+      await setLanguagePreference(code);
+      setInfo((current) => current && { ...current, settings: { ...current.settings, language: code } });
+      setLanguage(code);
+    } catch (error) {
+      showError(t("Could not change the language"), error);
+    }
+  };
+  const languageOptions = [{ code: "", name: t("Automatic (Steam language)") }, ...LANGUAGES]
+    .map((entry) => ({ data: entry.code, label: entry.name }));
 
   const field = (label: string, key: keyof SettingsFormValues, numeric = false) => (
     <PanelSectionRow>
@@ -260,20 +280,31 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
 
   return (
     <>
-      <PanelSection title="Privacy">
+      <PanelSection title={t("Language")}>
+        <PanelSectionRow>
+          <DropdownItem
+            layout="below"
+            rgOptions={languageOptions}
+            selectedOption={info?.settings.language ?? ""}
+            disabled={busy}
+            onChange={(option) => void changeLanguage(String(option.data))}
+          />
+        </PanelSectionRow>
+      </PanelSection>
+      <PanelSection title={t("Privacy")}>
         <PanelSectionRow>
           <ToggleField
-            label="Offline mode"
-            description="Blocks all internet connections from this plugin. This plugin has zero tracking or upload code."
+            label={t("Offline mode")}
+            description={t("Blocks all internet connections from this plugin. This plugin has zero tracking or upload code.")}
             checked={info?.settings.offline_mode ?? false}
             disabled={busy || !info}
             onChange={changeOfflineMode}
           />
         </PanelSectionRow>
       </PanelSection>
-      <PanelSection title="Default mod INI resolution">
-        {field("Width (pixels)", "ini_resolution_width", true)}
-        {field("Height (pixels)", "ini_resolution_height", true)}
+      <PanelSection title={t("Default mod INI resolution")}>
+        {field(t("Width (pixels)"), "ini_resolution_width", true)}
+        {field(t("Height (pixels)"), "ini_resolution_height", true)}
         {resolutionChoices.length > 0 && (
           <PanelSectionRow>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", width: "100%" }}>
@@ -288,7 +319,7 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
                     ini_resolution_height: String(choice.height),
                   })}
                 >
-                  {`Use ${choice.label}: ${choice.width} x ${choice.height}`}
+                  {t("Use {label}: {width} x {height}", { label: choice.label, width: choice.width, height: choice.height })}
                 </DialogButton>
               ))}
             </div>
@@ -297,14 +328,14 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
         <PanelSectionRow>
           <ButtonItem layout="below" disabled={busy || !info} onClick={confirmUpdateCurrent}>
             <span style={info?.settings.ini_resolution_update_pending ? PENDING_STYLE : undefined}>
-              Update current{info?.settings.ini_resolution_update_pending ? " *" : ""}
+              {t("Update current")}{info?.settings.ini_resolution_update_pending ? " *" : ""}
             </span>
           </ButtonItem>
         </PanelSectionRow>
         {info?.settings.ini_resolution_update_pending && (
           <PanelSectionRow>
             <div role="status" style={PENDING_STYLE}>
-              Saved resolution has not been used to update current mods. Select Update current to apply it.
+              {t("Saved resolution has not been used to update current mods. Select Update current to apply it.")}
             </div>
           </PanelSectionRow>
         )}
@@ -315,7 +346,7 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
         )}
         <PanelSectionRow>
           <div style={{ fontSize: "0.8em", opacity: 0.8 }}>
-            Only some mods support this.
+            {t("Only some mods support this.")}
           </div>
         </PanelSectionRow>
       </PanelSection>
@@ -336,37 +367,40 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
           repositoryLabel={repositoryLabel}
         />
       )}
-      <PanelSection title="Troubleshooting">
+      <PanelSection title={t("Troubleshooting")}>
         <PanelSectionRow>
           <ButtonItem layout="below" disabled={busy} onClick={viewLog}>
-            View log
+            {t("View log")}
           </ButtonItem>
         </PanelSectionRow>
       </PanelSection>
       <PanelSection>
         <PanelSectionRow>
           <ButtonItem layout="below" onClick={() => setShowMore(!showMore)}>
-            {showMore ? "Hide more settings" : "More settings"}
+            {showMore ? t("Hide more settings") : t("More settings")}
           </ButtonItem>
         </PanelSectionRow>
       </PanelSection>
       {showMore && (
         <>
-          <PanelSection title="Mod source (GitHub)">
-            {field("Repository", "catalog_repository_url")}
-            {field("Branch, tag, or commit", "catalog_ref")}
-            {field("Catalog file path", "catalog_path")}
+          <PanelSection title={t("Mod source (GitHub)")}>
+            {field(t("Repository"), "catalog_repository_url")}
+            {field(t("Branch, tag, or commit"), "catalog_ref")}
+            {field(t("Catalog file path"), "catalog_path")}
             <PanelSectionRow>
               <div role="status" style={{ overflowWrap: "anywhere" }}>
                 {info
                   ? info.catalog.origin === "cache"
-                    ? `Using downloaded catalog (${info.catalog.mod_count} mods, fetched ${
-                        info.catalog.fetched_at
+                    ? t("Using downloaded catalog ({count} mods, fetched {time}).", {
+                        count: info.catalog.mod_count,
+                        time: info.catalog.fetched_at
                           ? new Date(info.catalog.fetched_at).toLocaleString()
-                          : "earlier"
-                      }).`
-                    : `Using the catalog bundled with the plugin (${info.catalog.mod_count} mods). Update it from the Mods tab.`
-                  : "Loading settings..."}
+                          : t("earlier"),
+                      })
+                    : t("Using the catalog bundled with the plugin ({count} mods). Update it from the Mods tab.", {
+                        count: info.catalog.mod_count,
+                      })
+                  : t("Loading settings...")}
               </div>
             </PanelSectionRow>
             {info?.catalog.warning && (
@@ -375,19 +409,18 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
               </PanelSectionRow>
             )}
           </PanelSection>
-          <PanelSection title="Local mod archives">
-            {field("Folder containing *.zip mods", "local_archive_dir")}
+          <PanelSection title={t("Local mod archives")}>
+            {field(t("Folder containing *.zip mods"), "local_archive_dir")}
             <PanelSectionRow>
               <ButtonItem layout="below" onClick={chooseFolder} disabled={busy || !info}>
-                Choose folder...
+                {t("Choose folder...")}
               </ButtonItem>
             </PanelSectionRow>
             <PanelSectionRow>
               <div role="status" style={{ overflowWrap: "anywhere" }}>
-                Name each zip after its game (for example "Game Name-v1.0.zip") or include its
-                Steam app ID in brackets. Contents are extracted next to the game's executable.
+                {t("Name each zip after its game (for example \"Game Name-v1.0.zip\") or include its Steam app ID in brackets. Contents are extracted next to the game's executable.")}
                 {info && info.settings.local_archive_dir
-                  ? ` ${info.local_archives.count} valid archive(s) found.`
+                  ? " " + t("{count} valid archive(s) found.", { count: info.local_archives.count })
                   : ""}
               </div>
             </PanelSectionRow>
@@ -397,10 +430,10 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
               </PanelSectionRow>
             ))}
           </PanelSection>
-          <PanelSection title="Settings">
+          <PanelSection title={t("Settings")}>
             <PanelSectionRow>
               <ButtonItem layout="below" onClick={resetToDefaults} disabled={busy || !info}>
-                Reset to defaults
+                {t("Reset to defaults")}
               </ButtonItem>
             </PanelSectionRow>
             {status && (
@@ -411,9 +444,9 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
             {info && (
               <PanelSectionRow>
                 <div style={{ overflowWrap: "anywhere", fontSize: "0.8em", opacity: 0.7 }}>
-                  Data and cache: {info.paths.data_dir}
+                  {t("Data and cache: {path}", { path: info.paths.data_dir })}
                   <br />
-                  Log file: {info.paths.log_file}
+                  {t("Log file: {path}", { path: info.paths.log_file })}
                 </div>
               </PanelSectionRow>
             )}

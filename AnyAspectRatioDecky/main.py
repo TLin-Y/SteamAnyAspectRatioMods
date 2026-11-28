@@ -16,6 +16,7 @@ for import_root in (plugin_dir, str(Path(plugin_dir) / "py_modules")):
 from helper import PLUGIN_NAME, errors
 from helper.build_flavor import SELF_UPDATE_ENABLED
 from helper.errors import PluginError
+from helper.validator import Validator
 from installer.apply import apply_mod_files
 from installer.backups import MissingModBackupError
 from installer.mod_ini import read_mod_ini, update_existing_ini_resolution, write_mod_ini
@@ -427,6 +428,7 @@ class Plugin:
                 catalog_path=unless_default(requested.catalog_path, DEFAULT_CATALOG_PATH),
                 offline_mode=previous.offline_mode,
                 custom_game_dirs=previous.custom_game_dirs,
+                language=previous.language,
                 ini_resolution_update_pending=(
                     previous.ini_resolution_update_pending
                     or (requested.ini_resolution_width, requested.ini_resolution_height)
@@ -473,6 +475,17 @@ class Plugin:
 
     async def get_offline_mode(self) -> bool:
         return get_store().load_settings().offline_mode
+
+    async def get_language(self) -> str:
+        return get_store().load_settings().language
+
+    async def set_language(self, language: str) -> str:
+        if not Validator.Settings.language(language):
+            raise PluginError(f"Unsupported language: {language}")
+        store = get_store()
+        store.save_settings(replace(store.load_settings(), language=language))
+        log.info("Language set to %s", language or "automatic")
+        return language
 
     async def get_disk_usage(self) -> int:
         return await asyncio.to_thread(get_store().disk_usage)

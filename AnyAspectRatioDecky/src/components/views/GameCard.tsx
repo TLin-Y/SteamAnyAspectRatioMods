@@ -4,6 +4,7 @@ import { openAuthorPage } from "../../services/modals";
 import { DESKTOP_ACTIONS } from "../../services/platform";
 import type { SupportedGame } from "../../services/types";
 import { GameTitle } from "./GameDetails";
+import { t } from "../../i18n";
 
 const DESKTOP_BUTTON_STYLE = { flex: "1 1 0", minWidth: 0, height: "36px", padding: "4px" };
 const DECK_BUTTON_STYLE = { flex: "0 0 30%", height: "36px", padding: "4px" };
@@ -42,7 +43,7 @@ export function GameCard({
         <PanelSectionRow>
           <ToggleField
             key={`${groupId}-${toggleRevision}`}
-            label="Apply"
+            label={t("Apply")}
             checked={false}
             disabled={updating}
             onChange={(checked) => { if (checked) onSelect(); }}
@@ -57,7 +58,7 @@ export function GameCard({
   const toggle = (
     <ToggleField
       key={`${game.steam_app_id}-${toggleRevision}`}
-      label={game.file_status === "partial" ? "Apply *" : "Apply"}
+      label={game.file_status === "partial" ? `${t("Apply")} *` : t("Apply")}
       checked={game.file_status === "complete"}
       disabled={updating || !game.game_path || needsZip}
       onChange={(checked) => onApply(game, checked)}
@@ -65,18 +66,18 @@ export function GameCard({
   );
   const log = game.log_files?.length ? (
     <DialogButton style={MOD_LOG_BUTTON_STYLE} disabled={updating} onClick={() => onLog(game)}>
-      Log
+      {t("Log")}
     </DialogButton>
   ) : null;
 
   return (
     <PanelSection>
       <PanelSectionRow><GameTitle game={game} index={index} /></PanelSectionRow>
-      {groupId && <PanelSectionRow><div role="status">Selected fix: {game.mod_name}</div></PanelSectionRow>}
+      {groupId && <PanelSectionRow><div role="status">{t("Selected fix: {mod}", { mod: game.mod_name })}</div></PanelSectionRow>}
       {groupId && (game.manual || game.file_status === "none") && (
         <PanelSectionRow>
           <ButtonItem layout="below" disabled={updating} onClick={() => onClear(game)}>
-            Clear game choice
+            {t("Clear game choice")}
           </ButtonItem>
         </PanelSectionRow>
       )}
@@ -88,20 +89,20 @@ export function GameCard({
               onClick={() => DESKTOP_ACTIONS?.openFolder(game)}
               disabled={!game.game_path}
             >
-              Open
+              {t("Open")}
             </DialogButton>
           )}
           {needsZip ? (
             <>
               <DialogButton style={ACTION_BUTTON_STYLE} onClick={() => openAuthorPage(authorPage)}>
-                Get
+                {t("Get")}
               </DialogButton>
               <DialogButton
                 style={ACTION_BUTTON_STYLE}
                 disabled={updating}
                 onClick={() => onChooseDownload(game)}
               >
-                Choose zip
+                {t("Choose zip")}
               </DialogButton>
             </>
           ) : (
@@ -112,7 +113,7 @@ export function GameCard({
                   onClick={() => onEdit(game)}
                   disabled={updating || !game.game_path}
                 >
-                  Edit
+                  {t("Edit")}
                 </DialogButton>
               )}
               <DialogButton
@@ -120,7 +121,7 @@ export function GameCard({
                 onClick={() => authorPage ? Navigation.NavigateToExternalWeb(authorPage) : onReadme(game)}
                 disabled={readmeLoading}
               >
-                ReadMe
+                {t("ReadMe")}
               </DialogButton>
             </>
           )}
@@ -130,7 +131,7 @@ export function GameCard({
               onClick={() => DESKTOP_ACTIONS?.showWineOverrides(game)}
               disabled={!game.game_path}
             >
-              Wine
+              {t("Wine")}
             </DialogButton>
           )}
         </div>
@@ -139,10 +140,10 @@ export function GameCard({
         <PanelSectionRow>
           {log ? (
             <div style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%" }}>
-              <div style={{ flex: 1 }}>Manual install — see the ReadMe</div>
+              <div style={{ flex: 1 }}>{t("Manual install — see the ReadMe")}</div>
               {log}
             </div>
-          ) : <div>Manual install — see the ReadMe</div>}
+          ) : <div>{t("Manual install — see the ReadMe")}</div>}
         </PanelSectionRow>
       ) : (
         <>
@@ -150,8 +151,8 @@ export function GameCard({
             <PanelSectionRow>
               <div role="status" style={{ overflowWrap: "anywhere" }}>
                 {needsZip
-                  ? "Not hosted here. Get the zip from the author's page, then Scan."
-                  : `Zip: ${fileName(game.download_file ?? "")}`}
+                  ? t("Not hosted here. Get the zip from the author's page, then Scan.")
+                  : t("Zip: {file}", { file: fileName(game.download_file ?? "") })}
               </div>
             </PanelSectionRow>
           )}
@@ -166,7 +167,7 @@ export function GameCard({
           {game.file_status === "partial" && (
             <PanelSectionRow>
               <ButtonItem layout="below" disabled={updating || !game.game_path} onClick={() => onApply(game, false)}>
-                Remove partial mod files
+                {t("Remove partial mod files")}
               </ButtonItem>
             </PanelSectionRow>
           )}
@@ -175,10 +176,13 @@ export function GameCard({
               {progress
                 ? `${progress}...`
                 : game.file_status === "complete"
-                ? `Applied ${game.files_present.length} mod files`
+                ? t("Applied {count} mod files", { count: game.files_present.length })
                 : game.file_status === "partial"
-                  ? `* Incomplete — ${game.files_present.length}/${game.files_present.length + game.files_missing.length} mod files present`
-                  : "Not applied — no mod files present"}
+                  ? t("* Incomplete — {present}/{total} mod files present", {
+                    present: game.files_present.length,
+                    total: game.files_present.length + game.files_missing.length,
+                  })
+                  : t("Not applied — no mod files present")}
             </div>
           </PanelSectionRow>
         </>

@@ -24,6 +24,8 @@ EXPOSED_METHODS = (
     "get_mod_log",
     "get_mod_readme",
     "get_offline_mode",
+    "get_language",
+    "set_language",
     "get_settings",
     "get_downloads_folder",
     "import_author_download",

@@ -3,6 +3,7 @@ import plugin from "../../../AnyAspectRatioDecky/src/index";
 import { openUrl } from "./decky-api";
 import { ModalHost } from "./decky-ui";
 import { DesktopStatus } from "./DesktopStatus";
+import { t } from "../../../AnyAspectRatioDecky/src/i18n";
 
 const { titleView, content } = plugin();
 // The user guide lives in this README only; the logo opens it in the browser.
@@ -20,7 +21,7 @@ document.addEventListener("click", (event) => {
 createRoot(document.getElementById("root")!).render(
   <>
     <header className="aar-header">
-      <button className="aar-brand" title="Open the user guide" onClick={() => void openUrl(GUIDE_URL)}>
+      <button className="aar-brand" title={t("Open the user guide")} onClick={() => void openUrl(GUIDE_URL)}>
         {titleView}
       </button>
       <DesktopStatus />

@@ -6,6 +6,7 @@ import { requiredLaunchOption } from "../../../AnyAspectRatioDecky/src/services/
 import type { SupportedGame } from "../../../AnyAspectRatioDecky/src/services/types";
 import { launchAction } from "./decky-api";
 import { ConfirmModal, DialogButton, TextField } from "./decky-ui";
+import { t } from "../../../AnyAspectRatioDecky/src/i18n";
 
 type WineInfo = {
   bottle: { name: string; tool: string } | null;
@@ -18,7 +19,7 @@ type WineInfo = {
 export function WineOverridesModal({ game, closeModal }: { game: SupportedGame; closeModal?: () => void }) {
   const [info, setInfo] = useState<WineInfo | null>(null);
   const [value, setValue] = useState("");
-  const [status, setStatus] = useState("Reading the Wine settings...");
+  const [status, setStatus] = useState(() => t("Reading the Wine settings..."));
 
   useEffect(() => {
     launchAction<WineInfo>("info", [game.steam_app_id, game.mod_id])
@@ -27,23 +28,23 @@ export function WineOverridesModal({ game, closeModal }: { game: SupportedGame; 
         setValue(loaded.current ?? "");
         setStatus("");
       })
-      .catch((error) => setStatus(`Could not read the Wine settings: ${errorText(error)}`));
+      .catch((error) => setStatus(t("Could not read the Wine settings: {error}", { error: errorText(error) })));
   }, []);
 
   const save = () => {
     launchAction("set", [game.steam_app_id, game.mod_id, value])
-      .catch((error) => showErrorModal("Could not save the Wine overrides", errorText(error)));
+      .catch((error) => showErrorModal(t("Could not save the Wine overrides"), errorText(error)));
   };
 
   if (info && !info.bottle) {
     const launchOption = requiredLaunchOption(game);
     return (
-      <ConfirmModal bAlertDialog strTitle={`Wine DLL overrides: ${game.app_name}`} strOKButtonText="Close"
+      <ConfirmModal bAlertDialog strTitle={t("Wine DLL overrides: {game}", { game: game.app_name })} strOKButtonText={t("Close")}
         strDescription={info.message} closeModal={closeModal}>
         <div className="aar-info-status">{launchOption}</div>
         <div className="aar-button-row">
-          <DialogButton onClick={() => void copyToClipboard(launchOption).then(() => setStatus("Copied."))}>
-            Copy
+          <DialogButton onClick={() => void copyToClipboard(launchOption).then(() => setStatus(t("Copied.")))}>
+            {t("Copy")}
           </DialogButton>
         </div>
         {status && <div role="status" className="aar-info-status">{status}</div>}
@@ -53,12 +54,14 @@ export function WineOverridesModal({ game, closeModal }: { game: SupportedGame; 
 
   return (
     <ConfirmModal
-      strTitle={`Wine DLL overrides: ${game.app_name}`}
+      strTitle={t("Wine DLL overrides: {game}", { game: game.app_name })}
       strDescription={info?.bottle
-        ? `Set in the ${info.bottle.tool} bottle "${info.bottle.name}" for this game only. The mod needs ${info.required}.`
+        ? t("Set in the {tool} bottle \"{bottle}\" for this game only. The mod needs {required}.", {
+          tool: info.bottle.tool, bottle: info.bottle.name, required: info.required,
+        })
         : undefined}
-      strOKButtonText="Save"
-      strCancelButtonText="Cancel"
+      strOKButtonText={t("Save")}
+      strCancelButtonText={t("Cancel")}
       bOKDisabled={!info}
       onOK={save}
       closeModal={closeModal}

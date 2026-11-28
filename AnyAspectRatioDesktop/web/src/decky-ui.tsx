@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { openUrl } from "./decky-api";
+import { t } from "../../../AnyAspectRatioDecky/src/i18n";
 
 export const staticClasses = { Title: "aar-title" };
 
@@ -124,6 +125,33 @@ export function DialogCheckbox({
   );
 }
 
+type DropdownOption = { data: unknown; label: ReactNode };
+
+export function DropdownItem({ label, description, rgOptions, selectedOption, disabled, onChange }: {
+  label?: ReactNode;
+  description?: ReactNode;
+  layout?: "below" | "inline";
+  rgOptions: DropdownOption[];
+  selectedOption: unknown;
+  disabled?: boolean;
+  onChange?: (option: DropdownOption) => void;
+}) {
+  const index = rgOptions.findIndex((option) => option.data === selectedOption);
+  return (
+    <div className="aar-field">
+      {label && <div className="aar-field-label">{label}</div>}
+      <select
+        className="aar-input"
+        value={index}
+        disabled={disabled}
+        onChange={(event) => onChange?.(rgOptions[Number(event.currentTarget.value)])}
+      >
+        {rgOptions.map((option, position) => <option key={position} value={position}>{option.label}</option>)}
+      </select>
+      {description && <div className="aar-field-description">{description}</div>}
+    </div>
+  );
+}
 export function TextField({
   label, value, "aria-label": ariaLabel, onChange, mustBeNumeric, focusOnMount, disabled,
 }: {
@@ -160,7 +188,7 @@ export function TextField({
 }
 
 export function ConfirmModal({
-  strTitle, strDescription, strOKButtonText = "OK", strCancelButtonText = "Cancel",
+  strTitle, strDescription, strOKButtonText = t("OK"), strCancelButtonText = t("Cancel"),
   bAlertDialog, bOKDisabled, onOK, onCancel, onEscKeypress, closeModal, children,
 }: {
   strTitle?: ReactNode;

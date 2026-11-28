@@ -1,5 +1,6 @@
 import { ConfirmModal, DialogCheckbox } from "@decky/ui";
 import { useState } from "react";
+import { t } from "../../i18n";
 
 export type CleanupChoice = { caches: boolean; logs: boolean; downloads: boolean };
 
@@ -23,19 +24,19 @@ export function CleanupModal({
 
   return (
     <ConfirmModal
-      strTitle="Delete local files?"
-      strDescription="Settings and mods already applied to games are kept."
-      strOKButtonText="Delete"
+      strTitle={t("Delete local files?")}
+      strDescription={t("Settings and mods already applied to games are kept.")}
+      strOKButtonText={t("Delete")}
       bOKDisabled={!choice.caches && !choice.logs && !choice.downloads}
       onOK={() => onConfirm(choice)}
       closeModal={closeModal}
     >
-      {option("caches", "Plugin cache", "The imported repository zip, the downloaded catalog and mod archives.")}
-      {option("logs", "Plugin logs", "The plugin's own log files.")}
+      {option("caches", t("Plugin cache"), t("The imported repository zip, the downloaded catalog and mod archives."))}
+      {option("logs", t("Plugin logs"), t("The plugin's own log files."))}
       {option(
         "downloads",
-        "Saved author downloads",
-        "The plugin's copies of zips you downloaded from mod authors. Removing those mods later may need the zip again.",
+        t("Saved author downloads"),
+        t("The plugin's copies of zips you downloaded from mod authors. Removing those mods later may need the zip again."),
       )}
     </ConfirmModal>
   );

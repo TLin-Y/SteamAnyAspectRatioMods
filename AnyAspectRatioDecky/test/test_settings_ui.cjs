@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const ts = require("typescript");
+const i18n = require("./i18n_stub.cjs");
 
 function createSettingsHarness(updateResult = { updated: ["Game"], unchanged: [], skipped: [], failures: [] }, sourceChanged = false) {
   const states = [];
@@ -34,6 +35,7 @@ function createSettingsHarness(updateResult = { updated: ["Game"], unchanged: []
   });
   const api = {
     getPluginSettings: getSettings,
+    setLanguagePreference: async (code) => code,
     savePluginSettings: async (...args) => {
       calls.push(args);
       if (!/^[0-9]+$/.test(args[4]) || !/^[0-9]+$/.test(args[5])) {
@@ -86,7 +88,7 @@ function createSettingsHarness(updateResult = { updated: ["Game"], unchanged: []
     "react/jsx-runtime": { jsx: element, jsxs: element, Fragment: "Fragment" },
     "@decky/ui": {
       ...Object.fromEntries(
-        ["ButtonItem", "ConfirmModal", "DialogButton", "PanelSection", "PanelSectionRow", "ToggleField"]
+        ["ButtonItem", "ConfirmModal", "DialogButton", "DropdownItem", "PanelSection", "PanelSectionRow", "ToggleField"]
           .map((name) => [name, name]),
       ),
       showModal: (modal) => modals.push(modal),
@@ -103,6 +105,7 @@ function createSettingsHarness(updateResult = { updated: ["Game"], unchanged: []
     "./GameFoldersSection": { GameFoldersSection: "GameFoldersSection" },
     "../../services/platform": { DESKTOP_ACTIONS: null },
     "../../services/remembered": { useRemembered: (_key, initial) => hooks.useState(initial) },
+    "../../i18n": i18n,
   };
   const source = fs.readFileSync(path.join(__dirname, "../src/components/views/SettingsTab.tsx"), "utf8");
   const compiled = ts.transpileModule(source, {

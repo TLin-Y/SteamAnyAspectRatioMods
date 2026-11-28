@@ -6,6 +6,6 @@ const words = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean);
 export function gameMatchesFilter(game: SupportedGame, query: string): boolean {
   const wanted = words(query);
   if (wanted.length === 0) return true;
-  const haystack = `${game.app_name} ${game.mod_name}`.toLowerCase();
+  const haystack = `${game.app_name} ${game.steam_name ?? ""} ${game.mod_name}`.toLowerCase();
   return wanted.every((word) => haystack.includes(word));
 }

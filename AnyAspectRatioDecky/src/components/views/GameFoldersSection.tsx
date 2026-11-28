@@ -2,6 +2,7 @@ import { ButtonItem, DialogButton, PanelSection, PanelSectionRow } from "@decky/
 import { openFilePicker } from "@decky/api";
 import type { FileSelectionType } from "@decky/api";
 import { addCustomGameDir, removeCustomGameDir } from "../../services/callables";
+import { t } from "../../i18n";
 
 export function GameFoldersSection({
   folders,
@@ -25,7 +26,7 @@ export function GameFoldersSection({
       await addCustomGameDir(picked.realpath || picked.path);
       await onChanged();
     } catch (error) {
-      onError("Could not add the game folder", error);
+      onError(t("Could not add the game folder"), error);
     }
   };
 
@@ -34,15 +35,15 @@ export function GameFoldersSection({
       await removeCustomGameDir(folder);
       await onChanged();
     } catch (error) {
-      onError("Could not remove the game folder", error);
+      onError(t("Could not remove the game folder"), error);
     }
   };
 
   return (
-    <PanelSection title="Game folders">
+    <PanelSection title={t("Game folders")}>
       <PanelSectionRow>
         <div style={{ fontSize: "0.8em", opacity: 0.8 }}>
-          For games outside Steam. Add a game's folder, or a folder that holds several games.
+          {t("For games outside Steam. Add a game's folder, or a folder that holds several games.")}
         </div>
       </PanelSectionRow>
       {folders.map((folder) => (
@@ -54,14 +55,14 @@ export function GameFoldersSection({
               disabled={disabled}
               onClick={() => void remove(folder)}
             >
-              Remove
+              {t("Remove")}
             </DialogButton>
           </div>
         </PanelSectionRow>
       ))}
       <PanelSectionRow>
         <ButtonItem layout="below" disabled={disabled} onClick={() => void add()}>
-          Add game folder...
+          {t("Add game folder...")}
         </ButtonItem>
       </PanelSectionRow>
     </PanelSection>

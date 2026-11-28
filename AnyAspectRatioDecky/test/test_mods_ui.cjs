@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const ts = require("typescript");
+const i18n = require("./i18n_stub.cjs");
 
 function createHarness(offline = false) {
   const states = [];
@@ -42,7 +43,7 @@ function createHarness(offline = false) {
     );
     return module.exports;
   };
-  const formatters = compile("../src/services/formatters.ts", {});
+  const formatters = compile("../src/services/formatters.ts", { "../i18n": i18n });
   const api = {
     getCredits: async () => { creditCalls += 1; return credits; },
     updateDependencies: () => { updateCalls += 1; return pending; },
@@ -59,6 +60,7 @@ function createHarness(offline = false) {
     "../../services/modals": { showErrorModal: (...args) => errors.push(args) },
     "../../services/formatters": formatters,
     "../modals/CleanupModal": { CleanupModal: "CleanupModal" },
+    "../../i18n": i18n,
   });
   const render = () => {
     stateIndex = 0;
@@ -152,6 +154,7 @@ test("backup-target replacement confirmation explains the original-file backup",
       if (name === "../components/modals/LaunchOptionsInfoModal") return { LaunchOptionsInfoModal: "LaunchOptionsInfoModal" };
       if (name === "../components/modals/GameChoiceModal") return { GameChoiceModal: "GameChoiceModal" };
       if (name === "./platform") return { DESKTOP_ACTIONS: null };
+      if (name === "../i18n") return i18n;
       throw new Error(`Unexpected dependency: ${name}`);
     },
     module,
@@ -189,6 +192,7 @@ test("cleanup dialog deletes cache and logs by default and keeps saved author do
         },
       };
       if (name === "@decky/ui") return { ConfirmModal: "ConfirmModal", DialogCheckbox: "DialogCheckbox" };
+      if (name === "../../i18n") return i18n;
       throw new Error(`Unexpected dependency: ${name}`);
     },
     module,

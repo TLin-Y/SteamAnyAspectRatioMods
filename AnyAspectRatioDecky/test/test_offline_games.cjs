@@ -4,6 +4,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const test = require("node:test");
 const ts = require("typescript");
+const i18n = require("./i18n_stub.cjs");
 
 function harness(report) {
   const states = [report];
@@ -60,6 +61,7 @@ function harness(report) {
           scanSupportedGames: async () => report,
         };
         if (name.endsWith("/steamLaunchOptions")) return {};
+        if (name.endsWith("/i18n")) return i18n;
         if (name.startsWith(".")) {
           const base = path.resolve(path.dirname(file), name);
           return load([".tsx", ".ts"].map((ext) => base + ext).find(fs.existsSync));

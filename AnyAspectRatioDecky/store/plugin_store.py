@@ -23,6 +23,7 @@ class Settings:
     ini_resolution_update_pending: bool = False
     # Folders outside Steam: each one, and each folder directly inside it, is checked for catalogued games.
     custom_game_dirs: tuple[str, ...] = ()
+    language: str = ""
 
     def source_key(self) -> tuple[str, str, str]:
         return (self.catalog_repository_url, self.catalog_ref, self.catalog_path)
@@ -129,6 +130,8 @@ class PluginStore:
         for key in ("ini_resolution_width", "ini_resolution_height"):
             if key in values and not Validator.Settings.resolution(values[key]):
                 del values[key]
+        if not Validator.Settings.language(values.get("language", "")):
+            del values["language"]
         return Settings(**values)
 
     def save_settings(self, settings: Settings) -> None:

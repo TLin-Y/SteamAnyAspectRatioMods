@@ -4,6 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 const ts = require("typescript");
+const i18n = require("./i18n_stub.cjs");
 
 const src = path.join(__dirname, "..", "src");
 
@@ -105,6 +106,7 @@ function renderGames(report, options = {}) {
         if (name === "@decky/api") return api;
         if (name === "react-markdown") return { __esModule: true, default: "ReactMarkdown" };
         if (name === "./EditableValue") return { EditableValue: "EditableValue" };
+        if (name.endsWith("/i18n")) return i18n;
         if (name.endsWith("/steamLaunchOptions")) return {
           prepareLaunchOptions: async () => null,
           removeLaunchOptions: options.removeLaunchOptions,
@@ -206,9 +208,9 @@ test("Apply confirms exactly one matching game before installing it", async () =
     assert.ok(JSON.stringify(findElements(tree, "strong")).includes("(.exe)"));
     assert.equal(findElements(tree, "DialogButton").filter((button) => button.props.children !== "Filter games by name").length, 2);
     const status = findElements(tree, "div").find((node) =>
-      Array.isArray(node.props.children) && node.props.children[0] === "Selected fix: ",
+      typeof node.props.children === "string" && node.props.children.startsWith("Selected fix: "),
     );
-    assert.equal(status.props.children[1], games[index].mod_name);
+    assert.equal(status.props.children, `Selected fix: ${games[index].mod_name}`);
     findElements(tree, "ToggleField")[0].props.onChange(false);
     await new Promise((resolve) => setImmediate(resolve));
     tree = render();

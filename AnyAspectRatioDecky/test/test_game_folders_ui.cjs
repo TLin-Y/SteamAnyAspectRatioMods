@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const ts = require("typescript");
+const i18n = require("./i18n_stub.cjs");
 
 function renderSection({ folders = [], pick, add, remove }) {
   const calls = [];
@@ -10,6 +11,7 @@ function renderSection({ folders = [], pick, add, remove }) {
   let changed = 0;
   const element = (type, props) => ({ type, props: props || {} });
   const dependencies = {
+    "../../i18n": i18n,
     "react/jsx-runtime": { jsx: element, jsxs: element, Fragment: "Fragment" },
     "@decky/ui": { ButtonItem: "ButtonItem", DialogButton: "DialogButton", PanelSection: "PanelSection",
       PanelSectionRow: "PanelSectionRow" },

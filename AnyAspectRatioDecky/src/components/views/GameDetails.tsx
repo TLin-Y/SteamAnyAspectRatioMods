@@ -2,8 +2,9 @@ import { ButtonItem, PanelSectionRow } from "@decky/ui";
 import ReactMarkdown from "react-markdown";
 import { APPLIED_BLUE } from "../../services/formatters";
 import { isEditableIniLine } from "../../services/modals";
-import { isFolderGame, type ModLogResult, type SupportedGame } from "../../services/types";
+import { gameName, isFolderGame, type ModLogResult, type SupportedGame } from "../../services/types";
 import { EditableValue } from "./EditableValue";
+import { t } from "../../i18n";
 
 // Tags hold only letters, digits, - and _, so "4x3-to-16x9" stands for "4:3 -> 16:9".
 function tagLabel(tag: string): string {
@@ -20,14 +21,14 @@ export function GameTitle({ game, index, unresolved = false }: {
   return (
     <strong style={{ display: "block", overflowWrap: "anywhere", color }}>
       {index !== undefined && `${index + 1}. `}
-      {game.app_name}
+      {gameName(game)}
       {[...(game.display_tags ?? []), ...(game.manual ? ["manual"] : [])].map((tag) =>
         ` (${tagLabel(tag)})`,
       )}
-      {game.offline_only && " (Offline)"}
-      {game.source_kind === "local_archive" && " (Custom)"}
-      {game.update_available && " (New)"}
-      {isFolderGame(game) ? " (Folder)" : (unresolved || game.matched_by_executable) && " (.exe)"}
+      {game.offline_only && ` (${t("Offline")})`}
+      {game.source_kind === "local_archive" && ` (${t("Custom")})`}
+      {game.update_available && ` (${t("New")})`}
+      {isFolderGame(game) ? ` (${t("Folder")})` : (unresolved || game.matched_by_executable) && " (.exe)"}
     </strong>
   );
 }
@@ -71,16 +72,16 @@ export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit
   return (
     <>
       <PanelSectionRow>
-        <ButtonItem layout="below" onClick={onBack}>Back to games</ButtonItem>
+        <ButtonItem layout="below" onClick={onBack}>{t("Back to games")}</ButtonItem>
       </PanelSectionRow>
       <PanelSectionRow><GameTitle game={game} /></PanelSectionRow>
       {view === "readme" ? (
         <PanelSectionRow>
           <div className="aar-scroll-pane aar-readme" style={{ maxHeight: "60vh", overflowY: "auto", overflowWrap: "anywhere" }}>
-            {readme.loading ? "Loading ReadMe..." : (
+            {readme.loading ? t("Loading ReadMe...") : (
               <>
                 <div style={{ opacity: 0.7, fontSize: "0.85em" }}>
-                  Game folder: {game.game_path ?? "unknown"}
+                  {t("Game folder: {path}", { path: game.game_path ?? t("unknown") })}
                 </div>
                 <strong>{readme.title}</strong>
                 <ReactMarkdown components={{ img: ({ src, alt }) => <ReadmeImage src={typeof src === "string" ? src : undefined} alt={alt} /> }}>
@@ -97,15 +98,15 @@ export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit
               <div key={entry.name}>
                 <strong>{entry.name}</strong>
                 {"error" in entry ? (
-                  <div role="status">Could not load log: {entry.error}</div>
+                  <div role="status">{t("Could not load log: {error}", { error: entry.error })}</div>
                 ) : (
                   <>
-                    {entry.truncated && <div>Showing the last 256 KiB of this log.</div>}
+                    {entry.truncated && <div>{t("Showing the last 256 KiB of this log.")}</div>}
                     <LogText text={entry.content} />
                   </>
                 )}
               </div>
-            )) : "Loading mod log..."}
+            )) : t("Loading mod log...")}
           </div>
         </PanelSectionRow>
       ) : (
@@ -115,12 +116,12 @@ export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit
           ))}
           {game.ini_file ? (
             <>
-              <PanelSectionRow><strong>Configuration: {game.ini_file}</strong></PanelSectionRow>
+              <PanelSectionRow><strong>{t("Configuration: {file}", { file: game.ini_file })}</strong></PanelSectionRow>
               <PanelSectionRow>
                 <div>
-                  {!ini.loaded ? "Loading INI configuration..." : !ini.exists ? "INI file is not installed yet." :
-                    ini.saving ? "Saving configuration..." :
-                    "Select a line to edit it. It is saved when you press OK. Section headers, blank lines, and comments cannot be edited."}
+                  {!ini.loaded ? t("Loading INI configuration...") : !ini.exists ? t("INI file is not installed yet.") :
+                    ini.saving ? t("Saving configuration...") :
+                    t("Select a line to edit it. It is saved when you press OK. Section headers, blank lines, and comments cannot be edited.")}
                 </div>
               </PanelSectionRow>
               {ini.lines.map((line, index) => (
@@ -141,7 +142,7 @@ export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit
               {ini.status && <PanelSectionRow><div role="status">{ini.status}</div></PanelSectionRow>}
             </>
           ) : (
-            <PanelSectionRow><div>This mod does not define an INI configuration file.</div></PanelSectionRow>
+            <PanelSectionRow><div>{t("This mod does not define an INI configuration file.")}</div></PanelSectionRow>
           )}
         </>
       )}

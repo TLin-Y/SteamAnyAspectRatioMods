@@ -3,6 +3,7 @@ import { useState } from "react";
 import { copyToClipboard } from "../../services/clipboard";
 import { errorText } from "../../services/formatters";
 import type { LaunchOptionsDisplay } from "../../services/types";
+import { t } from "../../i18n";
 
 export function LaunchOptionsInfoModal({
   title,
@@ -23,7 +24,7 @@ export function LaunchOptionsInfoModal({
       bAllowFullSize
       strTitle={title}
       strDescription={message}
-      strOKButtonText="Close"
+      strOKButtonText={t("Close")}
       onOK={closeModal}
       onCancel={closeModal}
     >
@@ -39,19 +40,19 @@ export function LaunchOptionsInfoModal({
               margin: "6px 0",
             }}
           >
-            {value || "(empty)"}
+            {value || t("(empty)")}
           </div>
           <DialogButton
             onClick={async () => {
               try {
                 await copyToClipboard(value);
-                setCopyStatus(`${label} copied.`);
+                setCopyStatus(t("{label} copied.", { label }));
               } catch (error) {
-                setCopyStatus(`Copy failed: ${errorText(error)}`);
+                setCopyStatus(t("Copy failed: {error}", { error: errorText(error) }));
               }
             }}
           >
-            Copy
+            {t("Copy")}
           </DialogButton>
         </div>
       ))}

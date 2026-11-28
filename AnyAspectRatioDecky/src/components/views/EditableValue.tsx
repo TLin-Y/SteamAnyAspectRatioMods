@@ -1,5 +1,6 @@
 import { DialogButton } from "@decky/ui";
 import { editInDialog } from "../modals/TextInputModal";
+import { t } from "../../i18n";
 
 /** A value shown as a button; pressing it edits the value in a dialog, and OK commits it. */
 export function EditableValue({
@@ -8,7 +9,7 @@ export function EditableValue({
   onCommit,
   numeric = false,
   disabled = false,
-  placeholder = "Not set",
+  placeholder,
 }: {
   label?: string;
   value: string;
@@ -18,7 +19,7 @@ export function EditableValue({
   placeholder?: string;
 }) {
   const edit = async () => {
-    const next = await editInDialog(label ?? "Edit", value, numeric);
+    const next = await editInDialog(label ?? t("Edit"), value, numeric);
     if (next !== null && next !== value) onCommit(next);
   };
   return (
@@ -37,7 +38,7 @@ export function EditableValue({
           opacity: value ? 1 : 0.6,
         }}
       >
-        {value || placeholder}
+        {value || (placeholder ?? t("Not set"))}
       </DialogButton>
     </div>
   );

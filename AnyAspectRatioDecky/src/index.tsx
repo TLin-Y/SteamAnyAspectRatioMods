@@ -6,7 +6,8 @@ import {
 import { definePlugin } from "@decky/api";
 import { useState, useEffect } from "react";
 
-import { PLUGIN_NAME, PLUGIN_VERSION, getOfflineMode } from "./services/callables";
+import { PLUGIN_NAME, PLUGIN_VERSION, getLanguagePreference, getOfflineMode } from "./services/callables";
+import { onLanguageChange, setLanguage, t } from "./i18n";
 import { remember, useRemembered } from "./services/remembered";
 import GamesTab from "./components/views/GamesTab";
 import { SettingsTab } from "./components/views/SettingsTab";
@@ -22,6 +23,15 @@ function Content() {
     setDataRevision((revision) => revision + 1);
   };
   const [offlineMode, setOfflineMode] = useState(false);
+  const [, setLanguageRevision] = useState(0);
+
+  useEffect(() => {
+    const unsubscribe = onLanguageChange(() => setLanguageRevision((revision) => revision + 1));
+    getLanguagePreference()
+      .then(setLanguage)
+      .catch((error) => console.error("Could not read the language setting:", error));
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     getOfflineMode()
@@ -30,9 +40,9 @@ function Content() {
   }, [dataRevision]);
 
   const tabs: Array<{ id: TabId; label: string }> = [
-    { id: "games", label: "Games" },
-    { id: "mods", label: "Mods" },
-    { id: "settings", label: "Settings" },
+    { id: "games", label: t("Games") },
+    { id: "mods", label: t("Mods") },
+    { id: "settings", label: t("Settings") },
   ];
 
   return (
@@ -70,7 +80,7 @@ function Content() {
         {offlineMode && (
           <PanelSectionRow>
             <div role="status" style={{ fontSize: "0.85em", opacity: 0.85 }}>
-              🛡️ Offline mode: no internet connections
+              🛡️ {t("Offline mode: no internet connections")}
             </div>
           </PanelSectionRow>
         )}

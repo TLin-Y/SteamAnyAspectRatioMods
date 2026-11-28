@@ -1,5 +1,6 @@
 import { ConfirmModal, TextField, showModal } from "@decky/ui";
 import { useState } from "react";
+import { t } from "../../i18n";
 
 function TextInputModal({
   title,
@@ -18,7 +19,7 @@ function TextInputModal({
   return (
     <ConfirmModal
       strTitle={title}
-      strOKButtonText="OK"
+      strOKButtonText={t("OK")}
       onOK={() => onDone(value)}
       onCancel={() => onDone(null)}
       closeModal={closeModal}

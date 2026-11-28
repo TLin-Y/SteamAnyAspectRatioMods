@@ -28,6 +28,9 @@ Then press **Scan for supported games** and turn on **Apply** for a game.
 
 Each mod is a small DLL that patches the game engine. Depending on the game, it adds a custom resolution, fixes the aspect ratio and adjusts the FOV, so you see the same view as at 16:9 with more of the scene around it.
 
+- The app only finds your games and copies the mod files into them. An applied mod stays in the game folder and works without the app.
+- To get new mods and mod updates, open the Mods tab and press **Update catalog & mods**.
+
 Adjust your system resolution and in-game resolution so the mod works properly:
 
 ![System resolution, in-game resolution and mod resolution nested inside each other](../resources/how-mods-work.svg?v=18210063)

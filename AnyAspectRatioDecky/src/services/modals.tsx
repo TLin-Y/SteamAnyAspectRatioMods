@@ -3,6 +3,7 @@ import { DESKTOP_ACTIONS } from "./platform";
 import type { LaunchOptionsDisplay, SupportedGame } from "./types";
 import { LaunchOptionsInfoModal } from "../components/modals/LaunchOptionsInfoModal";
 import { GameChoiceModal } from "../components/modals/GameChoiceModal";
+import { t } from "../i18n";
 
 export function confirmFileReplacement(
   gameName: string,
@@ -22,14 +23,17 @@ export function confirmFileReplacement(
     const backupConflicts = conflictingFiles.filter((file) => backupFiles.includes(file));
     const otherConflicts = conflictingFiles.filter((file) => !backupFiles.includes(file));
     const description = backupConflicts.length > 0
-      ? `This mod requires replacing the original ${backupConflicts.join(", ")}. The original file will be backed up so it can be restored when you unapply the mod.${otherConflicts.length ? `\n\nOther conflicting files:\n${otherConflicts.join("\n")}` : ""}\n\nGo ahead?`
-      : `${gameName} has files that differ from this mod's source:\n${conflictingFiles.join("\n")}\n\nReplace these files? Choosing "Keep existing files" preserves them and still applies the other mod files.`;
+      ? t("This mod requires replacing the original {files}. The original file will be backed up so it can be restored when you unapply the mod.", { files: backupConflicts.join(", ") }) +
+        (otherConflicts.length ? `\n\n${t("Other conflicting files:")}\n${otherConflicts.join("\n")}` : "") +
+        `\n\n${t("Go ahead?")}`
+      : `${t("{game} has files that differ from this mod's source:", { game: gameName })}\n${conflictingFiles.join("\n")}\n\n` +
+        t("Replace these files? Choosing \"Keep existing files\" preserves them and still applies the other mod files.");
     const modal = showModal(
       <ConfirmModal
-        strTitle={backupConflicts.length > 0 ? "Replace original game file?" : "Existing mod files differ"}
+        strTitle={backupConflicts.length > 0 ? t("Replace original game file?") : t("Existing mod files differ")}
         strDescription={description}
-        strOKButtonText={backupConflicts.length > 0 ? "Replace original file" : "Replace files"}
-        strCancelButtonText="Keep existing files"
+        strOKButtonText={backupConflicts.length > 0 ? t("Replace original file") : t("Replace files")}
+        strCancelButtonText={t("Keep existing files")}
         onOK={() => finish(true)}
         onCancel={() => finish(false)}
         onEscKeypress={() => finish(false)}
@@ -53,10 +57,10 @@ export function confirmOfflineMod(gameName: string): Promise<boolean> {
     };
     const modal = showModal(
       <ConfirmModal
-        strTitle="Offline play only"
-        strDescription={`${gameName}'s mod must only be used offline. Do not play online with mods active; this can result in a ban. Close the game before applying or removing the mod. Continue?`}
-        strOKButtonText="Apply offline mod"
-        strCancelButtonText="Cancel"
+        strTitle={t("Offline play only")}
+        strDescription={t("{game}'s mod must only be used offline. Do not play online with mods active; this can result in a ban. Close the game before applying or removing the mod. Continue?", { game: gameName })}
+        strOKButtonText={t("Apply offline mod")}
+        strCancelButtonText={t("Cancel")}
         onOK={() => finish(true)}
         onCancel={() => finish(false)}
         onEscKeypress={() => finish(false)}
@@ -84,10 +88,10 @@ export function confirmModifiedIniRemoval(
 
     const modal = showModal(
       <ConfirmModal
-        strTitle="Keep modified configuration?"
-        strDescription={`${gameName}'s ${iniFile} differs from the mod's original configuration. Keep it when removing the mod files?`}
-        strOKButtonText="Keep configuration"
-        strCancelButtonText="Delete configuration"
+        strTitle={t("Keep modified configuration?")}
+        strDescription={t("{game}'s {file} differs from the mod's original configuration. Keep it when removing the mod files?", { game: gameName, file: iniFile })}
+        strOKButtonText={t("Keep configuration")}
+        strCancelButtonText={t("Delete configuration")}
         onOK={() => finish(true)}
         onCancel={() => finish(false)}
         onEscKeypress={() => finish(true)}
@@ -107,9 +111,10 @@ export function openAuthorPage(url: string) {
   }
   showModal(
     <ConfirmModal
-      strTitle="Download from the author's page"
-      strDescription={"The browser shows no message when the download finishes. The zip is saved to your Downloads folder.\n\nWhen it is done, come back here and press Scan. If the zip is somewhere else, use Choose zip."}
-      strOKButtonText="Open page"
+      strTitle={t("Download from the author's page")}
+      strDescription={t("The browser shows no message when the download finishes. The zip is saved to your Downloads folder.") + "\n\n" +
+        t("When it is done, come back here and press Scan. If the zip is somewhere else, use Choose zip.")}
+      strOKButtonText={t("Open page")}
       onOK={() => Navigation.NavigateToExternalWeb(url)}
     />,
   );
@@ -121,7 +126,7 @@ export function showErrorModal(title: string, message: string) {
       bAlertDialog
       strTitle={title}
       strDescription={message}
-      strOKButtonText="OK"
+      strOKButtonText={t("OK")}
     />,
   );
 }

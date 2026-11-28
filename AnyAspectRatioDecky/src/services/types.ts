@@ -10,6 +10,7 @@ export type SupportedGameReport = {
     mod_name: string;
     steam_app_id: string;
     app_name: string;
+    steam_name?: string;
     game_path: string | null;
     executable_path: string;
     executable_found: boolean;
@@ -50,6 +51,8 @@ export type PluginSettingsInfo = {
     ini_resolution_height: number;
     ini_resolution_update_pending: boolean;
     custom_game_dirs: string[];
+    /** "" follows the Steam / system language. */
+    language: string;
   };
   defaults: Omit<PluginSettingsValues, "local_archive_dir"> & {
     ini_resolution_width: number;
@@ -96,5 +99,7 @@ export type SupportedGame = SupportedGameReport["supported_games"][number];
 
 /** Games found in Settings > Game folders carry this in place of a Steam app id (CUSTOM_APP_ID in the scanner). */
 export const isFolderGame = (game: SupportedGame) => game.steam_app_id === "custom";
+
+export const gameName = (game: SupportedGame) => game.steam_name || game.app_name;
 
 export type ModLogResult = { name: string; content: string; truncated: boolean } | { name: string; error: string };

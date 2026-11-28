@@ -165,3 +165,7 @@ class Validator:
         @classmethod
         def resolution(cls, value: object) -> bool:
             return type(value) is int and 1 <= value <= cls.MAX_RESOLUTION
+
+        @staticmethod
+        def language(value: object) -> bool:
+            return type(value) is str and len(value) <= 16 and set(value) <= Charset.LETTERS | {"-"}

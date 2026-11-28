@@ -15,6 +15,7 @@ import { showErrorModal } from "../../services/modals";
 import { CleanupModal } from "../modals/CleanupModal";
 import { APPLIED_BLUE, errorText, formatBytes, formatCatalogUpdate } from "../../services/formatters";
 import type { CreditsInfo } from "../../services/types";
+import { t } from "../../i18n";
 
 const EXTERNAL_GRAY = "#9e9e9e";
 
@@ -58,8 +59,8 @@ const siteName = (url: string) => {
 const showAuthorMods = (author: Author, applied: number) =>
   showModal(
     <ConfirmModal
-      strTitle={`${author.name} - ${applied}/${author.mod_count} mods`}
-      strOKButtonText="Close"
+      strTitle={t("{author} - {applied}/{total} mods", { author: author.name, applied, total: author.mod_count })}
+      strOKButtonText={t("Close")}
       bAlertDialog
     >
       <div className="aar-scroll-pane" style={{ maxHeight: "60vh", overflowY: "auto" }}>
@@ -85,7 +86,7 @@ async function runAction<T extends { warning?: string | null; [key: string]: unk
   action: () => Promise<T>,
   doneMessage: string | ((result: T) => string),
   onDone: () => void,
-  pendingMessage = "Working...",
+  pendingMessage = t("Working..."),
 ) {
   if (actionState.busy) return;
   updateActionState({ busy: true, status: pendingMessage });
@@ -140,9 +141,9 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
       return;
     }
     await runAction(
-      "Import failed",
+      t("Import failed"),
       () => importOfflinePack(picked.realpath || picked.path),
-      "Offline pack imported.",
+      t("Offline pack imported."),
       onDataChanged,
     );
   };
@@ -151,9 +152,9 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
     showModal(
       <CleanupModal
         onConfirm={(choice) => runAction(
-          "Delete failed",
+          t("Delete failed"),
           () => clearLocalData(choice.caches, choice.logs, choice.downloads),
-          "Selected local files deleted.",
+          t("Selected local files deleted."),
           onDataChanged,
         )}
       />,
@@ -161,30 +162,30 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
 
   const pack = credits?.pack;
   return (
-    <PanelSection title="Mods">
+    <PanelSection title={t("Mods")}>
       <PanelSectionRow>
         <ButtonItem
           layout="below"
           disabled={busy || !credits || credits.offline_mode}
           onClick={() => runAction(
-            "Update failed",
+            t("Update failed"),
             updateDependencies,
             formatCatalogUpdate,
             onDataChanged,
-            "Checking the repository for updates...",
+            t("Checking the repository for updates..."),
           )}
         >
-          Update catalog &amp; mods
+          {t("Update catalog & mods")}
         </ButtonItem>
       </PanelSectionRow>
       {error && <PanelSectionRow>{error}</PanelSectionRow>}
       {credits && (
         <PanelSectionRow>
           <div style={{ fontSize: "12px", opacity: 0.7 }}>
-            {credits.mod_count} mod(s) by {credits.authors.length} author(s) -{" "}
+            {t("{mods} mod(s) by {authors} author(s)", { mods: credits.mod_count, authors: credits.authors.length })} -{" "}
             {pack?.file_count
-              ? `local files: ${pack.file_count}, ${formatBytes(pack.size_bytes)}`
-              : "no offline pack imported"}
+              ? t("local files: {count}, {size}", { count: pack.file_count, size: formatBytes(pack.size_bytes) })
+              : t("no offline pack imported")}
           </div>
         </PanelSectionRow>
       )}
@@ -197,7 +198,7 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
       {credits && (
         <PanelSectionRow>
           <div style={{ fontSize: "13px" }}>
-            Thank you to every author below. Your free, public fixes let us enjoy our games on the screens we love. ❤️
+            {t("Thank you to every author below. Your free, public fixes let us enjoy our games on the screens we love.")} ❤️
           </div>
         </PanelSectionRow>
       )}
@@ -212,10 +213,9 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
           {author.external && !authors[index - 1]?.external && (
             <PanelSectionRow>
               <div style={{ color: EXTERNAL_GRAY }}>
-                <div style={{ fontWeight: "bold" }}>External Source (untested)</div>
+                <div style={{ fontWeight: "bold" }}>{t("External Source (untested)")}</div>
                 <div style={{ fontSize: "12px" }}>
-                  These mods may not be redistributed, but they are free for anyone to download and use. Please visit
-                  the original page for more details.
+                  {t("These mods may not be redistributed, but they are free for anyone to download and use. Please visit the original page for more details.")}
                 </div>
               </div>
             </PanelSectionRow>
@@ -232,7 +232,7 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
                 <span style={applied ? APPLIED_STYLE : undefined}>{author.name}</span>
                 {" - "}
                 <span style={applied ? APPLIED_STYLE : undefined}>{applied}</span>
-                {`/${author.mod_count} mods`}
+                {t("/{total} mods", { total: author.mod_count })}
               </DialogButton>
               <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
                 {links.map((link) => (
@@ -258,12 +258,12 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
       <Divider />
       <PanelSectionRow>
         <ButtonItem layout="below" disabled={busy} onClick={importRepositoryZip}>
-          Import offline mods pack
+          {t("Import offline mods pack")}
         </ButtonItem>
       </PanelSectionRow>
       <PanelSectionRow>
         <ButtonItem layout="below" disabled={busy} onClick={confirmDeleteLocalData}>
-          Delete all local files and caches
+          {t("Delete all local files and caches")}
         </ButtonItem>
       </PanelSectionRow>
     </PanelSection>

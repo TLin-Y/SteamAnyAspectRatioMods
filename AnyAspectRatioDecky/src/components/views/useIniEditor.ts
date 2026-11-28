@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { getModIni, saveModIni } from "../../services/callables";
 import { errorText } from "../../services/formatters";
 import type { SupportedGame } from "../../services/types";
+import { t } from "../../i18n";
 
 type Options = {
   /** The game whose INI is open, and its key; re-read on every render. */
@@ -52,7 +53,7 @@ export function useIniEditor({ game, gameKey, requestId, notifyError, refresh }:
       setExists(ini.exists);
       setLoaded(true);
     } catch (error) {
-      if (request === requestId.current) notifyError("Could not load configuration", errorText(error));
+      if (request === requestId.current) notifyError(t("Could not load configuration"), errorText(error));
     }
   };
 
@@ -74,10 +75,10 @@ export function useIniEditor({ game, gameKey, requestId, notifyError, refresh }:
       setSavedContent(content);
       setExists(true);
       setStatus(result.permissions_preserved
-        ? "Configuration saved."
-        : "Configuration saved, but this filesystem could not preserve the file permissions.");
+        ? t("Configuration saved.")
+        : t("Configuration saved, but this filesystem could not preserve the file permissions."));
     } catch (error) {
-      if (request === requestId.current) notifyError("Could not save configuration", errorText(error));
+      if (request === requestId.current) notifyError(t("Could not save configuration"), errorText(error));
       return;
     } finally {
       if (request === requestId.current) {
@@ -91,7 +92,7 @@ export function useIniEditor({ game, gameKey, requestId, notifyError, refresh }:
     }
     const refreshError = await refresh();
     if (refreshError && request === requestId.current) {
-      notifyError("Configuration saved, but status refresh failed", refreshError);
+      notifyError(t("Configuration saved, but status refresh failed"), refreshError);
     }
   };
   saveRef.current = save;

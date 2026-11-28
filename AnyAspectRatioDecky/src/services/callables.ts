@@ -94,6 +94,10 @@ export const getModLog = callable<
 
 export const getOfflineMode = callable<[], boolean>("get_offline_mode");
 
+export const getLanguagePreference = callable<[], string>("get_language");
+
+export const setLanguagePreference = callable<[string], string>("set_language");
+
 export const getDiskUsage = callable<[], number>("get_disk_usage");
 
 export const getLog = callable<[number], { content: string; path: string }>(
