@@ -1066,13 +1066,14 @@
       "executable": "P5R.exe",
       "source": {
         "kind": "archive",
-        "path": "Persona 5 Royal/Persona-5-Royal-v2.4.6.zip",
-        "sha256": "365b13ca36b958c68b9f92acdfdcbf24c25e4f22929630a2052cf64af615d3d1"
+        "path": "Persona 5 Royal/Persona-5-Royal-v2.4.7.zip",
+        "sha256": "da9fa21bc04f4e2ac6752a66d9eb18391d749ec03362f8a4ef61dbb39d96e40a"
       },
       "files": ["dinput8.dll", "P5R_ARFix.asi", "P5R_ARFix.ini"],
       "ini_file": "P5R_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "wine_dll_overrides": ["dinput8=n,b"],
+      "display_tags": ["adjustable-text-size"]
     },
     {
       "id": "persona-4-golden",
