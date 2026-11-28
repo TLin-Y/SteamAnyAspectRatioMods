@@ -32,6 +32,8 @@ namespace
         int width = 1280;
         int height = 800;
         float fov = 1.0f;
+        bool hudCentered = true;
+        bool hudTransparent = false;
     }
 
     namespace Mono
@@ -69,6 +71,9 @@ namespace
             void* (*method_desc_new)(const char*, int);
             Method* (*method_desc_search_in_class)(void*, Class*);
             void (*method_desc_free)(void*);
+            std::uint32_t (*gchandle_new_weakref)(Object*, int);
+            Object* (*gchandle_get_target)(std::uint32_t);
+            void (*gchandle_free)(std::uint32_t);
         } api{};
 
         constexpr std::size_t stringLengthOffset = 0x10;
@@ -107,6 +112,9 @@ namespace
             bind(api.method_desc_new, "mono_method_desc_new");
             bind(api.method_desc_search_in_class, "mono_method_desc_search_in_class");
             bind(api.method_desc_free, "mono_method_desc_free");
+            bind(api.gchandle_new_weakref, "mono_gchandle_new_weakref");
+            bind(api.gchandle_get_target, "mono_gchandle_get_target");
+            bind(api.gchandle_free, "mono_gchandle_free");
             return ok;
         }
 
@@ -223,6 +231,10 @@ namespace
         Mono::Method* rectSetAnchorMax = nullptr;
         Mono::Method* rectSetSizeDelta = nullptr;
         Mono::Method* rectSetAnchoredPosition = nullptr;
+        Mono::Method* rectGetAnchorMin = nullptr;
+        Mono::Method* rectGetAnchorMax = nullptr;
+        Mono::Method* behaviourSetEnabled = nullptr;
+        Mono::Object* imageType = nullptr;
 
         struct ScreenSize
         {
@@ -257,7 +269,9 @@ namespace
             Mono::Class* transform = Mono::api.class_from_name(core, "UnityEngine", "Transform");
             Mono::Class* rect = Mono::api.class_from_name(core, "UnityEngine", "RectTransform");
             Mono::Class* scaler = Mono::api.class_from_name(ui, "UnityEngine.UI", "CanvasScaler");
-            if (!screen || !object || !component || !camera || !transform || !rect || !scaler)
+            Mono::Class* behaviour = Mono::api.class_from_name(core, "UnityEngine", "Behaviour");
+            Mono::Class* image = Mono::api.class_from_name(ui, "UnityEngine.UI", "Image");
+            if (!screen || !object || !component || !camera || !transform || !rect || !scaler || !behaviour || !image)
                 return false;
             screenWidth = Mono::FindMethod(screen, "get_width", 0);
             screenHeight = Mono::FindMethod(screen, "get_height", 0);
@@ -281,11 +295,16 @@ namespace
             rectSetAnchorMax = Mono::FindMethod(rect, "set_anchorMax", 1);
             rectSetSizeDelta = Mono::FindMethod(rect, "set_sizeDelta", 1);
             rectSetAnchoredPosition = Mono::FindMethod(rect, "set_anchoredPosition", 1);
+            rectGetAnchorMin = Mono::FindMethod(rect, "get_anchorMin", 0);
+            rectGetAnchorMax = Mono::FindMethod(rect, "get_anchorMax", 0);
+            behaviourSetEnabled = Mono::FindMethod(behaviour, "set_enabled", 1);
+            imageType = Mono::TypeObject(image);
             return screenWidth && screenHeight && objectName && getComponent && componentTransform && cameraMain &&
                 cameraOrthographic && cameraGetOrthoSize && cameraSetOrthoSize && cameraAspect && transformChildCount &&
                 transformGetChild && transformGetLocalScale && transformSetLocalScale && scalerGetReference &&
                 scalerSetReference && canvasScalerType && getComponentInChildren && rectSetAnchorMin && rectSetAnchorMax &&
-                rectSetSizeDelta && rectSetAnchoredPosition;
+                rectSetSizeDelta && rectSetAnchoredPosition && rectGetAnchorMin && rectGetAnchorMax &&
+                behaviourSetEnabled && imageType;
         }
     }
 
@@ -315,6 +334,11 @@ namespace
         {
             return WorldScale(screen) * std::max(1.0f, Aspect(screen) / nativeAspect);
         }
+
+        float HudInset(const Unity::ScreenSize& screen)
+        {
+            return Config::hudCentered ? 0.5f * (1.0f - std::min(1.0f, nativeAspect / Aspect(screen))) : 0.0f;
+        }
     }
 
     namespace Game
@@ -337,6 +361,9 @@ namespace
         SafetyHookInline resizeCanvasHook;
         SafetyHookInline cameraBoundsHook;
         SafetyHookInline showViewHook;
+        SafetyHookInline hudStartHook;
+        std::uint32_t hudHandle = 0;
+        float hudInset = -1.0f;
         Mono::Object* cinematicImageType = nullptr;
         bool fullRenderApplied = false;
         int frame = 0;
@@ -407,6 +434,64 @@ namespace
             }
         }
 
+        void LayoutHudChildren(Mono::Object* transform, float inset)
+        {
+            const int count = Mono::InvokeValue<int>(Unity::transformChildCount, transform).value_or(0);
+            for (int i = 0; i < count; ++i)
+            {
+                int index = i;
+                void* args[] = { &index };
+                Mono::Object* child = Mono::Invoke(Unity::transformGetChild, transform, args);
+                const auto anchorMin = child ? Mono::InvokeValue<Vector2>(Unity::rectGetAnchorMin, child) : std::nullopt;
+                const auto anchorMax = child ? Mono::InvokeValue<Vector2>(Unity::rectGetAnchorMax, child) : std::nullopt;
+                if (!anchorMin || !anchorMax)
+                    continue;
+                if (anchorMin->x == 0.0f && anchorMax->x == 1.0f)
+                {
+                    if (Config::hudTransparent)
+                    {
+                        void* imageArgs[] = { Unity::imageType };
+                        if (Mono::Object* image = Mono::Invoke(Unity::getComponent, child, imageArgs))
+                        {
+                            bool enabled = false;
+                            void* enableArgs[] = { &enabled };
+                            Mono::Invoke(Unity::behaviourSetEnabled, image, enableArgs);
+                        }
+                    }
+                    LayoutHudChildren(child, inset);
+                }
+                else if (anchorMin->x == anchorMax->x && anchorMin->x != 0.5f)
+                {
+                    const float x = anchorMin->x < 0.5f ? inset : 1.0f - inset;
+                    Vector2 newMin{ x, anchorMin->y };
+                    Vector2 newMax{ x, anchorMax->y };
+                    void* minArgs[] = { &newMin };
+                    void* maxArgs[] = { &newMax };
+                    Mono::Invoke(Unity::rectSetAnchorMin, child, minArgs);
+                    Mono::Invoke(Unity::rectSetAnchorMax, child, maxArgs);
+                }
+            }
+        }
+
+        void LayoutHud(Mono::Object* hud)
+        {
+            const auto screen = Unity::Screen();
+            Mono::Object* transform = screen ? Mono::Invoke(Unity::componentTransform, hud) : nullptr;
+            if (!transform)
+                return;
+            hudInset = View::HudInset(*screen);
+            LayoutHudChildren(transform, hudInset);
+        }
+
+        void HudStart(Mono::Object* hud)
+        {
+            hudStartHook.call<void>(hud);
+            if (hudHandle)
+                Mono::api.gchandle_free(hudHandle);
+            hudHandle = Mono::api.gchandle_new_weakref(hud, 0);
+            LayoutHud(hud);
+        }
+
         void UpdateResolution(Mono::Object* manager)
         {
             FillScreen(manager);
@@ -421,8 +506,13 @@ namespace
             }
             if (++frame % 30 == 0)
                 if (const auto screen = Unity::Screen())
+                {
                     if (Mono::Object* camera = Mono::Invoke(Unity::cameraMain, nullptr))
                         ScaleScreenAttachments(camera, View::Coverage(*screen));
+                    if (Mono::Object* hud = hudHandle ? Mono::api.gchandle_get_target(hudHandle) : nullptr)
+                        if (View::HudInset(*screen) != hudInset)
+                            LayoutHud(hud);
+                }
             managerUpdateHook.call<void>(manager);
         }
 
@@ -581,6 +671,7 @@ namespace
             Mono::Class* resizer = image ? Mono::api.class_from_name(image, "", "CameraResizer") : nullptr;
             Mono::Class* ui = image ? Mono::api.class_from_name(image, "", "UIManager") : nullptr;
             Mono::Class* retro = image ? Mono::api.class_from_name(image, "", "RetroCamera") : nullptr;
+            Mono::Class* hud = image ? Mono::api.class_from_name(image, "", "InGameHud") : nullptr;
             cinematicImageType = Mono::TypeObject(image ? Mono::api.class_from_name(image, "", "CinematicImage") : nullptr);
             if (!ResolveFields(manager, resizer, ui, retro) || !Unity::Resolve() || !cinematicImageType)
             {
@@ -593,10 +684,11 @@ namespace
                 Hook(resizeCameraHook, resizer, "ResizeCamera", 2, ResizeCamera) &&
                 Hook(resizeCanvasHook, ui, "ResizeCanvasToFitCamera", 0, ResizeCanvas) &&
                 Hook(cameraBoundsHook, retro, "ChangeCameraBounds", 6, ChangeCameraBounds) &&
-                Hook(showViewHook, ui, "ShowView", 5, ShowView);
+                Hook(showViewHook, ui, "ShowView", 5, ShowView) &&
+                Hook(hudStartHook, hud, "Start", 0, HudStart);
             if (!created)
                 return false;
-            for (SafetyHookInline* hook : { &showViewHook, &cameraBoundsHook, &resizeCameraHook, &resizeCanvasHook,
+            for (SafetyHookInline* hook : { &hudStartHook, &showViewHook, &cameraBoundsHook, &resizeCameraHook, &resizeCanvasHook,
                      &setScreenResolutionHook, &updateResolutionHook, &managerUpdateHook })
                 if (!hook->enable())
                 {
@@ -636,6 +728,8 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Width", Config::width);
         inipp::get_value(ini.sections["Resolution"], "Height", Config::height);
         inipp::get_value(ini.sections["View"], "FOV", Config::fov);
+        inipp::get_value(ini.sections["HUD"], "Centered", Config::hudCentered);
+        inipp::get_value(ini.sections["HUD"], "Transparent", Config::hudTransparent);
         if (!(Config::fov >= 0.5f && Config::fov <= 2.0f))
         {
             SPDLOG_ERROR("Invalid [View] FOV {} (allowed 0.5 to 2.0).", Config::fov);
@@ -646,7 +740,8 @@ namespace
             Config::width = 0;
             Config::height = 0;
         }
-        SPDLOG_INFO("Enabled={}, Resolution={}x{}, FOV={}", Config::enabled, Config::width, Config::height, Config::fov);
+        SPDLOG_INFO("Enabled={}, Resolution={}x{}, FOV={}, HUD Centered={}, Transparent={}", Config::enabled, Config::width,
+            Config::height, Config::fov, Config::hudCentered, Config::hudTransparent);
         return true;
     }
 
