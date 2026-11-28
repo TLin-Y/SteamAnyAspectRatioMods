@@ -33,7 +33,7 @@ namespace
         int height = 800;
         float fov = 1.0f;
         bool hudCentered = true;
-        bool hudTransparent = false;
+        bool hudTransparent = true;
     }
 
     namespace Mono

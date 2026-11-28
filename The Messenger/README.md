@@ -25,7 +25,7 @@ Edit `Width` and `Height` in `TheMessenger_ARFix.ini`. The default is 1280x800 (
 
 ## HUD
 
-On screens wider than 16:9, `Centered = true` keeps the HUD information inside the centred 16:9 area so it stays easy to read; `false` puts it at the screen edges. `Transparent = true` hides the black HUD bar so the level shows behind it.
+On screens wider than 16:9, `Centered = true` keeps the HUD information inside the centred 16:9 area so it stays easy to read; `false` puts it at the screen edges. `Transparent = true` hides the black HUD bar so the level shows behind it; `false` keeps the bar.
 
 ```ini
 [AspectRatio]
@@ -40,5 +40,5 @@ FOV = 1.0
 
 [HUD]
 Centered = true
-Transparent = false
+Transparent = true
 ```

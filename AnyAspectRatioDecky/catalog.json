@@ -1033,8 +1033,8 @@
       "executable": "TheMessenger.exe",
       "source": {
         "kind": "archive",
-        "path": "The Messenger/The-Messenger-v1.1.0.zip",
-        "sha256": "0f9ccf72e4c161b5dae3c18f1ce3592a77da171bf1dbbe9084b1661edca4129e"
+        "path": "The Messenger/The-Messenger-v1.1.1.zip",
+        "sha256": "5ecacd3356865555435d13903fff8230044980f2e276ce710fac8052d6b3df3e"
       },
       "files": ["winhttp.dll", "TheMessenger_ARFix.asi", "TheMessenger_ARFix.ini"],
       "ini_file": "TheMessenger_ARFix.ini",
