@@ -473,6 +473,21 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "god-of-war",
+      "name": "God of War - Custom Aspect Ratio",
+      "steam_app_id": "1593500",
+      "install_dir": "GodOfWar",
+      "executable": "GoW.exe",
+      "source": {
+        "kind": "archive",
+        "path": "God of War/God-of-War-v1.0.0.zip",
+        "sha256": "6d02bcc3efc27f2f43c7f8533c7ea7ead93ce8e2947acf0c87a9655700351cd1"
+      },
+      "files": ["dxgi.dll", "GoW_ARFix.asi", "GoW_ARFix.ini"],
+      "ini_file": "GoW_ARFix.ini",
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
       "id": "guacamelee-2",
       "name": "Guacamelee! 2 - Custom Aspect Ratio",
       "steam_app_id": "534550",
