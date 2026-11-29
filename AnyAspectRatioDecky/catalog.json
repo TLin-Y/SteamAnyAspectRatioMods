@@ -1401,6 +1401,24 @@
       "wine_dll_overrides": ["dxgi=n,b"]
     },
     {
+      "id": "the-king-of-fighters-xv",
+      "name": "THE KING OF FIGHTERS XV - Custom Aspect Ratio",
+      "steam_app_id": "1498570",
+      "install_dir": "THE KING OF FIGHTERS XV",
+      "executable": "KOFXV/Binaries/Win64/KOFXV-Win64-Shipping.exe",
+      "executable_alternatives": ["KOFXV_Steam.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "THE KING OF FIGHTERS XV/THE-KING-OF-FIGHTERS-XV-v1.0.0.zip",
+        "sha256": "b712941878a759440d708cb430021537e1fd362e424fd6d0df8ac6fac5e46393",
+        "destination": "KOFXV/Binaries/Win64"
+      },
+      "files": ["KOFXV/Binaries/Win64/dxgi.dll", "KOFXV/Binaries/Win64/KOFXV_ARFix.asi", "KOFXV/Binaries/Win64/KOFXV_ARFix.ini"],
+      "ini_file": "KOFXV/Binaries/Win64/KOFXV_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
       "id": "warriors-orochi-3-ultimate",
       "name": "Warriors Orochi 3 Ultimate - Custom Aspect Ratio",
       "steam_app_id": "1879330",
