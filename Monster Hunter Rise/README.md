@@ -24,7 +24,11 @@ Value: dinput8=n,b
 
 Set the in-game resolution to your screen resolution (for example 1280x800 on Steam Deck) and keep the in-game Aspect Ratio at 16:9. The game fills the whole screen; the status bar stays at the top, the minimap and item bar at the bottom, and menus are centered.
 
-Ultrawide screens (21:9, 32:9): set the in-game Aspect Ratio to match your screen.
+Ultrawide screens (21:9, 32:9, 48:9): keep the in-game Aspect Ratio at 16:9; the view widens to fit and the HUD stays in the center 16:9 area. The game supports 21:9 natively, so on a 21:9 screen you can also skip the mod and use the in-game 21:9 Aspect Ratio and Ultra-wide UI Position Correction.
+
+HUD: `AlignHUD = true` under `[FitScreen]` in MHRiseFix.ini moves the HUD to fit your screen (the layout above on taller screens, the center on ultrawide). Set it to false to keep the game's own HUD layout.
+
+Field of view: change `Multiplier` under `[FOV]` in MHRiseFix.ini (1.0 = default, 1.1 = 110%).
 
 4. Full-Screen Stretching (old way)
 

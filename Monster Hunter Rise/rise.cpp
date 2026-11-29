@@ -12,8 +12,10 @@
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <safetyhook.hpp>
 #include <inipp/inipp.h>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <atomic>
 #include <mutex>
 #include <set>
 #include <string>
@@ -34,6 +36,8 @@ float fTargetWidth = 4.0f;
 float fTargetHeight = 3.0f;
 float fTargetRatio = 1.3333333f;
 bool bFitScreen = true;
+bool bAlignHud = true;
+float fFovMultiplier = 1.0f;
 
 template<typename T>
 T GetConfigAndLog(inipp::Ini<char>& ini, const std::string& section, const std::string& key, T defaultValue)
@@ -90,6 +94,8 @@ void Configuration()
     fTargetWidth = GetConfigAndLog(ini, "AspectRatio", "TargetWidth", 4.0f);
     fTargetHeight = GetConfigAndLog(ini, "AspectRatio", "TargetHeight", 3.0f);
     bFitScreen = GetConfigAndLog(ini, "FitScreen", "Enabled", true);
+    bAlignHud = GetConfigAndLog(ini, "FitScreen", "AlignHUD", true);
+    fFovMultiplier = std::clamp(GetConfigAndLog(ini, "FOV", "Multiplier", 1.0f), 0.5f, 2.0f);
 
     if (fTargetHeight > 0.001f) {
         fTargetRatio = fTargetWidth / fTargetHeight;
@@ -97,6 +103,39 @@ void Configuration()
 
     SPDLOG_INFO("Calculated Target Ratio: {}", fTargetRatio);
     SPDLOG_INFO("----------");
+}
+
+constexpr size_t CameraVerticalOffset = 0x40;
+constexpr size_t CameraAspectOffset = 0x44;
+constexpr float DefaultRatio = 16.0f / 9.0f;
+
+float AdjustFov(float fov, float ratio, bool vertical)
+{
+    constexpr float Degrees = 180.0f / 3.14159265f;
+    if (!(fov > 1.0f && fov < 179.0f)) return fov;
+    fov = std::min(fov * fFovMultiplier, 170.0f);
+    if (vertical || !(ratio > DefaultRatio + 0.01f && ratio < 16.0f)) return fov;
+    const float halfTan = std::tan(fov * 0.5f / Degrees) / DefaultRatio * ratio;
+    return std::min(2.0f * std::atan(halfTan) * Degrees, 170.0f);
+}
+
+void ApplyMHRFovFix()
+{
+    std::uint8_t* FovScanResult = Memory::PatternScan(exeModule, "F3 0F 10 47 38 F3 0F 59 05 ?? ?? ?? ?? 0F 29 74 24 30 F3 0F 10 77 30");
+
+    if (!FovScanResult) {
+        SPDLOG_ERROR("MHR FOV Fix: Pattern scan failed. Check if game updated.");
+        return;
+    }
+    SPDLOG_INFO("MHR FOV Fix: Found pattern! Hooking...");
+
+    static SafetyHookMid FovMidHook{};
+    FovMidHook = safetyhook::create_mid(FovScanResult + 5,
+        [](SafetyHookContext& ctx) {
+            const bool vertical = *reinterpret_cast<std::uint8_t*>(ctx.rdi + CameraVerticalOffset) != 0;
+            const float ratio = *reinterpret_cast<float*>(ctx.rdi + CameraAspectOffset);
+            ctx.xmm0.f32[0] = AdjustFov(ctx.xmm0.f32[0], ratio, vertical);
+        });
 }
 
 void ApplyMHRAspectRatioFix()
@@ -115,7 +154,7 @@ void ApplyMHRAspectRatioFix()
                 if (height > 0.001f) {
                     float originalRatio = width / height;
 
-                    if (std::fabs(originalRatio - 16.0f / 9.0f) < 0.05f) {
+                    if (std::fabs(originalRatio - DefaultRatio) < 0.05f) {
                         ctx.xmm14.f32[0] = height * fTargetRatio;
                     }
                 }
@@ -147,6 +186,7 @@ namespace FitScreen
 
     std::uintptr_t sceneViewType = 0;
     std::uintptr_t guiViewType = 0;
+    std::atomic<bool> wideScreen{ false };
     std::set<std::uintptr_t> arenas;
     std::set<std::string> logged;
 
@@ -257,13 +297,18 @@ namespace FitScreen
         else arenas.insert(found.begin(), found.end());
     }
 
-    int FixSceneView(std::uintptr_t view)
+    int FixSceneView(std::uintptr_t view, float& width, float& height)
     {
         __try {
             auto& displayType = At<std::int32_t>(view, DisplayTypeOffset);
             const float* size = &At<float>(view, OutputSizeOffset);
-            if (displayType <= 0 || displayType > 0x20) return 0;
+            if (displayType < 0 || displayType > 0x20) return 0;
             if (!(size[0] > 0.0f && size[0] < 65536.0f && size[1] > 0.0f && size[1] < 65536.0f)) return 0;
+            if (size[0] > width) {
+                width = size[0];
+                height = size[1];
+            }
+            if (displayType == 0) return 0;
             const int old = displayType;
             displayType = 0;
             return old;
@@ -311,10 +356,21 @@ namespace FitScreen
         return false;
     }
 
+    bool CenterColumn(std::uintptr_t object)
+    {
+        auto& flags = At<std::uint64_t>(object, FlagsOffset);
+        const auto anchor = (flags & AnchorMask) >> AnchorShift;
+        if (!(flags & AdjustBit) || anchor > 8 || anchor / 3 == 1) return false;
+        flags = (flags & ~AnchorMask) | ((CenterTop + anchor % 3) << AnchorShift);
+        At<std::uint16_t>(object, DirtyOffset) |= 1;
+        return true;
+    }
+
     int FixGuiView(std::uintptr_t view, const char* name)
     {
         __try {
             if (!std::strcmp(name, "LoadingGui")) return 0;
+            if (wideScreen) return CenterColumn(view) ? 1 : 0;
             if (!std::strncmp(name, "hud_mapwindow", 13)) return SetAnchor(view, LeftTop, LeftBottom) ? 1 : 0;
             if (!std::strcmp(name, "hud_itemactionslider")) {
                 int changed = SetAnchor(view, CenterTop, CenterBottom) ? 1 : 0;
@@ -372,8 +428,8 @@ namespace FitScreen
             return 1;
         }
         SPDLOG_INFO("Fit Screen: scene view types found.");
-        if (HANDLE fixer = CreateThread(NULL, 0, FixerThread, 0, NULL, 0)) {
-            CloseHandle(fixer);
+        if (bAlignHud) {
+            if (HANDLE fixer = CreateThread(NULL, 0, FixerThread, 0, NULL, 0)) CloseHandle(fixer);
         }
 
         for (unsigned tick = 0;; ++tick) {
@@ -385,10 +441,15 @@ namespace FitScreen
             if (full || tick % 100 == 1) {
                 SPDLOG_INFO("Fit Screen: {} scan {} MB in {} ms, {} views.", full ? "full" : "arena", scannedBytes >> 20, GetTickCount() - start, guis.size());
             }
+            float width = 0.0f, height = 0.0f;
             for (auto view : scenes) {
-                if (const int old = FixSceneView(view)) {
+                if (const int old = FixSceneView(view, width, height)) {
                     LogOnce(("Fit Screen: scene view display type " + std::to_string(old) + " set to Fit.").c_str());
                 }
+            }
+            if (height > 0.0f) {
+                const bool wide = width / height > DefaultRatio + 0.01f;
+                if (wide != wideScreen.exchange(wide)) SPDLOG_INFO("Fit Screen: {}x{}, HUD kept in {}.", width, height, wide ? "the center 16:9" : "the full screen");
             }
             std::vector<NamedView> named;
             char name[128];
@@ -419,6 +480,7 @@ DWORD __stdcall Main(void*)
     Sleep(15000);
 
     ApplyMHRAspectRatioFix();
+    ApplyMHRFovFix();
     return true;
 }
 

@@ -577,8 +577,8 @@
       "executable": "MonsterHunterRise.exe",
       "source": {
         "kind": "archive",
-        "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.2.0.zip",
-        "sha256": "0caeeb8dc9e9a1fb4b6ef4d1fd532e8f90af2eb0fccdee07238cb79341e192f9"
+        "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.3.0.zip",
+        "sha256": "80542fd4d31489d4b7976cdc9547489e7b272dae8eaf89b3fa3b51e695f8cd2d"
       },
       "files": ["dinput8.dll", "MHRiseFix.asi", "MHRiseFix.ini"],
       "ini_file": "MHRiseFix.ini",
