@@ -1365,6 +1365,24 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "scarlet-nexus",
+      "name": "SCARLET NEXUS - Custom Aspect Ratio",
+      "steam_app_id": "775500",
+      "install_dir": "ScarletNexus",
+      "executable": "ScarletNexus/Binaries/Win64/ScarletNexus-Win64-Shipping.exe",
+      "executable_alternatives": ["ScarletNexus.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "SCARLET NEXUS/SCARLET-NEXUS-v1.0.0.zip",
+        "sha256": "306c5e167e07a4ea63bb58786c6be2886421aeb3e02e7cca658352b2d8367669",
+        "destination": "ScarletNexus/Binaries/Win64"
+      },
+      "files": ["ScarletNexus/Binaries/Win64/dxgi.dll", "ScarletNexus/Binaries/Win64/ScarletNexus_ARFix.asi", "ScarletNexus/Binaries/Win64/ScarletNexus_ARFix.ini"],
+      "ini_file": "ScarletNexus/Binaries/Win64/ScarletNexus_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
       "id": "warriors-orochi-3-ultimate",
       "name": "Warriors Orochi 3 Ultimate - Custom Aspect Ratio",
       "steam_app_id": "1879330",
