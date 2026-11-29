@@ -601,6 +601,23 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "mortal-kombat-11",
+      "name": "Mortal Kombat 11 - Custom Aspect Ratio",
+      "steam_app_id": "976310",
+      "install_dir": "Mortal Kombat 11",
+      "executable": "Binaries/Retail/MK11.exe",
+      "executable_alternatives": ["Binaries/Retail/MK11_DX12.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Mortal Kombat 11/Mortal-Kombat-11-v1.0.0.zip",
+        "sha256": "05ed91f0cc106028f7c2a79b6f4554851c92cc8a82791f40192a8891544a634d",
+        "destination": "Binaries/Retail"
+      },
+      "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/MK11_ARFix.asi"],
+      "ini_file": null,
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "ninja-gaiden-sigma-2",
       "name": "Ninja Gaiden Sigma 2 - Custom Aspect Ratio",
       "steam_app_id": "1580790",
