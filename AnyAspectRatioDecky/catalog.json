@@ -1043,6 +1043,22 @@
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
+      "id": "mina-the-hollower",
+      "name": "Mina the Hollower - Custom Aspect Ratio",
+      "steam_app_id": "1875580",
+      "install_dir": "Mina the Hollower",
+      "executable": "MinaTheHollower.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Mina the Hollower/Mina-the-Hollower-v1.0.0.zip",
+        "sha256": "67b44d2d95c82674ca43742f56114c505d15067345040598e7375a460ddb11c5"
+      },
+      "files": ["dxgi.dll", "MinaTheHollower_ARFix.asi", "MinaTheHollower_ARFix.ini"],
+      "ini_file": "MinaTheHollower_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
       "id": "the-messenger",
       "name": "The Messenger - Custom Aspect Ratio",
       "steam_app_id": "764790",

@@ -1,0 +1,44 @@
+# Mina-the-Hollower-Any-Aspect-Ratio
+
+[![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
+
+The game fills any screen shape with no black bars and keeps its sharp pixel art. Wider screens show more to the sides; 16:10 and 4:3 show more above and below. The HUD moves to the screen edge and its black bar is hidden. Title, menus and story pictures keep their 16:9 art.
+
+## Demo
+
+![Mina the Hollower at 4:3 (normal and far FOV), 16:10 and 32:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Mina%20the%20Hollower/demo.jpg)
+
+## Install
+
+1. Extract the archive into the game folder containing `MinaTheHollower.exe`.
+2. On SteamOS / Proton, set the Steam launch option to:
+   `WINEDLLOVERRIDES="dxgi=n,b" %command%`
+3. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `dxgi=n,b`.
+
+## Custom Aspect Ratio
+
+Edit `Width` and `Height` in `MinaTheHollower_ARFix.ini`. The game runs in a borderless window of that size. The default is 1280x800 (16:10, Steam Deck). A size larger than the screen is shrunk to fit. Set both to `0` to use the display mode chosen in the game options.
+
+## Field of View
+
+`FOV` shows more of the world: `2.0` = twice as much, `1.0` = the normal game zoom. Range 1.0 to 4.0. The pixel art stays sharp, so the zoom changes in steps. Changes in the INI apply while playing; restart the game to move the HUD to the new screen edge. At high values you may see past the edge of some areas.
+
+## HUD
+
+`ScreenEdge = true` puts the HUD at the real bottom of screens taller than 16:9; on wider screens it stays in the centre. `HideBar = true` hides the black bar behind the HUD.
+
+```ini
+[AspectRatio]
+Enabled = true
+
+[Resolution]
+Width = 1280
+Height = 800
+
+[View]
+FOV = 1.0
+
+[HUD]
+ScreenEdge = true
+HideBar = true
+```
