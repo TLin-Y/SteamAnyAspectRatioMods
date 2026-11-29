@@ -1383,6 +1383,24 @@
       "wine_dll_overrides": ["dxgi=n,b"]
     },
     {
+      "id": "romancing-saga-2-revenge-of-the-seven",
+      "name": "Romancing SaGa 2: Revenge of the Seven - Custom Aspect Ratio",
+      "steam_app_id": "2455640",
+      "install_dir": "Romancing SaGa 2 RotS",
+      "executable": "Game/Binaries/Win64/Romancing SaGa 2 RotS-Win64.exe",
+      "executable_alternatives": ["Game/Binaries/Win64/Romancing SaGa 2 RotS Demo-Win64.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Romancing SaGa 2 Revenge of the Seven/Romancing-SaGa-2-Revenge-of-the-Seven-v1.0.0.zip",
+        "sha256": "6cf0840555c82260186be5c927fba5a5b7e94bd4387e15a545c0ac125ce91bfa",
+        "destination": "Game/Binaries/Win64"
+      },
+      "files": ["Game/Binaries/Win64/dxgi.dll", "Game/Binaries/Win64/RS2RotS_ARFix.asi", "Game/Binaries/Win64/RS2RotS_ARFix.ini"],
+      "ini_file": "Game/Binaries/Win64/RS2RotS_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
       "id": "warriors-orochi-3-ultimate",
       "name": "Warriors Orochi 3 Ultimate - Custom Aspect Ratio",
       "steam_app_id": "1879330",
