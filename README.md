@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-181-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-182-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -165,6 +165,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Lost Judgment | Lyall | [2058190](https://store.steampowered.com/app/2058190) | [v0.0.6](./external/Lyall/DragonTweak/DragonTweak_0.0.6.zip) | 2026-01-21 | [DragonTweak](https://codeberg.org/Lyall/DragonTweak) |
 | Mandragora: Whispers of the Witch Tree | Lyall | [1721060](https://store.steampowered.com/app/1721060) | [v0.0.2](./external/Lyall/MandragoraFix/MandragoraFix_0.0.2.zip) | 2025-05-29 | [MandragoraFix](https://codeberg.org/Lyall/MandragoraFix) |
 | Master Detective Archives: RAIN CODE Plus | Lyall | [2903950](https://store.steampowered.com/app/2903950) | [v0.0.1](./external/Lyall/MDARainCodePlusFix/MDARainCodePlusFix_0.0.1.zip) | 2025-06-01 | [MDARainCodePlusFix](https://codeberg.org/Lyall/MDARainCodePlusFix) |
+| METAL GEAR RISING: REVENGEANCE | TLin-Y | [235460](https://store.steampowered.com/app/235460) | [v1.0.0](./Metal%20Gear%20Rising%20Revengeance/Metal-Gear-Rising-Revengeance-v1.0.0.zip) | 2026-11-30 | [README](./Metal%20Gear%20Rising%20Revengeance/README.md) |
 | METAL GEAR SOLID V: GROUND ZEROES | Lyall | [311340](https://store.steampowered.com/app/311340) | [v0.0.3](./external/Lyall/MGSVFix/MGSVFix_0.0.3.zip) | 2026-06-11 | [MGSVFix](https://codeberg.org/Lyall/MGSVFix) |
 | METAL GEAR SOLID V: THE PHANTOM PAIN | Lyall | [287700](https://store.steampowered.com/app/287700) | [v0.0.3](./external/Lyall/MGSVFix/MGSVFix_0.0.3.zip) | 2026-06-11 | [MGSVFix](https://codeberg.org/Lyall/MGSVFix) |
 | METAL GEAR SOLID Δ: SNAKE EATER | Lyall | [2417610](https://store.steampowered.com/app/2417610) | [v0.0.6](./external/Lyall/MGSDeltaFix/MGSDeltaFix_0.0.6.zip) | 2025-11-01 | [MGSDeltaFix](https://codeberg.org/Lyall/MGSDeltaFix) |

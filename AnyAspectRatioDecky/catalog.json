@@ -1045,6 +1045,22 @@
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
+      "id": "metal-gear-rising-revengeance",
+      "name": "METAL GEAR RISING: REVENGEANCE - Custom Aspect Ratio",
+      "steam_app_id": "235460",
+      "install_dir": "METAL GEAR RISING REVENGEANCE",
+      "executable": "METAL GEAR RISING REVENGEANCE.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Metal Gear Rising Revengeance/Metal-Gear-Rising-Revengeance-v1.0.0.zip",
+        "sha256": "6f3dfe22a02759a64cf21db32300b737900f639e5c3bc3aeb2729a4c577c6a89"
+      },
+      "files": ["dinput8.dll", "MetalGearRisingRevengeance_ARFix.asi", "MetalGearRisingRevengeance_ARFix.ini"],
+      "ini_file": "MetalGearRisingRevengeance_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "mina-the-hollower",
       "name": "Mina the Hollower - Custom Aspect Ratio",
       "steam_app_id": "1875580",
