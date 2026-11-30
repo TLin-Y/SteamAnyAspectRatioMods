@@ -23,7 +23,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 79, 78, 1, 0, 89
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 79, 78, 1, 0, 88
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -168,7 +168,7 @@ PINNED = {
         "source.destination": "x64.steam",
         "files": _in("x64.steam", "winhttp.dll", "Absolum_ARFix.asi", "Absolum_ARFix.ini"),
         "ini_file": "x64.steam/Absolum_ARFix.ini", "wine_dll_overrides": ("winhttp=n,b",),
-        "source.kind": "archive", "source.path": "Reimpl-Absolum/Absolum-v0.1.0.zip", "credits": ("TLin-Y",),
+        "source.kind": "archive", "source.path": "Absolum/Absolum-v1.0.0.zip", "credits": ("TLin-Y",),
     },
     "dave-the-diver": {
         "steam_app_id": "1868140", "install_dir": "Dave the Diver", "executable": "DaveTheDiver.exe",

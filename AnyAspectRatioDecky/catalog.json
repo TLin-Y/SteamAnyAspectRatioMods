@@ -2546,14 +2546,13 @@
       "executable": "x64.steam/Absolum.exe",
       "source": {
         "kind": "archive",
-        "path": "Reimpl-Absolum/Absolum-v0.1.0.zip",
-        "sha256": "2a492e8f2c50869d6455be95e02a0931d1119e1fe99516f64cfeaa3c6c07146a",
+        "path": "Absolum/Absolum-v1.0.0.zip",
+        "sha256": "d77f391cecaa2bf7870794e8b482f71d826c58d8d4e40e7ed9dddf304a76a326",
         "destination": "x64.steam"
       },
       "files": ["x64.steam/winhttp.dll", "x64.steam/Absolum_ARFix.asi", "x64.steam/Absolum_ARFix.ini"],
       "wine_dll_overrides": ["winhttp=n,b"],
-      "ini_file": "x64.steam/Absolum_ARFix.ini",
-      "ini_resolution": [{"section": "Window", "width": "Width", "height": "Height", "kind": "pixels"}]
+      "ini_file": "x64.steam/Absolum_ARFix.ini"
     },
     {
       "id": "doa5lrfix",
