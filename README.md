@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-180-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-181-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -220,6 +220,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Sekiro: Shadows Die Twice - GOTY Edition | Lyall | [814380](https://store.steampowered.com/app/814380) | [v0.0.1](./external/Lyall/SekiroFix/SekiroFix_0.0.1.zip) | 2025-06-09 | [SekiroFix](https://codeberg.org/Lyall/SekiroFix) |
 | Shadows of the Damned: Hella Remastered | Lyall | [2535440](https://store.steampowered.com/app/2535440) | [v0.0.3](./external/Lyall/SotDFix/SotDFix_0.0.3.zip) | 2025-06-04 | [SotDFix](https://codeberg.org/Lyall/SotDFix) |
 | Shin Megami Tensei V: Vengeance | Lyall | [1875830](https://store.steampowered.com/app/1875830) | [v1.0.0](./external/Lyall/SMTVFix/SMTVFix_1.0.0.zip) | 2025-09-20 | [SMTVFix](https://codeberg.org/Lyall/SMTVFix) |
+| Shogun Showdown | TLin-Y | [2084000](https://store.steampowered.com/app/2084000) | [v1.0.0](./Shogun%20Showdown/Shogun-Showdown-v1.0.0.zip) | 2026-11-30 | [README](./Shogun%20Showdown/README.md) |
 | SILENT HILL f | Lyall | [2947440](https://store.steampowered.com/app/2947440) | [v0.0.1](./external/Lyall/SHfFix/SHfFix_0.0.1.zip) | 2025-09-24 | [SHfFix](https://codeberg.org/Lyall/SHfFix) |
 | Sonic Racing: CrossWorlds | TLin-Y | [2486820](https://store.steampowered.com/app/2486820) | [v1.0.0](./Sonic%20Racing%20CrossWorlds/Sonic-Racing-CrossWorlds-v1.0.0.zip) | 2026-11-26 | [README](./Sonic%20Racing%20CrossWorlds/README.md) |
 | Sonic Frontiers | TLin-Y | [1237320](https://store.steampowered.com/app/1237320) | [v1.0.0](./Sonic%20Frontiers/Sonic-Frontiers-v1.0.0.zip) | 2026-11-26 | [README](./Sonic%20Frontiers/README.md) |

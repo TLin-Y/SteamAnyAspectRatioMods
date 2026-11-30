@@ -1059,6 +1059,23 @@
       "wine_dll_overrides": ["dxgi=n,b"]
     },
     {
+      "id": "shogun-showdown",
+      "name": "Shogun Showdown - Custom Aspect Ratio",
+      "steam_app_id": "2084000",
+      "install_dir": "Shogun Showdown",
+      "executable": "ShogunShowdown.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Shogun Showdown/Shogun-Showdown-v1.0.0.zip",
+        "sha256": "02bd8c3e1681ee95b525df77f7236208ff32bab1c00f5a3b490db902e6a192e4"
+      },
+      "files": ["winhttp.dll", "ShogunShowdown_ARFix.asi", "ShogunShowdown_ARFix.ini"],
+      "display_tags": ["press-f9-to-zoom"],
+      "ini_file": "ShogunShowdown_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "the-messenger",
       "name": "The Messenger - Custom Aspect Ratio",
       "steam_app_id": "764790",
