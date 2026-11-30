@@ -17,9 +17,10 @@ The game's art is made for 16:9. Each room is a strip of pixel art only 148 pixe
 ## Install
 
 1. Extract the archive into the game folder containing `ShogunShowdown.exe`.
-2. On SteamOS / Proton, set the Steam launch option to:
+2. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
+3. On SteamOS / Proton, set the Steam launch option to:
    `WINEDLLOVERRIDES="winhttp=n,b" %command%`
-3. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winhttp=n,b`.
+4. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winhttp=n,b`.
 
 ## Custom Aspect Ratio
 

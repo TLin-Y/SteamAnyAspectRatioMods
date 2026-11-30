@@ -87,6 +87,21 @@ class CheckModTest(unittest.TestCase):
         stale = {"dd2": {"steam_launch": ["Old.exe"], "reason": "launcher"}}
         self.assertIn("changed", verify.check_mod(entry, self.app, stale)[0])
 
+    def test_dll_mod_for_game_with_native_linux_build_needs_proton_only_tag(self):
+        dll_mod = mod(wine_dll_overrides=["dinput8=n,b"])
+        self.assertIn("proton-only", verify.check_mod(dll_mod, self.app, {})[0])
+        dll_mod["display_tags"] = ["proton-only"]
+        self.assertEqual(verify.check_mod(dll_mod, self.app, {}), [])
+
+    def test_proton_only_tag_without_native_linux_dll_mod_is_reported(self):
+        tagged = mod(display_tags=["proton-only"])
+        self.assertIn("needs no Proton", verify.check_mod(tagged, self.app, {})[0])
+
+    def test_linux_launch_of_an_exe_is_not_native(self):
+        app = steam_pics.parse_keyvalues(APPINFO.replace("dd2.sh", "DD2.exe"))["appinfo"]
+        self.assertEqual(verify.native_linux_launches(app), [])
+        self.assertEqual(verify.check_mod(mod(wine_dll_overrides=["dinput8=n,b"]), app, {}), [])
+
     def test_unneeded_and_orphan_exceptions_are_reported(self):
         exceptions = {"dd2": {"steam_launch": [], "reason": ""}, "gone": {"steam_launch": [], "reason": ""}}
         failures, notes = verify.verify([mod()], {2054970: self.app}, exceptions)

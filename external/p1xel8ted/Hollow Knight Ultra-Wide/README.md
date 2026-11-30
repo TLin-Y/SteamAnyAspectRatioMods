@@ -9,8 +9,9 @@ Removes the game's resolution and aspect-ratio limits and adds ultra-wide suppor
 ## Install
 
 1. Extract the zip into `steamapps/common/Hollow Knight/` (the folder with `hollow_knight.exe`).
-2. SteamOS/Winlator launch option: `WINEDLLOVERRIDES="winhttp=n,b" %command%`. Without it Proton uses its built-in `winhttp.dll` and the mod does not load. Not needed on Windows.
-3. Start the game and pick the resolution in the game's video settings.
+2. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
+3. SteamOS/Winlator launch option: `WINEDLLOVERRIDES="winhttp=n,b" %command%`. Without it Proton uses its built-in `winhttp.dll` and the mod does not load. Not needed on Windows.
+4. Start the game and pick the resolution in the game's video settings.
 
 ## Settings
 

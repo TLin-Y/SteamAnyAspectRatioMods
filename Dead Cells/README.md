@@ -14,6 +14,8 @@ Extract the ZIP into the game folder, beside `deadcells.exe`.
 
 ## 2. Optional: SteamOS / Proton / Winlator / macOS
 
+On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
+
 Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
 ## 3. Custom Aspect Ratio

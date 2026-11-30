@@ -13,9 +13,10 @@ The game fills any screen shape with no black bars and keeps its sharp pixel art
 ## Install
 
 1. Extract the archive into the game folder containing `MinaTheHollower.exe`.
-2. On SteamOS / Proton, set the Steam launch option to:
+2. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
+3. On SteamOS / Proton, set the Steam launch option to:
    `WINEDLLOVERRIDES="dxgi=n,b" %command%`
-3. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `dxgi=n,b`.
+4. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `dxgi=n,b`.
 
 ## Custom Aspect Ratio
 

@@ -13,6 +13,8 @@ Extract `LIS2_ARFix.asi`, `LIS2_ARFix.ini`, and `dinput8.dll` into `Life is Stra
 
 ## SteamOS / Winlator
 
+On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
+
 Add the launch option:
 
 ```text

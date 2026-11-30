@@ -1,7 +1,8 @@
 """Check catalog `install_dir` and `executable` against Steam's public app info.
 
 `install_dir` must equal Steam's `installdir`; `executable` or one of `executable_alternatives` must
-be a Steam Windows launch entry. Mods that correctly target another exe (Steam starts a launcher)
+be a Steam Windows launch entry. A mod loaded through a Wine DLL override needs the `proton-only` display
+tag when Steam also has a native Linux build, because SteamOS runs that build instead of the Windows exe. Mods that correctly target another exe (Steam starts a launcher)
 are listed in steam_catalog_exceptions.json with Steam's launch list at review time; the exception
 lapses when that list changes.
 
@@ -20,6 +21,8 @@ sys.path.insert(0, str(SCRIPTS))
 
 import steam_pics  # noqa: E402
 
+PROTON_ONLY_TAG = "proton-only"
+
 
 def normalize(path: str) -> str:
     return path.replace("\\", "/").strip().lstrip("/").casefold()
@@ -36,6 +39,30 @@ def windows_launches(appinfo: dict) -> list[str]:
         if (not oslist or "windows" in oslist) and executable not in out:
             out.append(executable)
     return out
+
+
+def native_linux_launches(appinfo: dict) -> list[str]:
+    """Launch executables Steam runs natively on Linux (an .exe there still goes through Proton)."""
+    out = []
+    for entry in (appinfo.get("config", {}).get("launch") or {}).values():
+        if not isinstance(entry, dict) or not entry.get("executable"):
+            continue
+        oslist = str((entry.get("config") or {}).get("oslist", "")).lower()
+        executable = entry["executable"].replace("\\", "/").lstrip("/")
+        if "linux" in oslist and not executable.lower().endswith(".exe") and executable not in out:
+            out.append(executable)
+    return out
+
+
+def proton_tag_problem(mod: dict, appinfo: dict) -> str | None:
+    tagged = PROTON_ONLY_TAG in mod.get("display_tags", [])
+    linux = native_linux_launches(appinfo) if mod.get("wine_dll_overrides") else []
+    if linux and not tagged:
+        return (f"Steam has a native Linux build {linux} that SteamOS runs instead of the Windows exe; "
+                f"add display tag {PROTON_ONLY_TAG!r} and a README step to force Proton")
+    if tagged and not linux:
+        return f"display tag {PROTON_ONLY_TAG!r} but the mod needs no Proton (no native Linux build or no DLL override)"
+    return None
 
 
 def executable_matches(mod: dict, launches: list[str]) -> bool:
@@ -60,6 +87,8 @@ def check_mod(mod: dict, appinfo: dict | None, exceptions: dict) -> list[str]:
         elif sorted(exception["steam_launch"]) != sorted(launches):
             problems.append(f"Steam launch entries changed from {exception['steam_launch']} "
                             f"to {launches}; recheck executable {executable!r} and the exception")
+    if problem := proton_tag_problem(mod, appinfo):
+        problems.append(problem)
     return problems
 
 

@@ -530,9 +530,10 @@
       "source": {
         "kind": "archive",
         "path": "Life is Strange 2/Life-is-Strange-2-v1.0.0.zip",
-        "sha256": "0d24f3dda78a2a28b3792f7b5d23db244a970bb2c37829cbcc9c7fd1dd08f35d",
+        "sha256": "192da9225876bb4d52e35362b28f45a8ab14ca66b122dbe72d6ace21948e4870",
         "destination": "LIS2/Binaries/Win64"
       },
+      "display_tags": ["proton-only"],
       "files": ["LIS2/Binaries/Win64/dinput8.dll", "LIS2/Binaries/Win64/LIS2_ARFix.asi", "LIS2/Binaries/Win64/LIS2_ARFix.ini"],
       "ini_file": "LIS2/Binaries/Win64/LIS2_ARFix.ini",
       "wine_dll_overrides": ["dinput8=n,b"]
@@ -970,8 +971,9 @@
       "source": {
         "kind": "archive",
         "path": "Dead Cells/Dead-Cells-v1.1.0.zip",
-        "sha256": "2dfc8f2e9735db5a3bfe06b4f8592fd9442e15d89ad31a1646561f7d736c0d7a"
+        "sha256": "06e2dd41f96e88d4c577f7b5779999060296b8200594f3667fc66a8cb3d7013d"
       },
+      "display_tags": ["proton-only"],
       "files": ["dinput8.dll", "deadcells_ARFix.asi", "deadcells_ARFix.ini"],
       "ini_file": "deadcells_ARFix.ini",
       "ini_resolution": [{"section": "Window", "width": "Width", "height": "Height", "kind": "pixels"}],
@@ -1051,8 +1053,9 @@
       "source": {
         "kind": "archive",
         "path": "Mina the Hollower/Mina-the-Hollower-v1.0.2.zip",
-        "sha256": "e4b82ddf50d7bbc6c901cc2089c92b28100a6f68b8cf193e040ef3ec6a04520a"
+        "sha256": "78a1e766cfb3ab748d8609d42987d611c3718a761da87f9d684cbcf0f5e339b7"
       },
+      "display_tags": ["proton-only"],
       "files": ["dxgi.dll", "MinaTheHollower_ARFix.asi", "MinaTheHollower_ARFix.ini"],
       "ini_file": "MinaTheHollower_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
@@ -1067,10 +1070,10 @@
       "source": {
         "kind": "archive",
         "path": "Shogun Showdown/Shogun-Showdown-v1.0.0.zip",
-        "sha256": "02bd8c3e1681ee95b525df77f7236208ff32bab1c00f5a3b490db902e6a192e4"
+        "sha256": "8b06e467c7dc0a28a573879ca3ca40dcff6fcb3b13bc592b4ba79cd694456443"
       },
       "files": ["winhttp.dll", "ShogunShowdown_ARFix.asi", "ShogunShowdown_ARFix.ini"],
-      "display_tags": ["press-f9-to-zoom"],
+      "display_tags": ["proton-only", "press-f9-to-zoom"],
       "ini_file": "ShogunShowdown_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["winhttp=n,b"]
@@ -1502,6 +1505,7 @@
         "path": "external/Lyall/DeusExMDFix/DeusExMDFix_0.0.4.zip",
         "sha256": "179761d11d9462df21df585e639e6a1b33c19e4ae6d0f5a8ee750c395e8b2bb4"
       },
+      "display_tags": ["proton-only"],
       "files": [
         "retail/DeusExMDFix.asi",
         "retail/DeusExMDFix.ini",
@@ -6975,7 +6979,7 @@
         "path": "external/p1xel8ted/Silksong Ultra-Wide/01. Silksong Ultra-Wide - Windows-Wine-Proton-32-0-1-8-1773743500.zip",
         "sha256": "ed6b2a1f8b1d2c995e3968e723b9c0d56271382875c9756480db818be3296c03"
       },
-      "display_tags": ["ultrawide-fov"],
+      "display_tags": ["proton-only", "ultrawide-fov"],
       "files": [
         "doorstop_config.ini",
         "winhttp.dll",
@@ -7027,7 +7031,7 @@
         "path": "external/p1xel8ted/Hollow Knight Ultra-Wide/01.HollowKnight_v0.1.2_WindowsProton.zip",
         "sha256": "aafb2dd576b3126f573f9c9952f71ff66b7b1908a498c0908bb6a5617db67afd"
       },
-      "display_tags": ["ultrawide-fov"],
+      "display_tags": ["proton-only", "ultrawide-fov"],
       "files": [
         "doorstop_config.ini",
         "winhttp.dll",
