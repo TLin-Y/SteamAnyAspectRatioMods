@@ -1050,8 +1050,8 @@
       "executable": "MinaTheHollower.exe",
       "source": {
         "kind": "archive",
-        "path": "Mina the Hollower/Mina-the-Hollower-v1.0.0.zip",
-        "sha256": "67b44d2d95c82674ca43742f56114c505d15067345040598e7375a460ddb11c5"
+        "path": "Mina the Hollower/Mina-the-Hollower-v1.0.2.zip",
+        "sha256": "e4b82ddf50d7bbc6c901cc2089c92b28100a6f68b8cf193e040ef3ec6a04520a"
       },
       "files": ["dxgi.dll", "MinaTheHollower_ARFix.asi", "MinaTheHollower_ARFix.ini"],
       "ini_file": "MinaTheHollower_ARFix.ini",

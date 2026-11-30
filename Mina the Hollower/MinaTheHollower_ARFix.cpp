@@ -3,6 +3,8 @@
 #include "version.h"
 
 #include <algorithm>
+#include <array>
+#include <utility>
 #include <cmath>
 #include <cstring>
 #include <optional>
@@ -23,6 +25,7 @@ namespace
         float fov = 1.0f;
         bool hudAtScreenEdge = true;
         bool hideHudBar = true;
+        bool showOutsideRoom = true;
     }
 
     namespace LiveConfig
@@ -98,6 +101,39 @@ namespace
             return hits.front();
         }
 
+        std::uint8_t* FunctionStart(std::uint8_t* inside)
+        {
+            DWORD64 imageBase = 0;
+            auto* entry = RtlLookupFunctionEntry(reinterpret_cast<DWORD64>(inside), &imageBase, nullptr);
+            for (int depth = 0; entry && depth < 8; ++depth)
+            {
+                const auto* unwind = reinterpret_cast<const std::uint8_t*>(imageBase + entry->UnwindData);
+                if (!((unwind[0] >> 3) & UNW_FLAG_CHAININFO))
+                    return reinterpret_cast<std::uint8_t*>(imageBase + entry->BeginAddress);
+                const int codeSlots = (unwind[2] + 1) & ~1;
+                entry = reinterpret_cast<PRUNTIME_FUNCTION>(const_cast<std::uint8_t*>(unwind) + 4 + codeSlots * 2);
+            }
+            return nullptr;
+        }
+
+        std::uint8_t* FirstReferenceTo(const char* text)
+        {
+            const std::size_t length = std::strlen(text) + 1;
+            std::uint8_t* found = nullptr;
+            for (auto* p = base + 1; p + length < end; ++p)
+                if (p[-1] == 0 && std::memcmp(p, text, length) == 0)
+                {
+                    found = p;
+                    break;
+                }
+            if (!found)
+                return nullptr;
+            for (auto* p = base; p + 7 < end; ++p)
+                if ((p[0] == 0x48 || p[0] == 0x4C) && p[1] == 0x8D && (p[2] & 0xC7) == 0x05 && RipTarget(p + 3) == found)
+                    return p;
+            return nullptr;
+        }
+
         template<typename T>
         T* DataSectionSlack()
         {
@@ -149,8 +185,10 @@ namespace
         {
             float height = designHeight;
             float negativeHeight = -designHeight;
-            int logicWidth = Canvas::designWidth;
-            int logicHeight = Canvas::designHeight;
+            float menuSlide = 0.0f;
+            int roomWidth = Canvas::designWidth;
+            int roomHeight = Canvas::designHeight;
+            float viewHeight = designHeight;
         };
 
         int* viewWidth = nullptr;
@@ -170,10 +208,13 @@ namespace
         {
             width = std::max(width, 1);
             height = std::max(height, 1);
-            const double fit = std::min(static_cast<double>(width) / designWidth, static_cast<double>(height) / designHeight);
-            int scale = std::max(1, static_cast<int>(std::floor(fit / Config::fov)));
-            const int viewW = std::max(1, width / scale);
-            const int viewH = std::max(1, height / scale);
+            const double aspect = static_cast<double>(width) / height;
+            const double designAspect = static_cast<double>(designWidth) / designHeight;
+            const double baseW = aspect >= designAspect ? designHeight * aspect : designWidth;
+            const double baseH = aspect >= designAspect ? designHeight : designWidth / aspect;
+            const int viewW = std::max(designWidth, static_cast<int>(std::lround(baseW * Config::fov)));
+            const int viewH = std::max(designHeight, static_cast<int>(std::lround(baseH * Config::fov)));
+            int scale = std::max(1, std::min(width / viewW, height / viewH));
             if (*pixelScaleLimit > 0 && *pixelScaleLimit < scale)
                 scale = *pixelScaleLimit;
             return { scale, viewW, viewH, viewW * scale, viewH * scale };
@@ -190,10 +231,7 @@ namespace
             *viewWidth = layout.viewWidth;
             *viewHeight = layout.viewHeight;
             if (heights)
-            {
-                heights->height = static_cast<float>(layout.viewHeight);
-                heights->negativeHeight = -static_cast<float>(layout.viewHeight);
-            }
+                heights->viewHeight = static_cast<float>(layout.viewHeight);
             ctx.rdi = static_cast<std::uint32_t>(layout.targetWidth);
             ctx.rsi = static_cast<std::uint32_t>(layout.targetHeight);
 
@@ -288,7 +326,6 @@ namespace
         };
 
         constexpr Anchor anchors[] = {
-            { "carried item", "F3 0F 10 05 ?? ?? ?? ?? F3 0F 59 05 ?? ?? ?? ?? 41 C7 86 C0 00 00 00 00 00 80 3F", 8, 144.0f },
             { "experience", "44 0F 28 CF F3 0F 59 3D ?? ?? ?? ??", 4, 144.0f },
             { "money", "45 0F 28 D1 F3 44 0F 59 0D ?? ?? ?? ??", 4, 144.0f },
             { "money counter", "44 0F 28 C6 F3 0F 59 35 ?? ?? ?? ?? 48 85 FF 44 0F B6 8C 24 D8 00 00 00", 4, 144.0f },
@@ -297,6 +334,47 @@ namespace
             { "health bar", "44 0F 28 D6 F3 0F 59 35 ?? ?? ?? ??", 4, -144.0f },
         };
         constexpr int unitsPerPixelSearchWindow = 48;
+        constexpr std::size_t healthBarAnchor = std::size(anchors) - 1;
+        constexpr std::size_t equipmentAnchor = std::size(anchors) - 2;
+        constexpr std::size_t maxBuilders = std::size(anchors);
+        constexpr const char* menuSlidePattern = "F3 44 0F 10 05 ?? ?? ?? ?? 89 B8 ?? ?? ?? ?? F3 41 0F 59 C0 F3 0F 5C C6 F3 0F 59 C7";
+        constexpr float designMenuSlide = -128.0f;
+
+        std::uint8_t* hudCodeBegin = nullptr;
+        std::uint8_t* hudCodeEnd = nullptr;
+        std::uint8_t* pauseMenu = nullptr;
+        std::uint8_t* builders[maxBuilders]{};
+        safetyhook::MidHook builderHooks[maxBuilders];
+
+        enum class Anchoring { Design, ScreenBottom, ScreenTop };
+
+        void UseHeight(Anchoring anchoring)
+        {
+            const int extra = *Canvas::viewHeight - Canvas::designHeight;
+            const int height = anchoring == Anchoring::ScreenBottom ? Canvas::designHeight + extra
+                : anchoring == Anchoring::ScreenTop ? Canvas::designHeight - extra : Canvas::designHeight;
+            Canvas::heights->height = static_cast<float>(height);
+            Canvas::heights->negativeHeight = -static_cast<float>(height);
+        }
+
+        template<std::size_t Index>
+        void OnBuilderEntry(safetyhook::Context& ctx)
+        {
+            const auto* caller = *reinterpret_cast<std::uint8_t**>(ctx.rsp);
+            const bool fromPlayerHud = builders[Index] == hudCodeBegin || (caller >= hudCodeBegin && caller < hudCodeEnd);
+            const bool fromPauseMenu = pauseMenu && Image::FunctionStart(const_cast<std::uint8_t*>(caller)) == pauseMenu;
+            UseHeight(fromPlayerHud ? Anchoring::ScreenBottom : fromPauseMenu ? Anchoring::ScreenTop : Anchoring::Design);
+            if (builders[Index] == hudCodeBegin)
+                Canvas::heights->menuSlide = designMenuSlide - static_cast<float>(*Canvas::viewHeight - Canvas::designHeight);
+        }
+
+        template<std::size_t... Index>
+        constexpr auto MakeEntryCallbacks(std::index_sequence<Index...>)
+        {
+            return std::array<void (*)(safetyhook::Context&), sizeof...(Index)>{ &OnBuilderEntry<Index>... };
+        }
+
+        constexpr auto entryCallbacks = MakeEntryCallbacks(std::make_index_sequence<maxBuilders>{});
 
         std::uint8_t* FloatOperand(std::uint8_t* instruction)
         {
@@ -312,32 +390,37 @@ namespace
             return false;
         }
 
-        bool Redirect(const Anchor& anchor)
+        std::uint8_t* Locate(const Anchor& anchor)
         {
             const auto hit = Image::FindUnique(anchor.pattern);
             if (!hit)
-                return false;
+                return nullptr;
             auto* instruction = *hit + anchor.offset;
-            auto* displacement = FloatOperand(instruction);
-            auto* constant = Image::RipTarget(displacement);
+            auto* constant = Image::RipTarget(FloatOperand(instruction));
             if (!Image::Contains(constant, 4) || *reinterpret_cast<float*>(constant) != anchor.designValue
                 || !LoadsUnitsPerPixelBefore(instruction))
-                return false;
-            const float* cell = anchor.designValue > 0 ? &Canvas::heights->height : &Canvas::heights->negativeHeight;
-            const auto relative = reinterpret_cast<const std::uint8_t*>(cell) - (displacement + 4);
-            Memory::Write<std::int32_t>(displacement, static_cast<std::int32_t>(relative));
-            return true;
+                return nullptr;
+            return instruction;
         }
 
-        bool TryRedirect(const Anchor& anchor)
+        void Redirect(const Anchor& anchor, std::uint8_t* instruction)
+        {
+            auto* displacement = FloatOperand(instruction);
+            const float* cell = anchor.designValue == designMenuSlide ? &Canvas::heights->menuSlide
+                : anchor.designValue > 0 ? &Canvas::heights->height : &Canvas::heights->negativeHeight;
+            const auto relative = reinterpret_cast<const std::uint8_t*>(cell) - (displacement + 4);
+            Memory::Write<std::int32_t>(displacement, static_cast<std::int32_t>(relative));
+        }
+
+        std::uint8_t* TryLocate(const Anchor& anchor)
         {
             __try
             {
-                return Redirect(anchor);
+                return Locate(anchor);
             }
             __except (EXCEPTION_EXECUTE_HANDLER)
             {
-                return false;
+                return nullptr;
             }
         }
 
@@ -348,15 +431,64 @@ namespace
                 SPDLOG_ERROR("HUD edge: no room for the height value.");
                 return false;
             }
-            int moved = 0;
-            for (const auto& anchor : anchors)
+            std::uint8_t* sites[std::size(anchors)]{};
+            for (std::size_t i = 0; i < std::size(anchors); ++i)
+                sites[i] = TryLocate(anchors[i]);
+            auto* menuSlide = TryLocate({ "menu slide", menuSlidePattern, 0, designMenuSlide });
+            if (!sites[healthBarAnchor] || !sites[equipmentAnchor] || !menuSlide)
             {
-                if (TryRedirect(anchor))
-                    ++moved;
-                else
-                    SPDLOG_WARN("HUD edge: {} not found, stays in the 16:9 area.", anchor.name);
+                SPDLOG_WARN("HUD edge: player HUD code not found, HUD stays in the 16:9 area.");
+                return false;
             }
-            SPDLOG_INFO("HUD edge: {}/{} elements follow the screen edge.", moved, std::size(anchors));
+            hudCodeBegin = Image::FunctionStart(sites[healthBarAnchor]);
+            hudCodeEnd = Image::FunctionStart(sites[equipmentAnchor]);
+            if (auto* pauseMenuAsset = Image::FirstReferenceTo("UI/HUD/pauseMenu.anb.yc"))
+                pauseMenu = Image::FunctionStart(pauseMenuAsset);
+            if (!pauseMenu)
+                SPDLOG_WARN("HUD edge: pause menu not found, its counters keep the 16:9 layout.");
+            if (!hudCodeBegin || !hudCodeEnd || hudCodeEnd <= hudCodeBegin)
+            {
+                SPDLOG_WARN("HUD edge: player HUD code layout not recognised, HUD stays in the 16:9 area.");
+                return false;
+            }
+
+            std::size_t hooked = 0;
+            int moved = 0;
+            for (std::size_t i = 0; i < std::size(anchors); ++i)
+            {
+                if (!sites[i])
+                {
+                    SPDLOG_WARN("HUD edge: {} not found, stays in the 16:9 area.", anchors[i].name);
+                    continue;
+                }
+                auto* builder = Image::FunctionStart(sites[i]);
+                if (!builder)
+                {
+                    SPDLOG_WARN("HUD edge: {} builder not found, stays in the 16:9 area.", anchors[i].name);
+                    continue;
+                }
+                const auto known = std::find(std::begin(builders), std::begin(builders) + hooked, builder);
+                if (known == std::begin(builders) + hooked)
+                {
+                    builders[hooked] = builder;
+                    builderHooks[hooked] = safetyhook::create_mid(builder, entryCallbacks[hooked]);
+                    if (!builderHooks[hooked])
+                    {
+                        builders[hooked] = nullptr;
+                        SPDLOG_WARN("HUD edge: {} hook failed, stays in the 16:9 area.", anchors[i].name);
+                        continue;
+                    }
+                    ++hooked;
+                }
+                Redirect(anchors[i], sites[i]);
+                ++moved;
+            }
+            if (moved > 0)
+            {
+                Canvas::heights->menuSlide = designMenuSlide;
+                Redirect({ "menu slide", menuSlidePattern, 0, designMenuSlide }, menuSlide);
+            }
+            SPDLOG_INFO("HUD edge: {}/{} elements follow the screen edge (menus keep 16:9).", moved, std::size(anchors));
             return moved > 0;
         }
     }
@@ -405,25 +537,11 @@ namespace
             *reinterpret_cast<float*>(camera + heightField) *= static_cast<float>(Canvas::designHeight) / *Canvas::viewHeight;
         }
 
-        bool RedirectRead(std::uint8_t* instruction, const int* expected, const int* replacement)
-        {
-            auto* displacement = instruction + 2;
-            if (Image::RipTarget(displacement) != reinterpret_cast<const std::uint8_t*>(expected))
-                return false;
-            const auto relative = reinterpret_cast<const std::uint8_t*>(replacement) - (displacement + 4);
-            Memory::Write<std::int32_t>(displacement, static_cast<std::int32_t>(relative));
-            return true;
-        }
-
         bool Install()
         {
-            if (!Canvas::heights)
-                return false;
             const auto build = Image::FindUnique("F3 48 0F 2A C8 F3 0F 59 C8 F3 41 0F 59 0A E8 ?? ?? ?? ?? 4C 8D 9C 24");
             const auto store = Image::FindUnique("F3 44 0F 11 83 ?? ?? 00 00 45 0F 28 43 D0 F3 44 0F 11 8B ?? ?? 00 00");
-            const auto clampWidth = Image::FindUnique("8B 05 ?? ?? ?? ?? 0F 57 E4 F3 0F 10 16 0F 57 DB");
-            const auto clampHeight = Image::FindUnique("8B 05 ?? ?? ?? ?? 44 0F 29 54 24 60 44 0F 28 D6 F3 48 0F 2A D8");
-            if (!build || !store || !clampWidth || !clampHeight)
+            if (!build || !store)
             {
                 SPDLOG_WARN("Logic view: code not found, game logic uses the full view.");
                 return false;
@@ -442,28 +560,159 @@ namespace
             widthField = *reinterpret_cast<std::int32_t*>(*store + 5);
             heightField = *reinterpret_cast<std::int32_t*>(*store + 19);
 
-            const std::int32_t originalWidthRead = *reinterpret_cast<std::int32_t*>(*clampWidth + 2);
-            const std::int32_t originalHeightRead = *reinterpret_cast<std::int32_t*>(*clampHeight + 2);
-            if (!RedirectRead(*clampWidth, Canvas::viewWidth, &Canvas::heights->logicWidth))
-            {
-                SPDLOG_WARN("Logic view: camera clamp not found, game logic uses the full view.");
-                return false;
-            }
-            if (!RedirectRead(*clampHeight, Canvas::viewHeight, &Canvas::heights->logicHeight))
-            {
-                Memory::Write<std::int32_t>(*clampWidth + 2, originalWidthRead);
-                SPDLOG_WARN("Logic view: camera clamp not found, game logic uses the full view.");
-                return false;
-            }
             afterProjection = safetyhook::create_mid(*build + 19, OnProjectionBuilt);
             if (!afterProjection)
             {
-                Memory::Write<std::int32_t>(*clampWidth + 2, originalWidthRead);
-                Memory::Write<std::int32_t>(*clampHeight + 2, originalHeightRead);
                 SPDLOG_WARN("Logic view: hook failed, game logic uses the full view.");
                 return false;
             }
             SPDLOG_INFO("Logic view: game logic sees the 16:9 camera (fields +{:X}/+{:X}).", cameraBase + widthField, cameraBase + heightField);
+            return true;
+        }
+    }
+
+    namespace DrawArea
+    {
+        bool Install()
+        {
+            if (!Canvas::heights)
+                return false;
+            const auto hit = Image::FindUnique(
+                "F3 0F 10 05 ?? ?? ?? ?? F3 0F 59 05 ?? ?? ?? ?? 41 C7 86 C0 00 00 00 00 00 80 3F");
+            if (!hit)
+            {
+                SPDLOG_WARN("Draw area: code not found, the world may be drawn only in a 16:9 band.");
+                return false;
+            }
+            auto* displacement = *hit + 12;
+            auto* constant = Image::RipTarget(displacement);
+            if (Image::RipTarget(*hit + 4) != reinterpret_cast<std::uint8_t*>(Canvas::unitsPerPixel) || !Image::Contains(constant, 4)
+                || *reinterpret_cast<float*>(constant) != static_cast<float>(Canvas::designHeight))
+            {
+                SPDLOG_WARN("Draw area: unexpected code, the world may be drawn only in a 16:9 band.");
+                return false;
+            }
+            const auto relative = reinterpret_cast<const std::uint8_t*>(&Canvas::heights->viewHeight) - (displacement + 4);
+            Memory::Write<std::int32_t>(displacement, static_cast<std::int32_t>(relative));
+            SPDLOG_INFO("Draw area: full screen height.");
+            return true;
+        }
+    }
+
+    namespace RoomClamp
+    {
+        bool RedirectRead(std::uint8_t* instruction, const int* expected, const int* replacement)
+        {
+            auto* displacement = instruction + 2;
+            if (Image::RipTarget(displacement) != reinterpret_cast<const std::uint8_t*>(expected))
+                return false;
+            const auto relative = reinterpret_cast<const std::uint8_t*>(replacement) - (displacement + 4);
+            Memory::Write<std::int32_t>(displacement, static_cast<std::int32_t>(relative));
+            return true;
+        }
+
+        bool Install()
+        {
+            if (!Canvas::heights)
+                return false;
+            const auto width = Image::FindUnique("8B 05 ?? ?? ?? ?? 0F 57 E4 F3 0F 10 16 0F 57 DB");
+            const auto height = Image::FindUnique("8B 05 ?? ?? ?? ?? 44 0F 29 54 24 60 44 0F 28 D6 F3 48 0F 2A D8");
+            if (!width || !height)
+            {
+                SPDLOG_WARN("Room clamp: code not found, small rooms may show black outside the room.");
+                return false;
+            }
+            const std::int32_t originalWidth = *reinterpret_cast<std::int32_t*>(*width + 2);
+            if (!RedirectRead(*width, Canvas::viewWidth, &Canvas::heights->roomWidth))
+            {
+                SPDLOG_WARN("Room clamp: unexpected code, small rooms may show black outside the room.");
+                return false;
+            }
+            if (!RedirectRead(*height, Canvas::viewHeight, &Canvas::heights->roomHeight))
+            {
+                Memory::Write<std::int32_t>(*width + 2, originalWidth);
+                SPDLOG_WARN("Room clamp: unexpected code, small rooms may show black outside the room.");
+                return false;
+            }
+            SPDLOG_INFO("Room clamp: rooms are framed as in 16:9.");
+            return true;
+        }
+    }
+
+    namespace RoomEdge
+    {
+        constexpr int centerSearchWindow = 0x40;
+        std::uint8_t centerXOffset = 0;
+        std::uint8_t centerYOffset = 0;
+        safetyhook::MidHook storeX;
+        safetyhook::MidHook storeY;
+
+        float StackFloat(const safetyhook::Context& ctx, std::uint8_t offset)
+        {
+            return *reinterpret_cast<const float*>(ctx.rsp + offset);
+        }
+
+        void OnStoreX(safetyhook::Context& ctx)
+        {
+            if (ctx.xmm7.f32[0] < ctx.xmm9.f32[0])
+                ctx.xmm2.f32[0] = StackFloat(ctx, centerXOffset);
+        }
+
+        void OnStoreY(safetyhook::Context& ctx)
+        {
+            if (ctx.xmm6.f32[0] < ctx.xmm8.f32[0])
+                ctx.xmm0.f32[0] = StackFloat(ctx, centerYOffset);
+        }
+
+        std::optional<std::uint8_t> CenterLoad(std::uint8_t* site, std::uint8_t modrm)
+        {
+            for (auto* p = site - 1; p > site - centerSearchWindow; --p)
+                if (p[0] == 0xF3 && p[1] == 0x0F && p[2] == 0x10 && p[3] == modrm && p[4] == 0x24)
+                    return p[5];
+            return std::nullopt;
+        }
+
+        bool Install()
+        {
+            const auto x = Image::FindUnique("F3 0F 11 17 F3 0F 10 83 ?? ?? 00 00 44 0F 28 4C 24 ??");
+            const auto y = Image::FindUnique("44 0F 28 84 24 ?? ?? 00 00 F3 0F 11 47 04");
+            if (!x || !y)
+            {
+                SPDLOG_WARN("Room edge: camera clamp not found, the camera may jump in rooms smaller than the screen.");
+                return false;
+            }
+            const auto cx = CenterLoad(*x, 0x4C);
+            const auto cy = CenterLoad(*y, 0x54);
+            if (!cx || !cy || *cy != *cx + 4)
+            {
+                SPDLOG_WARN("Room edge: unexpected camera clamp, the camera may jump in rooms smaller than the screen.");
+                return false;
+            }
+            centerXOffset = *cx;
+            centerYOffset = *cy;
+            storeX = safetyhook::create_mid(*x, OnStoreX);
+            storeY = safetyhook::create_mid(*y, OnStoreY);
+            if (!storeX || !storeY)
+            {
+                storeX = {};
+                storeY = {};
+                SPDLOG_WARN("Room edge: hook failed, the camera may jump in rooms smaller than the screen.");
+                return false;
+            }
+            SPDLOG_INFO("Room edge: rooms smaller than the screen are centred.");
+            return true;
+        }
+
+        bool InstallMargin()
+        {
+            const auto margin = Image::FindUnique("C7 ?? 68 01 00 00 CD CC CC BF");
+            if (!margin || !Image::FunctionStart(*margin))
+            {
+                SPDLOG_WARN("Room edge: camera margin not found, the room bottom may show a black band.");
+                return false;
+            }
+            Memory::Write<float>(*margin + 6, 0.0f);
+            SPDLOG_INFO("Room edge: the camera stops at the room bottom.");
             return true;
         }
     }
@@ -564,6 +813,7 @@ namespace
         inipp::get_value(ini.sections["View"], "FOV", Config::fov);
         inipp::get_value(ini.sections["HUD"], "ScreenEdge", Config::hudAtScreenEdge);
         inipp::get_value(ini.sections["HUD"], "HideBar", Config::hideHudBar);
+        inipp::get_value(ini.sections["View"], "ShowOutsideRoom", Config::showOutsideRoom);
         if (LiveConfig::ClampFov(Config::fov) != Config::fov)
         {
             SPDLOG_ERROR("Invalid [View] FOV {} (allowed 1.0 to 4.0), using 1.0.", Config::fov);
@@ -572,8 +822,8 @@ namespace
         std::error_code error;
         LiveConfig::path = path;
         LiveConfig::lastWrite = std::filesystem::last_write_time(path, error);
-        SPDLOG_INFO("Enabled={}, Resolution={}x{}, FOV={}, HUD ScreenEdge={}, HideBar={}", Config::enabled, Config::width, Config::height, Config::fov, Config::hudAtScreenEdge,
-            Config::hideHudBar);
+        SPDLOG_INFO("Enabled={}, Resolution={}x{}, FOV={}, ShowOutsideRoom={}, HUD ScreenEdge={}, HideBar={}", Config::enabled,
+            Config::width, Config::height, Config::fov, Config::showOutsideRoom, Config::hudAtScreenEdge, Config::hideHudBar);
         return true;
     }
 
@@ -604,6 +854,14 @@ namespace
         if (!Guarded(Canvas::Install))
             return;
         Guarded(LogicView::Install);
+        Guarded(DrawArea::Install);
+        if (Config::showOutsideRoom)
+            Guarded(RoomClamp::Install);
+        else
+        {
+            Guarded(RoomEdge::Install);
+            Guarded(RoomEdge::InstallMargin);
+        }
         if (Config::hudAtScreenEdge)
             Guarded(Hud::Install);
         if (Config::hideHudBar)
