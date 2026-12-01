@@ -1,6 +1,10 @@
 {
   "name": "any-aspect-ratio-decky",
   "version": "2.2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TLin-Y/SteamAnyAspectRatioMods.git"
+  },
   "private": true,
   "description": "Decky plugin for managing AnyAspectRatio game fixes",
   "type": "module",
