@@ -1135,8 +1135,8 @@
       "executable": "P5R.exe",
       "source": {
         "kind": "archive",
-        "path": "Persona 5 Royal/Persona-5-Royal-v2.4.7.zip",
-        "sha256": "da9fa21bc04f4e2ac6752a66d9eb18391d749ec03362f8a4ef61dbb39d96e40a"
+        "path": "Persona 5 Royal/Persona-5-Royal-v2.4.8.zip",
+        "sha256": "d19cd13bcedfd9627c0845dfec062800aca3d20264860405184e0579f350f00a"
       },
       "files": ["dinput8.dll", "P5R_ARFix.asi", "P5R_ARFix.ini"],
       "ini_file": "P5R_ARFix.ini",
