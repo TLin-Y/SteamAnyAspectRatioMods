@@ -110,7 +110,7 @@ export const getModIni = callable<
 >("get_mod_ini");
 
 export const saveModIni = callable<
-  [string, string, string],
+  [string, string, string, string | null],
   { saved: boolean; ini_file: string | null; permissions_preserved: boolean }
 >("save_mod_ini");
 

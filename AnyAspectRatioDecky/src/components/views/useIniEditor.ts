@@ -18,13 +18,13 @@ type Options = {
 export function useIniEditor({ game, gameKey, requestId, notifyError, refresh }: Options) {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [lines, setLines] = useState<string[]>([]);
-  const [savedContent, setSavedContent] = useState("");
   const [exists, setExists] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const savingRef = useRef(false);
   const latestContent = useRef("");
+  const diskContent = useRef<string | null>(null);
   const pendingSave = useRef(false);
   const saveRef = useRef<() => Promise<void>>(async () => {});
 
@@ -35,25 +35,25 @@ export function useIniEditor({ game, gameKey, requestId, notifyError, refresh }:
     setSaving(false);
   };
 
-  const open = async (target: SupportedGame, request: number) => {
+  const open = async (target: SupportedGame, request: number): Promise<string | null> => {
     close();
     setLines([]);
-    setSavedContent("");
     setExists(false);
     setLoaded(false);
     setStatus("");
-    if (!target.ini_file || !target.game_path) return;
+    if (!target.ini_file || !target.game_path) return null;
     setOpenKey(gameKey(target));
     try {
       const ini = await getModIni(target.mod_id, target.game_path);
-      if (request !== requestId.current) return;
+      if (request !== requestId.current) return null;
       setLines(ini.content.split(/\r\n|\n|\r/));
-      setSavedContent(ini.content);
       latestContent.current = ini.content;
+      diskContent.current = ini.exists ? ini.content : null;
       setExists(ini.exists);
       setLoaded(true);
+      return null;
     } catch (error) {
-      if (request === requestId.current) notifyError(t("Could not load configuration"), errorText(error));
+      return request === requestId.current ? errorText(error) : null;
     }
   };
 
@@ -64,15 +64,15 @@ export function useIniEditor({ game, gameKey, requestId, notifyError, refresh }:
       return;
     }
     const content = latestContent.current;
-    if (content === savedContent) return;
+    if (content === diskContent.current) return;
     const request = requestId.current;
     savingRef.current = true;
     setSaving(true);
     setStatus("");
     try {
-      const result = await saveModIni(game.mod_id, game.game_path, content);
+      const result = await saveModIni(game.mod_id, game.game_path, content, diskContent.current);
       if (request !== requestId.current) return;
-      setSavedContent(content);
+      diskContent.current = content;
       setExists(true);
       setStatus(result.permissions_preserved
         ? t("Configuration saved.")

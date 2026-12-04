@@ -728,10 +728,12 @@ class Plugin:
             return {"title": mod.name, "content": f"**Could not load the ReadMe.**\n\n{error}"}
         return {"title": mod.name, "content": content}
 
-    async def save_mod_ini(self, mod_id: str, game_path: str, content: str) -> dict[str, object]:
+    async def save_mod_ini(
+        self, mod_id: str, game_path: str, content: str, expected_content: str | None = None,
+    ) -> dict[str, object]:
         with log.on_error(f"Saving mod INI failed: {mod_id}"):
             mod, installed_game_path = self._resolve_mod_game(mod_id, game_path)
-            permissions_preserved = write_mod_ini(mod, installed_game_path, content)
+            permissions_preserved = write_mod_ini(mod, installed_game_path, content, expected_content=expected_content)
         if not permissions_preserved:
             log.warning("Could not keep INI file permissions: %s", mod_id)
         return {"saved": True, "ini_file": mod.ini_file, "permissions_preserved": permissions_preserved}

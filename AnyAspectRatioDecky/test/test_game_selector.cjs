@@ -530,6 +530,55 @@ test("the open game and its INI come back after the panel is remounted", async (
   render.unmount();
 });
 
+test("an INI that fails to load returns to the list, so a remount does not retry it forever", async () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const game = {
+    mod_id: "wo3", mod_name: "WO3 Fix", app_name: "WO3", steam_app_id: "1", game_path: "/games/WO3",
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: ["fix.ini"],
+    file_status: "complete", files_present: ["fix.ini"], files_missing: [], ini_file: "fix.ini", log_files: [],
+  };
+  const report = { steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 1, supported_games: [game], warnings: [] };
+  const render = renderGames(report, { runEffects: true, handlers: {
+    get_mod_ini: async () => { throw new Error("Game installation is no longer available"); },
+  } });
+  const iniLoads = () => render.calls.filter((call) => call.name === "get_mod_ini").length;
+  const onList = () => JSON.stringify(render()).includes("Scan for supported games");
+  const edit = findElements(render(), "DialogButton").find((button) => JSON.stringify(button.props.children).includes("Edit"));
+  edit.props.onClick();
+  await tick();
+  assert.equal(iniLoads(), 1);
+  assert.ok(onList());
+
+  render.remount();
+  render();
+  await tick();
+  assert.equal(iniLoads(), 1);
+  assert.ok(onList());
+  render.unmount();
+});
+
+test("an INI save refused by the backend returns to the list", async () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const game = {
+    mod_id: "wo3", mod_name: "WO3 Fix", app_name: "WO3", steam_app_id: "1", game_path: "/games/WO3",
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: ["fix.ini"],
+    file_status: "complete", files_present: ["fix.ini"], files_missing: [], ini_file: "fix.ini", log_files: [],
+  };
+  const report = { steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 1, supported_games: [game], warnings: [] };
+  const saves = [];
+  const render = renderGames(report, { handlers: {
+    get_mod_ini: async () => ({ ini_file: "fix.ini", content: "Width=1", exists: true }),
+    save_mod_ini: async (...args) => { saves.push(args); throw new Error("Mod INI no longer exists"); },
+  } });
+  const edit = findElements(render(), "DialogButton").find((button) => JSON.stringify(button.props.children).includes("Edit"));
+  edit.props.onClick();
+  await tick();
+  findElements(render(), "EditableValue")[0].props.onCommit("Width=2");
+  await tick();
+  assert.deepEqual(saves.map((args) => args.slice(2)), [["Width=2", "Width=1"]]);
+  assert.ok(JSON.stringify(render()).includes("Scan for supported games"));
+});
+
 test("the name filter keeps matching games with their list numbers and can be cleared", async () => {
   const games = ["Dead Cells", "Persona 4 Golden", "Persona 5 Royal"].map((name, index) => ({
     mod_id: `mod${index}`, mod_name: `${name} Fix`, app_name: name, steam_app_id: String(100 + index),

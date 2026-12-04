@@ -83,7 +83,8 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
   };
 
   useEffect(() => {
-    load().catch((error) => showError(t("Could not load settings"), error));
+    // Inline only: a dialog remounts this tab, which would load and fail again forever.
+    load().catch((error) => setStatus(`${t("Could not load settings")}: ${errorText(error)}`));
     DESKTOP_ACTIONS?.resolutionChoices().then(setResolutionChoices).catch(() => undefined);
   }, []);
 

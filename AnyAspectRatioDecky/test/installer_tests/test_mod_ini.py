@@ -4,6 +4,7 @@ from support.builders import archive_source, catalog_mod, loose_mod, mod, zip_by
 from support.fakes import serving
 from support.sandbox import GameTest
 
+from helper.errors import PluginError
 from installer.mod_ini import (
     read_mod_ini,
     rewrite_ini_resolution,
@@ -109,6 +110,17 @@ class IniEditorTests(GameTest):
         with patch("utils.files.os.chmod", side_effect=PermissionError("unsupported")):
             self.assertFalse(write_mod_ini(fix, str(self.game), "[Fix]\nEnabled=0\n"))
         self.assertEqual(("[Fix]\nEnabled=0\n", True), read_mod_ini(fix, str(self.game)))
+        self.assert_no_leftovers()
+
+    def test_a_save_refuses_an_ini_deleted_or_changed_since_it_was_read(self) -> None:
+        fix = loose_mod({"fix.ini": "source/fix.ini"}, ini_file="fix.ini")
+        with self.assertRaisesRegex(PluginError, "no longer exists"):
+            write_mod_ini(fix, str(self.game), "A=2\n", expected_content="A=1\n")
+        self.assertEqual(("", False), read_mod_ini(fix, str(self.game)))
+        self.write({"fix.ini": b"A=3\n"})
+        with self.assertRaisesRegex(PluginError, "changed"):
+            write_mod_ini(fix, str(self.game), "A=2\n", expected_content="A=1\n")
+        self.assertEqual(("A=3\n", True), read_mod_ini(fix, str(self.game)))
         self.assert_no_leftovers()
 
     def test_rejects_an_oversized_ini_and_a_mod_without_one(self) -> None:

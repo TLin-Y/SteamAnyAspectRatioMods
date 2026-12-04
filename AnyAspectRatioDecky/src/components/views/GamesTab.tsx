@@ -286,7 +286,7 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
   );
   const ini = useIniEditor({
     game: selectedGame, gameKey, requestId: detailRequestId, refresh,
-    notifyError: (title, message) => notifyError(title, message),
+    notifyError: (title, message) => failDetails(title, message),
   });
   const gameGroups: SupportedGameReport["supported_games"][] = [];
   const ambiguityGroups = new Map<string, SupportedGameReport["supported_games"]>();
@@ -310,11 +310,27 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
     .map((group, position) => ({ group, position }))
     .filter(({ group }) => group.some((game) => gameMatchesFilter(game, filter)));
 
+  const leaveDetails = () => {
+    detailRequestId.current += 1;
+    ini.close();
+    setSelectedGameKey(null);
+    setDetailView("manage");
+    setReadmeLoading(false);
+  };
+
+  // Steam remounts the panel when the error dialog closes, and a remount reopens the remembered
+  // game; staying on a page that failed to load would show the same error again forever.
+  const failDetails = (title: string, message: string) => {
+    leaveDetails();
+    notifyError(title, message);
+  };
+
   const openGameDetails = async (game: SupportedGame) => {
     const requestId = ++detailRequestId.current;
     setSelectedGameKey(gameKey(game));
     setDetailView("manage");
-    await ini.open(game, requestId);
+    const error = await ini.open(game, requestId);
+    if (error) failDetails(t("Could not load configuration"), error);
   };
 
   const openGameReadme = async (
@@ -333,7 +349,7 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
       setReadmeContent(readme.content);
     } catch (error) {
       if (requestId === detailRequestId.current) {
-        notifyError(t("Could not load ReadMe"), errorText(error));
+        failDetails(t("Could not load ReadMe"), errorText(error));
       }
     } finally {
       if (requestId === detailRequestId.current) {
@@ -477,13 +493,7 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
           readme={{ title: readmeTitle, content: readmeContent, loading: readmeLoading }}
           logs={modLogs}
           ini={ini.state}
-          onBack={() => {
-            detailRequestId.current += 1;
-            ini.close();
-            setSelectedGameKey(null);
-            setDetailView("manage");
-            setReadmeLoading(false);
-          }}
+          onBack={leaveDetails}
           onIniCommit={ini.commit}
         />
       ) : shownGroups.map(({ group, position: index }, shownIndex, ordered) => {
