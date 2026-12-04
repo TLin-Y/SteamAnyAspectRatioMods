@@ -2,7 +2,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
 
-The fix unlocks the game camera viewport for different aspect ratios.
+The fix unlocks the game camera viewport for different aspect ratios, with optional text size and field of view settings.
 
 ## Demo
 
@@ -23,6 +23,11 @@ Edit `Dave_ARFix.ini` to set the desired `Width` and `Height`. The default is 12
 
 On macOS (CrossOver / Whisky), `Width` and `Height` are ignored so the game can run fullscreen; choose Fullscreen in the game's settings.
 
+## Text Size and Field of View
+
+- `[UI] Scale` makes text and the HUD larger (for example `1.2`). Values above about `1.2` can push full-screen menus past the screen edge.
+- `[Camera] FOV` shows more of the scene (for example `1.2`). `1.0` keeps the game's view.
+
 ```ini
 [AspectRatio]
 Enabled = true
@@ -30,6 +35,12 @@ Enabled = true
 [Resolution]
 Width = 1280
 Height = 800
+
+[UI]
+Scale = 1.0
+
+[Camera]
+FOV = 1.0
 ```
 
-The fix locates its hooks by instruction pattern, so it keeps working across game updates that leave that code unchanged. Check `Dave_ARFix.log` if the fix does not load.
+The fix finds the game code by name, so it keeps working across game updates that keep that code. Check `Dave_ARFix.log` if the fix does not load.
