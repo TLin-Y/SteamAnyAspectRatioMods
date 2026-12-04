@@ -26,6 +26,7 @@ On macOS (CrossOver / Whisky), `Width` and `Height` are ignored so the game can 
 ## Text Size and Field of View
 
 - `[UI] Scale` makes text and the HUD larger (for example `1.2`). Values above about `1.2` can push full-screen menus past the screen edge.
+- `[UI] HudToEdges = true` moves the HUD to the screen edges on screens that are not 16:9 (for example 4:3). Some HUD parts may still sit away from the edge.
 - `[Camera] FOV` shows more of the scene (for example `1.2`). `1.0` keeps the game's view.
 
 ```ini
@@ -38,6 +39,7 @@ Height = 800
 
 [UI]
 Scale = 1.0
+HudToEdges = false
 
 [Camera]
 FOV = 1.0

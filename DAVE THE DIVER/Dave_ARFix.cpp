@@ -26,6 +26,7 @@ namespace
     int targetHeight = 0;
     float uiScale = 1.0f;
     float fovScale = 1.0f;
+    bool hudToEdges = false;
 
     SafetyHookInline scaleHook;
     SafetyHookInline viewportHook;
@@ -37,6 +38,10 @@ namespace
     SafetyHookInline setSizeHook;
     SafetyHookInline getSizeHook;
     SafetyHookInline cameraUpdateHook;
+    SafetyHookInline fitterHook;
+    std::atomic<float> screenAspect{ 0.0f };
+    int fitterModeOffset = -1;
+    int fitterRatioOffset = -1;
     thread_local int viewportDepth = 0;
     thread_local int canvasDepth = 0;
     int mainCameraOffset = -1;
@@ -55,6 +60,8 @@ namespace
     constexpr int MonoValueType = 0x11;
     constexpr std::uint32_t MethodStatic = 0x10;
     constexpr int UnityWindowed = 3;
+    constexpr int FitInParent = 3;
+    constexpr float DesignAspect = 16.0f / 9.0f;
 
     struct MonoApi
     {
@@ -231,6 +238,8 @@ namespace
 
     float SnappedScaleHeight(int width, int height)
     {
+        if (width > 0 && height > 0)
+            screenAspect = static_cast<float>(width) / height;
         if (viewportDepth == 0)
             return scaleHook.call<float>(width, height);
         LogViewport(width, height);
@@ -262,6 +271,21 @@ namespace
     void SetCanvasScaleFactor(void* scaler, float factor)
     {
         canvasScaleHook.call<void>(scaler, canvasDepth > 0 ? factor * uiScale : factor);
+    }
+
+    void UpdateFitterRect(void* fitter)
+    {
+        auto* bytes = static_cast<std::uint8_t*>(fitter);
+        auto& ratio = *reinterpret_cast<float*>(bytes + fitterRatioOffset);
+        const float designed = ratio;
+        const float aspect = screenAspect;
+        const bool fillScreen = *reinterpret_cast<int*>(bytes + fitterModeOffset) == FitInParent &&
+            aspect > 0.0f && std::fabs(designed / DesignAspect - 1.0f) < 0.005f;
+        if (fillScreen)
+            ratio = aspect;
+        fitterHook.call<void>(fitter);
+        if (fillScreen)
+            ratio = designed;
     }
 
     float ScaleFov(float fov, float scale)
@@ -470,8 +494,8 @@ namespace
     bool InstallIl2CppHooks(HMODULE assembly)
     {
         SPDLOG_INFO("IL2CPP build detected.");
-        if (uiScale != 1.0f || fovScale != 1.0f)
-            SPDLOG_INFO("UI and FOV scale need the Mono build; ignored.");
+        if (uiScale != 1.0f || fovScale != 1.0f || hudToEdges)
+            SPDLOG_INFO("UI scale, HUD to edges and FOV scale need the Mono build; ignored.");
         auto* viewport = FindUnique(assembly, "Viewport",
             "89 47 58 33 C9 E8 ?? ?? ?? ?? 89 47 5C F3 44 0F 10 05 ?? ?? ?? ?? "
             "45 0F 28 D8 F3 45 0F 5E D9 45 0F 2F C1", 13);
@@ -520,6 +544,23 @@ namespace
             canvasScaleHook.reset();
             SPDLOG_ERROR("UI scale {} not applied.", uiScale);
         }
+    }
+
+    void InstallHudToEdges()
+    {
+        void* ui = WaitForImage("UnityEngine.UI");
+        void* updateRect = nullptr;
+        if (ui)
+        {
+            MonoThread attached;
+            void* fitter = mono.class_from_name(ui, "UnityEngine.UI", "AspectRatioFitter");
+            updateRect = CompileMethod(fitter, "AspectRatioFitter.UpdateRect", "UpdateRect", false, MonoVoid, {});
+            fitterModeOffset = FieldOffset(fitter, "m_AspectMode");
+            fitterRatioOffset = FieldOffset(fitter, "m_AspectRatio");
+        }
+        if (!(updateRect && fitterModeOffset > 0 && fitterRatioOffset > 0 &&
+            InstallHook(fitterHook, updateRect, UpdateFitterRect, "HUD to edges")))
+            SPDLOG_ERROR("HUD to edges not applied.");
     }
 
     void InstallFovScale(void* game)
@@ -598,6 +639,8 @@ namespace
         }
         if (uiScale != 1.0f)
             InstallUiScale();
+        if (hudToEdges)
+            InstallHudToEdges();
         if (fovScale != 1.0f)
             InstallFovScale(game);
         return true;
@@ -698,6 +741,12 @@ namespace
                     return false;
                 }
             }
+            const auto& ui = ini.sections["UI"];
+            if (ui.find("HudToEdges") != ui.end() && !inipp::get_value(ui, "HudToEdges", hudToEdges))
+            {
+                SPDLOG_ERROR("Invalid [UI] HudToEdges; expected true or false.");
+                return false;
+            }
         }
         else
             SPDLOG_INFO("No INI found; using Enabled=true and automatic render aspect.");
@@ -715,7 +764,7 @@ namespace
             targetWidth = 0;
             targetHeight = 0;
         }
-        SPDLOG_INFO("Enabled={}. UI scale {}, FOV scale {}.", enabled, uiScale, fovScale);
+        SPDLOG_INFO("Enabled={}. UI scale {}, HUD to edges {}, FOV scale {}.", enabled, uiScale, hudToEdges, fovScale);
         SPDLOG_INFO("Custom resolution: {}x{} (0/0 = game settings; positive values = Unity windowed mode).",
             targetWidth, targetHeight);
         return !enabled || InstallHooks();
