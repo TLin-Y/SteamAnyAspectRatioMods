@@ -285,5 +285,11 @@
   "Wine DLL overrides: {game}": "Переопределения DLL Wine: {game}",
   "Copied.": "Скопировано.",
   "Set in the {tool} bottle \"{bottle}\" for this game only. The mod needs {required}.": "Задаётся в бутылке {tool} «{bottle}» только для этой игры. Моду нужно {required}.",
-  "Save": "Сохранить"
+  "Save": "Сохранить",
+  "Update all mods ({count})": "Обновить все моды ({count})",
+  "Apply all mods ({count})": "Применить все моды ({count})",
+  "Some mods need attention": "Некоторые моды требуют внимания",
+  "Apply {apply} and update {update} mods": "Применить: {apply}, обновить: {update}",
+  "Apply mods to these games ({count})?": "Применить моды к играм ({count})?",
+  "Skipped {mod}": "Пропущено: {mod}"
 }

@@ -1,4 +1,5 @@
 import { ConfirmModal, Navigation, showModal } from "@decky/ui";
+import { HIGHLIGHT_YELLOW } from "./formatters";
 import { DESKTOP_ACTIONS } from "./platform";
 import type { LaunchOptionsDisplay, SupportedGame } from "./types";
 import { LaunchOptionsInfoModal } from "../components/modals/LaunchOptionsInfoModal";
@@ -30,7 +31,10 @@ export function confirmFileReplacement(
         t("Replace these files? Choosing \"Keep existing files\" preserves them and still applies the other mod files.");
     const modal = showModal(
       <ConfirmModal
-        strTitle={backupConflicts.length > 0 ? t("Replace original game file?") : t("Existing mod files differ")}
+        strTitle={<>
+          <span style={{ display: "block", color: HIGHLIGHT_YELLOW }}>{gameName}</span>
+          {backupConflicts.length > 0 ? t("Replace original game file?") : t("Existing mod files differ")}
+        </>}
         strDescription={description}
         strOKButtonText={backupConflicts.length > 0 ? t("Replace original file") : t("Replace files")}
         strCancelButtonText={t("Keep existing files")}
@@ -45,7 +49,7 @@ export function confirmFileReplacement(
   });
 }
 
-export function confirmOfflineMod(gameName: string): Promise<boolean> {
+function confirmAction(title: string, description: string, okText: string): Promise<boolean> {
   return new Promise((resolve) => {
     let settled = false;
     let closeModal: (() => void) | undefined;
@@ -57,9 +61,9 @@ export function confirmOfflineMod(gameName: string): Promise<boolean> {
     };
     const modal = showModal(
       <ConfirmModal
-        strTitle={t("Offline play only")}
-        strDescription={t("{game}'s mod must only be used offline. Do not play online with mods active; this can result in a ban. Close the game before applying or removing the mod. Continue?", { game: gameName })}
-        strOKButtonText={t("Apply offline mod")}
+        strTitle={title}
+        strDescription={description}
+        strOKButtonText={okText}
         strCancelButtonText={t("Cancel")}
         onOK={() => finish(true)}
         onCancel={() => finish(false)}
@@ -71,6 +75,18 @@ export function confirmOfflineMod(gameName: string): Promise<boolean> {
     closeModal = modal.Close;
   });
 }
+
+export const confirmOfflineMod = (gameName: string) => confirmAction(
+  t("Offline play only"),
+  t("{game}'s mod must only be used offline. Do not play online with mods active; this can result in a ban. Close the game before applying or removing the mod. Continue?", { game: gameName }),
+  t("Apply offline mod"),
+);
+
+export const confirmBatchApply = (gameNames: string[]) => confirmAction(
+  t("Apply mods to these games ({count})?", { count: gameNames.length }),
+  gameNames.join("\n"),
+  t("Apply"),
+);
 
 export function confirmModifiedIniRemoval(
   gameName: string,

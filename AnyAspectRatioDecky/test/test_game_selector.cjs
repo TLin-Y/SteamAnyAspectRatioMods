@@ -33,6 +33,7 @@ function renderGames(report, options = {}) {
       if (!(index in states)) states[index] = { current: initial };
       return states[index];
     },
+    useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
     useEffect(effect, deps) {
       const index = hook++;
       if (!options.runEffects) return;
@@ -168,7 +169,7 @@ test("Apply confirms exactly one matching game before installing it", async () =
   const games = ["doa5lrfix", "sotdfix", "p5strikersfix"].map((id) => ({
     mod_id: id, mod_name: id, app_name: "DOA5", steam_app_id: "3000000001",
     game_path: "/games/DOA5", ambiguity_group: "shortcut", manual: false,
-    source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "none",
+    source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
     files_present: [], files_missing: [], matched_by_executable: true,
   }));
   const report = {
@@ -292,7 +293,7 @@ test("Cancel or dismissing the choice never applies files", async () => {
     const game = {
       mod_id: "doa5", mod_name: "DOA5", app_name: "DOA5", steam_app_id: "1",
       game_path: "/game", ambiguity_group: "shortcut", manual: false,
-      source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "none",
+      source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
       files_present: [], files_missing: [],
     };
     const render = renderGames({
@@ -315,7 +316,7 @@ test("manual and failed choices can be cleared without removing files", async ()
     const game = {
       mod_id: "fix", mod_name: "Fix", app_name: "Game", steam_app_id: "1",
       game_path: "/game", ambiguity_group: "shortcut", manual,
-      source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "none",
+      source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
       files_present: [], files_missing: [],
     };
     const render = renderGames({
@@ -396,7 +397,7 @@ test("partial status updates the Apply label after scanning", async () => {
     assert.equal(findElements(tree, "ToggleField")[0].props.label, "Apply *");
     assert.equal(findElements(tree, "ToggleField")[0].props.checked, false);
     assert.ok(JSON.stringify(tree).includes("* Incomplete"));
-    report.supported_games = [{ ...game, file_status: "none", files_present: [], files_missing: game.mod_files }];
+    report.supported_games = [{ ...game, file_status: "not_detected", files_present: [], files_missing: game.mod_files }];
     findElements(render(), "ButtonItem").find((button) => button.props.children === "Scan for supported games").props.onClick();
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(findElements(render(), "ToggleField")[0].props.label, "Apply");
@@ -430,7 +431,7 @@ test("manual fix logs share the manual install row", async () => {
   const game = {
     mod_id: "fix", mod_name: "Fix", app_name: "Game", steam_app_id: "1",
     game_path: "/game", manual: true, source_kind: "archive", wine_dll_overrides: [],
-    mod_files: ["Fix.asi"], file_status: "none", files_present: [], files_missing: [],
+    mod_files: ["Fix.asi"], file_status: "not_detected", files_present: [], files_missing: [],
     log_files: ["Fix.log"],
   };
   const render = renderGames({
@@ -579,11 +580,89 @@ test("an INI save refused by the backend returns to the list", async () => {
   assert.ok(JSON.stringify(render()).includes("Scan for supported games"));
 });
 
+test("Update all applies every outdated mod and confirms each conflict by game", async () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const games = ["P5R", "WO3", "DMC5"].map((name, index) => ({
+    mod_id: name.toLowerCase(), mod_name: `${name} Fix`, app_name: name, steam_app_id: String(index + 1),
+    game_path: `/games/${name}`, manual: false, source_kind: "archive", wine_dll_overrides: ["dinput8=n,b"],
+    mod_files: ["fix.asi"], file_status: "complete", files_present: ["fix.asi"], files_missing: [],
+    update_available: index < 2,
+  }));
+  const report = { steam_scan: { apps_scanned: 3, libraries_scanned: 1 }, catalogued_mods: 3, supported_games: games, warnings: [] };
+  const updateButton = (tree) => findElements(tree, "ButtonItem").find((button) =>
+    JSON.stringify(button.props.children).includes("Update all mods"));
+  assert.equal(updateButton(renderGames({ ...report, supported_games: [games[2]] })()), undefined);
+
+  const render = renderGames(report, {
+    apply: async (id, _path, _applied, replace) =>
+      id === "p5r" && replace === null ? { conflicting_files: ["fix.ini"] } : { conflicting_files: [] },
+  });
+  const button = updateButton(render());
+  assert.ok(JSON.stringify(button.props.children).includes("(2)"));
+  const running = button.props.onClick();
+  await tick();
+  assert.ok(JSON.stringify(render.modal().props.strTitle).includes("P5R"));
+  render.remount();
+  assert.equal(updateButton(render()), undefined);
+  assert.ok(JSON.stringify(render()).includes("1/2: P5R"));
+  const scan = findElements(render(), "ButtonItem").find((item) => JSON.stringify(item.props.children).includes("Scan for"));
+  assert.equal(scan.props.disabled, true);
+  assert.ok(findElements(render(), "ToggleField").every((toggle) => toggle.props.disabled));
+  render.modal().props.onOK();
+  await running;
+
+  const applies = render.calls.filter((call) => call.name === "set_mod_applied").map((call) => Array.from(call.args));
+  assert.deepEqual(applies, [
+    ["p5r", "/games/P5R", true, null, null],
+    ["p5r", "/games/P5R", true, true, null],
+    ["wo3", "/games/WO3", true, null, null],
+  ]);
+  assert.equal(render.calls.filter((call) => call.name === "scan_supported_games").length, 1);
+});
+
+test("Apply all asks once before giving games their first mod and skips games it cannot apply", async () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const base = {
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: ["fix.asi"],
+    file_status: "not_detected", files_present: [], files_missing: ["fix.asi"],
+  };
+  const game = (name, extra = {}) => ({
+    ...base, mod_id: name.toLowerCase(), mod_name: `${name} Fix`, app_name: name,
+    steam_app_id: name, game_path: `/games/${name}`, ...extra,
+  });
+  const games = [
+    game("Fresh"),
+    game("Outdated", { file_status: "complete", files_present: ["fix.asi"], files_missing: [], update_available: true }),
+    game("Manual", { manual: true }),
+    game("Unchosen", { ambiguity_group: "pick" }),
+    game("Unchosen2", { ambiguity_group: "pick" }),
+    game("NoZip", { download_page: "https://example.com" }),
+  ];
+  const render = renderGames({ steam_scan: { apps_scanned: 6, libraries_scanned: 1 }, catalogued_mods: 6, supported_games: games, warnings: [] });
+  const applies = () => render.calls.filter((call) => call.name === "set_mod_applied").map((call) => call.args[0]);
+  const button = () => findElements(render(), "ButtonItem").find((item) => JSON.stringify(item.props.children).includes(" mods"));
+  assert.ok(JSON.stringify(button().props.children).includes("Apply 1 and update 1 mods"));
+
+  let running = button().props.onClick();
+  await tick();
+  assert.equal(render.modal().props.strTitle, "Apply mods to these games (1)?");
+  assert.equal(render.modal().props.strDescription, "Fresh");
+  render.modal().props.onCancel();
+  await running;
+  assert.deepEqual(applies(), []);
+
+  running = button().props.onClick();
+  await tick();
+  render.modal().props.onOK();
+  await running;
+  assert.deepEqual(applies(), ["fresh", "outdated"]);
+});
+
 test("the name filter keeps matching games with their list numbers and can be cleared", async () => {
   const games = ["Dead Cells", "Persona 4 Golden", "Persona 5 Royal"].map((name, index) => ({
     mod_id: `mod${index}`, mod_name: `${name} Fix`, app_name: name, steam_app_id: String(100 + index),
     game_path: `/games/${index}`, manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: [],
-    file_status: "none", files_present: [], files_missing: [],
+    file_status: "not_detected", files_present: [], files_missing: [],
   }));
   const render = renderGames({
     steam_scan: { apps_scanned: 3, libraries_scanned: 1 }, catalogued_mods: 3, supported_games: games, warnings: [],

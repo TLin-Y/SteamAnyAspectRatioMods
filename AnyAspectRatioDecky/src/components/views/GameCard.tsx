@@ -1,5 +1,5 @@
 import { ButtonItem, DialogButton, Navigation, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
-import { MOD_LOG_BUTTON_STYLE } from "../../services/formatters";
+import { HIGHLIGHT_YELLOW, MOD_LOG_BUTTON_STYLE } from "../../services/formatters";
 import { openAuthorPage } from "../../services/modals";
 import { DESKTOP_ACTIONS } from "../../services/platform";
 import type { SupportedGame } from "../../services/types";
@@ -74,7 +74,7 @@ export function GameCard({
     <PanelSection>
       <PanelSectionRow><GameTitle game={game} index={index} /></PanelSectionRow>
       {groupId && <PanelSectionRow><div role="status">{t("Selected fix: {mod}", { mod: game.mod_name })}</div></PanelSectionRow>}
-      {groupId && (game.manual || game.file_status === "none") && (
+      {groupId && (game.manual || game.file_status === "not_detected") && (
         <PanelSectionRow>
           <ButtonItem layout="below" disabled={updating} onClick={() => onClear(game)}>
             {t("Clear game choice")}
@@ -172,7 +172,7 @@ export function GameCard({
             </PanelSectionRow>
           )}
           <PanelSectionRow>
-            <div role="status" style={progress ? { color: "#ffd84d" } : undefined}>
+            <div role="status" style={progress ? { color: HIGHLIGHT_YELLOW } : undefined}>
               {progress
                 ? `${progress}...`
                 : game.file_status === "complete"

@@ -3,7 +3,7 @@
   PanelSection,
   PanelSectionRow,
 } from "@decky/ui";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GameDetails, LogText } from "./GameDetails";
 import { GameCard } from "./GameCard";
 import { GameFilter } from "./GameFilter";
@@ -26,14 +26,15 @@ import {
 import { openFilePicker } from "@decky/api";
 import type { FileSelectionType } from "@decky/api";
 import {
+  confirmBatchApply,
   confirmOfflineMod,
   showErrorModal,
   showLaunchOptionsInfo,
   chooseGame,
 } from "../../services/modals";
-import { errorText, formatBytes, formatRelativeTime } from "../../services/formatters";
+import { errorText, formatBytes, formatRelativeTime, HIGHLIGHT_YELLOW } from "../../services/formatters";
 import { useRemembered } from "../../services/remembered";
-import { gameName, type SupportedGameReport, type SupportedGame, type ModLogResult } from "../../services/types";
+import { gameName, isFolderGame, type SupportedGameReport, type SupportedGame, type ModLogResult } from "../../services/types";
 import { withSteamNames } from "../../services/steamNames";
 import { applyLaunchOptions } from "../../launch_options/steamLaunchOptions";
 import { t } from "../../i18n";
@@ -47,6 +48,20 @@ import {
 } from "../../services/modToggle";
 
 const gameKey = (game: SupportedGame) => `${game.steam_app_id}-${game.game_path}-${game.mod_id}`;
+let updateAllRun: Promise<void> | null = null;
+type UpdateAllProgress = { done: number; total: number; game: string } | null;
+let updateAllProgress: UpdateAllProgress = null;
+const updateAllListeners = new Set<() => void>();
+const setUpdateAllProgress = (progress: UpdateAllProgress) => {
+  updateAllProgress = progress;
+  updateAllListeners.forEach((listener) => listener());
+};
+const subscribeUpdateAll = (listener: () => void) => {
+  updateAllListeners.add(listener);
+  return () => {
+    updateAllListeners.delete(listener);
+  };
+};
 
 function GamesTab({ dataRevision }: { dataRevision: number }) {
   const [report, setReport] = useState<SupportedGameReport | null>(null);
@@ -59,7 +74,8 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
   const [scanOutdated, setScanOutdated] = useRemembered("games.scanOutdated", false);
   // The step a running mod change is on, shown on that game's card; null when nothing runs.
   const [modProgress, setModProgress] = useState<{ key: string; step: string } | null>(null);
-  const updatingMod = modProgress !== null;
+  const updateAll = useSyncExternalStore(subscribeUpdateAll, () => updateAllProgress);
+  const updatingMod = modProgress !== null || updateAll !== null;
   const [toggleRevision, setToggleRevision] = useState(0);
   const [selectedGameKey, setSelectedGameKey] = useRemembered<string | null>("games.selected", null);
   const [ambiguitySelections, setAmbiguitySelections] = useState<Record<string, string>>({});
@@ -77,13 +93,15 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
 
   useEffect(() => {
     let cancelled = false;
-    getCachedScan()
+    const showCachedScan = (replace: boolean) => getCachedScan()
       .then((cached) => {
         if (cancelled || !cached || scanStarted.current) return;
-        setReport((current) => current ?? withSteamNames(cached.report));
+        setReport((current) => (replace ? null : current) ?? withSteamNames(cached.report));
         setCachedScanTime(cached.scanned_at);
       })
       .catch(() => {});
+    void showCachedScan(false);
+    void updateAllRun?.then(() => showCachedScan(true));
     return () => {
       cancelled = true;
     };
@@ -310,6 +328,72 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
     .map((group, position) => ({ group, position }))
     .filter(({ group }) => group.some((game) => gameMatchesFilter(game, filter)));
 
+  const batchGames = gameGroups
+    .map(([first]) => (first.ambiguity_group && !first.match_locked ? undefined : first))
+    .filter((game): game is SupportedGame & { game_path: string } =>
+      !!game?.game_path && !game.manual && (!!game.update_available ||
+        (game.file_status === "not_detected" && !(game.download_page && !game.download_file))));
+  const newGames = batchGames.filter((game) => game.file_status === "not_detected");
+
+  const applyMod = async (game: SupportedGame & { game_path: string }, problems: string[]) => {
+    const isNew = game.file_status === "not_detected";
+    const launchProblem = (notice: string) => problems.push(
+      `${gameName(game)}: ${notice}\n${t("Required setting: {setting}", { setting: requiredLaunchOption(game) })}`,
+    );
+    if (isNew && game.offline_only && !await confirmOfflineMod(gameName(game))) {
+      problems.push(t("Skipped {mod}", { mod: gameName(game) }));
+      return;
+    }
+    setModProgress({ key: gameKey(game), step: t("Copying mod files") });
+    try {
+      const outcome = await setModFiles(game, true);
+      if (outcome.iniWarning) problems.push(`${gameName(game)}: ${outcome.iniWarning}`);
+    } catch (error) {
+      problems.push(t("Could not apply {mod}: {error}", { mod: gameName(game), error: errorText(error) }));
+      return;
+    }
+    if (game.wine_dll_overrides.length === 0) return;
+    if (isFolderGame(game)) {
+      if (isNew) launchProblem(t("Launch options not updated"));
+      return;
+    }
+    setModProgress({ key: gameKey(game), step: t("Setting launch options") });
+    try {
+      const launch = await planLaunchOptions(game);
+      if (launch.notice) launchProblem(launch.notice);
+      if (launch.plan) await applyLaunchOptions(launch.plan, game.wine_dll_overrides);
+    } catch (error) {
+      launchProblem(t("Steam launch options could not be updated: {error}. Mod files were still applied.", { error: errorText(error) }));
+    }
+  };
+
+  const applyAllMods = () => {
+    if (updateAllRun) return;
+    updateAllRun = (async () => {
+      const problems: string[] = [];
+      try {
+        if (newGames.length && !await confirmBatchApply(newGames.map(gameName))) return;
+        setErrorMessage("");
+        for (const [done, game] of batchGames.entries()) {
+          setUpdateAllProgress({ done, total: batchGames.length, game: gameName(game) });
+          await applyMod(game, problems);
+        }
+        setUpdateAllProgress({ done: batchGames.length, total: batchGames.length, game: t("Refreshing status") });
+        const refreshError = await refresh();
+        if (refreshError) problems.push(t("Status refresh failed: {error}", { error: refreshError }));
+      } catch (error) {
+        problems.push(errorText(error));
+      } finally {
+        updateAllRun = null;
+        setUpdateAllProgress(null);
+        setToggleRevision((revision) => revision + 1);
+        setModProgress(null);
+      }
+      if (problems.length) notifyError(t("Some mods need attention"), problems.join("\n\n"));
+    })();
+    return updateAllRun;
+  };
+
   const leaveDetails = () => {
     detailRequestId.current += 1;
     ini.close();
@@ -465,6 +549,32 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
       {!selectedGame && pluginUsageInfo && (
         <PanelSectionRow>
           <div role="status">{pluginUsageInfo}</div>
+        </PanelSectionRow>
+      )}
+      {!selectedGame && updateAll && (
+        <PanelSectionRow>
+          <div role="status" style={{ width: "100%" }}>
+            <div style={{ color: HIGHLIGHT_YELLOW, overflowWrap: "anywhere" }}>
+              {`${Math.min(updateAll.done + 1, updateAll.total)}/${updateAll.total}: ${updateAll.game}`}
+            </div>
+            <div style={{ height: "6px", marginTop: "4px", borderRadius: "3px", background: "rgba(255,255,255,0.2)" }}>
+              <div style={{
+                height: "100%", borderRadius: "3px", background: HIGHLIGHT_YELLOW,
+                width: `${(100 * updateAll.done) / updateAll.total}%`,
+              }} />
+            </div>
+          </div>
+        </PanelSectionRow>
+      )}
+      {!selectedGame && !updateAll && batchGames.length > 0 && (
+        <PanelSectionRow>
+          <ButtonItem layout="below" onClick={applyAllMods} disabled={scanning || updatingMod}>
+            {newGames.length === batchGames.length
+              ? t("Apply all mods ({count})", { count: batchGames.length })
+              : newGames.length
+                ? t("Apply {apply} and update {update} mods", { apply: newGames.length, update: batchGames.length - newGames.length })
+                : t("Update all mods ({count})", { count: batchGames.length })}
+          </ButtonItem>
         </PanelSectionRow>
       )}
       {!selectedGame && gameGroups.length > 0 && (

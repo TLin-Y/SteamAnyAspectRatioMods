@@ -285,5 +285,11 @@
   "Wine DLL overrides: {game}": "Substituições de DLL do Wine: {game}",
   "Copied.": "Copiado.",
   "Set in the {tool} bottle \"{bottle}\" for this game only. The mod needs {required}.": "Definido na garrafa do {tool} \"{bottle}\" somente para este jogo. O mod precisa de {required}.",
-  "Save": "Salvar"
+  "Save": "Salvar",
+  "Update all mods ({count})": "Atualizar todos os mods ({count})",
+  "Apply all mods ({count})": "Aplicar todos os mods ({count})",
+  "Some mods need attention": "Alguns mods precisam de atenção",
+  "Apply {apply} and update {update} mods": "Aplicar {apply} e atualizar {update} mods",
+  "Apply mods to these games ({count})?": "Aplicar mods a estes jogos ({count})?",
+  "Skipped {mod}": "Ignorado: {mod}"
 }

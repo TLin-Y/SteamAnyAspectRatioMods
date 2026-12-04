@@ -3,6 +3,8 @@ import { t } from "../i18n";
 
 /** Game titles on the Games tab and applied mods/authors on the Mods tab. */
 export const APPLIED_BLUE = "#64b5f6";
+/** A running mod change, and the game a dialog asks about. */
+export const HIGHLIGHT_YELLOW = "#ffd84d";
 
 export function formatCatalogUpdate(result: Awaited<ReturnType<typeof updateDependencies>>): string {
   const summary = `${result.catalog_changed ? t("Catalog updated") : t("Catalog already up to date")}: ` +

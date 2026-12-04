@@ -143,7 +143,11 @@ test("backup-target replacement confirmation explains the original-file backup",
   const module = { exports: {} };
   new Function("require", "module", "exports", output)(
     (name) => {
-      if (name === "react/jsx-runtime") return { jsx: (type, props) => ({ type, props }) };
+      if (name === "react/jsx-runtime") {
+        const jsx = (type, props) => ({ type, props });
+        return { jsx, jsxs: jsx, Fragment: "Fragment" };
+      }
+      if (name === "./formatters") return { HIGHLIGHT_YELLOW: "#ffd84d" };
       if (name === "@decky/ui") return {
         ConfirmModal: "ConfirmModal",
         showModal: (node) => {
@@ -165,7 +169,9 @@ test("backup-target replacement confirmation explains the original-file backup",
     ["AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll"],
     ["AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll"],
   );
-  assert.equal(modal.props.strTitle, "Replace original game file?");
+  const [gameLine, title] = modal.props.strTitle.props.children;
+  assert.deepEqual(gameLine.props, { style: { display: "block", color: "#ffd84d" }, children: "AI: The Somnium Files" });
+  assert.equal(title, "Replace original game file?");
   assert.match(modal.props.strDescription, /requires replacing the original/);
   assert.match(modal.props.strDescription, /backed up so it can be restored/);
   assert.equal(modal.props.strOKButtonText, "Replace original file");

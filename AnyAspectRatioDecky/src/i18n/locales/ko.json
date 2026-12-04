@@ -285,5 +285,11 @@
   "Wine DLL overrides: {game}": "Wine DLL 재정의: {game}",
   "Copied.": "복사했습니다.",
   "Set in the {tool} bottle \"{bottle}\" for this game only. The mod needs {required}.": "{tool} 보틀 \"{bottle}\"에서 이 게임에만 설정됩니다. 이 모드에는 {required}이(가) 필요합니다.",
-  "Save": "저장"
+  "Save": "저장",
+  "Update all mods ({count})": "모든 모드 업데이트 ({count})",
+  "Apply all mods ({count})": "모든 모드 적용 ({count})",
+  "Some mods need attention": "일부 모드에 확인이 필요합니다",
+  "Apply {apply} and update {update} mods": "{apply}개 적용 및 {update}개 모드 업데이트",
+  "Apply mods to these games ({count})?": "이 게임들에 모드를 적용할까요? ({count})",
+  "Skipped {mod}": "건너뜀: {mod}"
 }

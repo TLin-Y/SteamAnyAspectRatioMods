@@ -27,6 +27,7 @@ function harness(report) {
       return states[index];
     },
     useEffect() { hook++; },
+    useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
   };
   const ui = new Proxy({}, {
     get: (_, name) => name === "showModal" ? (node, _parent, options) => {
@@ -97,7 +98,7 @@ function nodes(node, type) {
 function game(offline) {
   return {
     mod_id: "elden-ring", app_name: "Elden Ring", steam_app_id: "1245620",
-    game_path: "game", file_status: "none", files_present: [], files_missing: [],
+    game_path: "game", file_status: "not_detected", files_present: [], files_missing: [],
     mod_files: [], wine_dll_overrides: [], source_kind: "archive", offline_only: offline,
   };
 }

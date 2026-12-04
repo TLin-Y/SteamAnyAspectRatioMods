@@ -14,7 +14,7 @@ export type SupportedGameReport = {
     game_path: string | null;
     executable_path: string;
     executable_found: boolean;
-    file_status: string;
+    file_status: "complete" | "partial" | "not_detected";
     files_present: string[];
     files_missing: string[];
     ini_path: string | null;

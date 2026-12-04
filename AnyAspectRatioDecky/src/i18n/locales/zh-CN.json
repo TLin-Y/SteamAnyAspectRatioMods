@@ -285,5 +285,11 @@
   "Wine DLL overrides: {game}": "Wine DLL 覆盖：{game}",
   "Copied.": "已复制。",
   "Set in the {tool} bottle \"{bottle}\" for this game only. The mod needs {required}.": "仅为此游戏设置在 {tool} 容器“{bottle}”中。此模组需要 {required}。",
-  "Save": "保存"
+  "Save": "保存",
+  "Update all mods ({count})": "更新全部模组 ({count})",
+  "Apply all mods ({count})": "应用全部模组 ({count})",
+  "Some mods need attention": "部分模组需要处理",
+  "Apply {apply} and update {update} mods": "应用 {apply} 个并更新 {update} 个模组",
+  "Apply mods to these games ({count})?": "为这些游戏应用模组（{count}）？",
+  "Skipped {mod}": "已跳过：{mod}"
 }
