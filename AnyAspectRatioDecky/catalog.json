@@ -962,6 +962,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "sea-of-stars",
+      "name": "Sea of Stars - Custom Aspect Ratio",
+      "steam_app_id": "1244090",
+      "install_dir": "Sea of Stars",
+      "executable": "SeaOfStars.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Sea of Stars/Sea-of-Stars-v1.0.0.zip",
+        "sha256": "84e2fc11a08a6a41560f7bf76a7f210df2fc8aed5509c38b5c799a086f14cc91"
+      },
+      "files": ["winhttp.dll", "SeaOfStars_ARFix.asi", "SeaOfStars_ARFix.ini"],
+      "ini_file": "SeaOfStars_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "dave-the-diver",
       "name": "DAVE THE DIVER - Custom Aspect Ratio",
       "steam_app_id": "1868140",
