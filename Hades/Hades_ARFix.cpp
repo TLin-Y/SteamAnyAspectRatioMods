@@ -144,6 +144,16 @@ namespace Engine
 namespace Config
 {
     double hudAspect = 0;
+    double zoom = 1;
+
+    double ReadNumber(const std::filesystem::path& ini, const wchar_t* section, const wchar_t* key, double fallback)
+    {
+        wchar_t text[32]{};
+        GetPrivateProfileStringW(section, key, L"", text, static_cast<DWORD>(std::size(text)), ini.c_str());
+        wchar_t* end = nullptr;
+        const double value = std::wcstod(text, &end);
+        return end != text && std::isfinite(value) ? value : fallback;
+    }
 
     void Load(const std::filesystem::path& ini)
     {
@@ -151,6 +161,8 @@ namespace Config
         const int height = GetPrivateProfileIntW(L"HUD", L"Height", 0, ini.c_str());
         hudAspect = width > 0 && height > 0 ? static_cast<double>(width) / height : 0;
         SPDLOG_INFO("HUD aspect ratio {}.", hudAspect > 0 ? std::format("{}:{}", width, height) : "automatic");
+        zoom = std::clamp(ReadNumber(ini, L"Camera", L"Zoom", 1), 0.5, 3.0);
+        SPDLOG_INFO("Camera zoom {}.", zoom);
     }
 }
 
@@ -428,7 +440,20 @@ namespace HudScript
 do
   local marginX, marginY = {}, {}
   local vignetteScaleX, vignetteScaleY, dimGrowth = {}, {}, {}
+  local zoom = {}
   local screenIds, dimIds = {{}}, {{}}
+  local function zoomed(cameraCall)
+    return function(args)
+      if args ~= nil and args.Fraction ~= nil then args.Fraction = args.Fraction * zoom end
+      return cameraCall(args)
+    end
+  end
+  AdjustZoom = zoomed(AdjustZoom)
+  FocusCamera = zoomed(FocusCamera)
+  if SaveIgnores ~= nil then
+    SaveIgnores.ScreenWidth, SaveIgnores.ScreenHeight = true, true
+    SaveIgnores.ScreenCenterX, SaveIgnores.ScreenCenterY = true, true
+  end
   local function shift(args)
     args.OffsetX = (args.OffsetX or 0) + marginX
     args.OffsetY = (args.OffsetY or 0) + marginY
@@ -484,7 +509,7 @@ do
 end
 )",
                            box.marginX, box.marginY, static_cast<double>(screen.width) / VirtualScreen::base.width,
-                           static_cast<double>(screen.height) / VirtualScreen::base.height, dimGrowth);
+                           static_cast<double>(screen.height) / VirtualScreen::base.height, dimGrowth, Config::zoom);
     }
 
     int Load(void* state, const char* buffer, std::size_t size, const char* name, const char* mode)

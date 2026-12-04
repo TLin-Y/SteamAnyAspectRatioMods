@@ -32,6 +32,15 @@ Height = 0
 
 `0` and `0` = automatic: a centred 16:9 area on screens narrower than 16:9, full screen up to 21:9, a centred 21:9 area on 32:9, and a centred 16:9 area on triple-monitor screens. Set e.g. `16` and `9` for the original layout.
 
+### Camera zoom (experimental)
+
+To zoom the camera in (useful on small handheld screens), raise `Zoom` in the same file, e.g. `1.3`. Back up your save folder (`Documents\Saved Games\Hades`) before trying it.
+
+```ini
+[Camera]
+Zoom = 1.0
+```
+
 ## Alternative
 
 [Hephaistos](https://github.com/nbusseneau/hephaistos) by Nicolas Busseneau (MIT) is another complete fix that patches the game files; it must be run manually.

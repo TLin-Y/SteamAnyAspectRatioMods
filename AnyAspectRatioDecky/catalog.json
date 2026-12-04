@@ -863,8 +863,8 @@
       "executable_alternatives": ["x64Vk/Hades.exe"],
       "source": {
         "kind": "archive",
-        "path": "Hades/Hades-v1.0.0.zip",
-        "sha256": "afca87134770fd940729e141523f8ad35922eca05109130eeda2bebf4c643c2e"
+        "path": "Hades/Hades-v1.1.0.zip",
+        "sha256": "76b987a478468d6872cc52ef4b1e0b4f884a591b993fd02fd96e0531c3cc4142"
       },
       "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini"],
       "ini_file": "x64Vk/Hades_ARFix.ini",
