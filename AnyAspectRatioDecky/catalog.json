@@ -488,6 +488,21 @@
       "wine_dll_overrides": ["dxgi=n,b"]
     },
     {
+      "id": "god-of-war-ragnarok",
+      "name": "God of War Ragnarok - Custom Aspect Ratio",
+      "steam_app_id": "2322010",
+      "install_dir": "God of War Ragnarok",
+      "executable": "GoWR.exe",
+      "source": {
+        "kind": "archive",
+        "path": "God of War Ragnarok/God-of-War-Ragnarok-v1.0.0.zip",
+        "sha256": "eb5d7d082fd042a3fa0e9b6d4892ff476330ef94c2c5e3111b894e3103214796"
+      },
+      "files": ["winhttp.dll", "GoWR_ARFix.asi", "GoWR_ARFix.ini"],
+      "ini_file": "GoWR_ARFix.ini",
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "guacamelee-2",
       "name": "Guacamelee! 2 - Custom Aspect Ratio",
       "steam_app_id": "534550",
