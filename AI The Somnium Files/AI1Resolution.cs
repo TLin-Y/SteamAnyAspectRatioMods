@@ -11,6 +11,7 @@ public static class AI1Resolution
     private static readonly List<string> ReportedErrors = new List<string>();
     private static bool layoutLogged, projectionLogged;
     internal static bool PreserveHUDAspect = true;
+    internal static bool HideBlackBars;
     private const string HUDWrapperName = "AI1_HUDAspect";
 
     internal static Vector2 HUDScale(float stretchX, float stretchY)
@@ -82,13 +83,24 @@ public static class AI1Resolution
                     pointer.gameObject.AddComponent<AI1CursorAspect>();
                 continue;
             }
+            if (child.name == "UIOff3")
+            {
+                CorrectHUDChildren(child, true);
+                continue;
+            }
             if (child.name == "Command")
             {
                 CorrectHUDChildren(child, false);
                 continue;
             }
-            if (child.name == "RightWindow" || child.name == "LeftWindow"
-                || child.name == "LeftWindow2" || child.name == "Fade"
+            if (HideBlackBars
+                && (child.name == "CinemaScopeUp" || child.name == "CinemaScopeDown"))
+            {
+                if (child.GetComponent<AI1HiddenBar>() == null)
+                    child.gameObject.AddComponent<AI1HiddenBar>();
+                continue;
+            }
+            if (child.name == "RightWindow" || child.name == "Fade"
                 || child.name == "FadePlane" || child.name == "FilterTop"
                 || child.name == "FilterBlur" || child.name == "TutorialBlack"
                 || child.name == "PlayEnd")
@@ -292,12 +304,13 @@ public static class AI1Resolution
         internal int Height;
         internal bool Fullscreen;
         internal bool PreserveHUDAspect;
+        internal bool HideBlackBars;
     }
 
     internal static Settings Parse(string[] lines)
     {
         var settings = new Settings { PreserveHUDAspect = true };
-        bool section = false, width = false, height = false, fullscreen = false, hud = false;
+        bool section = false, width = false, height = false, fullscreen = false, hud = false, bars = false;
         foreach (var raw in lines)
         {
             var line = raw.Trim();
@@ -341,6 +354,12 @@ public static class AI1Resolution
                     throw new FormatException("PreserveHUDAspect must be true or false, specified once.");
                 hud = true;
             }
+            else if (string.Equals(key, "HideBlackBars", StringComparison.OrdinalIgnoreCase))
+            {
+                if (bars || !bool.TryParse(value, out settings.HideBlackBars))
+                    throw new FormatException("HideBlackBars must be true or false, specified once.");
+                bars = true;
+            }
             else
                 throw new FormatException("Unknown [Resolution] key: " + key);
         }
@@ -359,8 +378,10 @@ public static class AI1Resolution
             height = settings.Height;
             windowed = !settings.Fullscreen;
             PreserveHUDAspect = settings.PreserveHUDAspect;
+            HideBlackBars = settings.HideBlackBars;
             Debug.Log("[AI1_ARFix] INI resolution requested: " + width + "x" + height
-                + ", fullscreen=" + settings.Fullscreen + ", PreserveHUDAspect=" + PreserveHUDAspect);
+                + ", fullscreen=" + settings.Fullscreen + ", PreserveHUDAspect=" + PreserveHUDAspect
+                + ", HideBlackBars=" + HideBlackBars);
         }
         catch (IOException error)
         {
@@ -414,5 +435,13 @@ public sealed class AI1CursorAspect : MonoBehaviour
             return;
         transform.localScale = original;
         applied = false;
+    }
+}
+
+public sealed class AI1HiddenBar : MonoBehaviour
+{
+    public void LateUpdate()
+    {
+        transform.localScale = Vector3.zero;
     }
 }

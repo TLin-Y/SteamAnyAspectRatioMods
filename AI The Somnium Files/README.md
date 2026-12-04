@@ -19,9 +19,12 @@ Width = 1280
 Height = 800
 Fullscreen = false
 PreserveHUDAspect = true
+HideBlackBars = true
 ```
 
 `PreserveHUDAspect = true` keeps HUD proportions at all aspect ratios.
+
+`HideBlackBars = true` removes the black cinematic bars. Set it to `false` to keep them.
 
 Fixes 3D/AI Sight selection and menu reopening after minimize/restore.
 

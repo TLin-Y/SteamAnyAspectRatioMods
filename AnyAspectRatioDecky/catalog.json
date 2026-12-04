@@ -28,8 +28,8 @@
       "executable": "AI_TheSomniumFiles.exe",
       "source": {
         "kind": "archive",
-        "path": "AI The Somnium Files/AI-The-Somnium-Files-v1.0.1.zip",
-        "sha256": "99eb3998b944fe79af16af887e0be848edab67b9a6cc773a65f52e6810692d64"
+        "path": "AI The Somnium Files/AI-The-Somnium-Files-v1.0.2.zip",
+        "sha256": "30919779f455e8d46231d1bb7898db476f713648ccc1d270159e68510ee3ff85"
       },
       "files": ["AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll", "AI_TheSomniumFiles_Data/Managed/AI1Resolution.dll", "AI1_ARFix.ini"],
       "backups": [
