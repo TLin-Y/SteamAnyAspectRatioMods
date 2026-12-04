@@ -969,8 +969,8 @@
       "executable": "RaymanLegendsRetold_steam.exe",
       "source": {
         "kind": "archive",
-        "path": "Rayman Legends Retold/Rayman-Legends-Retold-v1.0.0.zip",
-        "sha256": "2d3cd278f8586a109b945e40d3ff550604a5064de9298f8ac33511d735d2ec32"
+        "path": "Rayman Legends Retold/Rayman-Legends-Retold-v1.0.1.zip",
+        "sha256": "78e31ae14b685749fd073928996879b703e4207faa73f8e91f1ab9eead44fae4"
       },
       "files": ["dinput8.dll", "RaymanLegendsRetold_ARFix.asi", "RaymanLegendsRetold_ARFix.ini"],
       "ini_file": "RaymanLegendsRetold_ARFix.ini",

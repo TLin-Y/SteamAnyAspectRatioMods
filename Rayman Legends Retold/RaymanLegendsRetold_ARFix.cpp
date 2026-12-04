@@ -112,7 +112,11 @@ namespace
         constexpr std::size_t kCameraAspect = 0x104;
         constexpr std::size_t kHookOffset = 8;
         constexpr double kMaxRadians = 3.0;
-        SafetyHookMid hook;
+        constexpr const char* kFovReads[] = {
+            "C5 FA 10 86 00 01 00 00 C5 FA 59 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? C5 FA 10 0D ?? ?? ?? ?? C5 F2 5E D0 C5 EA 59 9E 04 01 00 00",
+            "C5 FA 10 86 00 01 00 00 C5 FA 59 05 ?? ?? ?? ?? 4C 89 C7 C5 F8 28 F1 E8 ?? ?? ?? ?? C5 FA 59 EE C5 52 5E 8E 04 01 00 00",
+        };
+        std::vector<SafetyHookMid> hooks;
 
         float Widen(float radians, float aspect)
         {
@@ -121,7 +125,7 @@ namespace
             return float(std::clamp(2.0 * std::atan(halfTan) * fovPercent / 100.0, 0.01, kMaxRadians));
         }
 
-        void OnProjection(SafetyHookContext& ctx)
+        void OnFovRead(SafetyHookContext& ctx)
         {
             const float aspect = *reinterpret_cast<float*>(ctx.rsi + kCameraAspect);
             if (std::fabs(aspect - screenAspect) < 0.01f) ctx.xmm0.f32[0] = Widen(ctx.xmm0.f32[0], aspect);
@@ -129,9 +133,45 @@ namespace
 
         bool Init()
         {
-            auto hits = FindAll(true, "C5 FA 10 86 00 01 00 00 C5 FA 59 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? C5 FA 10 0D ?? ?? ?? ?? C5 F2 5E D0 C5 EA 59 9E 04 01 00 00");
+            std::vector<std::uint8_t*> sites;
+            for (auto pattern : kFovReads) {
+                auto hits = FindAll(true, pattern);
+                if (hits.size() != 1) return false;
+                sites.push_back(hits[0] + kHookOffset);
+            }
+            for (auto site : sites) {
+                auto created = safetyhook::MidHook::create(site, OnFovRead, safetyhook::MidHook::StartDisabled);
+                if (!created) return false;
+                hooks.push_back(std::move(*created));
+            }
+            for (auto& hook : hooks)
+                if (!hook.enable()) return false;
+            return true;
+        }
+    }
+
+    namespace GameCamera
+    {
+        constexpr std::size_t kHookOffset = 16;
+        SafetyHookMid hook;
+
+        void OnProjectionArgs(SafetyHookContext& ctx)
+        {
+            const float fovY = ctx.xmm1.f32[0];
+            const float aspect = ctx.xmm2.f32[0];
+            const float screen = screenAspect;
+            if (std::fabs(aspect - kWide) >= 0.01f || std::fabs(screen - kWide) < 0.001f) return;
+            const double horizontal = 2.0 * std::atan(std::tan(fovY * 0.5) * kWide);
+            const double rendered = Fov::Widen(float(horizontal), screen);
+            ctx.xmm1.f32[0] = float(2.0 * std::atan(std::tan(rendered * 0.5) / screen));
+            ctx.xmm2.f32[0] = screen;
+        }
+
+        bool Init()
+        {
+            auto hits = FindAll(true, "C5 FA 10 8E BC 00 00 00 C5 FA 10 96 C0 00 00 00 C5 FA 11 7C 24 20 48 89 D9 C5 F8 28 DE E8");
             if (hits.size() != 1) return false;
-            auto created = safetyhook::MidHook::create(hits[0] + kHookOffset, OnProjection, safetyhook::MidHook::StartDisabled);
+            auto created = safetyhook::MidHook::create(hits[0] + kHookOffset, OnProjectionArgs, safetyhook::MidHook::StartDisabled);
             if (!created) return false;
             hook = std::move(*created);
             return bool(hook.enable());
@@ -181,7 +221,7 @@ namespace
         Sleep(kStartupSettleMs);
         Config::Reload();
         if (!Letterbox::Init()) { spdlog::error("Aspect table not found; mod disabled"); return 0; }
-        spdlog::info("FOV hook: {}", Fov::Init());
+        spdlog::info("FOV hook: {}, game camera: {}", Fov::Init(), GameCamera::Init());
         for (float applied = 0;; Sleep(kFollowMs)) {
             Config::Reload();
             const auto rect = GameClientRect();
