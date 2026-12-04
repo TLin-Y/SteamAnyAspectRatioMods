@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-182-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-183-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -203,6 +203,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Prince of Persia: The Lost Crown | Lyall | [2751000](https://store.steampowered.com/app/2751000) | [v0.8.6](./external/Lyall/PoPTLCFix/PoPTLCFix_0.8.6.zip) | 2025-06-06 | [PoPTLCFix](https://codeberg.org/Lyall/PoPTLCFix) |
 | RAIDOU Remastered: The Mystery of the Soulless Army | Lyall | [2288350](https://store.steampowered.com/app/2288350) | [v0.0.4](./external/Lyall/RaidouFix/RaidouFix_0.0.4.zip) | 2025-06-25 | [RaidouFix](https://codeberg.org/Lyall/RaidouFix) |
 | Rayman Legends | TLin-Y | [242550](https://store.steampowered.com/app/242550) | [v2.0.0](./Rayman%20Legends/Rayman-Legends-v2.0.0.zip) | 2026-11-27 | [README](./Rayman%20Legends/README.md) |
+| Rayman Legends Retold | TLin-Y | [4084710](https://store.steampowered.com/app/4084710) | [v1.0.0](./Rayman%20Legends%20Retold/Rayman-Legends-Retold-v1.0.0.zip) | 2026-12-03 | [README](./Rayman%20Legends%20Retold/README.md) |
 | Resident Evil 2 Remake | TLin-Y | [883710](https://store.steampowered.com/app/883710) | [v1.5.0](./Resident%20Evil%202%20Remake/Resident-Evil-2-Remake-v1.5.0.zip) | 2026-11-22 | [README](./Resident%20Evil%202%20Remake/README.md) |
 | Resident Evil 3 Remake | TLin-Y | [952060](https://store.steampowered.com/app/952060) | [v1.6.1](./Resident%20Evil%203%20Remake/Resident-Evil-3-Remake-v1.6.1.zip) | 2026-11-22 | [README](./Resident%20Evil%203%20Remake/README.md) |
 | Resident Evil 4 Remake | TLin-Y | [2050650](https://store.steampowered.com/app/2050650) | [v1.5.0](./Resident%20Evil%204%20Remake/Resident-Evil-4-Remake-v1.5.0.zip) | 2026-11-22 | [README](./Resident%20Evil%204%20Remake/README.md) |

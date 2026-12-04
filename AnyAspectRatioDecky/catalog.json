@@ -947,6 +947,21 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "rayman-legends-retold",
+      "name": "Rayman Legends Retold - Custom Aspect Ratio",
+      "steam_app_id": "4084710",
+      "install_dir": "Rayman Legends Retold",
+      "executable": "RaymanLegendsRetold_steam.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Rayman Legends Retold/Rayman-Legends-Retold-v1.0.0.zip",
+        "sha256": "2d3cd278f8586a109b945e40d3ff550604a5064de9298f8ac33511d735d2ec32"
+      },
+      "files": ["dinput8.dll", "RaymanLegendsRetold_ARFix.asi", "RaymanLegendsRetold_ARFix.ini"],
+      "ini_file": "RaymanLegendsRetold_ARFix.ini",
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "dave-the-diver",
       "name": "DAVE THE DIVER - Custom Aspect Ratio",
       "steam_app_id": "1868140",
