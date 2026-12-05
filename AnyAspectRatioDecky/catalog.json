@@ -993,6 +993,22 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "shinobi-art-of-vengeance",
+      "name": "SHINOBI: Art of Vengeance - Custom Aspect Ratio",
+      "steam_app_id": "2361770",
+      "install_dir": "SHINOBI_AOV",
+      "executable": "SHINOBI_AOV.exe",
+      "source": {
+        "kind": "archive",
+        "path": "SHINOBI Art of Vengeance/SHINOBI-Art-of-Vengeance-v1.0.0.zip",
+        "sha256": "60d231a18325af32b1bee519eb597068eacb9e66e234d05b6022845118986314"
+      },
+      "files": ["winhttp.dll", "SHINOBI_AOV_ARFix.asi", "SHINOBI_AOV_ARFix.ini"],
+      "ini_file": "SHINOBI_AOV_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "dave-the-diver",
       "name": "DAVE THE DIVER - Custom Aspect Ratio",
       "steam_app_id": "1868140",
