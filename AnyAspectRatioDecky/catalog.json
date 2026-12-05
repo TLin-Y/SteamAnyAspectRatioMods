@@ -1025,6 +1025,22 @@
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
+      "id": "naruto-x-boruto-ultimate-ninja-storm-connections",
+      "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS - Custom Aspect Ratio",
+      "steam_app_id": "1020790",
+      "install_dir": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS",
+      "executable": "NSUNSC.exe",
+      "source": {
+        "kind": "archive",
+        "path": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS/NARUTO-X-BORUTO-Ultimate-Ninja-STORM-CONNECTIONS-v1.0.0.zip",
+        "sha256": "059eb7a076ddc0275ef593e1e816eeb82ef3f7763abf1f33743bad58dc625c73"
+      },
+      "files": ["dinput8.dll", "NSUNSC_ARFix.asi", "NSUNSC_ARFix.ini"],
+      "ini_file": "NSUNSC_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "dave-the-diver",
       "name": "DAVE THE DIVER - Custom Aspect Ratio",
       "steam_app_id": "1868140",
