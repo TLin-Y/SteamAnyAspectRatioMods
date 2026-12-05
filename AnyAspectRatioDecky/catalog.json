@@ -1009,6 +1009,22 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "naruto-shippuden-ultimate-ninja-storm-4",
+      "name": "NARUTO SHIPPUDEN: Ultimate Ninja STORM 4 - Custom Aspect Ratio",
+      "steam_app_id": "349040",
+      "install_dir": "NARUTO SHIPPUDEN Ultimate Ninja STORM 4",
+      "executable": "NSUNS4.exe",
+      "source": {
+        "kind": "archive",
+        "path": "NARUTO SHIPPUDEN Ultimate Ninja STORM 4/NARUTO-SHIPPUDEN-Ultimate-Ninja-STORM-4-v1.0.0.zip",
+        "sha256": "9d47c8e7f56950a3a1d6bfafc1a3baca718c33d25413f7e7609bdf971bff1721"
+      },
+      "files": ["winmm.dll", "NSUNS4_ARFix.asi", "NSUNS4_ARFix.ini"],
+      "ini_file": "NSUNS4_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winmm=n,b"]
+    },
+    {
       "id": "dave-the-diver",
       "name": "DAVE THE DIVER - Custom Aspect Ratio",
       "steam_app_id": "1868140",

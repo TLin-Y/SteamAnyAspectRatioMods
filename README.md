@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-187-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-188-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -175,6 +175,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Monster Hunter Rise | TLin-Y | [1446780](https://store.steampowered.com/app/1446780) | [v1.3.0](./Monster%20Hunter%20Rise/Monster-Hunter-Rise-v1.3.0.zip) | 2026-11-29 | [README](./Monster%20Hunter%20Rise/README.md) |
 | Monster Hunter: World | TLin-Y | [582010](https://store.steampowered.com/app/582010) | [v1.1.0](./Monster%20Hunter%20World/Monster-Hunter-World-v1.1.0.zip) | 2026-11-28 | [README](./Monster%20Hunter%20World/README.md) |
 | Mortal Kombat 11 | TLin-Y | [976310](https://store.steampowered.com/app/976310) | [v1.0.0](./Mortal%20Kombat%2011/Mortal-Kombat-11-v1.0.0.zip) | 2026-11-28 | [README](./Mortal%20Kombat%2011/README.md) |
+| NARUTO SHIPPUDEN: Ultimate Ninja STORM 4 | TLin-Y | [349040](https://store.steampowered.com/app/349040) | [v1.0.0](./NARUTO%20SHIPPUDEN%20Ultimate%20Ninja%20STORM%204/NARUTO-SHIPPUDEN-Ultimate-Ninja-STORM-4-v1.0.0.zip) | 2026-12-05 | [README](./NARUTO%20SHIPPUDEN%20Ultimate%20Ninja%20STORM%204/README.md) |
 | Ni no Kuni II: Revenant Kingdom | Lyall | [589360](https://store.steampowered.com/app/589360) | [v0.0.1](./external/Lyall/NiNoKuni2Fix/NiNoKuni2Fix_0.0.1.zip) | 2026-08-15 | [NiNoKuni2Fix](https://codeberg.org/Lyall/NiNoKuni2Fix) |
 | Ni no Kuni Wrath of the White Witch Remastered | Lyall | [798460](https://store.steampowered.com/app/798460) | [v0.0.1](./external/Lyall/NiNoKuniFix/NiNoKuniFix_0.0.1.zip) | 2026-05-17 | [NiNoKuniFix](https://codeberg.org/Lyall/NiNoKuniFix) |
 | NieR Replicant ver.1.22474487139... | Lyall | [1113560](https://store.steampowered.com/app/1113560) | [v0.0.1](./external/Lyall/NierReplicantFix/NierReplicantFix_0.0.1.zip) | 2026-05-26 | [NierReplicantFix](https://codeberg.org/Lyall/NierReplicantFix) |
