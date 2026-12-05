@@ -1280,7 +1280,7 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil 7/Resident-Evil-7-v1.5.0.zip",
-        "sha256": "9a0c3781e8e455fac1e639334f11a37df13ff38963e6d2ff4616423bd45e0f1a"
+        "sha256": "f545201c5a2ba29d1747f0b94d4cb294712897d2f4aa5a92a3178e6b2dd271c1"
       },
       "files": ["dinput8.dll", "RE7_ARFix.asi", "RE7_ARFix.ini"],
       "ini_file": "RE7_ARFix.ini",
