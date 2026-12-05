@@ -751,10 +751,33 @@ void DisableVignette() {
     else SPDLOG_ERROR("Vignette hook could not be installed.");
 }
 
+void HideCutsceneBlackBoard() {
+    if (!bFitScreen || iWideDisplayType < 0) return;
+    auto hits = Memory::PatternScanAll(exeModule,
+        "48 89 5C 24 08 57 48 83 EC 20 48 8B 7A 58 48 8B D9 E8 ?? ?? ?? ?? 48 85 C0 75 18 45 33 C0 8D 50 3C");
+    std::vector<std::uint8_t*> openers;
+    for (auto* fn : hits) {
+        std::uint8_t* state = fn + 22 + *reinterpret_cast<std::int32_t*>(fn + 18);
+        for (int i = 0; i < 0x40; ++i) {
+            if (state[i] == 0x41 && state[i + 1] == 0x83 && state[i + 2] == 0xF8 && state[i + 3] == 0x01 && state[i + 4] == 0x75) {
+                openers.push_back(fn);
+                break;
+            }
+        }
+    }
+    if (hits.size() != 2 || openers.size() != 1) {
+        SPDLOG_ERROR("Cutscene bars: black board methods found {} / openers {} (expected 2 / 1); bars unchanged.", hits.size(), openers.size());
+        return;
+    }
+    Memory::PatchBytes(openers[0], "\xC3", 1);
+    SPDLOG_INFO("Cutscene bars: wide monitor black board disabled.");
+}
+
 DWORD __stdcall Main(void*) {
     Logging();
     Configuration();
     if (FitScreen()) Stretch::bEnabled = false;
+    HideCutsceneBlackBoard();
     Stretch::Install();
 
     Sleep(1000);
