@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-185-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-186-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -240,6 +240,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | The Hundred Line -Last Defense Academy- | Lyall | [3014080](https://store.steampowered.com/app/3014080) | [v0.0.1](./external/Lyall/HundredLineFix/HundredLineFix_0.0.1.zip) | 2025-05-29 | [HundredLineFix](https://codeberg.org/Lyall/HundredLineFix) |
 | THE KING OF FIGHTERS XV | TLin-Y | [1498570](https://store.steampowered.com/app/1498570) | [v1.0.0](./THE%20KING%20OF%20FIGHTERS%20XV/THE-KING-OF-FIGHTERS-XV-v1.0.0.zip) | 2026-11-29 | [README](./THE%20KING%20OF%20FIGHTERS%20XV/README.md) |
 | The Messenger | TLin-Y | [764790](https://store.steampowered.com/app/764790) | [v1.1.1](./The%20Messenger/The-Messenger-v1.1.1.zip) | 2026-11-28 | [README](./The%20Messenger/README.md) |
+| To the Moon | TLin-Y | [206440](https://store.steampowered.com/app/206440) | [v1.0.0](./To%20the%20Moon/To-the-Moon-v1.0.0.zip) | 2026-12-05 | [README](./To%20the%20Moon/README.md) |
 | Tom Clancy's Ghost Recon: Future Soldier | Lyall | [212630](https://store.steampowered.com/app/212630) | [v0.0.2](./external/Lyall/FutureSoldierFix/FutureSoldierFix_0.0.2.zip) | 2026-02-14 | [FutureSoldierFix](https://codeberg.org/Lyall/FutureSoldierFix) |
 | Tormented Souls 2 | Lyall | [2464280](https://store.steampowered.com/app/2464280) | [v0.0.1](./external/Lyall/TormentedSouls2Fix/TormentedSouls2Fix_0.0.1.zip) | 2025-12-11 | [TormentedSouls2Fix](https://codeberg.org/Lyall/TormentedSouls2Fix) |
 | Trails in the Sky 1st Chapter | Lyall | [3375780](https://store.steampowered.com/app/3375780) | [v0.0.2](./external/Lyall/Sky1stChapterFix/Sky1stChapterFix_0.0.2.zip) | 2025-10-20 | [Sky1stChapterFix](https://codeberg.org/Lyall/Sky1stChapterFix) |

@@ -1158,6 +1158,24 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "to-the-moon",
+      "name": "To the Moon - Custom Aspect Ratio",
+      "steam_app_id": "206440",
+      "install_dir": "To the Moon",
+      "executable": "To the Moon (SerenityForge)/To the Moon.exe",
+      "executable_alternatives": ["Minisode_1 (SerenityForge)/To the Moon - Sigmund Minisode 1.exe", "Minisode_2 (SerenityForge)/To the Moon - Sigmund Minisode 2.exe", "To the Moon/To the Moon.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "To the Moon/To-the-Moon-v1.0.0.zip",
+        "sha256": "04e5c9311baa8d0c781e1be8a3bbc72678f75c47bcb082861cb654d5f15e8262"
+      },
+      "files": ["ToTheMoon_ARFix.ini", "To the Moon/winmm.dll", "To the Moon/ToTheMoon_ARFix.asi", "To the Moon/ToTheMoon_ARFix.rb", "To the Moon (SerenityForge)/winhttp.dll", "To the Moon (SerenityForge)/ToTheMoonSF_ARFix.asi", "Minisode_1 (SerenityForge)/winhttp.dll", "Minisode_1 (SerenityForge)/ToTheMoonSF_ARFix.asi", "Minisode_2 (SerenityForge)/winhttp.dll", "Minisode_2 (SerenityForge)/ToTheMoonSF_ARFix.asi"],
+      "display_tags": ["proton-only"],
+      "ini_file": "ToTheMoon_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winmm=n,b", "winhttp=n,b"]
+    },
+    {
       "id": "palworld",
       "name": "Palworld - Custom Resolution",
       "steam_app_id": "1623730",
