@@ -188,6 +188,38 @@ namespace
         return reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(exeModule);
     }
 
+    bool Matches(const Pattern& pattern, const std::uint8_t* at)
+    {
+        for (size_t j = 0; j < pattern.bytes.size(); ++j) {
+            if (pattern.bytes[j] >= 0 && at[j] != pattern.bytes[j]) return false;
+        }
+        return true;
+    }
+
+    void HideCutsceneBars(const std::vector<Region>& regions)
+    {
+        const Pattern site = ParsePattern("48 8B 57 20 48 85 D2 0F 84 ?? ?? ?? ?? 48 89 F1 E8");
+        const Pattern draw = ParsePattern("56 57 48 83 EC 28 48 8B 41 50 48 83 78 18 00 75 ?? 48 89 CE 48 8B 05 ?? ?? ?? ?? "
+            "48 85 C0 74 ?? 4C 8B 42 10 4C 8B 4A 18 48 89 F1 48 89 C2 E8");
+        std::set<std::uint8_t*> targets;
+        for (const auto& r : regions) {
+            for (size_t i = 0; i + site.bytes.size() + 4 <= r.size; ++i) {
+                std::uint8_t* p = r.start + i;
+                if (p[0] != 0x48 || !Matches(site, p)) continue;
+                std::int32_t rel;
+                std::memcpy(&rel, p + 17, sizeof(rel));
+                std::uint8_t* target = p + 21 + rel;
+                if (InRegions(regions, target, draw.bytes.size()) && Matches(draw, target)) targets.insert(target);
+            }
+        }
+        if (targets.size() != 1) {
+            SPDLOG_ERROR("Cutscene bars: draw request found {} times (expected 1); bars unchanged.", targets.size());
+            return;
+        }
+        static constexpr std::uint8_t ret[] = { 0xC3 };
+        if (WriteMemory(*targets.begin(), ret, sizeof(ret))) SPDLOG_INFO("Cutscene bars hidden at RVA 0x{:X}.", Rva(*targets.begin()));
+    }
+
     void RemoveLetterbox()
     {
         std::vector<Region> regions;
@@ -220,6 +252,8 @@ namespace
                 if (WriteMemory(read, forceFit, sizeof(forceFit))) SPDLOG_INFO("DisplayType forced to Fit at RVA 0x{:X}.", Rva(read));
             }
         }
+
+        if (bFitScreen && fTargetAR > 16.0f / 9.0f + 0.01f) HideCutsceneBars(ImageRegions(true));
     }
 
 

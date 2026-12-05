@@ -1315,8 +1315,8 @@
       "executable": "re9.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.1.0.zip",
-        "sha256": "6882fe60d1c7c44448ffcace428755e04c2fff5bb55221fe9ffa048889b1d7bd"
+        "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.2.0.zip",
+        "sha256": "6ebcd49f54e343f764eaee80899a545fe64c13b293968757a50db36a84ab42db"
       },
       "files": ["dinput8.dll", "RE9_ARFix.asi", "RE9_ARFix.ini"],
       "ini_file": "RE9_ARFix.ini",
