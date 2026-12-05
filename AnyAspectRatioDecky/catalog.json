@@ -1231,8 +1231,8 @@
       "executable": "re2.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 2 Remake/Resident-Evil-2-Remake-v1.5.0.zip",
-        "sha256": "28ecc18a498a8db04ead63f008c05f34f7663baf10766082961f1818d50bb3e8"
+        "path": "Resident Evil 2 Remake/Resident-Evil-2-Remake-v1.6.0.zip",
+        "sha256": "69a195e56eb119c98dbd4b741329efae9b3eeae7e30d2ca52a5d35bfa11502cf"
       },
       "files": ["dinput8.dll", "RE2_ARFix.asi", "RE2_ARFix.ini"],
       "ini_file": "RE2_ARFix.ini",

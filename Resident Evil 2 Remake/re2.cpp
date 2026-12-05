@@ -781,6 +781,31 @@ bool FitScreen() {
     return ok;
 }
 
+void HideCutscenePillarBox() {
+    if (!bFitScreen || iWideDisplayType < 0) return;
+    auto hits = Memory::PatternScanAll(exeModule, "48 89 5C 24 08 57 48 83 EC 30 48 8D BA F0 04 00 00 48 8B D9 48 8B D7 E8");
+    std::vector<std::uint8_t*> openers;
+    for (auto* fn : hits) {
+        std::uint8_t* end = fn;
+        while (end < fn + 0x1C0 && !(end[0] == 0xC3 && end[1] == 0xCC)) ++end;
+        for (std::uint8_t* p = fn; p + 26 <= end; ++p) {
+            if (p[0] == 0x48 && p[1] == 0x8B && p[2] == 0x43 && p[3] == 0x50 && p[4] == 0x48 && p[5] == 0x83 &&
+                p[6] == 0x78 && p[7] == 0x18 && p[8] == 0x00 && p[9] == 0x75 && p[11] == 0x48 && p[12] == 0x8B &&
+                p[13] == 0x05 && p[18] == 0x48 && p[19] == 0x8B && p[20] == 0x4F && p[21] == 0x70 &&
+                p[22] == 0x48 && p[23] == 0x8B && p[24] == 0x90) {
+                openers.push_back(fn);
+                break;
+            }
+        }
+    }
+    if (hits.size() != 6 || openers.size() != 2) {
+        SPDLOG_ERROR("Cutscene bars: pillar box methods found {} / openers {} (expected 6 / 2); bars unchanged.", hits.size(), openers.size());
+        return;
+    }
+    for (auto* fn : openers) Memory::PatchBytes(fn, "\xC3", 1);
+    SPDLOG_INFO("Cutscene bars: pillar box disabled.");
+}
+
 void AspectRatio() {
     if (!bEnableARFix) return;
 
@@ -873,8 +898,24 @@ void DisableVignette() {
     else SPDLOG_ERROR("Vignette hook could not be installed.");
 }
 
+thread_local bool bFOVWidened = false;
+
 void CameraFOV() {
     if (!bEnableFOVFix) return;
+
+    auto widen = Memory::PatternScanAll(exeModule,
+        "F2 0F 5E 05 ?? ?? ?? ?? 66 0F 5A F0 F3 0F 10 87 ?? ?? 00 00 F3 0F 59 05 ?? ?? ?? ?? F3 0F 5D 35 ?? ?? ?? ?? "
+        "F3 0F 59 05 ?? ?? ?? ?? 0F 5A C0 F2 0F 59 05 ?? ?? ?? ?? 66 0F 5A C0 E8");
+    if (widen.size() == 1) {
+        static SafetyHookMid widenHook{};
+        widenHook = safetyhook::create_mid(widen[0] + 0x3B, [](SafetyHookContext& ctx) {
+            ctx.xmm0.f32[0] *= (fFOVPercent / 100.0f);
+            bFOVWidened = true;
+        });
+        SPDLOG_INFO("FOV: scaled before the game's aspect widening {}.", widenHook ? "installed" : "failed");
+    } else {
+        SPDLOG_ERROR("FOV: aspect widening code found {} times (expected 1); FOV scaled after widening.", widen.size());
+    }
 
     std::uint8_t* fovScan = Memory::PatternScan(exeModule, "F3 0F 11 41 38 48 8B 43 50 48 8B 48 18 48");
 
@@ -882,7 +923,8 @@ void CameraFOV() {
         static SafetyHookMid FOVHook{};
 
         FOVHook = safetyhook::create_mid(fovScan, [](SafetyHookContext& ctx) {
-            ctx.xmm0.f32[0] *= (fFOVPercent / 100.0f);
+            if (!bFOVWidened) ctx.xmm0.f32[0] *= (fFOVPercent / 100.0f);
+            bFOVWidened = false;
         });
         SPDLOG_INFO("FOV Hook injected successfully at 0x{:X}", reinterpret_cast<uintptr_t>(fovScan));
     } else {
@@ -896,6 +938,7 @@ DWORD __stdcall Main(void*) {
     RaiseFovCap();
     DisableVignette();
     if (FitScreen()) Stretch::bEnabled = false;
+    HideCutscenePillarBox();
     Stretch::Install();
 
     Sleep(1000);
