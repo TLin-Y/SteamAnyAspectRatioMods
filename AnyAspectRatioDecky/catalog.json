@@ -1247,8 +1247,8 @@
       "executable": "re3.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 3 Remake/Resident-Evil-3-Remake-v1.6.1.zip",
-        "sha256": "678bc6514fe9a7f87b08ddc1a972dfaf35d3f8c97bd6b2eb60572a4109ae9de4"
+        "path": "Resident Evil 3 Remake/Resident-Evil-3-Remake-v1.7.0.zip",
+        "sha256": "931b14a2cde800fd200d877d3d3edd9cb1b9c0f9065a6f453a2778e18184a290"
       },
       "files": ["dinput8.dll", "RE3_ARFix.asi", "RE3_ARFix.ini"],
       "ini_file": "RE3_ARFix.ini",
