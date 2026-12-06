@@ -332,7 +332,6 @@ def _check_mirrors(mod: ModDefinition) -> None:
 
 
 def mirrored(mod: ModDefinition, destination: str) -> ModDefinition:
-    """The same mod installed into another folder of the game."""
     def moved(path: str) -> str:
         return f"{destination}/{path.removeprefix(mod.source.destination + '/')}"
 

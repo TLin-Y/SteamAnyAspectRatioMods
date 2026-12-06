@@ -16,14 +16,14 @@ This Decky plugin finds your supported games (in every Steam library, including 
 
 **From ZIP:**
 
-1. Download `AnyAspectRatio-2.2.0.zip` from the [latest release](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases/latest) and put it on the Deck.
+1. Download `AnyAspectRatio-2.3.0.zip` from the [latest release](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases/latest) and put it on the Deck.
 2. In Decky, open **Settings → General** and turn on **Developer mode**.
 3. Open **Settings → Developer → Install Plugin from ZIP** and pick the zip.
 4. Open **AnyAspectRatio** and press **Scan for supported games**.
 
-On DroidDeck, use Steam **Settings → Plugins → Install from ZIP**:
+On DroidDeck, open Decky's settings, go to **Plugins → From ZIP**, press **Install from ZIP** and pick the zip. The plugin loads in the next Steam session, so restart Steam:
 
-![Install AnyAspectRatio from ZIP on DroidDeck](DroidDeckInstall.jpg)
+![Install AnyAspectRatio from ZIP on DroidDeck](DroidDeckInstall.jpg?v=ad41577e)
 
 To update, install the newer zip the same way.
 

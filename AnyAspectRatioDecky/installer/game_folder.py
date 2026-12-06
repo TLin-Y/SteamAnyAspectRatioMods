@@ -13,11 +13,14 @@ def root(game_path: str) -> Path:
 
 
 def mirrors(mod: ModDefinition, game_root: Path) -> list[ModDefinition]:
-    """The mod's mirrored copies whose folder this installation has."""
-    return [
-        mirrored(mod, destination) for destination in mod.mirror_destinations
-        if folders.resolve_inside(game_root, destination).is_dir()
-    ]
+    return [mirrored(mod, destination) for destination in mod.mirror_destinations if _real_folder(game_root, destination)]
+
+
+def _real_folder(game_root: Path, relative_path: str) -> bool:
+    try:
+        return folders.resolve_inside(game_root, relative_path).is_dir()
+    except PluginError:
+        return False
 
 
 def reject_non_file(path: Path, label: str) -> None:

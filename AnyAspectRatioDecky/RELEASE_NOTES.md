@@ -1,4 +1,15 @@
-# AnyAspectRatio v2.2.0: one tap per game on Steam Deck, Windows, macOS and Linux, now with fixes from the author's page
+# AnyAspectRatio v2.3.0: one tap per game on Steam Deck, Windows, macOS and Linux, now in 11 languages
+
+## New in 2.3.0
+
+- **New fixes:** Alabaster Dawn, DRAGON BALL Z: KAKAROT, God of War, God of War Ragnarok, METAL GEAR RISING: REVENGEANCE, Mina the Hollower, Mortal Kombat 11, NARUTO SHIPPUDEN: Ultimate Ninja STORM 4, NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS, Rayman Legends Retold, Romancing SaGa 2: Revenge of the Seven, SCARLET NEXUS, Sea of Stars, SHINOBI: Art of Vengeance, Shogun Showdown, THE KING OF FIGHTERS XV, The Messenger and To the Moon.
+- **Updated:** Absolum (now my own fix), AI: THE SOMNIUM FILES, DAVE THE DIVER, Dead Cells, Hades, Life is Strange 2, Monster Hunter Rise, Monster Hunter: World, Persona 5 Royal, Resident Evil 2/3/4/7/Village/Requiem and SANABI.
+- **11 languages.** The plugin follows Steam's language: English, Simplified and Traditional Chinese, Japanese, Korean, French, German, Spanish, Italian, Brazilian Portuguese and Russian. You can also pick one in Settings.
+- **Apply or update everything at once.** The Games tab has **Apply all mods** and **Update all mods**. It lists the games before it starts, then applies them one by one, asking each game what its own Apply would ask.
+- **DLC editions.** When a game's DLC edition lives in its own folder (DRAGON BALL Z: KAKAROT HD), Apply installs the fix there too, and Remove takes it out of both.
+- **macOS with NotProton.** Games that macOS Steam runs through NotProton get their Wine DLL overrides set on Apply, like games in a CrossOver bottle.
+- **Fixes on Steam Deck, Linux and macOS:** Black Myth: Wukong, Deus Ex: Mankind Divided, Dragon Age II, Dragon Age: Origins, DRAGON QUEST III HD-2D Remake, DRAGON QUEST TREASURES, Mandragora, Master Detective Archives: RAIN CODE Plus, Syberia: The World Before and Watch_Dogs now install there (their zips use Windows-style paths).
+- **Fixes:** saving a mod's settings no longer overwrites changes made elsewhere in the meantime, and a page that fails to load no longer reopens the same error dialog over and over.
 
 ## New in 2.2.0
 
@@ -87,15 +98,15 @@ Tired of black bars, stretched UI, or cropped cameras on your Deck's 16:10 scree
 
 You need a Steam Deck (or SteamOS) with [Decky Loader](https://decky.xyz).
 
-1. Download **AnyAspectRatio-2.2.0.zip** from the Assets below and put it on your Deck (for example in `Downloads`).
+1. Download **AnyAspectRatio-2.3.0.zip** from the Assets below and put it on your Deck (for example in `Downloads`).
 2. In Game Mode open Decky (the `...` button), go to **Settings → General** and turn on **Developer mode**.
 3. Go to **Settings → Developer → Install Plugin from ZIP**, pick the zip and confirm.
-4. Open **AnyAspectRatio** in the Decky menu, go to the **Mods** tab, press **Import offline mods pack** and pick **AnyAspectRatio-Offline-Mods-2.2.0.zip** (also in the Assets, about 500 MB). If the pack has numbered parts, keep them together in one folder and select any part. Skip this step if your Deck is online.
+4. Open **AnyAspectRatio** in the Decky menu, go to the **Mods** tab, press **Import offline mods pack** and pick **AnyAspectRatio-Offline-Mods-2.3.0.zip** (also in the Assets, about 500 MB). If the pack has numbered parts, keep them together in one folder and select any part. Skip this step if your Deck is online.
 5. Press **Scan for supported games**.
 
 To update, install the newer zip the same way. To remove, uninstall it from the Decky plugin list.
 
-On Windows, macOS or Linux, download **AnyAspectRatio-Desktop-2.2.0** for your system from the Assets instead and follow the [desktop guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioDesktop/README.md).
+On Windows, macOS or Linux, download **AnyAspectRatio-Desktop-2.3.0** for your system from the Assets instead and follow the [desktop guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioDesktop/README.md).
 
 ## Good to know
 

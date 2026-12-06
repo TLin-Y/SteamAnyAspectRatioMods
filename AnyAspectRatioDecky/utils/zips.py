@@ -12,17 +12,26 @@ def is_zip(path: Path) -> bool:
     return is_zipfile(path)
 
 
+def _forward_slashes(archive: ZipFile) -> ZipFile:
+    """Some zips made on Windows store "dir\\file". Python reads that as "dir/file" only on Windows."""
+    for info in archive.infolist():
+        info.filename = info.filename.replace("\\", "/")  # Extraction still checks the stored name.
+    archive.NameToInfo = {info.filename: info for info in archive.infolist()}
+    return archive
+
+
 @contextmanager
 def open_zip(path: Path, invalid_message: str) -> Generator[ZipFile, None, None]:
     try:
         with ZipFile(path) as archive:
-            yield archive
+            yield _forward_slashes(archive)
     except BadZipFile as error:
         raise PluginError(invalid_message) from error
 
 
 def file_names(path: Path) -> list[str]:
     with ZipFile(path) as archive:
+        _forward_slashes(archive)
         return [
             info.filename
             for info in archive.infolist()

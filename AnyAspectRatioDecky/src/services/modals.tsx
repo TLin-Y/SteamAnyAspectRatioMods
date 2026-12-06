@@ -1,4 +1,5 @@
 import { ConfirmModal, Navigation, showModal } from "@decky/ui";
+import type { ReactElement } from "react";
 import { HIGHLIGHT_YELLOW } from "./formatters";
 import { DESKTOP_ACTIONS } from "./platform";
 import type { LaunchOptionsDisplay, SupportedGame } from "./types";
@@ -6,75 +7,60 @@ import { LaunchOptionsInfoModal } from "../components/modals/LaunchOptionsInfoMo
 import { GameChoiceModal } from "../components/modals/GameChoiceModal";
 import { t } from "../i18n";
 
+function ask<Answer>(dismissed: Answer, render: (answer: (value: Answer) => void) => ReactElement): Promise<Answer> {
+  return new Promise((resolve) => {
+    let settled = false;
+    let closeModal: (() => void) | undefined;
+    const answer = (value: Answer) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+      closeModal?.();
+    };
+    closeModal = showModal(render(answer), undefined, { fnOnClose: () => answer(dismissed) }).Close;
+  });
+}
+
 export function confirmFileReplacement(
   gameName: string,
   conflictingFiles: string[],
   backupFiles: string[] = [],
 ): Promise<boolean> {
-  return new Promise((resolve) => {
-    let settled = false;
-    let closeModal: (() => void) | undefined;
-    const finish = (replaceIni: boolean) => {
-      if (settled) return;
-      settled = true;
-      resolve(replaceIni);
-      closeModal?.();
-    };
-
-    const backupConflicts = conflictingFiles.filter((file) => backupFiles.includes(file));
-    const otherConflicts = conflictingFiles.filter((file) => !backupFiles.includes(file));
-    const description = backupConflicts.length > 0
-      ? t("This mod requires replacing the original {files}. The original file will be backed up so it can be restored when you unapply the mod.", { files: backupConflicts.join(", ") }) +
-        (otherConflicts.length ? `\n\n${t("Other conflicting files:")}\n${otherConflicts.join("\n")}` : "") +
-        `\n\n${t("Go ahead?")}`
-      : `${t("{game} has files that differ from this mod's source:", { game: gameName })}\n${conflictingFiles.join("\n")}\n\n` +
-        t("Replace these files? Choosing \"Keep existing files\" preserves them and still applies the other mod files.");
-    const modal = showModal(
-      <ConfirmModal
-        strTitle={<>
-          <span style={{ display: "block", color: HIGHLIGHT_YELLOW }}>{gameName}</span>
-          {backupConflicts.length > 0 ? t("Replace original game file?") : t("Existing mod files differ")}
-        </>}
-        strDescription={description}
-        strOKButtonText={backupConflicts.length > 0 ? t("Replace original file") : t("Replace files")}
-        strCancelButtonText={t("Keep existing files")}
-        onOK={() => finish(true)}
-        onCancel={() => finish(false)}
-        onEscKeypress={() => finish(false)}
-      />,
-      undefined,
-      { fnOnClose: () => finish(false) },
-    );
-    closeModal = modal.Close;
-  });
+  const backupConflicts = conflictingFiles.filter((file) => backupFiles.includes(file));
+  const otherConflicts = conflictingFiles.filter((file) => !backupFiles.includes(file));
+  const description = backupConflicts.length > 0
+    ? t("This mod requires replacing the original {files}. The original file will be backed up so it can be restored when you unapply the mod.", { files: backupConflicts.join(", ") }) +
+      (otherConflicts.length ? `\n\n${t("Other conflicting files:")}\n${otherConflicts.join("\n")}` : "") +
+      `\n\n${t("Go ahead?")}`
+    : `${t("{game} has files that differ from this mod's source:", { game: gameName })}\n${conflictingFiles.join("\n")}\n\n` +
+      t("Replace these files? Choosing \"Keep existing files\" preserves them and still applies the other mod files.");
+  return ask(false, (answer) => (
+    <ConfirmModal
+      strTitle={<>
+        <span style={{ display: "block", color: HIGHLIGHT_YELLOW }}>{gameName}</span>
+        {backupConflicts.length > 0 ? t("Replace original game file?") : t("Existing mod files differ")}
+      </>}
+      strDescription={description}
+      strOKButtonText={backupConflicts.length > 0 ? t("Replace original file") : t("Replace files")}
+      strCancelButtonText={t("Keep existing files")}
+      onOK={() => answer(true)}
+      onCancel={() => answer(false)}
+      onEscKeypress={() => answer(false)}
+    />
+  ));
 }
 
-function confirmAction(title: string, description: string, okText: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    let settled = false;
-    let closeModal: (() => void) | undefined;
-    const finish = (confirmed: boolean) => {
-      if (settled) return;
-      settled = true;
-      resolve(confirmed);
-      closeModal?.();
-    };
-    const modal = showModal(
-      <ConfirmModal
-        strTitle={title}
-        strDescription={description}
-        strOKButtonText={okText}
-        strCancelButtonText={t("Cancel")}
-        onOK={() => finish(true)}
-        onCancel={() => finish(false)}
-        onEscKeypress={() => finish(false)}
-      />,
-      undefined,
-      { fnOnClose: () => finish(false) },
-    );
-    closeModal = modal.Close;
-  });
-}
+const confirmAction = (title: string, description: string, okText: string) => ask(false, (answer) => (
+  <ConfirmModal
+    strTitle={title}
+    strDescription={description}
+    strOKButtonText={okText}
+    strCancelButtonText={t("Cancel")}
+    onOK={() => answer(true)}
+    onCancel={() => answer(false)}
+    onEscKeypress={() => answer(false)}
+  />
+));
 
 export const confirmOfflineMod = (gameName: string) => confirmAction(
   t("Offline play only"),
@@ -88,36 +74,17 @@ export const confirmBatchApply = (gameNames: string[]) => confirmAction(
   t("Apply"),
 );
 
-export function confirmModifiedIniRemoval(
-  gameName: string,
-  iniFile: string,
-): Promise<boolean> {
-  return new Promise((resolve) => {
-    let settled = false;
-    let closeModal: (() => void) | undefined;
-    const finish = (keepIni: boolean) => {
-      if (settled) return;
-      settled = true;
-      resolve(keepIni);
-      closeModal?.();
-    };
-
-    const modal = showModal(
-      <ConfirmModal
-        strTitle={t("Keep modified configuration?")}
-        strDescription={t("{game}'s {file} differs from the mod's original configuration. Keep it when removing the mod files?", { game: gameName, file: iniFile })}
-        strOKButtonText={t("Keep configuration")}
-        strCancelButtonText={t("Delete configuration")}
-        onOK={() => finish(true)}
-        onCancel={() => finish(false)}
-        onEscKeypress={() => finish(true)}
-      />,
-      undefined,
-      { fnOnClose: () => finish(true) },
-    );
-    closeModal = modal.Close;
-  });
-}
+export const confirmModifiedIniRemoval = (gameName: string, iniFile: string) => ask(true, (answer) => (
+  <ConfirmModal
+    strTitle={t("Keep modified configuration?")}
+    strDescription={t("{game}'s {file} differs from the mod's original configuration. Keep it when removing the mod files?", { game: gameName, file: iniFile })}
+    strOKButtonText={t("Keep configuration")}
+    strCancelButtonText={t("Delete configuration")}
+    onOK={() => answer(true)}
+    onCancel={() => answer(false)}
+    onEscKeypress={() => answer(true)}
+  />
+));
 
 /** SteamOS's browser saves downloads silently, so say where the zip goes before opening the page. */
 export function openAuthorPage(url: string) {
@@ -173,21 +140,6 @@ export function isEditableIniLine(line: string): boolean {
   );
 }
 
-export function chooseGame(games: SupportedGame[]): Promise<SupportedGame | null> {
-  return new Promise((resolve) => {
-    let settled = false;
-    let closeModal: (() => void) | undefined;
-    const finish = (game: SupportedGame | null) => {
-      if (settled) return;
-      settled = true;
-      resolve(game);
-      closeModal?.();
-    };
-    const modal = showModal(
-      <GameChoiceModal games={games} onChoose={finish} onCancel={() => finish(null)} />,
-      undefined,
-      { fnOnClose: () => finish(null) },
-    );
-    closeModal = modal.Close;
-  });
-}
+export const chooseGame = (games: SupportedGame[]) => ask<SupportedGame | null>(null, (answer) => (
+  <GameChoiceModal games={games} onChoose={answer} onCancel={() => answer(null)} />
+));

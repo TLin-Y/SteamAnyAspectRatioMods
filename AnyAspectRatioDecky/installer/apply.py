@@ -80,18 +80,19 @@ def apply_mod_files(
     if mod.manual:
         raise PluginError(f"Mod {mod.mod_id} must be installed manually; follow its ReadMe")
     game_root = game_folder.root(game_path)
-    targets = {relative_path: folders.resolve_inside(game_root, relative_path) for relative_path in mod.files}
+    copies = [mod, *game_folder.mirrors(mod, game_root)]
+    targets = {path: folders.resolve_inside(game_root, path) for copy in copies for path in copy.files}
     file_backups = backups.resolve_files(mod, game_root)
     backups.check_before_apply(file_backups)
     game_launcher = launcher.resolve(mod, game_root)
     launcher.check_before_apply(game_launcher)
 
     with staging.area() as staged_files:
-        staged_by_target = _stage_mod(mod, game_root, targets, staged_files, ini_resolution, ini_adjustment_warnings)
-        for mirror in game_folder.mirrors(mod, game_root):
-            mirror_targets = {path: folders.resolve_inside(game_root, path) for path in mirror.files}
-            staged_by_target = _stage_mod(mirror, game_root, mirror_targets, staged_files, ini_resolution, None)
-            targets |= mirror_targets
+        for copy in copies:
+            # A mirror gets the same INI, so its adjustment warnings would only repeat the main copy's.
+            staged_by_target = _stage_mod(
+                copy, game_root, targets, staged_files, ini_resolution, ini_adjustment_warnings if copy is mod else None,
+            )
         conflicts, installed_without_backup = _compare_existing(targets, staged_by_target, file_backups)
         staged_launcher = _stage_launcher(game_launcher, staged_by_target, staged_files)
         if staged_launcher is not None and launcher.conflicts(game_launcher, staged_launcher):

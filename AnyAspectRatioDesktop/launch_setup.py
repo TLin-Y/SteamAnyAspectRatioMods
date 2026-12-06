@@ -1,8 +1,9 @@
 """Where a mod's Wine DLL overrides go on each desktop OS.
 
 Windows needs none. Windows Steam in a macOS Wine bottle (CrossOver, Whisky) ignores WINEDLLOVERRIDES,
-so the overrides go into the bottle's registry for the game's exe only. Native Linux Steam takes them
-as a launch option, which the user sets in Steam.
+so the overrides go into the bottle's registry for the game's exe only. macOS Steam with NotProton gives
+each game its own prefix (steamapps/compatdata/<app id>/pfx), which takes the same registry key. Native
+Linux Steam (Proton) takes them as a launch option, which the user sets in Steam.
 """
 import json
 import os
@@ -16,6 +17,7 @@ from pathlib import Path, PureWindowsPath
 from helper.errors import PluginError
 from scanner import steam_layout
 from scanner.steam_library_scanner import _library_roots
+from utils.steam_vdf import VdfParseError, read_vdf
 
 from backend import system_environment
 
@@ -24,10 +26,12 @@ _REG_VALUE = re.compile(r"^\s+(\S+)\s+REG_SZ\s+(.*?)\s*$")
 _CROSSOVER_APPS = ("Applications/CrossOver.app", "/Applications/CrossOver.app")  # Per user, then system wide.
 _CROSSOVER_WINE = "Contents/SharedSupport/CrossOver/bin/wine"
 _WHISKY_WINE = "Library/Application Support/com.isaacmarovitz.Whisky/Libraries/Wine/bin/wine64"
-LINUX_MANUAL = (
-    "This app cannot change Steam launch options on Linux. "
+_NOTPROTON_RUNNERS = "Library/Application Support/notproton/runners"
+STEAM_MANUAL = (
+    "This app cannot change Steam launch options for this game. "
     "Set them in Steam: right-click the game > Properties > General > Launch Options."
 )
+NOTPROTON_NOT_SET_UP = "Start this game once first, then apply the mod again."
 
 
 def parse_overrides(groups: list[str]) -> dict[str, str]:
@@ -65,6 +69,11 @@ class Bottle:
     command: tuple[str, ...]
     environment: tuple[tuple[str, str], ...] = ()
     tool: str = "Wine"
+    label: str = ""
+
+    @property
+    def name(self) -> str:
+        return self.label or self.prefix.name
 
     def reg(self, *args: str) -> subprocess.CompletedProcess:
         environment = {**system_environment(), **dict(self.environment)}
@@ -76,7 +85,7 @@ class Bottle:
                     text=True, errors="replace", env=environment, timeout=60,
                 )
             except (OSError, subprocess.TimeoutExpired) as error:
-                raise PluginError(f"Could not run Wine for the bottle {self.prefix.name}: {error}") from error
+                raise PluginError(f"Could not run Wine for the bottle {self.name}: {error}") from error
             errors.seek(0)
             result.stderr = errors.read().decode(errors="replace")
         return result
@@ -96,7 +105,7 @@ class Bottle:
         result = self.reg(*args)
         if result.returncode != 0:
             detail = (result.stderr or result.stdout).strip().splitlines()
-            raise PluginError(f"Wine could not update {name} in the bottle {self.prefix.name}: {detail[-1] if detail else result.returncode}")
+            raise PluginError(f"Wine could not update {name} in the bottle {self.name}: {detail[-1] if detail else result.returncode}")
 
 
 def _crossover_command(prefix: Path, home: Path) -> tuple[str, ...] | None:
@@ -122,6 +131,46 @@ def bottle_for(steam_root: Path, home: Path) -> Bottle | None:
     return Bottle(prefix, ("wine",), (("WINEPREFIX", str(prefix)),))
 
 
+def _app_id(library: Path, install_dir: str) -> str | None:
+    for manifest in steam_layout.manifests(library):
+        try:
+            state = read_vdf(manifest).get("AppState")
+        except (OSError, UnicodeError, VdfParseError):
+            continue
+        if isinstance(state, dict) and state.get("installdir") == install_dir:
+            return steam_layout.manifest_app_id(manifest)
+    return None
+
+
+def notproton_bottle(game: Path, home: Path) -> Bottle | None:
+    """A game macOS Steam runs through NotProton: Steam's prefix for it, driven by NotProton's own CrossOver copy."""
+    runners = home / _NOTPROTON_RUNNERS
+    steamapps = game.parent.parent
+    if not runners.is_dir() or game.parent.name != "common" or steamapps.name != "steamapps":
+        return None
+    app_id = _app_id(steamapps.parent, game.name)
+    data = steamapps / "compatdata" / (app_id or "")
+    try:
+        build = (data / "notproton-build").read_text(encoding="utf-8").split()[0]  # Written by NotProton's first run.
+    except (OSError, IndexError):
+        raise PluginError(NOTPROTON_NOT_SET_UP) from None
+    root = runners / f"crossover-{build}" / "CrossOver"
+    # The same pick as NotProton's launcher: the arm64 Wine (FEX builds) when it is there, else Rosetta's.
+    loader, server, unix = (
+        root / "lib/wine/aarch64-unix/wine.app/Contents/MacOS/wine", root / "bin/wineserver-arm64", "aarch64-unix",
+    )
+    if not (loader.is_file() and server.is_file()):
+        loader, server, unix = root / "lib/wine/x86_64-unix/wine", root / "bin/wineserver", "x86_64-unix"
+    if not (loader.is_file() and server.is_file()):
+        raise PluginError(f"NotProton's Wine for build {build} was not found in {runners}. Start the game once with NotProton.")
+    prefix = data / "pfx"
+    environment = (
+        ("WINEPREFIX", str(prefix)), ("WINESERVER", str(server)),
+        ("WINEDLLPATH", f"{root}/lib/wine/x86_64-windows:{root}/lib/wine/{unix}"), ("WINEDEBUG", "-all"),
+    )
+    return Bottle(prefix, (str(loader),), environment, "NotProton", game.name)
+
+
 class LaunchSetup:
     """Owns the DLL overrides this app added, so removing a mod restores exactly what was there before."""
 
@@ -133,18 +182,21 @@ class LaunchSetup:
     def _bottle(self, game_path: str) -> Bottle:
         if self._platform != "darwin":
             # Elsewhere a prefix belongs to its own runner (Proton, Lutris); system Wine could upgrade it.
-            raise PluginError(LINUX_MANUAL)
+            raise PluginError(STEAM_MANUAL)
         game = Path(game_path).resolve()
         inside = bottle_for(game, self._home)  # A game installed in the bottle's own drive_c.
         if inside is not None:
             return inside
+        notproton = notproton_bottle(game, self._home)
+        if notproton is not None:
+            return notproton
         for root in steam_layout.system_roots(self._platform, self._home):
             libraries, _ = _library_roots(root)
             if any(game.is_relative_to(library.resolve()) for library in libraries):
                 bottle = bottle_for(root, self._home)
                 if bottle is not None:
                     return bottle
-        raise PluginError("The game's Steam is not inside a CrossOver or Whisky bottle.")
+        raise PluginError(STEAM_MANUAL)
 
     @staticmethod
     def _key(executable_path: str) -> str:
@@ -175,7 +227,7 @@ class LaunchSetup:
             return {"bottle": None, "message": str(error), "required": describe(required)}
         current = bottle.read(self._key(executable_path))
         return {
-            "bottle": {"name": bottle.prefix.name, "tool": bottle.tool},
+            "bottle": {"name": bottle.name, "tool": bottle.tool},
             "current": describe(current),
             "required": describe(required),
         }

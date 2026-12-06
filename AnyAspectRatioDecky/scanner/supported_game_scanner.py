@@ -198,6 +198,11 @@ class _ExecutableIndex:
         return index
 
 
+def _owns_folder(mod: ModDefinition, root: Path, relative: str, file_cache: dict[Path, bool]) -> bool:
+    """A launcher another game may ship too (FromSoftware's start_protected_game.exe) needs the mod's own exe beside it."""
+    return mod.launcher_replacement is None or relative == mod.executable or _is_file(root / mod.executable, file_cache)
+
+
 # Fallback matching, by .exe name
 def _match_by_executable(
     app: InstalledApp,
@@ -226,7 +231,7 @@ def _match_by_executable(
     matching_names: set[str] = set()
     for root_name in root_entries:
         for mod, path in index.by_root[root_name]:
-            if _is_file(root / path, probes):
+            if _is_file(root / path, probes) and _owns_folder(mod, root, path, probes):
                 matched_ids.add(mod.mod_id)
                 matching_names.add(Path(path).name.casefold())
     if not matched_ids:
@@ -234,7 +239,7 @@ def _match_by_executable(
     
     file_cache.update((path, True) for path, exists in probes.items() if exists)
     ambiguous = len(matched_ids) > 1 or any(len(index.owners[name]) > 1 for name in matching_names)
-    
+
     return [
         (mod, ambiguous) for mod in catalog
         if mod.mod_id in matched_ids and (allowed is None or mod.mod_id in allowed)
@@ -252,13 +257,7 @@ def _shortcut_roots(
         root = executable
         for _ in parts:
             root = root.parent
-        if root / relative != executable:
-            continue
-        if (
-            mod.launcher_replacement is not None
-            and relative != mod.executable
-            and not _is_file(root / mod.executable, file_cache)
-        ):
+        if root / relative != executable or not _owns_folder(mod, root, relative, file_cache):
             continue
         roots.append((mod, root))
     return roots

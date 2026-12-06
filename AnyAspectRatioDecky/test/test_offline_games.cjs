@@ -57,7 +57,7 @@ function harness(report) {
         if (name.endsWith("/callables")) return {
           setModApplied: async (...args) => {
             calls.push(args);
-            return { conflicting_files: [], copied_file_count: 1 };
+            return { conflicting_files: [] };
           },
           scanSupportedGames: async () => report,
         };

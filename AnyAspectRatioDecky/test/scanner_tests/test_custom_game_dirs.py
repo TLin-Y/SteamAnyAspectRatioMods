@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from support.builders import app_for, archive_source, mod
+from support.builders import app_for, archive_source, catalog_mod, mod
 from support.sandbox import GameTest
 
 from scanner.steam_library_scanner import SteamScanReport
@@ -51,3 +51,11 @@ class CustomGameFolderTests(GameTest):
         report = self.match(str(missing))
         self.assertEqual([], report.supported_games)
         self.assertTrue(any(str(missing) in warning for warning in report.warnings))
+
+    def test_a_shared_launcher_alone_does_not_make_a_folder_elden_ring(self) -> None:
+        elden_ring = catalog_mod("elden-ring-ultrawide-fix")
+        library = self.folder("Games")
+        self.write({"Game/start_protected_game.exe": "", "Game/armoredcore6.exe": ""}, self.folder("Games/AC6"))
+        self.write({"Game/start_protected_game.exe": "", "Game/eldenring.exe": ""}, self.folder("Games/ER"))
+        report = match_supported_games(SteamScanReport(1, 1, [], []), (elden_ring,), (), (str(library),))
+        self.assertEqual([str(library / "ER")], [game.game_path for game in report.supported_games])

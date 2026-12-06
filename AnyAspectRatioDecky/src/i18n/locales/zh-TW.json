@@ -288,8 +288,6 @@
   "Save": "儲存",
   "Update all mods ({count})": "更新全部模組 ({count})",
   "Apply all mods ({count})": "套用全部模組 ({count})",
-  "Some mods need attention": "部分模組需要處理",
   "Apply {apply} and update {update} mods": "套用 {apply} 個並更新 {update} 個模組",
-  "Apply mods to these games ({count})?": "為這些遊戲套用模組（{count}）？",
-  "Skipped {mod}": "已略過：{mod}"
+  "Apply mods to these games ({count})?": "為這些遊戲套用模組（{count}）？"
 }

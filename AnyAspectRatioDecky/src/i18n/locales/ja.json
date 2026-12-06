@@ -288,8 +288,6 @@
   "Save": "保存",
   "Update all mods ({count})": "すべてのMODを更新 ({count})",
   "Apply all mods ({count})": "すべてのMODを適用 ({count})",
-  "Some mods need attention": "一部のMODに確認が必要です",
   "Apply {apply} and update {update} mods": "{apply}件を適用、{update}件のMODを更新",
-  "Apply mods to these games ({count})?": "これらのゲームにMODを適用しますか？ ({count})",
-  "Skipped {mod}": "スキップしました: {mod}"
+  "Apply mods to these games ({count})?": "これらのゲームにMODを適用しますか？ ({count})"
 }

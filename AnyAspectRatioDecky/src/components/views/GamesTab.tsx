@@ -34,15 +34,15 @@ import {
 } from "../../services/modals";
 import { errorText, formatBytes, formatRelativeTime, HIGHLIGHT_YELLOW } from "../../services/formatters";
 import { useRemembered } from "../../services/remembered";
-import { gameName, isFolderGame, type SupportedGameReport, type SupportedGame, type ModLogResult } from "../../services/types";
+import { gameName, type SupportedGameReport, type SupportedGame, type ModLogResult } from "../../services/types";
 import { withSteamNames } from "../../services/steamNames";
-import { applyLaunchOptions } from "../../launch_options/steamLaunchOptions";
 import { t } from "../../i18n";
 import {
   planLaunchOptions,
   removeModLaunchOptions,
   requiredLaunchOption,
   setModFiles,
+  setPlannedLaunchOptions,
   showRemovalFailure,
   withRefreshError,
 } from "../../services/modToggle";
@@ -213,13 +213,13 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
       return updated;
     });
 
-  /** Apply or remove a mod: files first, then the Steam launch options it needs. */
-  const changeModApplied = async (game: SupportedGame, applied: boolean) => {
+ const changeModApplied = async (game: SupportedGame, applied: boolean, batch = false) => {
     if (!game.game_path) return;
     const target = { ...game, game_path: game.game_path };
     const hasOverrides = game.wine_dll_overrides.length > 0;
     const step = (text: string) => setModProgress({ key: gameKey(game), step: text });
-    const refreshStatus = () => {
+    const refreshStatus = async () => {
+      if (batch) return null;
       step(t("Refreshing status"));
       return refresh();
     };
@@ -260,7 +260,8 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
         if (applied) markUpToDate(game);
         else forgetChoice(game);
       }
-      if (outcome.iniWarning) setErrorMessage(outcome.iniWarning);
+      if (outcome.iniWarning && batch) showErrorModal(gameName(game), outcome.iniWarning);
+      else if (outcome.iniWarning) setErrorMessage(outcome.iniWarning);
 
       if (!applied) {
         if (hasOverrides) step(t("Removing launch options"));
@@ -271,15 +272,8 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
         }
         return;
       }
-      let notice = launch.notice;
-      if (launch.plan) {
-        try {
-          step(t("Setting launch options"));
-          await applyLaunchOptions(launch.plan, game.wine_dll_overrides);
-        } catch (error) {
-          notice = t("Steam launch options could not be updated: {error}. Mod files were still applied.", { error: errorText(error) });
-        }
-      }
+      if (launch.plan) step(t("Setting launch options"));
+      const notice = await setPlannedLaunchOptions(game, launch);
       const refreshError = await refreshStatus();
       if (notice) {
         const setting = requiredLaunchOption(game);
@@ -328,68 +322,59 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
     .map((group, position) => ({ group, position }))
     .filter(({ group }) => group.some((game) => gameMatchesFilter(game, filter)));
 
-  const batchGames = gameGroups
-    .map(([first]) => (first.ambiguity_group && !first.match_locked ? undefined : first))
-    .filter((game): game is SupportedGame & { game_path: string } =>
-      !!game?.game_path && !game.manual && (!!game.update_available ||
-        (game.file_status === "not_detected" && !(game.download_page && !game.download_file))));
-  const newGames = batchGames.filter((game) => game.file_status === "not_detected");
-
-  const applyMod = async (game: SupportedGame & { game_path: string }, problems: string[]) => {
-    const isNew = game.file_status === "not_detected";
-    const launchProblem = (notice: string) => problems.push(
-      `${gameName(game)}: ${notice}\n${t("Required setting: {setting}", { setting: requiredLaunchOption(game) })}`,
-    );
-    if (isNew && game.offline_only && !await confirmOfflineMod(gameName(game))) {
-      problems.push(t("Skipped {mod}", { mod: gameName(game) }));
+  const selectGame = async (group: SupportedGame[], batch = false) => {
+    const groupId = group[0].ambiguity_group;
+    if (!groupId) return;
+    const chosen = await chooseGame(group);
+    if (!chosen) {
+      setToggleRevision((revision) => revision + 1);
       return;
     }
-    setModProgress({ key: gameKey(game), step: t("Copying mod files") });
+    if (!chosen.game_path) {
+      notifyError(t("Game selection failed"), t("The selected game folder is unavailable. Scan again and retry."));
+      return;
+    }
     try {
-      const outcome = await setModFiles(game, true);
-      if (outcome.iniWarning) problems.push(`${gameName(game)}: ${outcome.iniWarning}`);
+      await selectMatchedGame(groupId, chosen.mod_id, chosen.game_path);
     } catch (error) {
-      problems.push(t("Could not apply {mod}: {error}", { mod: gameName(game), error: errorText(error) }));
+      notifyError(t("Game selection failed"), errorText(error));
+      setToggleRevision((revision) => revision + 1);
       return;
     }
-    if (game.wine_dll_overrides.length === 0) return;
-    if (isFolderGame(game)) {
-      if (isNew) launchProblem(t("Launch options not updated"));
-      return;
-    }
-    setModProgress({ key: gameKey(game), step: t("Setting launch options") });
-    try {
-      const launch = await planLaunchOptions(game);
-      if (launch.notice) launchProblem(launch.notice);
-      if (launch.plan) await applyLaunchOptions(launch.plan, game.wine_dll_overrides);
-    } catch (error) {
-      launchProblem(t("Steam launch options could not be updated: {error}. Mod files were still applied.", { error: errorText(error) }));
+    setAmbiguitySelections((current) => ({ ...current, [groupId]: gameKey(chosen) }));
+    if (!chosen.manual) {
+      await changeModApplied(chosen, true, batch);
+    } else {
+      await openGameReadme(chosen);
     }
   };
+
+  const unresolved = ([first]: SupportedGame[]) => !!first.ambiguity_group && !first.match_locked;
+  const needsApply = (game: SupportedGame) => game.file_status !== "complete" && !(game.download_page && !game.download_file);
+  const batchGroups = gameGroups.filter((group) => !!group[0].game_path && !group[0].manual &&
+    (!!group[0].update_available || group.every(needsApply)));
+  const newGroups = batchGroups.filter(([first]) => first.file_status !== "complete");
 
   const applyAllMods = () => {
     if (updateAllRun) return;
     updateAllRun = (async () => {
-      const problems: string[] = [];
       try {
-        if (newGames.length && !await confirmBatchApply(newGames.map(gameName))) return;
-        setErrorMessage("");
-        for (const [done, game] of batchGames.entries()) {
-          setUpdateAllProgress({ done, total: batchGames.length, game: gameName(game) });
-          await applyMod(game, problems);
+        const listed = batchGroups.map((group) =>
+          newGroups.includes(group) ? gameName(group[0]) : `${gameName(group[0])} (${t("Update")})`);
+        if (newGroups.length && !await confirmBatchApply(listed)) return;
+        for (const [done, group] of batchGroups.entries()) {
+          setUpdateAllProgress({ done, total: batchGroups.length, game: gameName(group[0]) });
+          await (unresolved(group) ? selectGame(group, true) : changeModApplied(group[0], true, true));
         }
-        setUpdateAllProgress({ done: batchGames.length, total: batchGames.length, game: t("Refreshing status") });
+        setUpdateAllProgress({ done: batchGroups.length, total: batchGroups.length, game: t("Refreshing status") });
         const refreshError = await refresh();
-        if (refreshError) problems.push(t("Status refresh failed: {error}", { error: refreshError }));
+        if (refreshError) showErrorModal(t("Status refresh failed"), refreshError);
       } catch (error) {
-        problems.push(errorText(error));
+        showErrorModal(t("Apply failed"), errorText(error));
       } finally {
         updateAllRun = null;
         setUpdateAllProgress(null);
-        setToggleRevision((revision) => revision + 1);
-        setModProgress(null);
       }
-      if (problems.length) notifyError(t("Some mods need attention"), problems.join("\n\n"));
     })();
     return updateAllRun;
   };
@@ -566,14 +551,14 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
           </div>
         </PanelSectionRow>
       )}
-      {!selectedGame && !updateAll && batchGames.length > 0 && (
+      {!selectedGame && !updateAll && batchGroups.length > 0 && (
         <PanelSectionRow>
           <ButtonItem layout="below" onClick={applyAllMods} disabled={scanning || updatingMod}>
-            {newGames.length === batchGames.length
-              ? t("Apply all mods ({count})", { count: batchGames.length })
-              : newGames.length
-                ? t("Apply {apply} and update {update} mods", { apply: newGames.length, update: batchGames.length - newGames.length })
-                : t("Update all mods ({count})", { count: batchGames.length })}
+            {newGroups.length === batchGroups.length
+              ? t("Apply all mods ({count})", { count: batchGroups.length })
+              : newGroups.length
+                ? t("Apply {apply} and update {update} mods", { apply: newGroups.length, update: batchGroups.length - newGroups.length })
+                : t("Update all mods ({count})", { count: batchGroups.length })}
           </ButtonItem>
         </PanelSectionRow>
       )}
@@ -613,31 +598,6 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
         const game = first.match_locked ? first : groupId
           ? group.find((candidate) => gameKey(candidate) === ambiguitySelections[groupId])
           : first;
-        const selectGame = async () => {
-          if (!groupId) return;
-          const chosen = await chooseGame(group);
-          if (!chosen) {
-            setToggleRevision((revision) => revision + 1);
-            return;
-          }
-          if (!chosen.game_path) {
-            notifyError(t("Game selection failed"), t("The selected game folder is unavailable. Scan again and retry."));
-            return;
-          }
-          try {
-            await selectMatchedGame(groupId, chosen.mod_id, chosen.game_path);
-          } catch (error) {
-            notifyError(t("Game selection failed"), errorText(error));
-            setToggleRevision((revision) => revision + 1);
-            return;
-          }
-          setAmbiguitySelections((current) => ({ ...current, [groupId]: gameKey(chosen) }));
-          if (!chosen.manual) {
-            await changeModApplied(chosen, true);
-          } else {
-            await openGameReadme(chosen);
-          }
-        };
         return (
           <Fragment key={groupId ?? gameKey(first)}>
             {first.manual && !ordered[shownIndex - 1]?.group[0].manual && (
@@ -656,7 +616,7 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
               updating={updatingMod}
               progress={game && modProgress?.key === gameKey(game) ? modProgress.step : null}
               readmeLoading={readmeLoading}
-              onSelect={() => void selectGame()}
+              onSelect={() => void selectGame(group)}
               onApply={(selected, applied) => void changeModApplied(selected, applied)}
               onClear={(selected) => void resetGameChoice(selected)}
               onEdit={(selected) => void openGameDetails(selected)}

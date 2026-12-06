@@ -2,6 +2,7 @@ from pathlib import Path
 
 from helper.errors import PluginError
 from installer import backups, game_folder, launcher, mod_ini
+from installer.launcher import Launcher
 from scanner.mod_catalog import ModDefinition, mod_log_names
 from utils import files, folders
 
@@ -15,9 +16,10 @@ def _modified_ini(mod: ModDefinition, game_root: Path, ini_resolution: tuple[int
     return None
 
 
-def _remove_files(mod: ModDefinition, game_root: Path, kept_ini: Path | None) -> None:
-    file_backups = backups.resolve_files(mod, game_root)
-    game_launcher = launcher.resolve(mod, game_root)
+def _remove_files(
+    mod: ModDefinition, game_root: Path, kept_ini: Path | None, file_backups: dict[Path, Path],
+    game_launcher: Launcher | None,
+) -> None:
     targets = list(dict.fromkeys(
         folders.resolve_inside(game_root, name) for name in (*mod.files, *mod_log_names(mod.files))
     ))
@@ -48,8 +50,10 @@ def remove_mod_files(
     if mod.manual:
         raise PluginError(f"Mod {mod.mod_id} must be installed manually; follow its ReadMe")
     game_root = game_folder.root(game_path)
-    backups.check_before_remove(backups.resolve_files(mod, game_root))
-    launcher.check_before_remove(launcher.resolve(mod, game_root))
+    file_backups = backups.resolve_files(mod, game_root)
+    backups.check_before_remove(file_backups)
+    game_launcher = launcher.resolve(mod, game_root)
+    launcher.check_before_remove(game_launcher)
 
     copies = [mod, *game_folder.mirrors(mod, game_root)]
     kept = [
@@ -57,6 +61,7 @@ def remove_mod_files(
     ]
     if preserve_modified_ini is None and any(kept):
         return [copy.ini_file for copy, ini_path in zip(copies, kept) if ini_path is not None]
-    for copy, ini_path in zip(copies, kept):
-        _remove_files(copy, game_root, ini_path)
+    _remove_files(mod, game_root, kept[0], file_backups, game_launcher)
+    for copy, ini_path in zip(copies[1:], kept[1:]):
+        _remove_files(copy, game_root, ini_path, {}, None)
     return []

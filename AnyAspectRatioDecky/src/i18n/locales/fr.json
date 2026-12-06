@@ -288,8 +288,6 @@
   "Save": "Enregistrer",
   "Update all mods ({count})": "Mettre à jour tous les mods ({count})",
   "Apply all mods ({count})": "Appliquer tous les mods ({count})",
-  "Some mods need attention": "Certains mods demandent votre attention",
   "Apply {apply} and update {update} mods": "Appliquer {apply} et mettre à jour {update} mods",
-  "Apply mods to these games ({count})?": "Appliquer des mods à ces jeux ({count}) ?",
-  "Skipped {mod}": "Ignoré : {mod}"
+  "Apply mods to these games ({count})?": "Appliquer des mods à ces jeux ({count}) ?"
 }

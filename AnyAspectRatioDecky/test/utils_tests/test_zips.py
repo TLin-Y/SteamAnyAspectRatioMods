@@ -1,3 +1,5 @@
+from zipfile import ZipFile, ZipInfo
+
 from support.builders import write_zip
 from support.sandbox import SandboxTest
 
@@ -13,6 +15,17 @@ class ZipsTests(SandboxTest):
 
     def test_file_names_drop_folders_and_os_junk(self) -> None:
         self.assertEqual(["bin/mod.asi"], zips.file_names(self.archive))
+
+    def test_backslash_names_from_windows_zips_read_as_folders_everywhere(self) -> None:
+        stored = ZipInfo("x")
+        stored.filename = "bin\\mod.asi"  # As Lyall's zips store it; ZipInfo itself would convert it on Windows.
+        with ZipFile(self.root / "windows.zip", "w") as archive:
+            archive.writestr(stored, b"asi")
+        self.assertEqual(["bin/mod.asi"], zips.file_names(self.root / "windows.zip"))
+        with ZipFile(self.root / "windows.zip") as archive:
+            archive.infolist()[0].filename = "bin\\mod.asi"  # What Python reads on Linux and macOS.
+            info = zips._forward_slashes(archive).getinfo("bin/mod.asi")
+            self.assertEqual(3, zips.extract_file(archive, info, self.root / "out/mod.asi", 3, "Mod file"))
 
     def test_damaged_zip_raises_the_callers_message(self) -> None:
         self.write({"broken.zip": "not a zip"})

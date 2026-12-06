@@ -11,7 +11,14 @@ sys.path.insert(0, str(plugin_root()))
 
 from helper.errors import PluginError
 
-from launch_setup import LINUX_MANUAL, LaunchSetup, bottle_for, describe, parse_overrides
+from launch_setup import (
+    NOTPROTON_NOT_SET_UP,
+    STEAM_MANUAL,
+    LaunchSetup,
+    bottle_for,
+    describe,
+    parse_overrides,
+)
 
 KEY = r"HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides"
 
@@ -19,6 +26,7 @@ KEY = r"HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides"
 class FakeBottle:
     def __init__(self, values: dict[str, str] | None = None) -> None:
         self.prefix = Path("/bottles/Steam")
+        self.name = self.prefix.name
         self.registry = {KEY: dict(values or {})}
         self.writes: list[tuple[str, str | None]] = []
 
@@ -94,7 +102,40 @@ class LaunchSetupTests(unittest.TestCase):
         with self.assertRaisesRegex(PluginError, "Launch Options"):
             setup.read("/games/Game", "Game.exe")
         info = setup.info("/games/Game", "Game.exe", ["dinput8=n,b"])
-        self.assertEqual((None, LINUX_MANUAL), (info["bottle"], info["message"]))
+        self.assertEqual((None, STEAM_MANUAL), (info["bottle"], info["message"]))
+
+    def test_notproton_uses_the_games_own_prefix_and_its_wine(self) -> None:
+        home = Path(tempfile.mkdtemp()).resolve()  # macOS: /var is /private/var
+        steamapps = home / "Library/Application Support/Steam/steamapps"
+        game = steamapps / "common/Guac"
+        game.mkdir(parents=True)
+        (steamapps / "appmanifest_275390.acf").write_text('"AppState"\n{\n"appid" "275390"\n"name" "Guac"\n"installdir" "Guac"\n}\n')
+        setup = LaunchSetup(self.records, "darwin", home)
+        self.assertEqual(STEAM_MANUAL, setup.info(str(game), "Game.exe", ["dinput8=n,b"])["message"])  # No NotProton.
+        (home / "Library/Application Support/notproton/runners").mkdir(parents=True)  # Installed, game never run.
+        with self.assertRaisesRegex(PluginError, "Start this game once first"):
+            setup.read(str(game), "Game.exe")
+        info = setup.info(str(game), "Game.exe", ["dinput8=n,b"])
+        self.assertEqual((None, NOTPROTON_NOT_SET_UP), (info["bottle"], info["message"]))
+
+        data = steamapps / "compatdata/275390"
+        data.mkdir(parents=True)
+        (data / "notproton-build").write_text("26.3.0.1\nCrossOver 26.3\n")
+        wine = home / "Library/Application Support/notproton/runners/crossover-26.3.0.1/CrossOver"
+        for tool in ("lib/wine/x86_64-unix/wine", "bin/wineserver"):
+            (wine / tool).parent.mkdir(parents=True, exist_ok=True)
+            (wine / tool).write_text("")
+        bottle = setup._bottle(str(game))
+        self.assertEqual(("NotProton", "Guac", (str(wine / "lib/wine/x86_64-unix/wine"),)), (bottle.tool, bottle.name, bottle.command))
+        self.assertIn(("WINEPREFIX", str(data / "pfx")), bottle.environment)
+        self.assertIn(("WINESERVER", str(wine / "bin/wineserver")), bottle.environment)
+
+    def test_macos_steam_without_a_bottle_explains_the_steam_setting(self) -> None:
+        home = Path(tempfile.mkdtemp())
+        game = home / "Library/Application Support/Steam/steamapps/common/Game"
+        game.mkdir(parents=True)
+        info = LaunchSetup(self.records, "darwin", home).info(str(game), "Game.exe", ["winhttp=n,b"])
+        self.assertEqual((None, STEAM_MANUAL), (info["bottle"], info["message"]))
 
     def test_info_shows_the_bottle_what_is_set_and_what_the_mod_needs(self) -> None:
         bottle = FakeBottle({"winmm": "native,builtin"})

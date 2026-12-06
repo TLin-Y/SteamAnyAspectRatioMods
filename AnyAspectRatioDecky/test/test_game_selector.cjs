@@ -61,7 +61,7 @@ function renderGames(report, options = {}) {
         const handler = args[2] ? options.apply : options.remove;
         const result = handler
           ? await handler(...args)
-          : { conflicting_files: [], copied_file_count: 3 };
+          : { conflicting_files: [] };
         if (args[2] === false && !result.error && result.conflicting_files.length === 0) choice = undefined;
         return result;
       }
@@ -595,7 +595,8 @@ test("Update all applies every outdated mod and confirms each conflict by game",
 
   const render = renderGames(report, {
     apply: async (id, _path, _applied, replace) =>
-      id === "p5r" && replace === null ? { conflicting_files: ["fix.ini"] } : { conflicting_files: [] },
+      id === "p5r" && replace === null ? { conflicting_files: ["fix.ini"] }
+        : { conflicting_files: [], ini_adjustment_warning: id === "wo3" ? "Could not adjust fix.ini" : undefined },
   });
   const button = updateButton(render());
   assert.ok(JSON.stringify(button.props.children).includes("(2)"));
@@ -618,9 +619,11 @@ test("Update all applies every outdated mod and confirms each conflict by game",
     ["wo3", "/games/WO3", true, null, null],
   ]);
   assert.equal(render.calls.filter((call) => call.name === "scan_supported_games").length, 1);
+  // The panel reloaded while P5R's dialog was open, so WO3's INI note comes as a dialog.
+  assert.deepEqual([render.modal().props.strTitle, render.modal().props.strDescription], ["WO3", "Could not adjust fix.ini"]);
 });
 
-test("Apply all asks once before giving games their first mod and skips games it cannot apply", async () => {
+test("Apply all switches each card on in turn, with every dialog its card would show", async () => {
   const tick = () => new Promise((resolve) => setImmediate(resolve));
   const base = {
     manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: ["fix.asi"],
@@ -634,28 +637,37 @@ test("Apply all asks once before giving games their first mod and skips games it
     game("Fresh"),
     game("Outdated", { file_status: "complete", files_present: ["fix.asi"], files_missing: [], update_available: true }),
     game("Manual", { manual: true }),
-    game("Unchosen", { ambiguity_group: "pick" }),
-    game("Unchosen2", { ambiguity_group: "pick" }),
+    game("Unchosen", { ambiguity_group: "pick", game_path: "/games/Shared" }),
+    game("Unchosen2", { ambiguity_group: "pick", game_path: "/games/Shared" }),
     game("NoZip", { download_page: "https://example.com" }),
+    game("FoundByExe", { matched_by_executable: true }),
+    game("Offline", { offline_only: true }),
+    game("Partial", { file_status: "partial", files_present: ["fix.asi"], files_missing: ["fix.ini"] }),
   ];
-  const render = renderGames({ steam_scan: { apps_scanned: 6, libraries_scanned: 1 }, catalogued_mods: 6, supported_games: games, warnings: [] });
+  const render = renderGames({ steam_scan: { apps_scanned: 9, libraries_scanned: 1 }, catalogued_mods: 9, supported_games: games, warnings: [] });
   const applies = () => render.calls.filter((call) => call.name === "set_mod_applied").map((call) => call.args[0]);
   const button = () => findElements(render(), "ButtonItem").find((item) => JSON.stringify(item.props.children).includes(" mods"));
-  assert.ok(JSON.stringify(button().props.children).includes("Apply 1 and update 1 mods"));
+  const modalTitled = async (title) => {
+    for (let i = 0; i < 50 && !JSON.stringify(render.modal().props.strTitle).includes(title); i++) await tick();
+    return render.modal();
+  };
+  assert.ok(JSON.stringify(button().props.children).includes("Apply 5 and update 1 mods"));
 
   let running = button().props.onClick();
-  await tick();
-  assert.equal(render.modal().props.strTitle, "Apply mods to these games (1)?");
-  assert.equal(render.modal().props.strDescription, "Fresh");
-  render.modal().props.onCancel();
+  const list = await modalTitled("Apply mods to these games (6)?");
+  assert.equal(list.props.strDescription, "Fresh\nOutdated (Update)\nUnchosen\nFoundByExe\nOffline\nPartial");
+  list.props.onCancel();
   await running;
   assert.deepEqual(applies(), []);
 
   running = button().props.onClick();
-  await tick();
+  (await modalTitled("Apply mods to these games")).props.onOK();
+  const chooser = await modalTitled("Select the game for");
+  findElements(chooser, "DialogCheckbox")[0].props.onChange(true);
   render.modal().props.onOK();
+  (await modalTitled("Offline play only")).props.onCancel();
   await running;
-  assert.deepEqual(applies(), ["fresh", "outdated"]);
+  assert.deepEqual(applies(), ["fresh", "outdated", "unchosen", "foundbyexe", "partial"]);
 });
 
 test("the name filter keeps matching games with their list numbers and can be cleared", async () => {

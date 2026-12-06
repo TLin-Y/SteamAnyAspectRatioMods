@@ -665,8 +665,6 @@ class Plugin:
 
                 conflicts = retry_once(apply, is_not_found, refresh_stale_catalog)
                 awaiting = bool(conflicts) and replace_existing_files is None
-                kept = sum(file in mod.files for file in conflicts) if replace_existing_files is False else 0
-                copied = 0 if awaiting else len(mod.files) - kept
             else:
                 if mod.source.kind == SourceKind.AUTHOR_DOWNLOAD:
                     mod = applied_download(mod, store.author_downloads_dir)
@@ -678,13 +676,12 @@ class Plugin:
                     store.set_applied_hash(path, mod.mod_id, None)
                     store.clear_last_scan()
                     log.warning("Mod %s failed, backup missing: %s", phase, mod_id)
-                    return {"applied": True, "copied_file_count": 0, "conflicting_files": [], "warning": str(error)}
+                    return {"applied": True, "conflicting_files": [], "warning": str(error)}
                 awaiting = bool(conflicts) and preserve_modified_ini is None
-                copied = 0
             _record_outcome(store, mod, path, applied, conflicts, awaiting)
 
         log.info("Mod %s completed: %s", phase, mod_id)
-        result: dict[str, object] = {"applied": applied, "copied_file_count": copied, "conflicting_files": conflicts}
+        result: dict[str, object] = {"applied": applied, "conflicting_files": conflicts}
         if ini_warnings:
             log.warning("Skipped INI resolution adjustment: %s", mod_id)
             result["ini_adjustment_warning"] = " ".join(ini_warnings)

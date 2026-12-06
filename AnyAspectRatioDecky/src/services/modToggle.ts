@@ -7,6 +7,7 @@ import {
 } from "./modals";
 import { gameName, isFolderGame, type SupportedGame } from "./types";
 import {
+  applyLaunchOptions,
   type LaunchOptionsPlan,
   prepareLaunchOptions,
   readCurrentLaunchOptions,
@@ -46,6 +47,20 @@ export async function planLaunchOptions(
     return { plan, notice: "" };
   } catch (error) {
     return { plan: null, notice: errorText(error) };
+  }
+}
+
+/** Write the planned launch options; returns the notice to show when they must be set by hand. */
+export async function setPlannedLaunchOptions(
+  game: SupportedGame,
+  launch: { plan: LaunchOptionsPlan | null; notice: string },
+): Promise<string> {
+  if (!launch.plan) return launch.notice;
+  try {
+    await applyLaunchOptions(launch.plan, game.wine_dll_overrides);
+    return launch.notice;
+  } catch (error) {
+    return t("Steam launch options could not be updated: {error}. Mod files were still applied.", { error: errorText(error) });
   }
 }
 
@@ -99,7 +114,7 @@ export async function removeModLaunchOptions(
     const refreshError = await refresh();
     showLaunchOptionsInfo(
       t("Mod files removed"),
-      t("If you set {option} where you start {game}, you can remove it now.", { option: requiredLaunchOption(game), game: game.app_name }),
+      t("If you set {option} where you start {game}, you can remove it now.", { option: requiredLaunchOption(game), game: gameName(game) }),
       [],
     );
     return refreshError;

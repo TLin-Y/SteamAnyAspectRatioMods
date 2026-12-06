@@ -288,8 +288,6 @@
   "Save": "Сохранить",
   "Update all mods ({count})": "Обновить все моды ({count})",
   "Apply all mods ({count})": "Применить все моды ({count})",
-  "Some mods need attention": "Некоторые моды требуют внимания",
   "Apply {apply} and update {update} mods": "Применить: {apply}, обновить: {update}",
-  "Apply mods to these games ({count})?": "Применить моды к играм ({count})?",
-  "Skipped {mod}": "Пропущено: {mod}"
+  "Apply mods to these games ({count})?": "Применить моды к играм ({count})?"
 }
