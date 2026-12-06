@@ -23,7 +23,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 88, 87, 1, 0, 95
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 89, 88, 1, 0, 96
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -32,7 +32,7 @@ ZIP_EXTRAS = {
     "final-fantasy-xiii": {"FF13Fix_Licences/FF13Fix_LICENSE.txt", "FF13Fix_Licences/MinHook_LICENSE.txt"},
     "warriors-orochi-3-ultimate": {"mods/fix/log.txt", "LICENSE-WO3UFix.txt"},
 }
-NO_LOADER_LICENSE = {"ai-the-somnium-files", "brotato", "emperor-rise-of-the-middle-kingdom", "phoenix-wright-ace-attorney-trilogy"}
+NO_LOADER_LICENSE = {"ai-the-somnium-files", "alabaster-dawn", "brotato", "emperor-rise-of-the-middle-kingdom", "phoenix-wright-ace-attorney-trilogy"}
 NO_ZIP_README = {"final-fantasy-xiii"}  # its README ships in the separate release zip
 
 
@@ -68,6 +68,11 @@ PINNED = {
         "wine_dll_overrides": (), "backup_file": None,
         "backups": (ModBackup("AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll",
                               "AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll.ai1-original.bak"),),
+    },
+    "alabaster-dawn": {
+        "steam_app_id": "3110760", "install_dir": "Alabaster Dawn", "executable": "alabaster_dawn.exe",
+        "executable_alternatives": ("alabaster_dawn",), "wine_dll_overrides": (), "backup_file": None,
+        "backups": (ModBackup("package.json", "package.json.ad-original.bak"),),
     },
     "apollo-justice-ace-attorney-trilogy": {
         "steam_app_id": "2187220", "install_dir": "Apollo Justice Ace Attorney Trilogy", "executable": "GS456.exe",
@@ -282,6 +287,7 @@ PINNED = {
 # Shipped INI defaults: section -> key -> value (bool, int or float).
 INI_DEFAULTS = {
     "ai-the-somnium-files": {"Resolution": {"Width": 1280, "Height": 800, "PreserveHUDAspect": True}},
+    "alabaster-dawn": {"AspectRatio": {"Enabled": True}, "Resolution": {"Width": 1280, "Height": 800}, "View": {"FOV": 1.0}},
     "apollo-justice-ace-attorney-trilogy": {"Window": {"Width": 1280, "Height": 800}, "Scene": {"BackgroundHeight": 1280}},
     "dead-cells": {"Window": {"Width": 1280, "Height": 800}, "AspectRatio": {"Enabled": True}},
     "devil-may-cry-4-special-edition": {

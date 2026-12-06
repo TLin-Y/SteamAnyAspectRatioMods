@@ -40,6 +40,26 @@
       "wine_dll_overrides": []
     },
     {
+      "id": "alabaster-dawn",
+      "name": "Alabaster Dawn - Custom Aspect Ratio",
+      "steam_app_id": "3110760",
+      "install_dir": "Alabaster Dawn",
+      "executable": "alabaster_dawn.exe",
+      "executable_alternatives": ["alabaster_dawn"],
+      "source": {
+        "kind": "archive",
+        "path": "Alabaster Dawn/Alabaster-Dawn-v1.0.0.zip",
+        "sha256": "11d4004c34f62e62ddae3d0d28870f38e8962b739f2daef29b8b22183e37324c"
+      },
+      "files": ["package.json", "AlabasterDawn_ARFix.js", "AlabasterDawn_ARFix.ini"],
+      "backups": [
+        {"target": "package.json", "backup": "package.json.ad-original.bak"}
+      ],
+      "ini_file": "AlabasterDawn_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": []
+    },
+    {
       "id": "astlibra-revision",
       "name": "ASTLIBRA Revision - Custom Aspect Ratio",
       "steam_app_id": "1718570",
