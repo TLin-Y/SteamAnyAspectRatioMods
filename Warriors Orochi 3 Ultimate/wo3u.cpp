@@ -13,6 +13,7 @@
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <inipp/inipp.h>
 #include <safetyhook.hpp>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <utility>
@@ -28,14 +29,7 @@ std::shared_ptr<spdlog::logger> logger;
 std::string sLogFile = "WO3U_ARFix.log";
 std::filesystem::path ExePath;
 
-bool bEnableARFix = true;
-int iAspectWidth = 4;
-int iAspectHeight = 3;
-float fTargetARValue = 1.3333333f;
-
-bool bEnableFOVFix = true;
-float fFOVPercent = 120.0f; 
-float fTargetFOVValue = 0.01745329238f * 1.20f; 
+float fFOVPercent = 100.0f;
 
 std::pair<int, int> DesktopDimensions = { 0, 0 };
 constexpr float fNativeAspect = 16.0f / 9.0f;
@@ -99,21 +93,11 @@ void Configuration() {
     ini.parse(iniFile);
     ini.strip_trailing_comments();
     
-    bEnableARFix = GetConfigAndLog(ini, "AspectRatio", "EnableARFix", true);
-    iAspectWidth = GetConfigAndLog(ini, "AspectRatio", "AspectWidth", 4);
-    iAspectHeight = GetConfigAndLog(ini, "AspectRatio", "AspectHeight", 3);
-    
-    if (iAspectHeight > 0) {
-        fTargetARValue = static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
+    fFOVPercent = GetConfigAndLog(ini, "FOV", "FOVPercent", 100.0f);
+    if (fFOVPercent < 50.0f || fFOVPercent > 200.0f) {
+        SPDLOG_ERROR("FOVPercent must be 50 to 200; using 100.");
+        fFOVPercent = 100.0f;
     }
-    SPDLOG_INFO("Target Aspect Ratio: {} / {} = {:.6f}", iAspectWidth, iAspectHeight, fTargetARValue);
-
-    bEnableFOVFix = GetConfigAndLog(ini, "FOV", "EnableFOVFix", true);
-    fFOVPercent = GetConfigAndLog(ini, "FOV", "FOVPercent", 120.0f);
-    
-    float fBaseFOV = 0.01745329238f;
-    fTargetFOVValue = fBaseFOV * (fFOVPercent / 100.0f);
-    SPDLOG_INFO("Target FOV Calculated: {:.6f} ({}%)", fTargetFOVValue, fFOVPercent);
 
     bCustomResolution = GetConfigAndLog(ini, "Custom Resolution", "Enabled", true);
     iCustomResX = GetConfigAndLog(ini, "Custom Resolution", "Width", 0);
@@ -243,6 +227,22 @@ void Resolution()
     }  
 }
 
+std::int32_t ScreenCaptureRects[6]{};
+template<int I> void FitScreenCapture(SafetyHookContext& ctx) {
+    auto* rect = reinterpret_cast<float*>(ctx.rbx + ScreenCaptureRects[I]);
+    if (fAspectRatio > fNativeAspect) {
+        float widthOffset = (1280.0f - 720.0f * fAspectRatio) / 2.0f;
+        rect[0] = widthOffset;
+        rect[2] = static_cast<float>(iCurrentResX) + widthOffset;
+    }
+    else if (fAspectRatio < fNativeAspect) {
+        float heightOffset = (720.0f - 1280.0f / fAspectRatio) / 2.0f;
+        rect[1] = heightOffset;
+        ctx.xmm0.f32[0] = static_cast<float>(iCurrentResY) + heightOffset;
+    }
+}
+safetyhook::MidHookFn ScreenCaptureFits[] = { FitScreenCapture<0>, FitScreenCapture<1>, FitScreenCapture<2>, FitScreenCapture<3>, FitScreenCapture<4>, FitScreenCapture<5> };
+
 void HUD()
 {
     std::uint8_t* HUD_1920ScanResult = Memory::PatternScan(exeModule, "F3 0F ?? ?? ?? ?? ?? ?? F3 0F ?? ?? ?? ?? ?? ?? F3 0F ?? ?? ?? 0F 57 ?? F3 0F ?? ?? ?? E8 ?? ?? ?? ??");
@@ -329,49 +329,19 @@ void HUD()
         SPDLOG_ERROR("HUD: Menu Position: Pattern scan failed.");
     } 
 
-    std::uint8_t* PauseScreenCaptureScanResult = Memory::PatternScan(exeModule, "F3 0F ?? ?? EC ?? ?? ?? E8 ?? ?? ?? ?? 48 8B ?? ?? ?? 48 8B ?? ?? ?? 48 83 ?? ?? ?? C3");
-    if (PauseScreenCaptureScanResult) {
-        SPDLOG_INFO("HUD: Pause Screen Capture: Address is {:s}+{:x}", sExeName, PauseScreenCaptureScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
-        static SafetyHookMid PauseScreenCaptureMidHook{};
-        PauseScreenCaptureMidHook = safetyhook::create_mid(PauseScreenCaptureScanResult,
-            [](SafetyHookContext& ctx) {
-                if (fAspectRatio > fNativeAspect) {
-                    float widthOffset = (1280.0f - 720.0f * fAspectRatio) / 2.0f;
-                    *reinterpret_cast<float*>(ctx.rbx + 0x156E0) = widthOffset;
-                    *reinterpret_cast<float*>(ctx.rbx + 0x156E8) = static_cast<float>(iCurrentResX) + widthOffset;
-                }
-                else if (fAspectRatio < fNativeAspect) {
-                    float heightOffset = (720.0f - 1280.0f / fAspectRatio) / 2.0f;
-                    *reinterpret_cast<float*>(ctx.rbx + 0x156E4) = heightOffset;
-                    ctx.xmm1.f32[0] = static_cast<float>(iCurrentResY) + heightOffset;
-                }
-            });
+    auto ScreenCaptureScanResults = Memory::PatternScanAll(exeModule, "0F 5B C0 F3 0F 58 C1 F3 0F 11 83 ?? ?? ?? ?? E8");
+    if (ScreenCaptureScanResults.empty() || ScreenCaptureScanResults.size() > std::size(ScreenCaptureFits)) {
+        SPDLOG_ERROR("HUD: Screen Capture: Pattern scan found {} matches.", ScreenCaptureScanResults.size());
     }
     else {
-        SPDLOG_ERROR("HUD: Pause Screen Capture: Pattern scan failed.");
-    } 
-
-    std::uint8_t* GauntletScreenCaptureScanResult = Memory::PatternScan(exeModule, "F3 0F ?? ?? ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B ?? ?? ?? ?? ?? 40 ?? ?? ?? 74 ?? 48 8B ?? E8 ?? ?? ?? ??");
-    if (GauntletScreenCaptureScanResult) {
-        SPDLOG_INFO("HUD: Gauntlet Screen Capture: Address is {:s}+{:x}", sExeName, GauntletScreenCaptureScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
-        static SafetyHookMid GauntletScreenCaptureMidHook{};
-        GauntletScreenCaptureMidHook = safetyhook::create_mid(GauntletScreenCaptureScanResult,
-            [](SafetyHookContext& ctx) {
-                if (fAspectRatio > fNativeAspect) {
-                    float widthOffset = (1280.0f - 720.0f * fAspectRatio) / 2.0f;
-                    *reinterpret_cast<float*>(ctx.rbx + 0x15730) = widthOffset;
-                    *reinterpret_cast<float*>(ctx.rbx + 0x15738) = static_cast<float>(iCurrentResX) + widthOffset;
-                }
-                else if (fAspectRatio < fNativeAspect) {
-                    float heightOffset = (720.0f - 1280.0f / fAspectRatio) / 2.0f;
-                    *reinterpret_cast<float*>(ctx.rbx + 0x15734) = heightOffset;
-                    ctx.xmm0.f32[0] = static_cast<float>(iCurrentResY) + heightOffset;
-                }
-            });
+        static std::vector<SafetyHookMid> ScreenCaptureMidHooks;
+        for (std::size_t i = 0; i < ScreenCaptureScanResults.size(); i++) {
+            std::uint8_t* store = ScreenCaptureScanResults[i] + 7;
+            SPDLOG_INFO("HUD: Screen Capture: Address is {:s}+{:x}", sExeName, store - reinterpret_cast<std::uint8_t*>(exeModule));
+            ScreenCaptureRects[i] = *reinterpret_cast<std::int32_t*>(store + 4) - 0xC;
+            ScreenCaptureMidHooks.push_back(safetyhook::create_mid(store, ScreenCaptureFits[i]));
+        }
     }
-    else {
-        SPDLOG_ERROR("HUD: Gauntlet Screen Capture: Pattern scan failed.");
-    } 
 
     std::uint8_t* ConfirmationDialogPositionScanResult = Memory::PatternScan(exeModule, "0F ?? ?? 48 8B ?? ?? ?? ?? ?? ?? F3 0F ?? ?? F3 0F ?? ?? ?? ?? F3 0F ?? ?? ?? ?? F3 0F ?? ?? ?? ?? ?? ??");
     if (ConfirmationDialogPositionScanResult) {
@@ -595,18 +565,20 @@ void HUD()
         SPDLOG_ERROR("HUD: Intro Logos: Pattern scan failed.");
     }
 
-    std::uint8_t* BattlefieldSelectionScanResult = Memory::PatternScan(exeModule, "F3 0F ?? ?? ?? ?? ?? ?? F3 0F ?? ?? ?? ?? ?? ?? F3 0F ?? ?? ?? F3 0F ?? ?? ?? 48 8B ?? ?? 48 89 ?? ?? ?? ?? ?? 48 8B ?? ?? ?? ?? ?? 48 83 ?? ??");
-    if (BattlefieldSelectionScanResult) {
-        SPDLOG_INFO("HUD: Battlefield Selection: Address is {:s}+{:x}", sExeName, BattlefieldSelectionScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
-        static SafetyHookMid BattlefieldSelectionMidHook{};
-        BattlefieldSelectionMidHook = safetyhook::create_mid(BattlefieldSelectionScanResult,
+    std::uint8_t* BattlefieldMapScanResult = Memory::PatternScan(exeModule, "C7 83 C0 00 00 00 ?? ?? ?? ?? C7 83 C4 00 00 00 ?? ?? ?? ?? 81 A3");
+    if (BattlefieldMapScanResult) {
+        SPDLOG_INFO("HUD: Battlefield Map: Address is {:s}+{:x}", sExeName, BattlefieldMapScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
+        static SafetyHookMid BattlefieldMapMidHook{};
+        BattlefieldMapMidHook = safetyhook::create_mid(BattlefieldMapScanResult + 20,
             [](SafetyHookContext& ctx) {
                 if (fAspectRatio > fNativeAspect)
-                    ctx.xmm0.f32[0] += (720.0f * fAspectRatio - 1280.0f) / 2.0f;
+                    *reinterpret_cast<float*>(ctx.rbx + 0xC0) *= 1280.0f / (720.0f * fAspectRatio);
+                else if (fAspectRatio < fNativeAspect)
+                    *reinterpret_cast<float*>(ctx.rbx + 0xC4) *= 720.0f * fAspectRatio / 1280.0f;
             });
     }
     else {
-        SPDLOG_ERROR("HUD: Battlefield Selection: Pattern scan failed.");
+        SPDLOG_ERROR("HUD: Battlefield Map: Pattern scan failed.");
     }
 
     std::uint8_t* MoviesNormalScanResult = Memory::PatternScan(exeModule, "48 8B ?? 0F 57 ?? F3 0F ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8D ?? ?? ?? 48 8B ?? E8 ?? ?? ?? ?? 83 FE 02 48 8B ?? 0F ?? ??");
@@ -638,40 +610,140 @@ void HUD()
 }
 
 
-void AspectRatio() {
-    if (!bEnableARFix) return;
+std::uint8_t* Begin2DRecordContext = nullptr;
+const std::uint32_t* Begin2DRecordCommand = nullptr;
 
-    std::uint8_t* arWriteScan = Memory::PatternScan(exeModule, 
-        "F3 0F 10 4C 24 70 F3 0F 11 81 5C 01 00 00 F3 0F 11 89 4C 01 00 00");
-
-    if (arWriteScan) {
-        static SafetyHookMid ARWriteHook{};
-        std::uint8_t* hookTarget = arWriteScan + 14;
-
-        ARWriteHook = safetyhook::create_mid(hookTarget, [](SafetyHookContext& ctx) {
-            if (std::abs(ctx.xmm1.f32[0] - 1.7777778f) < 0.01f) {
-                ctx.xmm1.f32[0] = fTargetARValue;
-            }
-        });
-        SPDLOG_INFO("AR Writer Hook injected successfully at 0x{:X}", reinterpret_cast<uintptr_t>(hookTarget));
-    } else {
-        SPDLOG_ERROR("AR Writer pattern scan failed!");
-    }
+bool RecordingWorldOverlay(void* context) {
+    const std::uint32_t* command = Begin2DRecordCommand;
+    if (context != Begin2DRecordContext || !command)
+        return false;
+    auto* written = *reinterpret_cast<const std::uint32_t**>(Begin2DRecordContext + 0x2B58);
+    return written > command + 1 && (command[1] & 0xFFFF) == 0x18;
 }
 
-void PatchStaticFOV() {
-    if (!bEnableFOVFix) return;
+using PrimitiveDraw = std::uint8_t*(__fastcall*)(std::uint8_t* primitive, void* context, void* state);
 
-    uintptr_t fovPointer = reinterpret_cast<uintptr_t>(exeModule) + 0xADF63C;
-    DWORD oldProtect;
+struct PrimitiveKind {
+    const char* name;
+    const char* pattern;
+    std::ptrdiff_t pointsOffset;
+    int pointCount;
+    PrimitiveDraw draw = nullptr;
+};
 
-    if (VirtualProtect(reinterpret_cast<LPVOID>(fovPointer), sizeof(float), PAGE_READWRITE, &oldProtect)) {
-        std::memcpy(reinterpret_cast<void*>(fovPointer), &fTargetFOVValue, sizeof(float));
-        VirtualProtect(reinterpret_cast<LPVOID>(fovPointer), sizeof(float), oldProtect, &oldProtect);
-        
-        SPDLOG_INFO("Static FOV memory OVERWRITTEN successfully at 0x{:X} to {:.6f}", fovPointer, fTargetFOVValue);
-    } else {
-        SPDLOG_ERROR("Failed to bypass memory protection for FOV! Error Code: {}", GetLastError());
+PrimitiveKind PrimitiveKinds[] = {
+    { "Sprite", "4C 8B DC 55 53 57 41 55 49 8D 6B A1 48 81 EC F8 00 00 00 48 8B 05 ?? ??", 0x38, 2 },
+    { "Stretch3", "40 55 53 57 41 57 48 8D 6C 24 F8 48 81 EC 08 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45", 0x38, 2 },
+    { "Stretch9", "40 55 53 56 57 48 8D AC 24 18 FF FF FF 48 81 EC E8 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45", 0x38, 2 },
+    { "Quad", "4C 8B DC 55 53 57 41 56 49 8D 6B B8 48 81 EC 28 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 E0", 0x60, 4 },
+};
+
+template<int Kind>
+std::uint8_t* __fastcall CenteredPrimitiveDraw(std::uint8_t* primitive, void* context, void* state) {
+    constexpr std::uint32_t kScreenPixels = 1u << 30;
+    const PrimitiveKind& kind = PrimitiveKinds[Kind];
+    if ((*reinterpret_cast<std::uint32_t*>(primitive + 8) & kScreenPixels) || fAspectRatio == fNativeAspect || !RecordingWorldOverlay(context))
+        return kind.draw(primitive, context, state);
+
+    float offsetX = fAspectRatio > fNativeAspect ? (720.0f * fAspectRatio - 1280.0f) / 2.0f : 0.0f;
+    float offsetY = fAspectRatio < fNativeAspect ? (1280.0f / fAspectRatio - 720.0f) / 2.0f : 0.0f;
+    float* points = reinterpret_cast<float*>(primitive + kind.pointsOffset);
+    float original[8];
+    std::memcpy(original, points, kind.pointCount * 2 * sizeof(float));
+    for (int i = 0; i < kind.pointCount; i++) {
+        points[i * 2] += offsetX;
+        points[i * 2 + 1] += offsetY;
+    }
+    std::uint8_t* next = kind.draw(primitive, context, state);
+    std::memcpy(points, original, kind.pointCount * 2 * sizeof(float));
+    return next;
+}
+
+template<int Kind>
+void CenterPrimitives() {
+    PrimitiveKind& kind = PrimitiveKinds[Kind];
+    std::uint8_t* draw = Memory::PatternScan(exeModule, kind.pattern);
+    if (!draw) {
+        SPDLOG_ERROR("HUD: World Overlay: {}: Pattern scan failed.", kind.name);
+        return;
+    }
+    auto* base = reinterpret_cast<std::uint8_t*>(exeModule);
+    auto size = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew)->OptionalHeader.SizeOfImage;
+    auto** slots = reinterpret_cast<std::uint8_t**>(base);
+    std::uint8_t** slot = nullptr;
+    int users = 0;
+    for (std::size_t i = 0; i < size / sizeof(void*); i++) {
+        if (slots[i] == draw) {
+            slot = slots + i;
+            users++;
+        }
+    }
+    if (users != 1) {
+        SPDLOG_ERROR("HUD: World Overlay: {}: Draw used by {} vtables (expected 1).", kind.name, users);
+        return;
+    }
+    kind.draw = reinterpret_cast<PrimitiveDraw>(draw);
+    Memory::Write(reinterpret_cast<std::uint8_t*>(slot), reinterpret_cast<std::uint8_t*>(&CenteredPrimitiveDraw<Kind>));
+    SPDLOG_INFO("HUD: World Overlay: {}: Address is {:s}+{:x}", kind.name, sExeName, draw - base);
+}
+
+void WorldOverlayCanvas()
+{
+    std::uint8_t* Begin2DRecordScanResult = Memory::PatternScan(exeModule, "48 8B 82 58 2B 00 00 48 89 8A ?? ?? 00 00 C7 00 44 00 00 00 B0 01");
+    if (!Begin2DRecordScanResult) {
+        SPDLOG_ERROR("HUD: World Overlay: Begin 2D Record: Pattern scan failed.");
+        return;
+    }
+    SPDLOG_INFO("HUD: World Overlay: Begin 2D Record: Address is {:s}+{:x}", sExeName, Begin2DRecordScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
+    static SafetyHookMid Begin2DRecordMidHook{};
+    Begin2DRecordMidHook = safetyhook::create_mid(Begin2DRecordScanResult + 0xE,
+        [](SafetyHookContext& ctx) {
+            Begin2DRecordContext = reinterpret_cast<std::uint8_t*>(ctx.rdx);
+            Begin2DRecordCommand = reinterpret_cast<const std::uint32_t*>(ctx.rax);
+        });
+    CenterPrimitives<0>();
+    CenterPrimitives<1>();
+    CenterPrimitives<2>();
+    CenterPrimitives<3>();
+}
+
+struct GameCamera {
+    std::uint8_t before[0x148];
+    float fov;
+    float aspect;
+    std::uint8_t between[8];
+    std::uint32_t flags;
+};
+static_assert(offsetof(GameCamera, aspect) == 0x14C && offsetof(GameCamera, flags) == 0x158);
+
+SafetyHookInline CameraUpdateHook{};
+
+bool __fastcall CameraUpdate(GameCamera* camera, bool force, bool keepProjection) {
+    constexpr std::uint32_t kOrthographic = 1;
+    constexpr float kWidestFov = 2.96f;
+    float gameFov = camera->fov;
+    float gameAspect = camera->aspect;
+    bool showsScreen = std::abs(camera->aspect - fNativeAspect) < 0.01f || std::abs(camera->aspect - fAspectRatio) < 0.01f;
+    if (!(camera->flags & kOrthographic) && showsScreen) {
+        float keepWidth = std::max(1.0f, fNativeAspect / fAspectRatio);
+        camera->fov = std::min(2.0f * std::atan(std::tan(gameFov / 2.0f) * keepWidth) * fFOVPercent / 100.0f, kWidestFov);
+        camera->aspect = fAspectRatio;
+    }
+    bool result = CameraUpdateHook.call<bool>(camera, force, keepProjection);
+    camera->fov = gameFov;
+    camera->aspect = gameAspect;
+    return result;
+}
+
+void Camera()
+{
+    std::uint8_t* CameraUpdateScanResult = Memory::PatternScan(exeModule, "48 89 5C 24 10 57 48 81 EC A0 00 00 00 32 C0 0F 29 B4 24 90 00 00 00 41");
+    if (CameraUpdateScanResult) {
+        SPDLOG_INFO("Camera: Update: Address is {:s}+{:x}", sExeName, CameraUpdateScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
+        CameraUpdateHook = safetyhook::create_inline(CameraUpdateScanResult, &CameraUpdate);
+    }
+    else {
+        SPDLOG_ERROR("Camera: Update: Pattern scan failed.");
     }
 }
 
@@ -680,12 +752,9 @@ DWORD __stdcall Main(void*) {
     Configuration();
     Resolution();
     HUD();
-
-    Sleep(500);
-
-    AspectRatio();
-    PatchStaticFOV(); 
-
+    if (bFixHUD)
+        WorldOverlayCanvas();
+    Camera();
     return 1;
 }
 

@@ -2,6 +2,8 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
 
+![WARRIORS OROCHI 3 Ultimate at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Warriors%20Orochi%203%20Ultimate/demo.jpg)
+
 Works in any mode: pick the last in-game resolution (it shows your screen size, e.g. 1280x800 on Steam Deck) for a native picture with a fitted HUD, or keep the old way (1280x720 with SteamOS display scaling set to "Stretch").
 
 # Install
@@ -16,9 +18,9 @@ Name: WINEDLLOVERRIDES
 Value: dinput8=n,b
 
 # Custom Aspect Ratio
-Open WO3U_ARFix.ini with any text editor. Set AspectWidth and AspectHeight to the desired aspect ratio (for example, 16 and 10 for 16:10, or 21 and 9 for 21:9). These are ratio values, not pixel dimensions.
+Open WO3U_ARFix.ini with any text editor. Under [Custom Resolution], Width and Height set the resolution (e.g., 4:3, 16:10, 21:9); 0 uses your screen size. Set Enabled = false to keep the game's own resolution list.
 
-Under [Custom Resolution], Width and Height 0 use your screen size; set Enabled = false to keep the game's own resolution list.
+FOVPercent under [FOV] changes the field of view: 100 is the normal view, 110 shows 10% more (50 to 200).
 
 # Credits
 Custom resolution and HUD fixes adapted from [WO3UFix](https://codeberg.org/Lyall/WO3UFix) by Lyall (MIT License, included as LICENSE-WO3UFix.txt).

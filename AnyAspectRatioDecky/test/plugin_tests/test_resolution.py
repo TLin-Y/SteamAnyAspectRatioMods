@@ -96,9 +96,9 @@ class ResolutionTests(PluginTest):
         self.assert_files({ORI.ini_file: ORI_INI})
 
     def test_permissions_that_cannot_be_kept_are_only_logged(self) -> None:
-        orochi = catalog_mod("warriors-orochi-3-ultimate")
-        self.touch(orochi.executable)
-        report = self.installed(orochi, b"[AspectRatio]\r\nAspectWidth = 4\r\nAspectHeight = 3\r\n")
+        dmc = catalog_mod("devil-may-cry-5")
+        self.touch(dmc.executable)
+        report = self.installed(dmc, b"[AspectRatio]\r\nAspectWidth = 4\r\nAspectHeight = 3\r\n")
         self.store.save_settings(Settings(ini_resolution_update_pending=True))
         with (
             self.scanning(report),
@@ -108,7 +108,7 @@ class ResolutionTests(PluginTest):
             result = self.call("update_current_resolution")
         self.assertEqual((["Game"], [], False), (result["updated"], result["failures"], result["resolution_update_pending"]))
         self.assertIn("Could not keep INI file permissions", "\n".join(logs.output))
-        self.assert_files({orochi.ini_file: "[AspectRatio]\r\nAspectWidth = 8\r\nAspectHeight = 5\r\n"})
+        self.assert_files({dmc.ini_file: "[AspectRatio]\r\nAspectWidth = 8\r\nAspectHeight = 5\r\n"})
 
     def test_reminder_stays_when_the_resolution_changes_during_the_update(self) -> None:
         report = self.installed(ini=b"[AspectRatio]\nTargetWidth = 4\nTargetHeight = 3\n")
