@@ -22,5 +22,10 @@ Open WO3U_ARFix.ini with any text editor. Under [Custom Resolution], Width and H
 
 FOVPercent under [FOV] changes the field of view: 100 is the normal view, 110 shows 10% more (50 to 200).
 
+HudToEdges under [Fix HUD] places the battle HUD at the screen edges on screens narrower than 16:9 (4:3, 16:10). Set it to false to keep the HUD centred. On these screens the Gauntlet Mode minimap shows the whole map without fog.
+
+# Known issue
+Gauntlet Mode: in some stages the glow under your party can flicker for a frame.
+
 # Credits
 Custom resolution and HUD fixes adapted from [WO3UFix](https://codeberg.org/Lyall/WO3UFix) by Lyall (MIT License, included as LICENSE-WO3UFix.txt).

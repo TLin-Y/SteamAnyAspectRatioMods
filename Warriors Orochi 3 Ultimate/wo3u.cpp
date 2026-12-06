@@ -44,6 +44,7 @@ bool bCustomResolution = true;
 int iCustomResX = 0;
 int iCustomResY = 0;
 bool bFixHUD = true;
+bool bHudToEdges = true;
 
 int iCurrentResX = 0;
 int iCurrentResY = 0;
@@ -103,6 +104,7 @@ void Configuration() {
     iCustomResX = GetConfigAndLog(ini, "Custom Resolution", "Width", 0);
     iCustomResY = GetConfigAndLog(ini, "Custom Resolution", "Height", 0);
     bFixHUD = GetConfigAndLog(ini, "Fix HUD", "Enabled", true);
+    bHudToEdges = GetConfigAndLog(ini, "Fix HUD", "HudToEdges", true);
 }
 
 void CalculateAspectRatio(bool bLog)
@@ -136,6 +138,14 @@ void CalculateAspectRatio(bool bLog)
         SPDLOG_INFO("Current Resolution: fHUDHeightOffset: {}", fHUDHeightOffset);
         SPDLOG_INFO("----------");
     }
+}
+
+float ScreenLeftOnCanvas() {
+    return std::min(0.0f, (1280.0f - 720.0f * fAspectRatio) / 2.0f);
+}
+
+float ScreenTopOnCanvas() {
+    return std::min(0.0f, (720.0f - 1280.0f / fAspectRatio) / 2.0f);
 }
 
 void Resolution()
@@ -231,17 +241,22 @@ std::int32_t ScreenCaptureRects[6]{};
 template<int I> void FitScreenCapture(SafetyHookContext& ctx) {
     auto* rect = reinterpret_cast<float*>(ctx.rbx + ScreenCaptureRects[I]);
     if (fAspectRatio > fNativeAspect) {
-        float widthOffset = (1280.0f - 720.0f * fAspectRatio) / 2.0f;
-        rect[0] = widthOffset;
-        rect[2] = static_cast<float>(iCurrentResX) + widthOffset;
+        rect[0] = ScreenLeftOnCanvas();
+        rect[2] = static_cast<float>(iCurrentResX) + ScreenLeftOnCanvas();
     }
     else if (fAspectRatio < fNativeAspect) {
-        float heightOffset = (720.0f - 1280.0f / fAspectRatio) / 2.0f;
-        rect[1] = heightOffset;
-        ctx.xmm0.f32[0] = static_cast<float>(iCurrentResY) + heightOffset;
+        rect[1] = ScreenTopOnCanvas();
+        ctx.xmm0.f32[0] = static_cast<float>(iCurrentResY) + ScreenTopOnCanvas();
     }
 }
 safetyhook::MidHookFn ScreenCaptureFits[] = { FitScreenCapture<0>, FitScreenCapture<1>, FitScreenCapture<2>, FitScreenCapture<3>, FitScreenCapture<4>, FitScreenCapture<5> };
+
+bool DrawingToScreen(void* context) {
+    auto* recorder = static_cast<std::uint8_t*>(context);
+    return *reinterpret_cast<void**>(recorder + 0xA8) == *reinterpret_cast<void**>(recorder + 0x2980);
+}
+
+bool MoveClipToEdge(SafetyHookContext& ctx);
 
 void HUD()
 {
@@ -468,9 +483,11 @@ void HUD()
         static SafetyHookMid HUDClippingMidHook{};
         HUDClippingMidHook = safetyhook::create_mid(HUDClippingScanResult,
             [](SafetyHookContext& ctx) {
+                if (!DrawingToScreen(reinterpret_cast<void*>(ctx.r10)))
+                    return;
                 if (fAspectRatio > fNativeAspect)
                     ctx.rcx = static_cast<int>(static_cast<float>(ctx.rcx) + fHUDWidthOffset);
-                else if (fAspectRatio < fNativeAspect)
+                else if (fAspectRatio < fNativeAspect && !MoveClipToEdge(ctx))
                     ctx.r9 = static_cast<int>(static_cast<float>(ctx.r9) + fHUDHeightOffset);
             });
     }
@@ -485,14 +502,12 @@ void HUD()
         GauntletCharacterSelectorMidHook = safetyhook::create_mid(GauntletCharacterSelectorScanResult,
             [](SafetyHookContext& ctx) {
                 if (fAspectRatio > fNativeAspect) {
-                    float widthOffset = (1280.0f - 720.0f * fAspectRatio) / 2.0f;
-                    *reinterpret_cast<float*>(ctx.rdi + 0x9A48) = widthOffset;
-                    *reinterpret_cast<float*>(ctx.rdi + 0x9A50) = static_cast<float>(iCurrentResX) + widthOffset;
+                    *reinterpret_cast<float*>(ctx.rdi + 0x9A48) = ScreenLeftOnCanvas();
+                    *reinterpret_cast<float*>(ctx.rdi + 0x9A50) = static_cast<float>(iCurrentResX) + ScreenLeftOnCanvas();
                 }
                 else if (fAspectRatio < fNativeAspect) {
-                    float heightOffset = (720.0f - 1280.0f / fAspectRatio) / 2.0f;
-                    *reinterpret_cast<float*>(ctx.rdi + 0x9A4C) = heightOffset;
-                    ctx.xmm6.f32[0] = static_cast<float>(iCurrentResY) + heightOffset;
+                    *reinterpret_cast<float*>(ctx.rdi + 0x9A4C) = ScreenTopOnCanvas();
+                    ctx.xmm6.f32[0] = static_cast<float>(iCurrentResY) + ScreenTopOnCanvas();
                 }
             });
     }
@@ -534,14 +549,12 @@ void HUD()
         FadesMidHook = safetyhook::create_mid(FadesScanResult + 0x4,
             [](SafetyHookContext& ctx) {
                 if (fAspectRatio > fNativeAspect) {
-                    float widthOffset = (1280.0f - 720.0f * fAspectRatio) / 2.0f;
-                    *reinterpret_cast<float*>(ctx.rdi + 0x38) = widthOffset;
-                    *reinterpret_cast<float*>(ctx.rdi + 0x40) = static_cast<float>(iCurrentResX) - widthOffset;
+                    *reinterpret_cast<float*>(ctx.rdi + 0x38) = ScreenLeftOnCanvas();
+                    *reinterpret_cast<float*>(ctx.rdi + 0x40) = static_cast<float>(iCurrentResX) - ScreenLeftOnCanvas();
                 }
                 else if (fAspectRatio < fNativeAspect) {
-                     float heightOffset = (720.0f - 1280.0f / fAspectRatio) / 2.0f;
-                    *reinterpret_cast<float*>(ctx.rdi + 0x3C) = heightOffset;
-                    *reinterpret_cast<float*>(ctx.rdi + 0x44) = static_cast<float>(iCurrentResY) - heightOffset;
+                    *reinterpret_cast<float*>(ctx.rdi + 0x3C) = ScreenTopOnCanvas();
+                    *reinterpret_cast<float*>(ctx.rdi + 0x44) = static_cast<float>(iCurrentResY) - ScreenTopOnCanvas();
                 }
             });
     }
@@ -638,34 +651,147 @@ PrimitiveKind PrimitiveKinds[] = {
     { "Quad", "4C 8B DC 55 53 57 41 56 49 8D 6B B8 48 81 EC 28 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 E0", 0x60, 4 },
 };
 
+enum class HudLayer { Other, Battle, MapTexture };
+HudLayer DrawingLayer = HudLayer::Other;
+
+bool MovingHudToEdges() {
+    return bHudToEdges && fAspectRatio < fNativeAspect && DrawingLayer == HudLayer::Battle;
+}
+
+struct EdgeClip {
+    bool active = false;
+    float left, top, right, bottom, offset;
+
+    bool Holds(float l, float t, float r, float b) const {
+        float centerX = (l + r) / 2.0f, centerY = (t + b) / 2.0f;
+        float clipX = (left + right) / 2.0f, clipY = (top + bottom) / 2.0f;
+        return active && ((centerX >= left && centerX <= right && centerY >= top && centerY <= bottom)
+            || (l <= clipX && r >= clipX && t <= clipY && b >= clipY));
+    }
+} Clip, RecentClip;
+bool ClipRecorded = false;
+
+bool MoveClipToEdge(SafetyHookContext& ctx) {
+    if (!MovingHudToEdges())
+        return false;
+    float band = static_cast<float>(iCurrentResX) * 9.0f / 16.0f;
+    float x = static_cast<float>(static_cast<int>(ctx.rcx)), y = static_cast<float>(static_cast<int>(ctx.rdx));
+    float width = static_cast<float>(static_cast<int>(ctx.r8)), height = static_cast<float>(static_cast<int>(ctx.r9));
+    ClipRecorded = true;
+    if (height >= band * 0.9f) {
+        Clip.active = false;
+        return false;
+    }
+    Clip = { true, x, y, x + width, y + height, y + height / 2.0f < band / 2.0f ? -fHUDHeightOffset : fHUDHeightOffset };
+    RecentClip = Clip;
+    ctx.rdx = static_cast<int>(y + fHUDHeightOffset + Clip.offset);
+    return true;
+}
+
+float EdgeOffset(const float* points, int count, std::uint32_t flags) {
+    constexpr std::uint32_t kScreenPixels = 1u << 30;
+    float left = points[0], right = points[0], top = points[1], bottom = points[1];
+    for (int i = 1; i < count; i++) {
+        left = std::min(left, points[i * 2]);
+        right = std::max(right, points[i * 2]);
+        top = std::min(top, points[i * 2 + 1]);
+        bottom = std::max(bottom, points[i * 2 + 1]);
+    }
+    float unit = (flags & kScreenPixels) ? static_cast<float>(iCurrentResX) / 1280.0f : 1.0f;
+    float toPixels = static_cast<float>(iCurrentResX) / 1280.0f / unit;
+    const EdgeClip& clip = ClipRecorded ? Clip : RecentClip;
+    if (clip.Holds(left * toPixels, top * toPixels, right * toPixels, bottom * toPixels))
+        return clip.offset / toPixels;
+    if (bottom - top >= 648.0f * unit)
+        return 0.0f;
+    float gap = -ScreenTopOnCanvas() * unit;
+    return (top + bottom) / 2.0f < 360.0f * unit ? -gap : gap;
+}
+
 template<int Kind>
 std::uint8_t* __fastcall CenteredPrimitiveDraw(std::uint8_t* primitive, void* context, void* state) {
     constexpr std::uint32_t kScreenPixels = 1u << 30;
+    constexpr std::uint32_t kPixelRect = 1u << 29;
     const PrimitiveKind& kind = PrimitiveKinds[Kind];
-    if ((*reinterpret_cast<std::uint32_t*>(primitive + 8) & kScreenPixels) || fAspectRatio == fNativeAspect || !RecordingWorldOverlay(context))
+    std::uint32_t flags = *reinterpret_cast<std::uint32_t*>(primitive + 8);
+    float* points = reinterpret_cast<float*>(primitive + kind.pointsOffset);
+    float resX = static_cast<float>(iCurrentResX), resY = static_cast<float>(iCurrentResY);
+    bool screenRect = (flags & (kScreenPixels | kPixelRect)) == kPixelRect && kind.pointCount == 2
+        && points[0] == 0.0f && points[1] == 0.0f && points[2] == resX && points[3] == resY;
+    constexpr std::uint32_t kTextureCopy = 3u << 17;
+    float drawn[8];
+    std::memcpy(drawn, points, kind.pointCount * 2 * sizeof(float));
+    if (DrawingLayer == HudLayer::MapTexture) {
+        if ((flags & kTextureCopy) != kTextureCopy && fAspectRatio != fNativeAspect)
+            std::memset(drawn, 0, sizeof(drawn));
+    }
+    else if (RecordingWorldOverlay(context)) {
+        if (!(flags & kScreenPixels) && !screenRect) {
+            for (int i = 0; i < kind.pointCount; i++) {
+                drawn[i * 2] -= ScreenLeftOnCanvas();
+                drawn[i * 2 + 1] -= ScreenTopOnCanvas();
+            }
+        }
+    }
+    else if (screenRect) {
+        float pixelsPerUnit = fAspectRatio > fNativeAspect ? resY / 720.0f : resX / 1280.0f;
+        drawn[0] = ScreenLeftOnCanvas() * pixelsPerUnit;
+        drawn[1] = ScreenTopOnCanvas() * pixelsPerUnit;
+        drawn[2] = (1280.0f - ScreenLeftOnCanvas()) * pixelsPerUnit;
+        drawn[3] = (720.0f - ScreenTopOnCanvas()) * pixelsPerUnit;
+    }
+    else if (MovingHudToEdges()) {
+        float offsetY = EdgeOffset(points, kind.pointCount, flags);
+        for (int i = 0; i < kind.pointCount; i++)
+            drawn[i * 2 + 1] += offsetY;
+    }
+    if (std::memcmp(drawn, points, kind.pointCount * 2 * sizeof(float)) == 0)
         return kind.draw(primitive, context, state);
 
-    float offsetX = fAspectRatio > fNativeAspect ? (720.0f * fAspectRatio - 1280.0f) / 2.0f : 0.0f;
-    float offsetY = fAspectRatio < fNativeAspect ? (1280.0f / fAspectRatio - 720.0f) / 2.0f : 0.0f;
-    float* points = reinterpret_cast<float*>(primitive + kind.pointsOffset);
     float original[8];
     std::memcpy(original, points, kind.pointCount * 2 * sizeof(float));
-    for (int i = 0; i < kind.pointCount; i++) {
-        points[i * 2] += offsetX;
-        points[i * 2 + 1] += offsetY;
-    }
+    std::memcpy(points, drawn, kind.pointCount * 2 * sizeof(float));
     std::uint8_t* next = kind.draw(primitive, context, state);
     std::memcpy(points, original, kind.pointCount * 2 * sizeof(float));
     return next;
 }
 
-template<int Kind>
-void CenterPrimitives() {
-    PrimitiveKind& kind = PrimitiveKinds[Kind];
-    std::uint8_t* draw = Memory::PatternScan(exeModule, kind.pattern);
+PrimitiveDraw FontDraw = nullptr;
+
+std::uint8_t* __fastcall EdgeFontDraw(std::uint8_t* font, void* context, void* state) {
+    constexpr std::ptrdiff_t kGlyphs = 0x18, kGlyphCount = 0x28, kGlyphSize = 0x38, kGlyphRect = 0x0;
+    auto* glyphs = *reinterpret_cast<std::uint8_t**>(font + kGlyphs);
+    std::uint32_t count = *reinterpret_cast<std::uint32_t*>(font + kGlyphCount);
+    if (!MovingHudToEdges() || !glyphs || count == 0)
+        return FontDraw(font, context, state);
+    auto rect = [&](std::uint32_t i) { return reinterpret_cast<float*>(glyphs + i * kGlyphSize + kGlyphRect); };
+    float bounds[4] = { rect(0)[0], rect(0)[1], rect(0)[2], rect(0)[3] };
+    for (std::uint32_t i = 1; i < count; i++) {
+        bounds[0] = std::min(bounds[0], rect(i)[0]);
+        bounds[1] = std::min(bounds[1], rect(i)[1]);
+        bounds[2] = std::max(bounds[2], rect(i)[2]);
+        bounds[3] = std::max(bounds[3], rect(i)[3]);
+    }
+    float offsetY = EdgeOffset(bounds, 2, *reinterpret_cast<std::uint32_t*>(font + 8));
+    if (offsetY == 0.0f)
+        return FontDraw(font, context, state);
+    for (std::uint32_t i = 0; i < count; i++) {
+        rect(i)[1] += offsetY;
+        rect(i)[3] += offsetY;
+    }
+    std::uint8_t* next = FontDraw(font, context, state);
+    for (std::uint32_t i = 0; i < count; i++) {
+        rect(i)[1] -= offsetY;
+        rect(i)[3] -= offsetY;
+    }
+    return next;
+}
+
+PrimitiveDraw ReplaceDraw(const char* name, const char* pattern, void* replacement) {
+    std::uint8_t* draw = Memory::PatternScan(exeModule, pattern);
     if (!draw) {
-        SPDLOG_ERROR("HUD: World Overlay: {}: Pattern scan failed.", kind.name);
-        return;
+        SPDLOG_ERROR("HUD: World Overlay: {}: Pattern scan failed.", name);
+        return nullptr;
     }
     auto* base = reinterpret_cast<std::uint8_t*>(exeModule);
     auto size = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew)->OptionalHeader.SizeOfImage;
@@ -679,12 +805,44 @@ void CenterPrimitives() {
         }
     }
     if (users != 1) {
-        SPDLOG_ERROR("HUD: World Overlay: {}: Draw used by {} vtables (expected 1).", kind.name, users);
+        SPDLOG_ERROR("HUD: World Overlay: {}: Draw used by {} vtables (expected 1).", name, users);
+        return nullptr;
+    }
+    Memory::Write(reinterpret_cast<std::uint8_t*>(slot), reinterpret_cast<std::uint8_t*>(replacement));
+    SPDLOG_INFO("HUD: World Overlay: {}: Address is {:s}+{:x}", name, sExeName, draw - base);
+    return reinterpret_cast<PrimitiveDraw>(draw);
+}
+
+template<int Kind>
+void CenterPrimitives() {
+    PrimitiveKind& kind = PrimitiveKinds[Kind];
+    kind.draw = ReplaceDraw(kind.name, kind.pattern, reinterpret_cast<void*>(&CenteredPrimitiveDraw<Kind>));
+}
+
+SafetyHookInline BattleHudHook{};
+SafetyHookInline MapTextureHook{};
+
+template<HudLayer Layer, SafetyHookInline* Hook>
+std::uintptr_t __fastcall DrawHudLayer(std::uintptr_t a, std::uintptr_t b, std::uintptr_t c, std::uintptr_t d) {
+    HudLayer outer = std::exchange(DrawingLayer, Layer);
+    if constexpr (Layer == HudLayer::Battle) {
+        Clip.active = false;
+        ClipRecorded = false;
+    }
+    std::uintptr_t result = Hook->call<std::uintptr_t>(a, b, c, d);
+    DrawingLayer = outer;
+    return result;
+}
+
+void HookHudLayer(const char* name, const char* pattern, std::ptrdiff_t callOffset, SafetyHookInline& hook, void* detour) {
+    std::uint8_t* call = Memory::PatternScan(exeModule, pattern);
+    if (!call) {
+        SPDLOG_ERROR("HUD: {}: Pattern scan failed.", name);
         return;
     }
-    kind.draw = reinterpret_cast<PrimitiveDraw>(draw);
-    Memory::Write(reinterpret_cast<std::uint8_t*>(slot), reinterpret_cast<std::uint8_t*>(&CenteredPrimitiveDraw<Kind>));
-    SPDLOG_INFO("HUD: World Overlay: {}: Address is {:s}+{:x}", kind.name, sExeName, draw - base);
+    std::uint8_t* draw = Memory::GetRelativeAddr(call + callOffset + 1);
+    hook = safetyhook::create_inline(draw, detour);
+    SPDLOG_INFO("HUD: {}: Address is {:s}+{:x}", name, sExeName, draw - reinterpret_cast<std::uint8_t*>(exeModule));
 }
 
 void WorldOverlayCanvas()
@@ -705,6 +863,11 @@ void WorldOverlayCanvas()
     CenterPrimitives<1>();
     CenterPrimitives<2>();
     CenterPrimitives<3>();
+    HookHudLayer("Map Texture", "40 88 AB BD 01 00 00 48 8B CF E8", 10, MapTextureHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::MapTexture, &MapTextureHook>));
+    if (bHudToEdges) {
+        HookHudLayer("Battle HUD", "40 38 74 24 51 75 05 E8", 7, BattleHudHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::Battle, &BattleHudHook>));
+        FontDraw = ReplaceDraw("Font", "40 55 56 41 54 41 55 48 8D 6C 24 B8 48 81 EC 48 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4", reinterpret_cast<void*>(&EdgeFontDraw));
+    }
 }
 
 struct GameCamera {
@@ -762,6 +925,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserv
     if (ul_reason_for_call == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(hModule);
         thisModule = hModule;
+        SetProcessDPIAware();
         if (HANDLE mainHandle = CreateThread(NULL, 0, Main, 0, NULL, 0)) {
             SetThreadPriority(mainHandle, THREAD_PRIORITY_HIGHEST);
             CloseHandle(mainHandle);
