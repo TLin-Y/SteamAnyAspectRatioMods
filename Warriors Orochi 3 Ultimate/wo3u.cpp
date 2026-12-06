@@ -15,6 +15,7 @@
 #include <safetyhook.hpp>
 #include <cmath>
 #include <cstring>
+#include <utility>
 #include <windows.h>
 
 HMODULE exeModule = GetModuleHandle(NULL);
@@ -56,6 +57,7 @@ std::uint8_t* HUD_1920 = nullptr;
 std::uint8_t* HUD_1080 = nullptr;
 std::uint8_t* HUD_1280 = nullptr;
 std::uint8_t* HUD_720 = nullptr;
+const std::uint32_t* Begin2DCommand = nullptr;
 std::string sExeName = "WO3U.exe";
 
 template<typename T>
@@ -255,9 +257,26 @@ void HUD()
     }
     else {
         SPDLOG_ERROR("HUD Size: Pattern scan(s) failed.");
-    } 
-    
-    
+    }
+
+    std::uint8_t* Begin2DScanResult = Memory::PatternScan(exeModule, "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 80 B9 ?? ?? ?? ?? 00 48 8B D9");
+    std::uint8_t* Begin2DCommandScanResult = nullptr;
+    for (std::uint8_t* handler : Memory::PatternScanAll(exeModule, "40 53 48 83 EC 20 48 8B DA E8 ?? ?? ?? ?? 48 8D 43 04 48 83 C4 20 5B C3")) {
+        if (Begin2DScanResult && Memory::GetRelativeAddr(handler + 0xA) == Begin2DScanResult)
+            Begin2DCommandScanResult = handler;
+    }
+    if (Begin2DCommandScanResult) {
+        SPDLOG_INFO("HUD: Begin 2D Command: Address is {:s}+{:x}", sExeName, Begin2DCommandScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
+        static SafetyHookMid Begin2DCommandMidHook{};
+        Begin2DCommandMidHook = safetyhook::create_mid(Begin2DCommandScanResult,
+            [](SafetyHookContext& ctx) {
+                Begin2DCommand = reinterpret_cast<const std::uint32_t*>(ctx.rdx);
+            });
+    }
+    else {
+        SPDLOG_ERROR("HUD: Begin 2D Command: Pattern scan failed.");
+    }
+
     std::uint8_t* HUDOffsetScanResult = Memory::PatternScan(exeModule, "0F 5B ?? F3 0F ?? ?? 66 0F ?? ?? ?? 8B ?? ?? ?? ?? ?? 44 ?? ?? 0F ?? ?? ?? 0F B7 ?? 41 ?? ?? ??");
     std::uint8_t* HUDOffsetTransitionScanResult = Memory::PatternScan(exeModule, "0F 5B ?? F3 0F ?? ?? 66 0F ?? ?? ?? 0F ?? ?? ?? 0F B7 ?? 4A ?? ?? ?? ?? ?? ?? ?? 41 ?? ??");
     if (HUDOffsetScanResult && HUDOffsetTransitionScanResult) {
@@ -265,13 +284,13 @@ void HUD()
         static SafetyHookMid HUDOffsetMidHook{};
         HUDOffsetMidHook = safetyhook::create_mid(HUDOffsetScanResult,
             [](SafetyHookContext& ctx) {
-                if (*reinterpret_cast<int*>(ctx.rbx + 0x8C) == 0) {
-                    if (ctx.rcx == 0x0 || ctx.rcx == 0x10 || ctx.rcx == 0x1A0) {
-                        if (fAspectRatio > fNativeAspect)
-                            ctx.xmm2.f32[0] = -1.0f / fAspectMultiplier;
-                        else if (fAspectRatio < fNativeAspect)
-                            ctx.xmm3.f32[0] = 1.0f * fAspectMultiplier;
-                    }
+                const std::uint32_t* command = std::exchange(Begin2DCommand, nullptr);
+                bool worldOverlay = command && (command[1] & 0xFFFF) == 0x18;
+                if (*reinterpret_cast<int*>(ctx.rbx + 0x8C) == 0 && !worldOverlay) {
+                    if (fAspectRatio > fNativeAspect)
+                        ctx.xmm2.f32[0] = -1.0f / fAspectMultiplier;
+                    else if (fAspectRatio < fNativeAspect)
+                        ctx.xmm3.f32[0] = 1.0f * fAspectMultiplier;
                 }
             });
 

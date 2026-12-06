@@ -1629,8 +1629,8 @@
       "executable": "WO3U.exe",
       "source": {
         "kind": "archive",
-        "path": "Warriors Orochi 3 Ultimate/Warriors-Orochi-3-Ultimate-v1.2.0.zip",
-        "sha256": "922b49e8df20c24d1a7985112c1dd938ea3af88f7621b171bc74092594328541"
+        "path": "Warriors Orochi 3 Ultimate/Warriors-Orochi-3-Ultimate-v1.2.1.zip",
+        "sha256": "39724db2a246328ea7085559aac5edca4ea56116195bba33e55ac0773300074e"
       },
       "files": [
         "dinput8.dll",
