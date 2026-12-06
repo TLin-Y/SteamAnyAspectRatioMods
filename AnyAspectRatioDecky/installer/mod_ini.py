@@ -118,7 +118,12 @@ def write_mod_ini(mod: ModDefinition, game_path: str, content: str, *, expected_
         if files.read_limited(ini_path, MAX_INI_SIZE_BYTES + 1, "Mod INI file") != expected:
             raise PluginError("Mod INI changed during the update; try again")
 
-    return files.write_bytes_atomic(ini_path, encoded_content, keep_mode=True, before_replace=unchanged_since_read)
+    preserved = files.write_bytes_atomic(ini_path, encoded_content, keep_mode=True, before_replace=unchanged_since_read)
+    for mirror in game_folder.mirrors(mod, game_folder.root(game_path)):
+        mirror_path = _ini_path(mirror, game_path)
+        if mirror_path.is_file():
+            files.write_bytes_atomic(mirror_path, encoded_content, keep_mode=True)
+    return preserved
 
 
 def update_existing_ini_resolution(mod: ModDefinition, game_path: str, width: int, height: int) -> tuple[bool, bool]:

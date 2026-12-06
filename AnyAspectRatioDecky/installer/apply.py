@@ -88,6 +88,10 @@ def apply_mod_files(
 
     with staging.area() as staged_files:
         staged_by_target = _stage_mod(mod, game_root, targets, staged_files, ini_resolution, ini_adjustment_warnings)
+        for mirror in game_folder.mirrors(mod, game_root):
+            mirror_targets = {path: folders.resolve_inside(game_root, path) for path in mirror.files}
+            staged_by_target = _stage_mod(mirror, game_root, mirror_targets, staged_files, ini_resolution, None)
+            targets |= mirror_targets
         conflicts, installed_without_backup = _compare_existing(targets, staged_by_target, file_backups)
         staged_launcher = _stage_launcher(game_launcher, staged_by_target, staged_files)
         if staged_launcher is not None and launcher.conflicts(game_launcher, staged_launcher):

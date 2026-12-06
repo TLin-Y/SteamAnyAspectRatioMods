@@ -6,6 +6,8 @@ from support.builders import RAW, archive_source, directory_source, loose_mod, m
 from support.fakes import fetched, serving
 from support.sandbox import GameTest
 
+from installer.mod_ini import write_mod_ini
+
 FIX = {"fix.dll": "source/fix.dll", "fix.ini": "source/fix.ini"}
 
 
@@ -87,3 +89,33 @@ class ApplyTests(GameTest):
             self.assert_files({"first.dll": None, "second.dll": None})
             self.assertEqual([], self.apply(loose_mod(mapping, hashes=dict.fromkeys(mapping, good))))
         self.assert_files({"first.dll": "payload", "second.dll": "payload"})
+
+
+class MirrorTests(GameTest):
+    def test_mirror_folders_that_exist_get_the_files_too_and_lose_them_on_remove(self) -> None:
+        fix = mod(archive_source(destination="Game"), "Game/fix.dll", "Game/fix.ini", ini_file="Game/fix.ini",
+                  mirror_destinations=("HD/Game", "Missing/Game"))
+        self.write({"Game/game.exe": "game", "HD/Game/game.exe": "hd"})
+        with serving(zip_bytes({"fix.dll": b"dll", "fix.ini": b"ini"})):
+            self.assertEqual([], self.apply(fix))
+            self.assert_files({"Game/fix.dll": "dll", "Game/fix.ini": "ini", "HD/Game/fix.dll": "dll",
+                               "HD/Game/fix.ini": "ini", "Missing/Game/fix.dll": None})
+            self.write({"HD/Game/fix.ini": "user"})
+            self.assertEqual(["HD/Game/fix.ini"], self.remove(fix))
+            self.assertEqual([], self.remove(fix, preserve_modified_ini=False))
+        self.assert_files({"Game/fix.dll": None, "HD/Game/fix.dll": None, "HD/Game/fix.ini": None,
+                           "Game/game.exe": "game", "HD/Game/game.exe": "hd"})
+
+    def test_a_conflict_in_a_mirror_folder_is_asked_about(self) -> None:
+        fix = mod(archive_source(destination="Game"), "Game/fix.dll", mirror_destinations=("HD/Game",))
+        self.write({"Game/game.exe": "game", "HD/Game/fix.dll": "another mod"})
+        with serving(zip_bytes({"fix.dll": b"dll"})):
+            self.assertEqual(["HD/Game/fix.dll"], self.apply(fix))
+        self.assert_files({"Game/fix.dll": None, "HD/Game/fix.dll": "another mod"})
+
+    def test_saving_the_ini_updates_the_mirrored_copy(self) -> None:
+        fix = mod(archive_source(destination="Game"), "Game/fix.ini", ini_file="Game/fix.ini",
+                  mirror_destinations=("HD/Game",))
+        self.write({"Game/fix.ini": "old", "HD/Game/fix.ini": "old"})
+        write_mod_ini(fix, str(self.game), "new", expected_content="old")
+        self.assert_files({"Game/fix.ini": "new", "HD/Game/fix.ini": "new"})

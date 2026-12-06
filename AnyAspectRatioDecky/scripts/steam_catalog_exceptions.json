@@ -11,6 +11,10 @@
     "steam_launch": ["steam2ea://launchgame/1238040?platform=steam&theme=daII"],
     "reason": "Steam hands off to the EA app; the fix sits beside bin_ship/DragonAge2.exe."
   },
+  "dragon-ball-z-kakarot": {
+    "steam_launch": ["AT.exe", "dlc/Remaster/AT.exe", "dlc/RemasterDebug/AT.exe"],
+    "reason": "Unreal bootstrap exe; the mod targets the Win64 Shipping exe (HD: dlc/Remaster)."
+  },
   "dynasty-warriors-7-xtreme-legends-definitive-edition": {
     "steam_launch": ["Launch.exe", "LaunchD.exe"],
     "reason": "Steam starts the launcher; the game exe is per language (SM6EN/SM6JP/SM6TC)."

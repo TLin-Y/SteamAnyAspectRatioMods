@@ -1061,6 +1061,24 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "dragon-ball-z-kakarot",
+      "name": "DRAGON BALL Z: KAKAROT - Custom Aspect Ratio",
+      "steam_app_id": "851850",
+      "install_dir": "DRAGON BALL Z KAKAROT",
+      "executable": "AT/Binaries/Win64/AT-Win64-Shipping.exe",
+      "source": {
+        "kind": "archive",
+        "path": "DRAGON BALL Z KAKAROT/DRAGON-BALL-Z-KAKAROT-v1.0.0.zip",
+        "sha256": "8f94c381474532d4314d6f828c485e9cc1d9876709f2a95cf4f19783ed865b8b",
+        "destination": "AT/Binaries/Win64"
+      },
+      "files": ["AT/Binaries/Win64/winhttp.dll", "AT/Binaries/Win64/DBZK_ARFix.asi", "AT/Binaries/Win64/DBZK_ARFix.ini"],
+      "ini_file": "AT/Binaries/Win64/DBZK_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "mirror_destinations": ["dlc/Remaster/AT/Binaries/Win64"],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "dave-the-diver",
       "name": "DAVE THE DIVER - Custom Aspect Ratio",
       "steam_app_id": "1868140",

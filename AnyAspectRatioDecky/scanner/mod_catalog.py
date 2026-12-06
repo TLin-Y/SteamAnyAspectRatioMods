@@ -156,6 +156,8 @@ class ModDefinition:
     display_tags: tuple[DisplayTag, ...] = ()
     ini_resolution: tuple[IniResolutionPair, ...] = ()
     backups: tuple[ModBackup, ...] = ()
+    # Other copies of the game (e.g. a DLC edition in a subfolder): the files go there too when it exists.
+    mirror_destinations: tuple[RelativePath, ...] = ()
 
     @property
     def file_backups(self) -> tuple[ModBackup, ...]:
@@ -313,6 +315,36 @@ def _check_launcher(mod: ModDefinition) -> None:
         raise PluginError("launcher_replacement must copy a mod file over another launcher, backed up beside it")
 
 
+def _check_mirrors(mod: ModDefinition) -> None:
+    if not mod.mirror_destinations:
+        return
+    destination = mod.source.destination
+    if (
+        mod.source.kind not in ZIP_SOURCE_KINDS
+        or not destination
+        or mod.manual
+        or mod.file_backups
+        or mod.launcher_replacement is not None
+    ):
+        raise PluginError("mirror_destinations needs an archive with a destination and no backups or launcher")
+    if _first_repeat(_folded((destination, *mod.mirror_destinations))):
+        raise PluginError("mirror_destinations repeats a destination")
+
+
+def mirrored(mod: ModDefinition, destination: str) -> ModDefinition:
+    """The same mod installed into another folder of the game."""
+    def moved(path: str) -> str:
+        return f"{destination}/{path.removeprefix(mod.source.destination + '/')}"
+
+    return replace(
+        mod,
+        source=replace(mod.source, destination=destination),
+        files=tuple(moved(path) for path in mod.files),
+        ini_file=None if mod.ini_file is None else moved(mod.ini_file),
+        mirror_destinations=(),
+    )
+
+
 def _check_mod(mod: ModDefinition) -> None:
     _check_executable(mod)
     _check_files(mod)
@@ -320,6 +352,7 @@ def _check_mod(mod: ModDefinition) -> None:
     _check_ini(mod)
     _check_backup(mod)
     _check_launcher(mod)
+    _check_mirrors(mod)
     if repeat := _first_repeat(mod.display_tags):
         raise PluginError(f"display_tags repeats {repeat}")
 
