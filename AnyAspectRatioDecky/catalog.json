@@ -143,6 +143,22 @@
       "wine_dll_overrides": ["dxgi=n,b"]
     },
     {
+      "id": "cuphead",
+      "name": "Cuphead - Custom Aspect Ratio",
+      "steam_app_id": "268910",
+      "install_dir": "Cuphead",
+      "executable": "Cuphead.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Cuphead/Cuphead-v1.0.0.zip",
+        "sha256": "f5fc13bbfa58b67dded3dfd2d6377b51a31ff30fa8cf986c7623b52feb2eee57"
+      },
+      "files": ["winhttp.dll", "Cuphead_ARFix.asi", "Cuphead_ARFix.ini"],
+      "ini_file": "Cuphead_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "dragonsword-awakening",
       "name": "DragonSword: Awakening - Custom Aspect Ratio",
       "steam_app_id": "4570720",
