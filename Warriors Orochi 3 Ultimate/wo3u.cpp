@@ -777,32 +777,45 @@ std::uint8_t* __fastcall CenteredPrimitiveDraw(std::uint8_t* primitive, void* co
 
 PrimitiveDraw FontDraw = nullptr;
 
-std::uint8_t* __fastcall EdgeFontDraw(std::uint8_t* font, void* context, void* state) {
+std::uint8_t* __fastcall CenteredFontDraw(std::uint8_t* font, void* context, void* state) {
+    constexpr std::uint32_t kScreenPixels = 1u << 30;
     constexpr std::ptrdiff_t kGlyphs = 0x18, kGlyphCount = 0x28, kGlyphSize = 0x38, kGlyphRect = 0x0;
     auto* glyphs = *reinterpret_cast<std::uint8_t**>(font + kGlyphs);
     std::uint32_t count = *reinterpret_cast<std::uint32_t*>(font + kGlyphCount);
-    if (!MovingHudToEdges() || !glyphs || count == 0)
+    std::uint32_t flags = *reinterpret_cast<std::uint32_t*>(font + 8);
+    if (!glyphs || count == 0)
         return FontDraw(font, context, state);
     auto rect = [&](std::uint32_t i) { return reinterpret_cast<float*>(glyphs + i * kGlyphSize + kGlyphRect); };
-    float bounds[4] = { rect(0)[0], rect(0)[1], rect(0)[2], rect(0)[3] };
-    for (std::uint32_t i = 1; i < count; i++) {
-        bounds[0] = std::min(bounds[0], rect(i)[0]);
-        bounds[1] = std::min(bounds[1], rect(i)[1]);
-        bounds[2] = std::max(bounds[2], rect(i)[2]);
-        bounds[3] = std::max(bounds[3], rect(i)[3]);
+    float offsetX = 0.0f, offsetY = 0.0f;
+    if (RecordingWorldOverlay(context)) {
+        if (!(flags & kScreenPixels)) {
+            offsetX = -ScreenLeftOnCanvas();
+            offsetY = -ScreenTopOnCanvas();
+        }
     }
-    float offsetY = EdgeOffset(bounds, 2, *reinterpret_cast<std::uint32_t*>(font + 8));
-    if (offsetY == 0.0f)
+    else if (MovingHudToEdges()) {
+        float bounds[4] = { rect(0)[0], rect(0)[1], rect(0)[2], rect(0)[3] };
+        for (std::uint32_t i = 1; i < count; i++) {
+            bounds[0] = std::min(bounds[0], rect(i)[0]);
+            bounds[1] = std::min(bounds[1], rect(i)[1]);
+            bounds[2] = std::max(bounds[2], rect(i)[2]);
+            bounds[3] = std::max(bounds[3], rect(i)[3]);
+        }
+        offsetY = EdgeOffset(bounds, 2, flags);
+    }
+    if (offsetX == 0.0f && offsetY == 0.0f)
         return FontDraw(font, context, state);
-    for (std::uint32_t i = 0; i < count; i++) {
-        rect(i)[1] += offsetY;
-        rect(i)[3] += offsetY;
-    }
+    auto shift = [&](float x, float y) {
+        for (std::uint32_t i = 0; i < count; i++) {
+            rect(i)[0] += x;
+            rect(i)[1] += y;
+            rect(i)[2] += x;
+            rect(i)[3] += y;
+        }
+    };
+    shift(offsetX, offsetY);
     std::uint8_t* next = FontDraw(font, context, state);
-    for (std::uint32_t i = 0; i < count; i++) {
-        rect(i)[1] -= offsetY;
-        rect(i)[3] -= offsetY;
-    }
+    shift(-offsetX, -offsetY);
     return next;
 }
 
@@ -911,6 +924,7 @@ void WorldOverlayCanvas()
     CenterPrimitives<1>();
     CenterPrimitives<2>();
     CenterPrimitives<3>();
+    FontDraw = ReplaceDraw("Font", "40 55 56 41 54 41 55 48 8D 6C 24 B8 48 81 EC 48 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4", reinterpret_cast<void*>(&CenteredFontDraw));
     if (bDefog) {
         HookHudLayer("Map Texture", "40 88 AB BD 01 00 00 48 8B CF E8", 10, MapTextureHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::MapTexture, &MapTextureHook>));
         HookFunction("Pause Map Texture", "40 57 48 83 EC 40 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 38 48 83 B9 10 48 01 00 00 48 8B F9 0F 84", PauseMapTextureHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::MapTexture, &PauseMapTextureHook>));
@@ -919,7 +933,6 @@ void WorldOverlayCanvas()
         HookFunction("Begin Render Targets", "48 89 5C 24 10 57 48 81 EC A0 00 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 90 00 00 00 48 63 81 8C 00 00 00 41 0F B6 F9", BeginTargetsHook, reinterpret_cast<void*>(&BeginTargets));
         HookFunction("End Render Targets", "48 89 5C 24 20 55 48 83 EC 20 8B EA 48 8B D9 E8 ?? ?? ?? ?? 48 63 83 8C 00 00 00 85 C0", EndTargetsHook, reinterpret_cast<void*>(&EndTargets));
         HookHudLayer("Battle HUD", "40 38 74 24 51 75 05 E8", 7, BattleHudHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::Battle, &BattleHudHook>));
-        FontDraw = ReplaceDraw("Font", "40 55 56 41 54 41 55 48 8D 6C 24 B8 48 81 EC 48 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4", reinterpret_cast<void*>(&EdgeFontDraw));
     }
 }
 
