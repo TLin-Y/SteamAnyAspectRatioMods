@@ -51,6 +51,7 @@ int iCustomResX = 0;
 int iCustomResY = 0;
 bool bFixHUD = true;
 bool bHudToEdges = true;
+bool bDefog = true;
 bool bFrameRate = true;
 int iFPSCap = 60;
 bool bUnlock30FPS = true;
@@ -114,6 +115,7 @@ void Configuration() {
     iCustomResY = GetConfigAndLog(ini, "Custom Resolution", "Height", 0);
     bFixHUD = GetConfigAndLog(ini, "Fix HUD", "Enabled", true);
     bHudToEdges = GetConfigAndLog(ini, "Fix HUD", "HudToEdges", true);
+    bDefog = GetConfigAndLog(ini, "Fix HUD", "Defog", true);
     bFrameRate = GetConfigAndLog(ini, "Frame Rate", "Enabled", true);
     iFPSCap = GetConfigAndLog(ini, "Frame Rate", "FPSCap", 60);
     if (iFPSCap < 30 || iFPSCap > 60) {
@@ -669,9 +671,10 @@ PrimitiveKind PrimitiveKinds[] = {
 
 enum class HudLayer { Other, Battle, MapTexture };
 HudLayer DrawingLayer = HudLayer::Other;
+bool bDrawingOffscreen = false;
 
 bool MovingHudToEdges() {
-    return bHudToEdges && fAspectRatio < fNativeAspect && DrawingLayer == HudLayer::Battle;
+    return bHudToEdges && fAspectRatio < fNativeAspect && DrawingLayer == HudLayer::Battle && !bDrawingOffscreen;
 }
 
 struct EdgeClip {
@@ -738,7 +741,7 @@ std::uint8_t* __fastcall CenteredPrimitiveDraw(std::uint8_t* primitive, void* co
     float drawn[8];
     std::memcpy(drawn, points, kind.pointCount * 2 * sizeof(float));
     if (DrawingLayer == HudLayer::MapTexture) {
-        if ((flags & kTextureCopy) != kTextureCopy && fAspectRatio != fNativeAspect)
+        if ((flags & kTextureCopy) != kTextureCopy)
             std::memset(drawn, 0, sizeof(drawn));
     }
     else if (RecordingWorldOverlay(context)) {
@@ -837,6 +840,33 @@ void CenterPrimitives() {
 
 SafetyHookInline BattleHudHook{};
 SafetyHookInline MapTextureHook{};
+SafetyHookInline PauseMapTextureHook{};
+SafetyHookInline BeginTargetsHook{};
+SafetyHookInline EndTargetsHook{};
+
+std::uintptr_t __fastcall BeginTargets(std::uintptr_t device, std::uint8_t** targets, std::uintptr_t count, std::uintptr_t a, std::uintptr_t b, std::uintptr_t c) {
+    constexpr std::ptrdiff_t kTargetSize = 0x50;
+    std::uint8_t* target = targets && static_cast<int>(count) > 0 ? targets[0] : nullptr;
+    bDrawingOffscreen = target && (*reinterpret_cast<int*>(target + kTargetSize) != iCurrentResX || *reinterpret_cast<int*>(target + kTargetSize + 4) != iCurrentResY);
+    return BeginTargetsHook.call<std::uintptr_t>(device, targets, count, a, b, c);
+}
+
+std::uintptr_t __fastcall EndTargets(std::uintptr_t device, std::uintptr_t resolve) {
+    bDrawingOffscreen = false;
+    return EndTargetsHook.call<std::uintptr_t>(device, resolve);
+}
+
+void HookFunction(const char* name, const char* pattern, SafetyHookInline& hook, void* detour) {
+    std::uint8_t* function = Memory::PatternScan(exeModule, pattern);
+    if (!function) {
+        SPDLOG_ERROR("HUD: {}: Pattern scan failed.", name);
+        return;
+    }
+    hook = safetyhook::create_inline(function, detour, safetyhook::InlineHook::StartDisabled);
+    if (!hook.enable())
+        SPDLOG_ERROR("HUD: {}: Hook failed.", name);
+    SPDLOG_INFO("HUD: {}: Address is {:s}+{:x}", name, sExeName, function - reinterpret_cast<std::uint8_t*>(exeModule));
+}
 
 template<HudLayer Layer, SafetyHookInline* Hook>
 std::uintptr_t __fastcall DrawHudLayer(std::uintptr_t a, std::uintptr_t b, std::uintptr_t c, std::uintptr_t d) {
@@ -857,7 +887,9 @@ void HookHudLayer(const char* name, const char* pattern, std::ptrdiff_t callOffs
         return;
     }
     std::uint8_t* draw = Memory::GetRelativeAddr(call + callOffset + 1);
-    hook = safetyhook::create_inline(draw, detour);
+    hook = safetyhook::create_inline(draw, detour, safetyhook::InlineHook::StartDisabled);
+    if (!hook.enable())
+        SPDLOG_ERROR("HUD: {}: Hook failed.", name);
     SPDLOG_INFO("HUD: {}: Address is {:s}+{:x}", name, sExeName, draw - reinterpret_cast<std::uint8_t*>(exeModule));
 }
 
@@ -879,8 +911,13 @@ void WorldOverlayCanvas()
     CenterPrimitives<1>();
     CenterPrimitives<2>();
     CenterPrimitives<3>();
-    HookHudLayer("Map Texture", "40 88 AB BD 01 00 00 48 8B CF E8", 10, MapTextureHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::MapTexture, &MapTextureHook>));
+    if (bDefog) {
+        HookHudLayer("Map Texture", "40 88 AB BD 01 00 00 48 8B CF E8", 10, MapTextureHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::MapTexture, &MapTextureHook>));
+        HookFunction("Pause Map Texture", "40 57 48 83 EC 40 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 38 48 83 B9 10 48 01 00 00 48 8B F9 0F 84", PauseMapTextureHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::MapTexture, &PauseMapTextureHook>));
+    }
     if (bHudToEdges) {
+        HookFunction("Begin Render Targets", "48 89 5C 24 10 57 48 81 EC A0 00 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 90 00 00 00 48 63 81 8C 00 00 00 41 0F B6 F9", BeginTargetsHook, reinterpret_cast<void*>(&BeginTargets));
+        HookFunction("End Render Targets", "48 89 5C 24 20 55 48 83 EC 20 8B EA 48 8B D9 E8 ?? ?? ?? ?? 48 63 83 8C 00 00 00 85 C0", EndTargetsHook, reinterpret_cast<void*>(&EndTargets));
         HookHudLayer("Battle HUD", "40 38 74 24 51 75 05 E8", 7, BattleHudHook, reinterpret_cast<void*>(&DrawHudLayer<HudLayer::Battle, &BattleHudHook>));
         FontDraw = ReplaceDraw("Font", "40 55 56 41 54 41 55 48 8D 6C 24 B8 48 81 EC 48 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4", reinterpret_cast<void*>(&EdgeFontDraw));
     }
@@ -919,7 +956,9 @@ void Camera()
     std::uint8_t* CameraUpdateScanResult = Memory::PatternScan(exeModule, "48 89 5C 24 10 57 48 81 EC A0 00 00 00 32 C0 0F 29 B4 24 90 00 00 00 41");
     if (CameraUpdateScanResult) {
         SPDLOG_INFO("Camera: Update: Address is {:s}+{:x}", sExeName, CameraUpdateScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
-        CameraUpdateHook = safetyhook::create_inline(CameraUpdateScanResult, &CameraUpdate);
+        CameraUpdateHook = safetyhook::create_inline(CameraUpdateScanResult, &CameraUpdate, safetyhook::InlineHook::StartDisabled);
+        if (!CameraUpdateHook.enable())
+            SPDLOG_ERROR("Camera: Update: Hook failed.");
     }
     else {
         SPDLOG_ERROR("Camera: Update: Pattern scan failed.");

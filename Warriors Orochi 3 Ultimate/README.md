@@ -22,7 +22,9 @@ Open WO3U_ARFix.ini with any text editor. Under [Custom Resolution], Width and H
 
 FOVPercent under [FOV] changes the field of view: 100 is the normal view, 110 shows 10% more (50 to 200).
 
-HudToEdges under [Fix HUD] places the battle HUD at the screen edges on screens narrower than 16:9 (4:3, 16:10). Set it to false to keep the HUD centred. On these screens the Gauntlet Mode minimap shows the whole map without fog.
+HudToEdges under [Fix HUD] places the battle HUD at the screen edges on screens narrower than 16:9 (4:3, 16:10). Set it to false to keep the HUD centred.
+
+Defog under [Fix HUD] shows the whole Gauntlet Mode map without fog on the minimap and the pause map. Set it to false to keep the fog.
 
 # Frame Rate
 Effects and Musou attacks no longer run in slow motion on 90, 120 or 144 Hz screens, and the game speed stays the same at any frame rate.
