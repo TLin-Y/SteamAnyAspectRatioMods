@@ -159,6 +159,24 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "tekken-7",
+      "name": "TEKKEN 7 - Custom Aspect Ratio",
+      "steam_app_id": "389730",
+      "install_dir": "TEKKEN 7",
+      "executable": "TekkenGame/Binaries/Win64/TekkenGame-Win64-Shipping.exe",
+      "executable_alternatives": ["TEKKEN 7.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "TEKKEN 7/TEKKEN-7-v1.0.0.zip",
+        "sha256": "5a1660741f6ed4bc02503b54a848c1b937ae09ed8d27a6587029b506190e359f",
+        "destination": "TekkenGame/Binaries/Win64"
+      },
+      "files": ["TekkenGame/Binaries/Win64/dinput8.dll", "TekkenGame/Binaries/Win64/TEKKEN7_ARFix.asi", "TekkenGame/Binaries/Win64/TEKKEN7_ARFix.ini"],
+      "ini_file": "TekkenGame/Binaries/Win64/TEKKEN7_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "dragonsword-awakening",
       "name": "DragonSword: Awakening - Custom Aspect Ratio",
       "steam_app_id": "4570720",
