@@ -30,7 +30,7 @@ ZIP_EXTRAS = {
     "dark-souls-iii": {"README.txt"},
     "brotato": {"LICENSE"},
     "final-fantasy-xiii": {"FF13Fix_Licences/FF13Fix_LICENSE.txt", "FF13Fix_Licences/MinHook_LICENSE.txt"},
-    "warriors-orochi-3-ultimate": {"mods/fix/log.txt", "LICENSE-WO3UFix.txt"},
+    "warriors-orochi-3-ultimate": {"LICENSE-WO3UFix.txt"},
 }
 NO_LOADER_LICENSE = {"ai-the-somnium-files", "alabaster-dawn", "brotato", "emperor-rise-of-the-middle-kingdom", "phoenix-wright-ace-attorney-trilogy"}
 NO_ZIP_README = {"final-fantasy-xiii"}  # its README ships in the separate release zip

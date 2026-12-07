@@ -24,6 +24,13 @@ FOVPercent under [FOV] changes the field of view: 100 is the normal view, 110 sh
 
 HudToEdges under [Fix HUD] places the battle HUD at the screen edges on screens narrower than 16:9 (4:3, 16:10). Set it to false to keep the HUD centred. On these screens the Gauntlet Mode minimap shows the whole map without fog.
 
+# Frame Rate
+Effects and Musou attacks no longer run in slow motion on 90, 120 or 144 Hz screens, and the game speed stays the same at any frame rate.
+
+Under [Frame Rate], FPSCap sets the frame rate limit (30 to 60), for example 40 or 45 to save battery. With Unlock30FPS = true, scenes the game runs at 30 fps (like the intro movie) also use FPSCap. Set Enabled = false to keep the game's own frame timing.
+
+Updating from an older version: delete dxgi.asi, mod_loader_config.ini and the mods folder; they are no longer needed.
+
 # Known issue
 Gauntlet Mode: in some stages the glow under your party can flicker for a frame.
 

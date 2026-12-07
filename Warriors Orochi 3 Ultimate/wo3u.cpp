@@ -18,6 +18,12 @@
 #include <cstring>
 #include <utility>
 #include <windows.h>
+#include <timeapi.h>
+#pragma comment(lib, "winmm.lib")
+
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
 
 HMODULE exeModule = GetModuleHandle(NULL);
 HMODULE thisModule;
@@ -45,6 +51,9 @@ int iCustomResX = 0;
 int iCustomResY = 0;
 bool bFixHUD = true;
 bool bHudToEdges = true;
+bool bFrameRate = true;
+int iFPSCap = 60;
+bool bUnlock30FPS = true;
 
 int iCurrentResX = 0;
 int iCurrentResY = 0;
@@ -105,6 +114,13 @@ void Configuration() {
     iCustomResY = GetConfigAndLog(ini, "Custom Resolution", "Height", 0);
     bFixHUD = GetConfigAndLog(ini, "Fix HUD", "Enabled", true);
     bHudToEdges = GetConfigAndLog(ini, "Fix HUD", "HudToEdges", true);
+    bFrameRate = GetConfigAndLog(ini, "Frame Rate", "Enabled", true);
+    iFPSCap = GetConfigAndLog(ini, "Frame Rate", "FPSCap", 60);
+    if (iFPSCap < 30 || iFPSCap > 60) {
+        SPDLOG_ERROR("FPSCap must be 30 to 60; using 60.");
+        iFPSCap = 60;
+    }
+    bUnlock30FPS = GetConfigAndLog(ini, "Frame Rate", "Unlock30FPS", true);
 }
 
 void CalculateAspectRatio(bool bLog)
@@ -910,6 +926,161 @@ void Camera()
     }
 }
 
+constexpr int kGameTicksPerSecond = 60;
+constexpr int kMostTicksPerFrame = 2;
+constexpr std::uint64_t kPresentTest = 1;
+std::int64_t llClockRate = 1;
+HANDLE hFrameTimer = nullptr;
+float fDisplayRefresh = 60.0f;
+int iRequestedStep = 1;
+int iTicksThisFrame = 1;
+double dTickDebt = 0.0;
+std::int64_t llLastFrameStart = 0;
+std::int64_t llNextPresent = 0;
+std::uint8_t** GameDevice = nullptr;
+constexpr std::ptrdiff_t kTickRateOffset = 0x30C8;
+
+
+std::int64_t Now() {
+    LARGE_INTEGER time;
+    QueryPerformanceCounter(&time);
+    return time.QuadPart;
+}
+
+void SleepUntil(std::int64_t deadline) {
+    std::int64_t sleepTime = deadline - Now() - llClockRate / 1000;
+    if (sleepTime > 0) {
+        LARGE_INTEGER due;
+        due.QuadPart = -(sleepTime * 10'000'000 / llClockRate);
+        if (SetWaitableTimer(hFrameTimer, &due, 0, nullptr, nullptr, FALSE))
+            WaitForSingleObject(hFrameTimer, INFINITE);
+    }
+    while (Now() < deadline)
+        YieldProcessor();
+}
+
+int TargetFPS() {
+    return bUnlock30FPS ? iFPSCap : std::min(iFPSCap, kGameTicksPerSecond / iRequestedStep);
+}
+
+UINT VSyncInterval(int fps) {
+    float refreshesPerFrame = fDisplayRefresh / static_cast<float>(fps);
+    float whole = std::round(refreshesPerFrame);
+    return whole >= 1.0f && std::abs(refreshesPerFrame - whole) < 0.02f ? static_cast<UINT>(whole) : 0;
+}
+
+int MeasureTicks() {
+    std::int64_t now = Now();
+    dTickDebt = llLastFrameStart ? dTickDebt + static_cast<double>(now - llLastFrameStart) * kGameTicksPerSecond / llClockRate : 1.0;
+    llLastFrameStart = now;
+    int ticks = std::clamp(static_cast<int>(dTickDebt), 1, kMostTicksPerFrame);
+    dTickDebt = std::clamp(dTickDebt - ticks, -1.0, 1.0);
+    return ticks;
+}
+
+void KeepTickRate() {
+    if (!GameDevice || !*GameDevice)
+        return;
+    float& tickRate = *reinterpret_cast<float*>(*GameDevice + kTickRateOffset);
+    if (tickRate > 0.0f && tickRate != static_cast<float>(kGameTicksPerSecond)) {
+        fDisplayRefresh = tickRate;
+        tickRate = static_cast<float>(kGameTicksPerSecond);
+        SPDLOG_INFO("Frame Rate: Display refresh is {:.2f} Hz; effects use the game's 60 ticks per second.", fDisplayRefresh);
+    }
+}
+
+void PaceFrame(SafetyHookContext& ctx) {
+    if (ctx.r8 & kPresentTest)
+        return;
+    int fps = TargetFPS();
+    std::int64_t period = llClockRate / fps;
+    std::int64_t now = Now();
+    if (llNextPresent && now < llNextPresent) {
+        SleepUntil(llNextPresent);
+        llNextPresent += period;
+    }
+    else {
+        llNextPresent = llNextPresent && now - llNextPresent < period ? llNextPresent + period : now + period;
+    }
+    ctx.rdx = VSyncInterval(fps);
+}
+
+void FrameRate()
+{
+    std::uint8_t* StepApplyScanResult = Memory::PatternScan(exeModule, "44 8B 05 ?? ?? ?? ?? 44 39 05 ?? ?? ?? ?? 74 ?? 33 D2 44 89 05");
+    std::uint8_t* StepReapplyScanResult = nullptr;
+    if (StepApplyScanResult) {
+        for (std::uint8_t* load : Memory::PatternScanAll(exeModule, "44 8B 05 ?? ?? ?? ?? 33 D2")) {
+            if (Memory::GetRelativeAddr(load + 3) == Memory::GetRelativeAddr(StepApplyScanResult + 3))
+                StepReapplyScanResult = load;
+        }
+    }
+    std::vector<std::uint8_t*> RefreshStoreScanResults = Memory::PatternScanAll(exeModule, "F3 0F 5E C8 F3 0F 11 ?? C8 30 00 00");
+    std::uint8_t* PresentScanResult = Memory::PatternScan(exeModule, "8B 97 8C 30 00 00 45 33 C0 48 8B 01 FF 50 40");
+    std::uint8_t* FrameWaitScanResult = Memory::PatternScan(exeModule, "8B 3D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 3B C3");
+    if (FrameWaitScanResult && StepApplyScanResult && Memory::GetRelativeAddr(FrameWaitScanResult + 2) != Memory::GetRelativeAddr(StepApplyScanResult + 0xA))
+        FrameWaitScanResult = nullptr;
+    if (!StepApplyScanResult || !StepReapplyScanResult || RefreshStoreScanResults.size() != 2 || !PresentScanResult || !FrameWaitScanResult) {
+        SPDLOG_ERROR("Frame Rate: Pattern scan(s) failed; the game keeps its own frame timing.");
+        return;
+    }
+
+    LARGE_INTEGER clockRate;
+    QueryPerformanceFrequency(&clockRate);
+    llClockRate = clockRate.QuadPart;
+    hFrameTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    if (!hFrameTimer) {
+        timeBeginPeriod(1);
+        hFrameTimer = CreateWaitableTimerExW(nullptr, nullptr, 0, TIMER_ALL_ACCESS);
+    }
+
+
+
+    std::uint8_t* DeviceLoad = StepApplyScanResult + 0x31;
+    if (DeviceLoad[0] == 0x48 && DeviceLoad[1] == 0x8B && DeviceLoad[2] == 0x0D)
+        GameDevice = reinterpret_cast<std::uint8_t**>(Memory::GetRelativeAddr(DeviceLoad + 3));
+
+    SPDLOG_INFO("Frame Rate: Step: Address is {:s}+{:x}", sExeName, StepApplyScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
+    static SafetyHookMid StepApplyMidHook{};
+    StepApplyMidHook = safetyhook::create_mid(StepApplyScanResult + 7,
+        [](SafetyHookContext& ctx) {
+            int step = std::clamp(static_cast<int>(ctx.r8 & 0xFFFFFFFF), 1, kMostTicksPerFrame);
+            if (step != iRequestedStep)
+                SPDLOG_INFO("Frame Rate: The game asks for {} fps.", kGameTicksPerSecond / step);
+            iRequestedStep = step;
+            KeepTickRate();
+            iTicksThisFrame = MeasureTicks();
+            ctx.r8 = iTicksThisFrame;
+        });
+    static SafetyHookMid StepReapplyMidHook{};
+    StepReapplyMidHook = safetyhook::create_mid(StepReapplyScanResult + 7,
+        [](SafetyHookContext& ctx) {
+            ctx.r8 = iTicksThisFrame;
+        });
+
+    static SafetyHookMid RefreshStoreMidHooks[2]{};
+    for (int i = 0; i < 2; i++) {
+        RefreshStoreMidHooks[i] = safetyhook::create_mid(RefreshStoreScanResults[i] + 4,
+            [](SafetyHookContext& ctx) {
+                fDisplayRefresh = ctx.xmm1.f32[0];
+                ctx.xmm1.f32[0] = static_cast<float>(kGameTicksPerSecond);
+                SPDLOG_INFO("Frame Rate: Display refresh is {:.2f} Hz; effects use the game's 60 ticks per second.", fDisplayRefresh);
+            });
+    }
+
+    SPDLOG_INFO("Frame Rate: Frame Wait: Address is {:s}+{:x}", sExeName, FrameWaitScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
+    static SafetyHookMid FrameWaitMidHook{};
+    FrameWaitMidHook = safetyhook::create_mid(FrameWaitScanResult + 6,
+        [](SafetyHookContext& ctx) {
+            ctx.rdi = 0;
+        });
+
+    SPDLOG_INFO("Frame Rate: Present: Address is {:s}+{:x}", sExeName, PresentScanResult - reinterpret_cast<std::uint8_t*>(exeModule));
+    static SafetyHookMid PresentMidHook{};
+    PresentMidHook = safetyhook::create_mid(PresentScanResult + 9, PaceFrame);
+    SPDLOG_INFO("Frame Rate: Up to {} fps; game speed follows real time.", iFPSCap);
+}
+
 DWORD __stdcall Main(void*) {
     Logging();
     Configuration();
@@ -918,6 +1089,8 @@ DWORD __stdcall Main(void*) {
     if (bFixHUD)
         WorldOverlayCanvas();
     Camera();
+    if (bFrameRate)
+        FrameRate();
     return 1;
 }
 
