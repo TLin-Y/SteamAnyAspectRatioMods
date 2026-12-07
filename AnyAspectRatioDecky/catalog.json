@@ -177,6 +177,24 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "tekken-8",
+      "name": "TEKKEN 8 - Custom Aspect Ratio",
+      "steam_app_id": "1778820",
+      "install_dir": "TEKKEN 8",
+      "executable": "Polaris/Binaries/Win64/Polaris-Win64-Shipping.exe",
+      "executable_alternatives": ["TEKKEN 8.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "TEKKEN 8/TEKKEN-8-v1.0.0.zip",
+        "sha256": "7a38d41cd9622e52f4142152936844852926c81e309d046082dfff495bc0e818",
+        "destination": "Polaris/Binaries/Win64"
+      },
+      "files": ["Polaris/Binaries/Win64/dinput8.dll", "Polaris/Binaries/Win64/TEKKEN8_ARFix.asi", "Polaris/Binaries/Win64/TEKKEN8_ARFix.ini"],
+      "ini_file": "Polaris/Binaries/Win64/TEKKEN8_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "dragonsword-awakening",
       "name": "DragonSword: Awakening - Custom Aspect Ratio",
       "steam_app_id": "4570720",
