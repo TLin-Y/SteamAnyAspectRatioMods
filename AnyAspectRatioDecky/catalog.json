@@ -689,6 +689,23 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "mortal-kombat-1",
+      "name": "Mortal Kombat 1 - Custom Aspect Ratio",
+      "steam_app_id": "1971870",
+      "install_dir": "Mortal Kombat 1",
+      "executable": "MK12/Binaries/Win64/MK12.exe",
+      "executable_alternatives": ["MK12.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Mortal Kombat 1/Mortal-Kombat-1-v1.0.0.zip",
+        "sha256": "45a3969c5b880c5d3d4c59ce55d63ae5aaa4d0bf4a687dc1f68a8f4aa950d64e",
+        "destination": "MK12/Binaries/Win64"
+      },
+      "files": ["MK12/Binaries/Win64/winhttp.dll", "MK12/Binaries/Win64/MK1_ARFix.asi", "MK12/Binaries/Win64/MK1_ARFix.ini"],
+      "ini_file": "MK12/Binaries/Win64/MK1_ARFix.ini",
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "mortal-kombat-11",
       "name": "Mortal Kombat 11 - Custom Aspect Ratio",
       "steam_app_id": "976310",

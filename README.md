@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-194-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-195-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -177,6 +177,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Mina the Hollower | TLin-Y | [1875580](https://store.steampowered.com/app/1875580) | [v1.0.2](./Mina%20the%20Hollower/Mina-the-Hollower-v1.0.2.zip) | 2026-11-29 | [README](./Mina%20the%20Hollower/README.md) |
 | Monster Hunter Rise | TLin-Y | [1446780](https://store.steampowered.com/app/1446780) | [v1.3.0](./Monster%20Hunter%20Rise/Monster-Hunter-Rise-v1.3.0.zip) | 2026-11-29 | [README](./Monster%20Hunter%20Rise/README.md) |
 | Monster Hunter: World | TLin-Y | [582010](https://store.steampowered.com/app/582010) | [v1.1.0](./Monster%20Hunter%20World/Monster-Hunter-World-v1.1.0.zip) | 2026-11-28 | [README](./Monster%20Hunter%20World/README.md) |
+| Mortal Kombat 1 | TLin-Y | [1971870](https://store.steampowered.com/app/1971870) | [v1.0.0](./Mortal%20Kombat%201/Mortal-Kombat-1-v1.0.0.zip) | 2026-12-07 | [README](./Mortal%20Kombat%201/README.md) |
 | Mortal Kombat 11 | TLin-Y | [976310](https://store.steampowered.com/app/976310) | [v1.0.0](./Mortal%20Kombat%2011/Mortal-Kombat-11-v1.0.0.zip) | 2026-11-28 | [README](./Mortal%20Kombat%2011/README.md) |
 | NARUTO SHIPPUDEN: Ultimate Ninja STORM 4 | TLin-Y | [349040](https://store.steampowered.com/app/349040) | [v1.0.0](./NARUTO%20SHIPPUDEN%20Ultimate%20Ninja%20STORM%204/NARUTO-SHIPPUDEN-Ultimate-Ninja-STORM-4-v1.0.0.zip) | 2026-12-05 | [README](./NARUTO%20SHIPPUDEN%20Ultimate%20Ninja%20STORM%204/README.md) |
 | NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS | TLin-Y | [1020790](https://store.steampowered.com/app/1020790) | [v1.0.0](./NARUTO%20X%20BORUTO%20Ultimate%20Ninja%20STORM%20CONNECTIONS/NARUTO-X-BORUTO-Ultimate-Ninja-STORM-CONNECTIONS-v1.0.0.zip) | 2026-12-05 | [README](./NARUTO%20X%20BORUTO%20Ultimate%20Ninja%20STORM%20CONNECTIONS/README.md) |
