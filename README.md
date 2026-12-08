@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-195-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-196-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -204,6 +204,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Persona 4 Golden | TLin-Y | [1113000](https://store.steampowered.com/app/1113000) | [v1.3.3](./Persona%204%20Golden/Persona-4-Golden-v1.3.3.zip) | 2026-11-17 | [README](./Persona%204%20Golden/README.md) |
 | Persona 5 Royal | TLin-Y | [1687950](https://store.steampowered.com/app/1687950) | [v2.4.8](./Persona%205%20Royal/Persona-5-Royal-v2.4.8.zip) | 2026-12-03 | [README](./Persona%205%20Royal/README.md) |
 | Persona 5 Strikers | Lyall | [1382330](https://store.steampowered.com/app/1382330) | [v1.0.2](./external/Lyall/P5StrikersFix/P5StrikersFix_1.0.2.zip) | 2026-08-21 | [P5StrikersFix](https://codeberg.org/Lyall/P5StrikersFix) |
+| Phantom Blade Zero | TLin-Y | [4115450](https://store.steampowered.com/app/4115450) | [v1.0.0](./Phantom%20Blade%20Zero/Phantom-Blade-Zero-v1.0.0.zip) | 2026-12-07 | [README](./Phantom%20Blade%20Zero/README.md) |
 | Phoenix Wright: Ace Attorney Trilogy | TLin-Y | [787480](https://store.steampowered.com/app/787480) | [v1.0.1](./Phoenix%20Wright%20Ace%20Attorney%20Trilogy/Phoenix-Wright-Ace-Attorney-Trilogy-v1.0.1.zip) | 2026-11-13 | [README](./Phoenix%20Wright%20Ace%20Attorney%20Trilogy/README.md) |
 | Plants vs. Zombies GOTY Edition | Twig, HenryJk | [3590](https://store.steampowered.com/app/3590) | [v1.0](./external/Twig/PvZWidescreenSteam/PvZWidescreenForSteam.zip) | 2024-03-16 | [README](./external/Twig/PvZWidescreenSteam/README.md) |
 | PRAGMATA | TLin-Y | [3357650](https://store.steampowered.com/app/3357650) | [v1.0.0](./PRAGMATA/PRAGMATA-v1.0.0.zip) | 2026-11-13 | [README](./PRAGMATA/README.md) |

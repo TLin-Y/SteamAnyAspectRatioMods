@@ -1035,6 +1035,25 @@
       "wine_dll_overrides": []
     },
     {
+      "id": "phantom-blade-zero",
+      "name": "Phantom Blade Zero - FOV Fix",
+      "steam_app_id": "4115450",
+      "install_dir": "PBZ",
+      "executable": "platform/steam/PBZ.exe",
+      "executable_alternatives": ["steam/PBZ.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Phantom Blade Zero/Phantom-Blade-Zero-v1.0.0.zip",
+        "sha256": "7f5e7b09dfef80d735877eee2e6fbfe6f1a3c2f43dadfa23c7bc1f471b3ad111",
+        "destination": "platform/steam"
+      },
+      "files": ["platform/steam/winhttp.dll", "platform/steam/PBZ_ARFix.asi", "platform/steam/PBZ_ARFix.ini"],
+      "ini_file": "platform/steam/PBZ_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["fov-fix"],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "rayman-legends",
       "name": "Rayman Legends - Custom Aspect Ratio",
       "steam_app_id": "242550",
