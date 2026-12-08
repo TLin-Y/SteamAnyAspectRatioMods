@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-196-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-197-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -257,6 +257,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Trials of Mana | TLin-Y | [924980](https://store.steampowered.com/app/924980) | [v1.0.1](./Trials%20of%20Mana/Trials-of-Mana-v1.0.1.zip) | 2026-11-17 | [README](./Trials%20of%20Mana/README.md) |
 | Undertale | Twig | [391540](https://store.steampowered.com/app/391540) | [Widescreen Fix](./external/Twig/Undertale/Undertale-Ultrawide-Fix.zip) | 2026-11-06 | [Steam Community](https://steamcommunity.com/sharedfiles/filedetails/?id=2953302517) |
 | Venus Vacation PRISM - DEAD OR ALIVE Xtreme | Lyall | [3155730](https://store.steampowered.com/app/3155730) | [v0.0.1](./external/Lyall/DOAXVVPrismFix/DOAXVVPrismFix_0.0.1.zip) | 2026-01-22 | [DOAXVVPrismFix](https://codeberg.org/Lyall/DOAXVVPrismFix) |
+| Virtua Fighter 5 R.E.V.O. World Stage | TLin-Y | [3112260](https://store.steampowered.com/app/3112260) | [v1.0.0](./Virtua%20Fighter%205%20R.E.V.O.%20World%20Stage/Virtua-Fighter-5-R.E.V.O.-World-Stage-v1.0.0.zip) | 2026-12-08 | [README](./Virtua%20Fighter%205%20R.E.V.O.%20World%20Stage/README.md) |
 | Visions of Mana | TLin-Y | [2490990](https://store.steampowered.com/app/2490990) | [v1.1.0](./Visions%20of%20Mana/Visions-of-Mana-v1.1.0.zip) | 2026-12-07 | [README](./Visions%20of%20Mana/README.md) |
 | Warriors Orochi 3 Ultimate | TLin-Y | [1879330](https://store.steampowered.com/app/1879330) | [v1.5.1](./Warriors%20Orochi%203%20Ultimate/Warriors-Orochi-3-Ultimate-v1.5.1.zip) | 2026-12-07 | [README](./Warriors%20Orochi%203%20Ultimate/README.md) |
 | Warriors Orochi 4 Ultimate | TLin-Y | [831560](https://store.steampowered.com/app/831560) | [v1.3.0](./Warriors%20Orochi%204%20Ultimate/Warriors-Orochi-4-Ultimate-v1.3.0.zip) | 2026-11-24 | [README](./Warriors%20Orochi%204%20Ultimate/README.md) |

@@ -195,6 +195,23 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "virtua-fighter-5-revo-world-stage",
+      "name": "Virtua Fighter 5 R.E.V.O. World Stage - Custom Aspect Ratio",
+      "steam_app_id": "3112260",
+      "install_dir": "VFREVO",
+      "executable": "runtime/media/VFREVO.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Virtua Fighter 5 R.E.V.O. World Stage/Virtua-Fighter-5-R.E.V.O.-World-Stage-v1.0.0.zip",
+        "sha256": "6ee02b70ab9b804021467a95023da9a11a4943e4d5b0796cb930b68d63e8d2ff",
+        "destination": "runtime/media"
+      },
+      "files": ["runtime/media/dinput8.dll", "runtime/media/VFREVO_ARFix.asi", "runtime/media/VFREVO_ARFix.ini"],
+      "ini_file": "runtime/media/VFREVO_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "dragonsword-awakening",
       "name": "DragonSword: Awakening - Custom Aspect Ratio",
       "steam_app_id": "4570720",
