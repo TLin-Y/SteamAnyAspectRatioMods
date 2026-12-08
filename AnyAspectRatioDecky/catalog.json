@@ -1559,8 +1559,8 @@
       "executable": "VisionsofMana/Binaries/Win64/VisionsofMana-Win64-Shipping.exe",
       "source": {
         "kind": "archive",
-        "path": "Visions of Mana/Visions-of-Mana-v1.0.0.zip",
-        "sha256": "c3422e564f577007318b1d9b0c774735b44308c0b0654fbca1599cf41334b2e2",
+        "path": "Visions of Mana/Visions-of-Mana-v1.1.0.zip",
+        "sha256": "8d3c3aa21ecce92d5da16b061184bf1dbcd79858fbb3327bcdb0bda6ddf79c39",
         "destination": "VisionsofMana/Binaries/Win64"
       },
       "files": [
