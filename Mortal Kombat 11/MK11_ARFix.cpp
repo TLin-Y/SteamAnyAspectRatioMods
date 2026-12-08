@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <cstring>
 #include <span>
+#include <string>
+#include <string_view>
 #include <vector>
 #include <safetyhook.hpp>
 #include <spdlog/spdlog.h>
@@ -231,6 +233,191 @@ namespace WideScreen
     }
 }
 
+namespace Settings
+{
+    bool hudFix = true;
+
+    void Load(const std::filesystem::path& file)
+    {
+        wchar_t text[16]{};
+        GetPrivateProfileStringW(L"HUD", L"HUDFix", L"1", text, static_cast<DWORD>(std::size(text)), file.c_str());
+        hudFix = std::wstring_view(text) != L"0" && _wcsicmp(text, L"false") != 0;
+        SPDLOG_INFO("HUD fix {}.", hudFix);
+    }
+}
+
+namespace CenteredHud
+{
+    const Game::Pattern applyMarginSide{
+        0xB8, 0x01, 0x00, 0x00, 0x00,
+        0xB9, 0xFF, 0xFF, 0xFF, 0xFF,
+        0x85, 0xED,
+        0x0F, 0x45, 0xC1,
+        0x66, 0x0F, 0x6E, 0xC8,
+        0x0F, 0x5B, 0xC9,
+        0xF3, 0x0F, 0x59, 0xC1,
+        0xF3, 0x0F, 0x2C, 0xF8,
+    };
+    constexpr std::uint8_t callOpcode = 0xE8;
+    constexpr std::size_t callLength = 5;
+
+    SafetyHookMid hook;
+
+    void NoWideMargin(SafetyHookContext& context)
+    {
+        context.xmm0.f32[0] = 0.0f;
+    }
+
+    bool Install()
+    {
+        if (!Settings::hudFix)
+            return true;
+        std::uint8_t* const site = Game::FindOne(applyMarginSide, "HUD wide margin");
+        if (!site || site[-static_cast<std::ptrdiff_t>(callLength)] != callOpcode)
+        {
+            SPDLOG_ERROR("HUD wide margin site not found; the meters stay at the screen edges.");
+            return false;
+        }
+        hook = safetyhook::create_mid(site, NoWideMargin);
+        if (!hook)
+        {
+            SPDLOG_ERROR("HUD wide margin hook failed at game+0x{:X}.", Game::Offset(site));
+            return false;
+        }
+        SPDLOG_INFO("HUD wide margin hook at game+0x{:X}.", Game::Offset(site));
+        return true;
+    }
+}
+namespace EdgeHud
+{
+    struct Viewport
+    {
+        int bufferWidth;
+        int bufferHeight;
+        int left;
+        int top;
+        int width;
+        int height;
+        int scissor[4];
+        unsigned flags;
+        float scale;
+        float aspect;
+    };
+    static_assert(sizeof(Viewport) == 0x34);
+
+    enum class Edge
+    {
+        none,
+        top,
+        bottom,
+    };
+
+    const Game::Pattern compareViewport{
+        0x40, 0x53, 0x56, 0x57, 0x48, 0x81, 0xEC, 0x80, 0x00, 0x00, 0x00,
+        0x48, 0x8B, Game::any,
+        0x48, 0x8D, 0xB1, Game::any, Game::any, 0x00, 0x00,
+        0x48, 0x8B, Game::any,
+        0x48, 0x8B, 0xD6,
+        0x48, 0x8B, Game::any,
+        0x41, 0xB8, 0x34, 0x00, 0x00, 0x00, 0xE8,
+    };
+    constexpr std::size_t maxNameLength = 96;
+    constexpr std::size_t namePath[] = { 0x18, 0x188, 0x80 };
+
+    SafetyHookInline hook;
+
+    void* ReadPointer(void* at)
+    {
+        __try
+        {
+            return *static_cast<void**>(at);
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            return nullptr;
+        }
+    }
+
+    bool CopyText(const char* from, char (&to)[maxNameLength])
+    {
+        __try
+        {
+            for (std::size_t i = 0; i + 1 < maxNameLength; ++i)
+            {
+                to[i] = from[i];
+                if (from[i] == '\0')
+                    return true;
+            }
+            return false;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            return false;
+        }
+    }
+
+    std::string MovieName(void* movie)
+    {
+        void* level = movie;
+        for (const std::size_t offset : namePath)
+            level = level ? ReadPointer(static_cast<std::uint8_t*>(level) + offset) : nullptr;
+        char text[maxNameLength]{};
+        if (!level || !CopyText(static_cast<const char*>(level), text))
+            return {};
+        std::string_view name = text;
+        if (const auto quote = name.find('"'); quote != std::string_view::npos)
+            name.remove_prefix(quote + 1);
+        return std::string(name.substr(0, name.find('.')));
+    }
+
+    Edge EdgeOf(std::string_view movie)
+    {
+        if (movie == "ui_i_HUD_Health")
+            return Edge::top;
+        if (movie == "ui_i_HUD_SuperMeter")
+            return Edge::bottom;
+        return Edge::none;
+    }
+
+    Viewport AtEdge(const Viewport& view, Edge edge)
+    {
+        Viewport fitted = view;
+        const int stageHeight = view.width * 9 / 16;
+        if (stageHeight >= view.height)
+            return fitted;
+        fitted.height = stageHeight;
+        if (edge == Edge::bottom)
+            fitted.top = view.top + view.height - stageHeight;
+        return fitted;
+    }
+
+    void OnSetViewport(void* movie, const Viewport* view)
+    {
+        const Edge edge = EdgeOf(MovieName(movie));
+        if (edge == Edge::none)
+            return hook.call<void>(movie, view);
+        const Viewport fitted = AtEdge(*view, edge);
+        hook.call<void>(movie, &fitted);
+    }
+
+    bool Install()
+    {
+        if (!Settings::hudFix)
+            return true;
+        std::uint8_t* const function = Game::FindOne(compareViewport, "Scaleform SetViewport");
+        if (!function)
+            return false;
+        hook = safetyhook::create_inline(function, reinterpret_cast<void*>(OnSetViewport));
+        if (!hook)
+        {
+            SPDLOG_ERROR("Scaleform SetViewport hook failed at game+0x{:X}.", Game::Offset(function));
+            return false;
+        }
+        SPDLOG_INFO("Scaleform SetViewport hook at game+0x{:X}.", Game::Offset(function));
+        return true;
+    }
+}
+
 std::filesystem::path ModulePath(HMODULE module)
 {
     wchar_t path[MAX_PATH]{};
@@ -258,7 +445,9 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     if (reason != DLL_PROCESS_ATTACH)
         return TRUE;
     DisableThreadLibraryCalls(module);
-    OpenLog(ModulePath(module).parent_path() / (sFixName + ".log"));
+    const auto folder = ModulePath(module).parent_path();
+    OpenLog(folder / (sFixName + ".log"));
+    Settings::Load(folder / (sFixName + ".ini"));
     std::error_code error;
     const auto executable = ModulePath(nullptr);
     SPDLOG_INFO("{} v{}.{}.{}, {} ({} bytes).", sFixName, VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
@@ -267,6 +456,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     const bool floor = AspectFloor::Install();
     const bool rect = ScreenRect::Install();
     const bool wide = WideScreen::Install();
+    CenteredHud::Install();
+    EdgeHud::Install();
     if (!floor || !rect || !wide)
         MessageBoxA(nullptr, "Unsupported game version. See the log.", sFixName.c_str(), MB_OK | MB_ICONERROR);
     return TRUE;
