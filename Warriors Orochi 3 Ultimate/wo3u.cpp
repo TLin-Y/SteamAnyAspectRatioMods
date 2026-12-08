@@ -54,7 +54,6 @@ bool bHudToEdges = true;
 bool bDefog = true;
 bool bFrameRate = true;
 int iFPSCap = 60;
-bool bUnlock30FPS = true;
 
 int iCurrentResX = 0;
 int iCurrentResY = 0;
@@ -122,7 +121,6 @@ void Configuration() {
         SPDLOG_ERROR("FPSCap must be 30 to 60; using 60.");
         iFPSCap = 60;
     }
-    bUnlock30FPS = GetConfigAndLog(ini, "Frame Rate", "Unlock30FPS", true);
 }
 
 void CalculateAspectRatio(bool bLog)
@@ -1012,7 +1010,7 @@ void SleepUntil(std::int64_t deadline) {
 }
 
 int TargetFPS() {
-    return bUnlock30FPS ? iFPSCap : std::min(iFPSCap, kGameTicksPerSecond / iRequestedStep);
+    return std::min(iFPSCap, kGameTicksPerSecond / iRequestedStep);
 }
 
 UINT VSyncInterval(int fps) {
@@ -1101,7 +1099,8 @@ void FrameRate()
                 SPDLOG_INFO("Frame Rate: The game asks for {} fps.", kGameTicksPerSecond / step);
             iRequestedStep = step;
             KeepTickRate();
-            iTicksThisFrame = MeasureTicks();
+            int measuredTicks = MeasureTicks();
+            iTicksThisFrame = step > 1 ? step : measuredTicks;
             ctx.r8 = iTicksThisFrame;
         });
     static SafetyHookMid StepReapplyMidHook{};

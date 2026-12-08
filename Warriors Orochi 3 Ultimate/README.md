@@ -29,7 +29,7 @@ Defog under [Fix HUD] shows the whole Gauntlet Mode map without fog on the minim
 # Frame Rate
 Effects and Musou attacks no longer run in slow motion on 90, 120 or 144 Hz screens, and the game speed stays the same at any frame rate.
 
-Under [Frame Rate], FPSCap sets the frame rate limit (30 to 60), for example 40 or 45 to save battery. With Unlock30FPS = true, scenes the game runs at 30 fps (like the intro movie) also use FPSCap. Set Enabled = false to keep the game's own frame timing.
+Under [Frame Rate], FPSCap sets the frame rate limit (30 to 60), for example 40 or 45 to save battery. Cutscenes and the intro movie keep the game's 30 fps. Set Enabled = false to keep the game's own frame timing.
 
 Updating from an older version: delete dxgi.asi, mod_loader_config.ini and the mods folder; they are no longer needed.
 
