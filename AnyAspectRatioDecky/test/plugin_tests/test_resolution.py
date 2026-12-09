@@ -1,4 +1,5 @@
 import threading
+from pathlib import Path
 from dataclasses import replace
 from unittest.mock import patch
 
@@ -122,3 +123,32 @@ class ResolutionTests(PluginTest):
                                                  side_effect=update_while_resolution_changes):
             self.assertTrue(self.call("update_current_resolution")["resolution_update_pending"])
         self.assertTrue(self.reminded())
+
+    def test_a_platform_hook_gives_each_game_its_own_resolution(self) -> None:
+        dmc = catalog_mod("devil-may-cry-5")
+        self.touch(dmc.executable)
+        report = self.installed(dmc, b"[AspectRatio]\r\nAspectWidth = 16\r\nAspectHeight = 9\r\n")
+        asked = []
+
+        def game_resolution(game_path, default):
+            asked.append((game_path, default))
+            return 1600, 1200
+
+        with self.scanning(report), patch.object(self.main.platform_hooks, "game_resolution", side_effect=game_resolution):
+            self.assertEqual(["Game"], self.call("update_current_resolution")["updated"])
+            with patch.object(self.main, "apply_mod_files", return_value=[]) as apply:
+                self.call("set_mod_applied", dmc.mod_id, str(self.game), True)
+        self.assert_files({dmc.ini_file: "[AspectRatio]\r\nAspectWidth = 4\r\nAspectHeight = 3\r\n"})
+        self.assertEqual((1600, 1200), apply.call_args.kwargs["ini_resolution"])
+        defaults = (Settings().ini_resolution_width, Settings().ini_resolution_height)
+        self.assertEqual([(Path(self.game), defaults)] * 2, [(Path(p), d) for p, d in asked])
+
+    def test_without_a_platform_hook_games_carry_no_resolution_mismatch(self) -> None:
+        report = self.installed()
+        with self.catalog(lambda: (ORI,), lambda: report):
+            game = self.call("scan_supported_games")["supported_games"][0]
+            self.assertEqual({}, game["resolution_mismatch"])
+            mismatch = {"emulator": "BCD", "resolution": "1280x720"}
+            with patch.object(self.main.platform_hooks, "resolution_mismatch", return_value=mismatch):
+                game = self.call("scan_supported_games")["supported_games"][0]
+        self.assertEqual(mismatch, game["resolution_mismatch"])

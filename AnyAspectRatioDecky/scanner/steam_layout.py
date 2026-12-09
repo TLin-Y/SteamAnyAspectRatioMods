@@ -19,6 +19,8 @@ _MACOS_BOTTLES = (
     "Library/Containers/com.isaacmarovitz.Whisky/Bottles",
 )
 _BOTTLE_STEAM_DIRS = ("drive_c/Program Files (x86)/Steam", "drive_c/Program Files/Steam")
+# Wine game apps on iOS (BCD, ...) keep their prefixes in Documents.
+_GUEST_PREFIXES = ("Documents/*", "Documents/*/*")
 _WINDOWS_DRIVE_PATH = re.compile(r"^([A-Za-z]):[\\/]*(.*)$")
 
 ROOT_ENVIRONMENT = "STEAM_COMPAT_CLIENT_INSTALL_PATH"
@@ -31,9 +33,12 @@ _WINDOWS_REGISTRY_ROOTS = (
 
 
 def system_roots(platform: str = sys.platform, home: Path | None = None) -> list[Path]:
-    """Steam roots outside the fixed home-relative ROOTS: the Windows registry, or Steam in macOS Wine bottles."""
+    """Steam roots outside the fixed home-relative ROOTS: the Windows registry, Steam in macOS Wine bottles, or in
+    the Wine prefixes of other iOS LiveContainer guests."""
     if platform == "darwin":
         return bottle_roots(Path.home() if home is None else home)
+    if platform == "ios":
+        return guest_roots(Path.home() if home is None else home)
     if platform != "win32":
         return []
     return _windows_roots()
@@ -45,6 +50,21 @@ def bottle_roots(home: Path) -> list[Path]:
         for bottles in _MACOS_BOTTLES
         for bottle in sorted((home / bottles).glob("*"))
         for steam in (bottle / relative for relative in _BOTTLE_STEAM_DIRS)
+        if steam.is_dir()
+    ]
+
+
+def guest_roots(home: Path) -> list[Path]:
+    """Steam in the other LiveContainer guests' Wine prefixes; a guest's home is .../Data/Application/<uuid>."""
+    if home.parent.name != "Application" or home.parent.parent.name != "Data":
+        return []
+    return [
+        steam
+        for container in sorted(home.parent.glob("*"))
+        if container.name != home.name
+        for pattern in _GUEST_PREFIXES
+        for prefix in sorted(container.glob(pattern))
+        for steam in (prefix / relative for relative in _BOTTLE_STEAM_DIRS)
         if steam.is_dir()
     ]
 

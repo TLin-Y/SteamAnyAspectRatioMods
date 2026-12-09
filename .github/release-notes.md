@@ -13,6 +13,7 @@ On **SteamOS, Windows, macOS and Linux**. No file copying, no terminal.
 
 - **Steam Deck / SteamOS / DroidDeck (Decky plugin):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioDecky/README.md)
 - **Windows / macOS / Linux (desktop app):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioDesktop/README.md)
+- **iOS: iPhone / iPad (Madeira, BCD, in LiveContainer):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioIOS/README.md)
 
 ## What's new in v2.3.0
 

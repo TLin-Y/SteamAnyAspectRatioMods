@@ -53,6 +53,15 @@ class SteamLibraryTests(SandboxTest):
         self.assertEqual([crossover, whisky], steam_layout.system_roots("darwin", self.root))
         self.assertEqual([], steam_layout.system_roots("linux", self.root))
 
+    def test_ios_finds_windows_steam_in_other_livecontainer_guests(self) -> None:
+        guests = "Documents/Data/Application"
+        bcd = self.folder(f"{guests}/BCD-UUID/Documents/wine/drive_c/Program Files (x86)/Steam")
+        self.folder(f"{guests}/OWN-UUID/Documents/wine/drive_c/Program Files (x86)/Steam")
+        self.folder(f"{guests}/OTHER-UUID/Documents")
+        home = self.root / guests / "OWN-UUID"
+        self.assertEqual([bcd], steam_layout.system_roots("ios", home))
+        self.assertEqual([], steam_layout.system_roots("ios", self.root))
+
     def test_windows_library_paths_inside_a_wine_prefix_map_to_its_drives(self) -> None:
         prefix = self.folder("bottle")
         steam = self.folder("bottle/drive_c/Program Files (x86)/Steam")

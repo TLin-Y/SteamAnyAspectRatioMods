@@ -35,6 +35,7 @@ type SettingsFormValues = PluginSettingsValues & {
   ini_resolution_height: string;
 };
 
+const ExtraSettings = DESKTOP_ACTIONS?.SettingsSection;
 const PENDING_STYLE = { color: "#ff9830", fontWeight: "bold" } as const;
 
 function modCount(count: number): string {
@@ -281,6 +282,7 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
 
   return (
     <>
+      {ExtraSettings && <ExtraSettings />}
       <PanelSection title={t("Language")}>
         <PanelSectionRow>
           <DropdownItem

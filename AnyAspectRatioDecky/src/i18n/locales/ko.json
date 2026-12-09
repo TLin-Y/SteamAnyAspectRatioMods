@@ -289,5 +289,8 @@
   "Update all mods ({count})": "모든 모드 업데이트 ({count})",
   "Apply all mods ({count})": "모든 모드 적용 ({count})",
   "Apply {apply} and update {update} mods": "{apply}개 적용 및 {update}개 모드 업데이트",
-  "Apply mods to these games ({count})?": "이 게임들에 모드를 적용할까요? ({count})"
+  "Apply mods to these games ({count})?": "이 게임들에 모드를 적용할까요? ({count})",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator}가 이 게임을 {resolution}(으)로 실행하고 있어 이 화면 비율과 다릅니다. {emulator}에서 게임 설정을 열고 “This screen's shape” 아래의 해상도를 고르세요.",
+  "Fix controllers in SDL games": "SDL 게임 컨트롤러 수정",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "{app}에서 컨트롤러를 인식하지 못하는 Hades 같은 게임용입니다. {app} 설정에 모든 게임에 적용되는 한 줄을 추가하며, 끄면 제거됩니다."
 }

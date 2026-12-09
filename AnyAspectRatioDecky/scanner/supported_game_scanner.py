@@ -48,6 +48,7 @@ class SupportedGame:
     backup_files: list[str] = field(default_factory=list)
     download_page: str = ""
     download_file: str = ""
+    resolution_mismatch: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, object]:
         data = asdict(self)

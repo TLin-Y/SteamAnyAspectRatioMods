@@ -1,0 +1,41 @@
+name: AnyAspectRatio
+options:
+  bundleIdPrefix: io.github.tliny
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  AnyAspectRatio:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - framework: vendor/Python.xcframework
+        embed: true
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: AnyAspectRatio
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "12"
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    postBuildScripts:
+      - name: Bundle Python
+        script: sh "$PROJECT_DIR/scripts/bundle_python.sh"
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.tliny.anyaspectratio
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/PythonRunner.h
+        ENABLE_USER_SCRIPT_SANDBOXING: NO

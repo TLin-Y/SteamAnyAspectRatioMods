@@ -98,9 +98,31 @@ jobs:
           path: AnyAspectRatioDesktop/build/release/*
           if-no-files-found: error
 
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: brew install xcodegen
+      - name: Tests
+        run: python -m unittest discover -s AnyAspectRatioIOS/python/tests
+      - name: Unsigned IPA
+        run: AnyAspectRatioIOS/scripts/build_ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: AnyAspectRatioIOS/build/AnyAspectRatio-iOS-*.ipa
+          if-no-files-found: error
+          compression-level: 0
+
   draft:
     if: github.ref_type == 'tag'
-    needs: [plugin, desktop]
+    needs: [plugin, desktop, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -6,6 +6,7 @@ import { errorText } from "../../../AnyAspectRatioDecky/src/services/formatters"
 import { openFolder, virtualDesktops } from "./decky-api";
 import { showModal } from "./decky-ui";
 import { WineOverridesModal } from "./WineOverridesModal";
+import { IosSettings } from "./IosSettings";
 import { t } from "../../../AnyAspectRatioDecky/src/i18n";
 
 export type { DesktopActions, ResolutionChoice };
@@ -24,8 +25,10 @@ export const DESKTOP_ACTIONS: DesktopActions = {
   },
   resolutionChoices: async () => {
     const desktops = await virtualDesktops().catch(() => []);
-    return [displayResolution(), ...desktops];
+    // The iOS app lists its game app's sizes; the browser's screen there is the device in portrait points.
+    return window.pywebview?.platform === "ios" ? desktops : [displayResolution(), ...desktops];
   },
+  SettingsSection: IosSettings,
 };
 
 /** The display as games see it: Wine on macOS works in points (unless CrossOver's high resolution mode is on). */

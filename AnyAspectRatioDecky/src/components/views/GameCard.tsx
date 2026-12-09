@@ -73,6 +73,16 @@ export function GameCard({
   return (
     <PanelSection>
       <PanelSectionRow><GameTitle game={game} index={index} /></PanelSectionRow>
+      {game.resolution_mismatch?.emulator && (
+        <PanelSectionRow>
+          <div role="alert" style={{ color: "#ff4d4d", fontWeight: "bold", overflowWrap: "anywhere" }}>
+            {t("{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.", {
+              emulator: game.resolution_mismatch.emulator,
+              resolution: game.resolution_mismatch.resolution ?? "",
+            })}
+          </div>
+        </PanelSectionRow>
+      )}
       {groupId && <PanelSectionRow><div role="status">{t("Selected fix: {mod}", { mod: game.mod_name })}</div></PanelSectionRow>}
       {groupId && (game.manual || game.file_status === "not_detected") && (
         <PanelSectionRow>

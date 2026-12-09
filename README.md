@@ -9,6 +9,7 @@ Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3
 ---
 
 - **Windows/MacOS/Linux desktop:** the [AnyAspectRatio Desktop app](./AnyAspectRatioDesktop/README.md) finds your games and applies these fixes for you.
+- **iOS (iPhone/iPad):** the [AnyAspectRatio iOS app](./AnyAspectRatioIOS/README.md) does the same for Steam games in Madeira-based apps (Madeira, BCD).
 - **Steam OS/DroidDeck:** the [AnyAspectRatio Decky plugin](./AnyAspectRatioDecky/README.md) applies these fixes for you in one tap:
 
 ![AnyAspectRatio Decky plugin on Steam Deck](resources/games-tab.jpg?v=4556e8ed)

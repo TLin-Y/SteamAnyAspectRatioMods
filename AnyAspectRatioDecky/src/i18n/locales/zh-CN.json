@@ -289,5 +289,8 @@
   "Update all mods ({count})": "更新全部模组 ({count})",
   "Apply all mods ({count})": "应用全部模组 ({count})",
   "Apply {apply} and update {update} mods": "应用 {apply} 个并更新 {update} 个模组",
-  "Apply mods to these games ({count})?": "为这些游戏应用模组（{count}）？"
+  "Apply mods to these games ({count})?": "为这些游戏应用模组（{count}）？",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} 以 {resolution} 运行此游戏，与本屏幕比例不符。请在 {emulator} 中打开该游戏的设置，在 “This screen's shape” 下选择分辨率。",
+  "Fix controllers in SDL games": "修复 SDL 游戏的手柄",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "适用于 Hades 等在 {app} 中识别不到手柄的游戏。会在 {app} 设置中为所有游戏添加一行，关闭即可移除。"
 }

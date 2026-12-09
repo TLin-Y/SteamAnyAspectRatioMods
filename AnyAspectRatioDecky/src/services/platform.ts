@@ -10,6 +10,8 @@ export type DesktopActions = {
   showWineOverrides: (game: SupportedGame) => void;
   /** Resolutions this computer runs games at, offered as one-click INI defaults. */
   resolutionChoices: () => Promise<ResolutionChoice[]>;
+  /** The iOS app's own settings section. */
+  SettingsSection?: () => JSX.Element | null;
 };
 
 export type ResolutionChoice = { label: string; width: number; height: number };

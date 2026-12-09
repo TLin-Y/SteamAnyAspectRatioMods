@@ -2,7 +2,7 @@ type DesktopApi = Record<string, (...args: unknown[]) => Promise<unknown>>;
 
 declare global {
   interface Window {
-    pywebview?: { api: DesktopApi };
+    pywebview?: { api: DesktopApi; platform?: string };
   }
 }
 
@@ -49,6 +49,9 @@ export const systemInfo = () => invoke<SystemInfo>("system_info");
 export const virtualDesktops = () => invoke<VirtualDesktop[]>("virtual_desktops");
 export const openFolder = (folder: string) => invoke<void>("open_folder", folder);
 export const openUrl = (url: string) => invoke<void>("open_url", url);
+export type ControllerFix = { available: boolean; enabled: boolean; apps?: string[] };
+export const bcdControllerFix = (enabled?: boolean) =>
+  enabled === undefined ? invoke<ControllerFix>("bcd_controller_fix") : invoke<ControllerFix>("bcd_controller_fix", enabled);
 
 export enum FileSelectionType {
   FILE = 0,

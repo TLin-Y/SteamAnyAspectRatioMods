@@ -33,6 +33,7 @@ export type SupportedGameReport = {
     backup_files?: string[];
     download_page?: string;
     download_file?: string;
+    resolution_mismatch?: { emulator?: string; resolution?: string };
   }[];
   warnings: string[];
 };

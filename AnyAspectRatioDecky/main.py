@@ -13,7 +13,7 @@ for import_root in (plugin_dir, str(Path(plugin_dir) / "py_modules")):
         sys.path.remove(import_root)
     sys.path.insert(0, import_root)
 
-from helper import PLUGIN_NAME, errors
+from helper import PLUGIN_NAME, errors, platform_hooks
 from helper.build_flavor import SELF_UPDATE_ENABLED
 from helper.errors import PluginError
 from helper.validator import Validator
@@ -186,6 +186,11 @@ def _load_applied_hashes(store: PluginStore, warnings: list[str]) -> dict[str, d
     return None
 
 
+def _with_resolution_mismatch(game: SupportedGame) -> SupportedGame:
+    mismatch = platform_hooks.resolution_mismatch(Path(game.game_path)) if game.game_path else {}
+    return replace(game, resolution_mismatch=mismatch) if mismatch else game
+
+
 def _refresh_games(
     games: list[SupportedGame],
     mods: dict[str, ModDefinition],
@@ -234,7 +239,10 @@ class Plugin:
             for game in report.supported_games
         ]
         choices = {} if include_all_matches else store.load_matched_games()
-        report.supported_games = _refresh_games(games, report.mods, hashes, choices, report.warnings)
+        report.supported_games = [
+            _with_resolution_mismatch(game)
+            for game in _refresh_games(games, report.mods, hashes, choices, report.warnings)
+        ]
         if source.warning:
             log.warning("Cached catalog is unusable; using the bundled catalog")
             report.warnings.append(source.warning)
@@ -609,9 +617,10 @@ class Plugin:
             if game.game_path is None:
                 continue
             try:
-                changed, permissions_preserved = update_existing_ini_resolution(
-                    mod, game.game_path, settings.ini_resolution_width, settings.ini_resolution_height
+                width, height = platform_hooks.game_resolution(
+                    Path(game.game_path), (settings.ini_resolution_width, settings.ini_resolution_height)
                 )
+                changed, permissions_preserved = update_existing_ini_resolution(mod, game.game_path, width, height)
             except (OSError, ValueError) as error:
                 log.error(f"Resolution update failed: {mod.mod_id}", error)
                 failures.append(f"{game.app_name}: {error}")
@@ -644,7 +653,9 @@ class Plugin:
             mod, path = self._resolve_mod_game(mod_id, game_path)
             store = get_store()
             settings = store.load_settings()
-            resolution = (settings.ini_resolution_width, settings.ini_resolution_height)
+            resolution = platform_hooks.game_resolution(
+                Path(path), (settings.ini_resolution_width, settings.ini_resolution_height)
+            )
             if applied:
                 def apply() -> list[str]:
                     nonlocal mod

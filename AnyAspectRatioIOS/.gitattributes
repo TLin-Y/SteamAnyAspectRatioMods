@@ -1,0 +1,2 @@
+# The build scripts run under /bin/sh, which breaks on CRLF.
+*.sh text eol=lf
