@@ -1276,6 +1276,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "devil-may-cry-hd-collection",
+      "name": "Devil May Cry HD Collection - Custom Aspect Ratio",
+      "steam_app_id": "631510",
+      "install_dir": "Devil May Cry HD Collection",
+      "executable": "dmcLauncher.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Devil May Cry HD Collection/Devil-May-Cry-HD-Collection-v1.0.0.zip",
+        "sha256": "fbadc7b3e960d46496cdf785ee03fe1eeab3d2e276f01ba95946cbd6bdb92b5c"
+      },
+      "files": ["dinput8.dll", "DMCHD_ARFix.asi", "DMCHD_ARFix.ini"],
+      "ini_file": "DMCHD_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "dmc-devil-may-cry",
       "name": "DmC Devil May Cry - Custom Aspect Ratio",
       "steam_app_id": "220440",

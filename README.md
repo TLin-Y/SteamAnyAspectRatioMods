@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-198-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-199-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -113,6 +113,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Deus Ex: Mankind Divided | Lyall | [337000](https://store.steampowered.com/app/337000) | [v0.0.4](./external/Lyall/DeusExMDFix/DeusExMDFix_0.0.4.zip) | 2025-06-02 | [DeusExMDFix](https://codeberg.org/Lyall/DeusExMDFix) |
 | Devil May Cry 4 Special Edition | TLin-Y | [329050](https://store.steampowered.com/app/329050) | [v1.0.2](./Devil%20May%20Cry%204%20Special%20Edition/Devil-May-Cry-4-Special-Edition-v1.0.2.zip) | 2026-11-27 | [README](./Devil%20May%20Cry%204%20Special%20Edition/README.md) |
 | Devil May Cry 5 | TLin-Y | [601150](https://store.steampowered.com/app/601150) | [v1.2.0](./Devil%20May%20Cry%205/Devil-May-Cry-5-v1.2.0.zip) | 2026-11-22 | [README](./Devil%20May%20Cry%205/README.md) |
+| Devil May Cry HD Collection | TLin-Y | [631510](https://store.steampowered.com/app/631510) | [v1.0.0](./Devil%20May%20Cry%20HD%20Collection/Devil-May-Cry-HD-Collection-v1.0.0.zip) | 2026-12-09 | [README](./Devil%20May%20Cry%20HD%20Collection/README.md) |
 | DmC Devil May Cry | TLin-Y | [220440](https://store.steampowered.com/app/220440) | [v1.0.1](./DmC%20Devil%20May%20Cry/DmC-Devil-May-Cry-v1.0.1.zip) | 2026-11-22 | [README](./DmC%20Devil%20May%20Cry/README.md) |
 | Dragon Age II | Lyall | [1238040](https://store.steampowered.com/app/1238040) | [v0.0.3](./external/Lyall/DAFix/DAFix_0.0.3.zip) | 2025-06-04 | [DAFix](https://codeberg.org/Lyall/DAFix) |
 | Dragon Age: Origins | Lyall | [47810](https://store.steampowered.com/app/47810) | [v0.0.3](./external/Lyall/DAFix/DAFix_0.0.3.zip) | 2025-06-04 | [DAFix](https://codeberg.org/Lyall/DAFix) |
