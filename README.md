@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-197-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-198-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows.
 
@@ -82,6 +82,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Game | Author | Steam ID | Version | Released | Details |
 |---|---|---|---|---|---|
 | Absolum | TLin-Y | [1904480](https://store.steampowered.com/app/1904480) | [v1.0.0](./Absolum/Absolum-v1.0.0.zip) | 2026-11-29 | [README](./Absolum/README.md) |
+| ACE COMBAT 8: WINGS OF THEVE (Offline) | TLin-Y | [2288340](https://store.steampowered.com/app/2288340) | [v1.0.0](./ACE%20COMBAT%208%20Wings%20of%20Theve/ACE-COMBAT-8-Wings-of-Theve-v1.0.0.zip) | 2026-12-08 | [README](./ACE%20COMBAT%208%20Wings%20of%20Theve/README.md) |
 | AI: THE SOMNIUM FILES | TLin-Y | [948740](https://store.steampowered.com/app/948740) | [v1.0.2](./AI%20The%20Somnium%20Files/AI-The-Somnium-Files-v1.0.2.zip) | 2026-12-04 | [README](./AI%20The%20Somnium%20Files/README.md) |
 | AI: THE SOMNIUM FILES - nirvanA Initiative | Lyall | [1449200](https://store.steampowered.com/app/1449200) | [v1.0.7](./external/Lyall/AISomniumFiles2Fix/AISomniumFiles2Fix_1.0.7.zip) | 2025-07-07 | [AISomniumFiles2Fix](https://codeberg.org/Lyall/AISomniumFiles2Fix) |
 | Alabaster Dawn | TLin-Y | [3110760](https://store.steampowered.com/app/3110760) | [v1.0.0](./Alabaster%20Dawn/Alabaster-Dawn-v1.0.0.zip) | 2026-12-05 | [README](./Alabaster%20Dawn/README.md) |

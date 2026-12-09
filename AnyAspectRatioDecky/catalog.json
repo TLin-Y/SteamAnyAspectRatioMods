@@ -212,6 +212,30 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "ace-combat-8-wings-of-theve",
+      "offline_only": true,
+      "name": "ACE COMBAT 8: WINGS OF THEVE - Custom Aspect Ratio",
+      "steam_app_id": "2288340",
+      "install_dir": "ACE COMBAT 8",
+      "executable": "Game/Binaries/Win64/AceCombat8.exe",
+      "executable_alternatives": ["start_protected_game.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "ACE COMBAT 8 Wings of Theve/ACE-COMBAT-8-Wings-of-Theve-v1.0.0.zip",
+        "sha256": "9083ce1dd27c21110da23cbac88789e882d233cb06faccd8e91f152ce16a5786",
+        "destination": "Game/Binaries/Win64"
+      },
+      "files": ["Game/Binaries/Win64/dinput8.dll", "Game/Binaries/Win64/AceCombat8_ARFix.asi", "Game/Binaries/Win64/AceCombat8_ARFix.ini", "Game/Binaries/Win64/AC8_Launcher.exe"],
+      "ini_file": "Game/Binaries/Win64/AceCombat8_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"],
+      "launcher_replacement": {
+        "source": "Game/Binaries/Win64/AC8_Launcher.exe",
+        "target": "start_protected_game.exe",
+        "backup": "start_protected_game-old.exe"
+      }
+    },
+    {
       "id": "dragonsword-awakening",
       "name": "DragonSword: Awakening - Custom Aspect Ratio",
       "steam_app_id": "4570720",
