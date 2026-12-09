@@ -991,13 +991,13 @@
       "steam_app_id": "1145360",
       "install_dir": "Hades",
       "executable": "x64/Hades.exe",
-      "executable_alternatives": ["x64Vk/Hades.exe"],
+      "executable_alternatives": ["x64Vk/Hades.exe", "x86/Hades.exe"],
       "source": {
         "kind": "archive",
-        "path": "Hades/Hades-v1.1.0.zip",
-        "sha256": "537c7decab0879df4faa85a83668d32e33db5856d79191329405599753487b16"
+        "path": "Hades/Hades-v1.2.0.zip",
+        "sha256": "8d970926e8670045e0d16c554252a118bc19a97d5fde8bcac49d04c85e5cd9b9"
       },
-      "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini"],
+      "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini", "x86/winmm.dll", "x86/Hades_ARFix.asi", "x86/Hades_ARFix.ini"],
       "ini_file": "x64Vk/Hades_ARFix.ini",
       "wine_dll_overrides": ["winmm=n,b"],
       "display_tags": ["proton-only"]

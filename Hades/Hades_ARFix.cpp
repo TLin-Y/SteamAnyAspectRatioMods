@@ -16,8 +16,6 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/basic_file_sink.h>
 
-static_assert(sizeof(void*) == 8, "Build for Windows x64.");
-
 namespace
 {
 
@@ -27,7 +25,11 @@ namespace Engine
     using Pattern = std::vector<int>;
 
     constexpr int any = -1;
+#ifdef _WIN64
     constexpr const wchar_t* moduleNames[] = { L"EngineWin64s.dll", L"EngineWin64sv.dll" };
+#else
+    constexpr const wchar_t* moduleNames[] = { L"EngineWin32s.dll" };
+#endif
 
     Bytes image;
     std::vector<Bytes> code;
@@ -38,7 +40,7 @@ namespace Engine
             if (const auto base = reinterpret_cast<std::uint8_t*>(GetModuleHandleW(name)))
             {
                 const auto dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
-                const auto nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + dos->e_lfanew);
+                const auto nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
                 image = { base, nt->OptionalHeader.SizeOfImage };
                 code.clear();
                 for (const auto& section : std::span(IMAGE_FIRST_SECTION(nt), nt->FileHeader.NumberOfSections))
@@ -81,10 +83,19 @@ namespace Engine
         return value;
     }
 
-    std::uint8_t* RipTarget(std::uint8_t* instructionEnd, std::size_t trailingBytes = 0)
+    std::uint8_t* CallTarget(std::uint8_t* instructionEnd)
     {
-        const auto displacement = instructionEnd - trailingBytes - sizeof(std::int32_t);
-        return instructionEnd + Read<std::int32_t>(displacement);
+        return instructionEnd + Read<std::int32_t>(instructionEnd - sizeof(std::int32_t));
+    }
+
+    std::uint8_t* AddressOperand(std::uint8_t* instructionEnd, std::size_t trailingBytes = 0)
+    {
+        const auto operand = instructionEnd - trailingBytes - sizeof(std::int32_t);
+#ifdef _WIN64
+        return instructionEnd + Read<std::int32_t>(operand);
+#else
+        return Read<std::uint8_t*>(operand);
+#endif
     }
 
     bool Contains(const void* address, std::size_t size)
@@ -95,6 +106,14 @@ namespace Engine
 
     std::uint8_t* FunctionStart(std::uint8_t* address)
     {
+#ifndef _WIN64
+        constexpr std::size_t searchLength = 0x200;
+        constexpr std::uint8_t prologue[] = { 0x55, 0x8B, 0xEC };
+        for (std::uint8_t* start = address; start > address - searchLength && Contains(start - 1, 1); --start)
+            if (start[-1] == 0xCC && std::equal(std::begin(prologue), std::end(prologue), start))
+                return start;
+        return nullptr;
+#else
         constexpr std::uint8_t chained = UNW_FLAG_CHAININFO << 3;
         constexpr std::size_t headerSize = 4;
         DWORD64 base = 0;
@@ -108,11 +127,24 @@ namespace Engine
             entry = reinterpret_cast<RUNTIME_FUNCTION*>(unwind + headerSize + evenCodeCount * sizeof(std::uint16_t));
         }
         return nullptr;
+#endif
     }
 
     std::size_t Offset(const void* address)
     {
         return static_cast<const std::uint8_t*>(address) - image.data();
+    }
+
+    std::string Where(const void* address)
+    {
+        if (Contains(address, 1))
+            return std::format("+0x{:X}", Offset(address));
+        HMODULE module = nullptr;
+        wchar_t name[MAX_PATH]{};
+        GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           static_cast<const wchar_t*>(address), &module);
+        GetModuleFileNameW(module, name, MAX_PATH);
+        return std::filesystem::path(name).filename().string();
     }
 
     void Write(std::uint8_t* address, const void* bytes, std::size_t size)
@@ -136,7 +168,22 @@ namespace Engine
             SPDLOG_ERROR("Could not hook {}.", what);
             return false;
         }
-        SPDLOG_INFO("{} at +0x{:X}.", what, Offset(target));
+        SPDLOG_INFO("{} at {}.", what, Where(target));
+        return true;
+    }
+
+    template <typename Callback>
+    bool HookMid(SafetyHookMid& hook, std::uint8_t* target, Callback callback, std::string_view what)
+    {
+        if (!target)
+            return false;
+        hook = safetyhook::create_mid(target, callback, safetyhook::MidHook::StartDisabled);
+        if (!hook || !hook.enable())
+        {
+            SPDLOG_ERROR("Could not hook {}.", what);
+            return false;
+        }
+        SPDLOG_INFO("{} at {}.", what, Where(target));
         return true;
     }
 }
@@ -178,6 +225,16 @@ namespace VirtualScreen
     constexpr std::size_t storeLength = 10;
     constexpr std::size_t immediateLength = 4;
 
+#ifdef _WIN64
+    constexpr std::uint8_t loadWidth[] = { 0x66, 0x0F, 0x6E, 0x0D };
+    constexpr std::uint8_t loadHeight[] = { 0x66, 0x0F, 0x6E, 0x05 };
+    constexpr std::uint8_t divide[] = { 0xF3, 0x0F, 0x5E, 0xC8 };
+#else
+    constexpr std::uint8_t loadWidth[] = { 0xDB, 0x05 };
+    constexpr std::uint8_t loadHeight[] = { 0xDB, 0x05 };
+    constexpr std::uint8_t divide[] = { 0xD8, 0x74, 0x24 };
+#endif
+
     struct SizeStore
     {
         std::uint8_t* code;
@@ -188,7 +245,7 @@ namespace VirtualScreen
     std::int32_t* width = nullptr;
     std::int32_t* height = nullptr;
     std::optional<SizeStore> camera;
-    SafetyHookInline resizeHook;
+    SafetyHookMid resizeHook;
     SafetyHookMid cursorHook;
 
     Size Current()
@@ -217,15 +274,21 @@ namespace VirtualScreen
         }
     }
 
-    void Resize(int screenWidth, int screenHeight, bool keepAspect)
+    void Resize(safetyhook::Context& context)
     {
+#ifdef _WIN64
+        const int screenWidth = static_cast<int>(context.rcx);
+        const int screenHeight = static_cast<int>(context.rdx);
+#else
+        const int screenWidth = static_cast<int>(context.ecx);
+        const int screenHeight = static_cast<int>(context.edx);
+#endif
         const Size size = For(screenWidth, screenHeight);
         *width = size.width;
         *height = size.height;
         if (camera)
             ResizeCamera(size);
         SPDLOG_INFO("Screen {}x{}: virtual screen {}x{}.", screenWidth, screenHeight, size.width, size.height);
-        resizeHook.call(screenWidth, screenHeight, keepAspect);
     }
 
     std::vector<SizeStore> FindBaseSizeStores()
@@ -237,56 +300,57 @@ namespace VirtualScreen
         std::vector<SizeStore> stores;
         for (std::uint8_t* const store : Engine::FindAll(storeBaseSize))
             stores.push_back({ store,
-                               reinterpret_cast<std::int32_t*>(Engine::RipTarget(store + storeLength, immediateLength)),
-                               reinterpret_cast<std::int32_t*>(Engine::RipTarget(store + 2 * storeLength, immediateLength)) });
+                               reinterpret_cast<std::int32_t*>(Engine::AddressOperand(store + storeLength, immediateLength)),
+                               reinterpret_cast<std::int32_t*>(Engine::AddressOperand(store + 2 * storeLength, immediateLength)) });
         return stores;
     }
 
-    bool StartsRectangleAtZero(const SizeStore& store)
+    bool IsCameraRectangle(const SizeStore& store)
     {
+#ifdef _WIN64
         std::uint8_t* const previous = store.code - storeLength;
         return store.height == store.width + 1 && previous[0] == 0xC7 && previous[1] == 0x05 &&
                Engine::Read<std::int32_t>(previous + storeLength - immediateLength) == 0 &&
-               Engine::RipTarget(previous + storeLength, immediateLength) ==
+               Engine::AddressOperand(previous + storeLength, immediateLength) ==
                    reinterpret_cast<std::uint8_t*>(store.width - 1);
+#else
+        return store.height == store.width + 1;
+#endif
     }
 
-    std::optional<std::uint8_t*> LoadTarget(std::span<std::uint8_t> bytes, std::uint8_t modrm)
+    std::optional<std::uint8_t*> LoadTarget(std::span<std::uint8_t> bytes, std::span<const std::uint8_t> load)
     {
-        constexpr std::size_t loadLength = 8;
-        if (bytes.size() < loadLength || bytes[0] != 0x66 || bytes[1] != 0x0F || bytes[2] != 0x6E || bytes[3] != modrm)
+        const std::size_t loadLength = load.size() + sizeof(std::int32_t);
+        if (bytes.size() < loadLength || !std::ranges::equal(bytes.first(load.size()), load))
             return std::nullopt;
-        return Engine::RipTarget(bytes.data() + loadLength);
+        return Engine::AddressOperand(bytes.data() + loadLength);
     }
 
     bool DividesWidthByHeight(std::span<std::uint8_t> window, const SizeStore& store)
     {
-        constexpr std::uint8_t loadXmm0 = 0x05;
-        constexpr std::uint8_t divideXmm1ByXmm0[] = { 0xF3, 0x0F, 0x5E, 0xC8 };
         bool loadsHeight = false;
         for (std::size_t i = 0; i < window.size(); ++i)
             loadsHeight = loadsHeight ||
-                          LoadTarget(window.subspan(i), loadXmm0) == reinterpret_cast<std::uint8_t*>(store.height);
-        return loadsHeight && std::ranges::search(window, divideXmm1ByXmm0).begin() != window.end();
+                          LoadTarget(window.subspan(i), loadHeight) == reinterpret_cast<std::uint8_t*>(store.height);
+        return loadsHeight && std::ranges::search(window, divide).begin() != window.end();
     }
 
     std::uint8_t* FindResize(const std::vector<SizeStore>& stores)
     {
-        constexpr std::uint8_t loadXmm1 = 0x0D;
         constexpr std::size_t searchLength = 0x60;
         std::vector<std::pair<std::uint8_t*, const SizeStore*>> found;
-        for (std::uint8_t* const load : Engine::FindAll({ 0x66, 0x0F, 0x6E, loadXmm1 }))
+        for (std::uint8_t* const load : Engine::FindAll({ std::begin(loadWidth), std::end(loadWidth) }))
         {
             if (!Engine::Contains(load, searchLength))
                 continue;
             const auto window = std::span(load, searchLength);
-            const auto loaded = LoadTarget(window, loadXmm1);
+            const auto loaded = LoadTarget(window, loadWidth);
             const auto store = std::ranges::find_if(
                 stores, [&](const SizeStore& s) { return loaded == reinterpret_cast<std::uint8_t*>(s.width); });
-            std::uint8_t* const start = Engine::FunctionStart(load);
-            if (store == stores.end() || !start || !DividesWidthByHeight(window, *store))
+            if (store == stores.end() || !DividesWidthByHeight(window, *store))
                 continue;
-            if (std::ranges::none_of(found, [&](const auto& f) { return f.first == start; }))
+            std::uint8_t* const start = Engine::FunctionStart(load);
+            if (start && std::ranges::none_of(found, [&](const auto& f) { return f.first == start; }))
                 found.push_back({ start, &*store });
         }
         if (found.size() != 1)
@@ -303,7 +367,7 @@ namespace VirtualScreen
     {
         std::vector<SizeStore> found;
         for (const SizeStore& store : stores)
-            if (store.width != width && StartsRectangleAtZero(store))
+            if (store.width != width && IsCameraRectangle(store))
                 found.push_back(store);
         if (found.size() != 1)
         {
@@ -319,6 +383,13 @@ namespace VirtualScreen
         return (offset + baseHalf - half) * baseHalf / half;
     }
 
+    bool IsBaseCentre(const float* centre)
+    {
+        return Engine::Contains(centre, 2 * sizeof(float)) && centre[0] == base.width / 2.0f &&
+               centre[1] == base.height / 2.0f;
+    }
+
+#ifdef _WIN64
     void RecentreCursor(safetyhook::Context& context)
     {
         auto& x = *reinterpret_cast<float*>(&context.xmm1);
@@ -339,28 +410,63 @@ namespace VirtualScreen
         std::uint8_t* const match = Engine::FindOne(centreAndScale, "Virtual cursor offset");
         if (!match)
             return nullptr;
-        const auto* const centre = reinterpret_cast<const float*>(Engine::RipTarget(match + instructionLength));
-        const bool isBaseCentre = Engine::Contains(centre, 2 * sizeof(float)) &&
-                                  centre[0] == base.width / 2.0f && centre[1] == base.height / 2.0f;
-        return isBaseCentre ? match + 2 * instructionLength : nullptr;
+        const auto* const centre = reinterpret_cast<const float*>(Engine::AddressOperand(match + instructionLength));
+        return IsBaseCentre(centre) ? match + 2 * instructionLength : nullptr;
+    }
+#else
+    std::int8_t cursorX = 0;
+    std::int8_t cursorY = 0;
+
+    void RecentreCursor(safetyhook::Context& context)
+    {
+        const auto frame = reinterpret_cast<std::uint8_t*>(context.ebp);
+        auto& x = *reinterpret_cast<float*>(frame + cursorX);
+        auto& y = *reinterpret_cast<float*>(frame + cursorY);
+        x = Recentred(x * base.width / 2.0f, base.width / 2.0f, *width) / (base.width / 2.0f);
+        y = Recentred(y * base.height / 2.0f, base.height / 2.0f, *height) / (base.height / 2.0f);
     }
 
-    void HookCursor()
+    std::uint8_t* FindCursorScale()
     {
-        std::uint8_t* const scale = FindCursorScale();
-        if (scale)
-            cursorHook = safetyhook::create_mid(scale, RecentreCursor, safetyhook::MidHook::StartDisabled);
-        if (!cursorHook || !cursorHook.enable())
-            SPDLOG_WARN("Mouse camera lead stays centred on the 16:9 area.");
+        constexpr std::size_t centreXEnd = 9;
+        constexpr std::size_t centreYEnd = 33;
+        constexpr std::size_t storeX = 23;
+        constexpr std::size_t storeY = 47;
+        const Engine::Pattern centreAndScale{
+            0xD9, 0x40, 0x14,
+            0xD8, 0x25, Engine::any, Engine::any, Engine::any, Engine::any,
+            0xD9, 0x5D, Engine::any,
+            0xD9, 0x45, Engine::any,
+            0xDC, 0x35, Engine::any, Engine::any, Engine::any, Engine::any,
+            0xD9, 0x5D, Engine::any,
+            0xD9, 0x40, 0x18,
+            0xD8, 0x25, Engine::any, Engine::any, Engine::any, Engine::any,
+            0xD9, 0x5D, Engine::any,
+            0xD9, 0x45, Engine::any,
+            0xDC, 0x35, Engine::any, Engine::any, Engine::any, Engine::any,
+            0xD9, 0x5D, Engine::any,
+        };
+        std::uint8_t* const match = Engine::FindOne(centreAndScale, "Virtual cursor offset");
+        if (!match)
+            return nullptr;
+        const auto* const centre = reinterpret_cast<const float*>(Engine::AddressOperand(match + centreXEnd));
+        if (!IsBaseCentre(centre) || Engine::AddressOperand(match + centreYEnd) !=
+                                         reinterpret_cast<const std::uint8_t*>(centre + 1))
+            return nullptr;
+        cursorX = static_cast<std::int8_t>(match[storeX]);
+        cursorY = static_cast<std::int8_t>(match[storeY]);
+        return match + centreAndScale.size();
     }
+#endif
 
     bool Install()
     {
         const auto stores = FindBaseSizeStores();
-        if (!Engine::Hook(resizeHook, FindResize(stores), Resize, "Resolution resize"))
+        if (!Engine::HookMid(resizeHook, FindResize(stores), Resize, "Resolution resize"))
             return false;
         camera = FindCamera(stores);
-        HookCursor();
+        if (!Engine::HookMid(cursorHook, FindCursorScale(), RecentreCursor, "Virtual cursor offset"))
+            SPDLOG_WARN("Mouse camera lead stays centred on the 16:9 area.");
         return true;
     }
 }
@@ -523,8 +629,9 @@ end
         return loadHook.call<int>(state, source.data(), source.size(), name, mode);
     }
 
-    bool Install()
+    std::uint8_t* FindLoadBuffer()
     {
+#ifdef _WIN64
         const Engine::Pattern loadBuffer{
             0x48, 0x83, 0xEC, 0x48,
             0x48, 0x8B, 0x44, 0x24, 0x70,
@@ -535,7 +642,19 @@ end
             0x48, 0x89, 0x44, 0x24, 0x20,
             0xE8,
         };
-        return Engine::Hook(loadHook, Engine::FindOne(loadBuffer, "Lua buffer loader"), Load, "Lua buffer loader");
+        return Engine::FindOne(loadBuffer, "Lua buffer loader");
+#else
+        const HMODULE lua = GetModuleHandleW(L"lua52.dll");
+        const auto loader = lua ? reinterpret_cast<std::uint8_t*>(GetProcAddress(lua, "luaL_loadbufferx")) : nullptr;
+        if (!loader)
+            SPDLOG_ERROR("Lua buffer loader: lua52.dll export not found.");
+        return loader;
+#endif
+    }
+
+    bool Install()
+    {
+        return Engine::Hook(loadHook, FindLoadBuffer(), Load, "Lua buffer loader");
     }
 }
 
@@ -549,7 +668,7 @@ namespace MenuLayout
         bool operator==(const Location&) const = default;
     };
 
-    using SetLocation = void (*)(std::uint8_t* component, const Location* location);
+    using SetLocation = void(__thiscall*)(std::uint8_t* component, const Location* location);
 
     struct ComponentLayout
     {
@@ -578,20 +697,32 @@ namespace MenuLayout
         centred[component] = moved;
     }
 
-    void Setup(std::uint8_t* component, void* data)
+    void __fastcall Setup(std::uint8_t* component, void* data)
     {
-        setupHook.call(component, data);
+        setupHook.fastcall(component, data);
         Centre(component);
     }
 
-    std::optional<std::uint32_t> FindSetLocationSlot(std::uint8_t* setup)
+    std::optional<std::uint32_t> FindSetLocationSlot(std::uint8_t* caller)
     {
+#ifdef _WIN64
         constexpr std::size_t searchLength = 0x400;
         constexpr std::uint8_t passLocationAndCall[] = { 0x48, 0x8D, 0x55, 0x00, 0x48, 0x8B, 0xCF, 0xFF, 0x90 };
         std::vector<std::uint32_t> slots;
-        for (std::uint8_t* at = setup; at + sizeof(passLocationAndCall) + 4 <= setup + searchLength; ++at)
+        for (std::uint8_t* at = caller; at + sizeof(passLocationAndCall) + 4 <= caller + searchLength; ++at)
             if (std::equal(at, at + 3, passLocationAndCall) && std::equal(at + 4, at + 9, passLocationAndCall + 4))
                 slots.push_back(Engine::Read<std::uint32_t>(at + 9));
+#else
+        constexpr std::size_t searchLength = 0x140;
+        constexpr std::size_t argumentsLength = 16;
+        constexpr std::uint8_t passComponent[] = { 0x8B, 0xCE };
+        constexpr std::uint8_t callSlot[] = { 0xFF, 0x90 };
+        std::vector<std::uint32_t> slots;
+        for (std::uint8_t* at = caller + argumentsLength; at + sizeof(callSlot) + 4 <= caller + searchLength; ++at)
+            if (std::equal(at, at + 2, callSlot) &&
+                !std::ranges::search(std::span(at - argumentsLength, argumentsLength), passComponent).empty())
+                slots.push_back(Engine::Read<std::uint32_t>(at + 2));
+#endif
         if (slots.empty() || std::ranges::any_of(slots, [&](std::uint32_t slot) { return slot != slots[0]; }))
         {
             SPDLOG_ERROR("GUI SetLocation slot: {} calls, expected matching slots.", slots.size());
@@ -600,7 +731,8 @@ namespace MenuLayout
         return slots[0];
     }
 
-    bool FindLayout(std::uint8_t* setup)
+#ifdef _WIN64
+    bool FindLayout(std::uint8_t* setLocationCaller)
     {
         const Engine::Pattern screenLocation{
             0x48, 0x83, 0xB9, Engine::any, Engine::any, Engine::any, Engine::any, 0x00,
@@ -614,7 +746,7 @@ namespace MenuLayout
             0x80, 0x7F, Engine::any, 0x00,
         };
         std::uint8_t* const match = Engine::FindOne(screenLocation, "GUI screen location");
-        const auto slot = FindSetLocationSlot(setup);
+        const auto slot = FindSetLocationSlot(setLocationCaller);
         if (!match || !slot)
             return false;
         layout = { Engine::Read<std::uint32_t>(match + 3), match[27], match[34], *slot };
@@ -636,6 +768,77 @@ namespace MenuLayout
         std::uint8_t* const setup = match ? Engine::FunctionStart(match) : nullptr;
         return setup && FindLayout(setup) && Engine::Hook(setupHook, setup, Setup, "GUI component setup");
     }
+#else
+    std::optional<std::uint8_t> FindOwnLocation(std::uint8_t* getLocation, std::uint32_t& owner)
+    {
+        constexpr std::size_t searchLength = 0x20;
+        constexpr std::size_t testLength = 16;
+        const Engine::Pattern testOwner{ 0x8B, 0xF1, 0x8B, 0x8E, Engine::any, Engine::any, Engine::any, Engine::any,
+                                         0x85, 0xC9, 0x0F, 0x84 };
+        constexpr std::uint8_t copyLocation[] = { 0x8B, 0x45, 0x08, 0x8B, 0x4E };
+        for (std::uint8_t* at = getLocation; at < getLocation + searchLength; ++at)
+        {
+            if (!std::equal(testOwner.begin(), testOwner.end(), at,
+                            [](int wanted, std::uint8_t actual) { return wanted == Engine::any || wanted == actual; }))
+                continue;
+            std::uint8_t* const ownLocation = Engine::CallTarget(at + testLength);
+            if (!Engine::Contains(ownLocation, sizeof(copyLocation) + 1) ||
+                !std::equal(std::begin(copyLocation), std::end(copyLocation), ownLocation))
+                break;
+            owner = Engine::Read<std::uint32_t>(at + 4);
+            return ownLocation[sizeof(copyLocation)];
+        }
+        SPDLOG_ERROR("GUI location fields not found.");
+        return std::nullopt;
+    }
+
+    bool FindLayout(std::uint8_t* setLocationCaller)
+    {
+        constexpr std::size_t getLocationCallEnd = 11;
+        constexpr std::size_t worldSpaceOffset = 13;
+        const Engine::Pattern screenLocation{
+            0x8B, 0x7D, 0x08,
+            0x8B, 0xF1,
+            0x57,
+            0xE8, Engine::any, Engine::any, Engine::any, Engine::any,
+            0x80, 0x7E, Engine::any, 0x00,
+            0x74,
+        };
+        std::uint8_t* const match = Engine::FindOne(screenLocation, "GUI screen location");
+        std::uint32_t owner = 0;
+        const auto location = match ? FindOwnLocation(Engine::CallTarget(match + getLocationCallEnd), owner)
+                                    : std::nullopt;
+        const auto slot = FindSetLocationSlot(setLocationCaller);
+        if (!location || !slot)
+            return false;
+        layout = { owner, *location, match[worldSpaceOffset], *slot };
+        return true;
+    }
+
+    bool Install()
+    {
+        constexpr std::size_t setupLocationCallEnd = 32;
+        const Engine::Pattern setupStart{
+            0x8B, 0xDA,
+            0x8B, 0xF9,
+            0x8B, 0x07,
+            0x53,
+            0xFF, 0x50, Engine::any,
+            0x51,
+            0x8B, 0xD3,
+            0x8B, 0xCF,
+            0xE8, Engine::any, Engine::any, Engine::any, Engine::any,
+            0x83, 0xC4, 0x04,
+            0x8B, 0xD3,
+            0x8B, 0xCF,
+            0xE8,
+        };
+        std::uint8_t* const match = Engine::FindOne(setupStart, "GUI component setup");
+        std::uint8_t* const setup = match ? Engine::FunctionStart(match) : nullptr;
+        return setup && FindLayout(Engine::CallTarget(match + setupLocationCallEnd)) &&
+               Engine::Hook(setupHook, setup, Setup, "GUI component setup");
+    }
+#endif
 }
 
 std::filesystem::path ModulePath(HMODULE module)

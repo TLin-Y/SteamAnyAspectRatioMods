@@ -10,7 +10,7 @@ Runs the game at any aspect ratio without black bars or stretching. Wider screen
 
 ## Install
 
-Extract the zip into the Hades game folder (the folder with `Content`, `x64` and `x64Vk`). It places the files beside both `x64/Hades.exe` (DirectX) and `x64Vk/Hades.exe` (Vulkan, used on Steam Deck).
+Extract the zip into the Hades game folder (the folder with `Content`, `x64`, `x64Vk` and `x86`). It places the files beside `x64/Hades.exe` (DirectX), `x64Vk/Hades.exe` (Vulkan, used on Steam Deck) and `x86/Hades.exe` (32-bit).
 
 ## SteamOS / Winlator
 
@@ -24,7 +24,7 @@ WINEDLLOVERRIDES="winmm=n,b" %command%
 
 The game uses the resolution set in the game (Options > Display).
 
-Edit `Hades_ARFix.ini` (in `x64` or `x64Vk`, whichever you play) to choose the area the HUD is placed in:
+Edit `Hades_ARFix.ini` (in `x64`, `x64Vk` or `x86`, whichever you play) to choose the area the HUD is placed in:
 
 ```ini
 [HUD]
