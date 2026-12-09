@@ -1,9 +1,9 @@
 """Where a mod's Wine DLL overrides go on each desktop OS.
 
-Windows needs none. Windows Steam in a macOS Wine bottle (CrossOver, Whisky) ignores WINEDLLOVERRIDES,
-so the overrides go into the bottle's registry for the game's exe only. macOS Steam with NotProton gives
-each game its own prefix (steamapps/compatdata/<app id>/pfx), which takes the same registry key. Native
-Linux Steam (Proton) takes them as a launch option, which the user sets in Steam.
+Windows needs none. On macOS they go into the prefix-wide registry key, which covers every exe of the game
+like a WINEDLLOVERRIDES launch option. NotProton gives each game its own prefix (steamapps/compatdata/<app id>/pfx);
+a CrossOver/Whisky bottle is shared, so each game owns only the DLLs it set. Native Linux Steam (Proton) takes
+them as a launch option, which the user sets in Steam.
 """
 import json
 import os
@@ -32,6 +32,7 @@ STEAM_MANUAL = (
     "Set them in Steam: right-click the game > Properties > General > Launch Options."
 )
 NOTPROTON_NOT_SET_UP = "Start this game once first, then apply the mod again."
+KEY = r"HKCU\Software\Wine\DllOverrides"
 
 
 def parse_overrides(groups: list[str]) -> dict[str, str]:
@@ -219,74 +220,110 @@ class LaunchSetup:
         staged.write_text(json.dumps(records, indent=2, sort_keys=True), encoding="utf-8")
         os.replace(staged, self._records_path)
 
-    def info(self, game_path: str, executable_path: str, groups: list[str]) -> dict[str, object]:
-        required = parse_overrides(groups)
-        try:
-            bottle = self._bottle(game_path)
-        except PluginError as error:
-            return {"bottle": None, "message": str(error), "required": describe(required)}
-        current = bottle.read(self._key(executable_path))
-        return {
-            "bottle": {"name": bottle.name, "tool": bottle.tool},
-            "current": describe(current),
-            "required": describe(required),
-        }
-
-    def set_overrides(self, game_path: str, executable_path: str, text: str) -> str:
-        """Make the game's overrides exactly what the user typed."""
-        wanted = parse_override_text(text)
-        bottle, key = self._bottle(game_path), self._key(executable_path)
-        current = bottle.read(key)
-        for dll in sorted(current.keys() - wanted.keys()):
-            bottle.write(key, dll, None)
-        for dll, value in sorted(wanted.items()):
-            if current.get(dll) != value:
-                bottle.write(key, dll, value)
-        return describe(wanted)
-
-    def read(self, game_path: str, executable_path: str) -> str:
-        return describe(self._bottle(game_path).read(self._key(executable_path)))
-
-    def prepare(self, game_path: str, executable_path: str, groups: list[str]) -> dict[str, object]:
-        current = self._bottle(game_path).read(self._key(executable_path))
-        return {"currentOptions": describe(current), "proposedOptions": describe({**current, **parse_overrides(groups)})}
-
-    def apply(self, record_key: str, game_path: str, executable_path: str, groups: list[str]) -> dict[str, str]:
-        bottle, key = self._bottle(game_path), self._key(executable_path)
-        current = bottle.read(key)
+    def _record(self, bottle: Bottle, record_key: str, game_path: str, executable_path: str) -> tuple[dict, dict]:
+        if "key" not in self._load().get(record_key, {"key": KEY}):
+            self.remove(record_key, game_path, executable_path)
         records = self._load()
-        record = records.get(record_key) or {"previous": {}, "added": {}}
-        updated = dict(current)
-        for dll, value in parse_overrides(groups).items():
+        record = records.setdefault(record_key, {"key": KEY, "prefix": str(bottle.prefix), "previous": {}, "added": {}})
+        record.setdefault("needs", {})
+        return records, record
+
+    @staticmethod
+    def _view(bottle: Bottle, record: dict, groups: list[str]) -> dict[str, str]:
+        names = parse_overrides(groups).keys() | record.get("needs", {}).keys() | record.get("added", {}).keys()
+        return {dll: value for dll, value in bottle.read(KEY).items() if dll in names}
+
+    def _add(self, bottle: Bottle, records: dict, record: dict, wanted: dict[str, str]) -> None:
+        current = bottle.read(KEY)
+        record["needs"].update(wanted)
+        self._save(records)
+        for dll, value in sorted(wanted.items()):
             if current.get(dll) == value:
                 continue
             record["previous"].setdefault(dll, current.get(dll))
             record["added"][dll] = value
             # Recorded first: a crash after the write still lets Remove undo it.
-            records[record_key] = record
             self._save(records)
-            bottle.write(key, dll, value)
-            updated[dll] = value
-        return {"currentOptions": describe(current), "updatedOptions": describe(updated)}
+            bottle.write(KEY, dll, value)
+
+    @staticmethod
+    def _release(bottle: Bottle, records: dict, record_key: str, dll: str, current: dict, key: str, delete: bool) -> bool:
+        record = records[record_key]
+        record.get("needs", {}).pop(dll, None)
+        value, previous = record["added"].pop(dll, None), record["previous"].pop(dll, None)
+        if value is None and not delete:
+            return False
+        value = value or current.get(dll)
+        if current.get(dll) != value:
+            return False  # Changed by the user since; theirs to keep.
+        heir = next((
+            other for name, other in records.items()
+            if name != record_key and other.get("key") == key and other.get("prefix") == record.get("prefix")
+            and other.get("needs", {}).get(dll) == value
+        ), None)
+        if heir is not None:
+            heir["previous"].setdefault(dll, previous)
+            heir["added"][dll] = value
+            return False
+        bottle.write(key, dll, previous)
+        return True
+
+    def info(self, record_key: str, game_path: str, groups: list[str]) -> dict[str, object]:
+        required = parse_overrides(groups)
+        try:
+            bottle = self._bottle(game_path)
+        except PluginError as error:
+            return {"bottle": None, "message": str(error), "required": describe(required)}
+        return {
+            "bottle": {"name": bottle.name, "tool": bottle.tool},
+            "current": describe(self._view(bottle, self._load().get(record_key, {}), groups)),
+            "required": describe(required),
+        }
+
+    def read(self, record_key: str, game_path: str, groups: list[str]) -> str:
+        return describe(self._view(self._bottle(game_path), self._load().get(record_key, {}), groups))
+
+    def prepare(self, record_key: str, game_path: str, groups: list[str]) -> dict[str, object]:
+        current = self._view(self._bottle(game_path), self._load().get(record_key, {}), groups)
+        return {"currentOptions": describe(current), "proposedOptions": describe({**current, **parse_overrides(groups)})}
+
+    def set_overrides(self, record_key: str, game_path: str, executable_path: str, text: str, groups: list[str]) -> str:
+        """Make the game's overrides exactly what the user typed."""
+        wanted = parse_override_text(text)
+        bottle = self._bottle(game_path)
+        records, record = self._record(bottle, record_key, game_path, executable_path)
+        shown = self._view(bottle, record, groups)
+        for dll in sorted(shown.keys() - wanted.keys()):
+            self._release(bottle, records, record_key, dll, shown, KEY, delete=True)
+        self._add(bottle, records, record, wanted)
+        return describe(wanted)
+
+    def apply(self, record_key: str, game_path: str, executable_path: str, groups: list[str]) -> dict[str, str]:
+        bottle = self._bottle(game_path)
+        records, record = self._record(bottle, record_key, game_path, executable_path)
+        current = self._view(bottle, record, groups)
+        wanted = parse_overrides(groups)
+        self._add(bottle, records, record, wanted)
+        return {"currentOptions": describe(current), "updatedOptions": describe({**current, **wanted})}
 
     def remove(self, record_key: str, game_path: str, executable_path: str) -> dict[str, object]:
-        bottle, key = self._bottle(game_path), self._key(executable_path)
-        current = bottle.read(key)
+        bottle = self._bottle(game_path)
         records = self._load()
         record = records.get(record_key)
         if record is None:
-            text = describe(current)
-            return {"hadRecord": False, "changed": False, "currentOptions": text, "updatedOptions": text}
+            return {"hadRecord": False, "changed": False, "currentOptions": "", "updatedOptions": ""}
+        key = record.get("key") or self._key(executable_path)
+        everything = bottle.read(key)
+        names = record.get("needs", {}).keys() | record["added"].keys()
+        current = {dll: value for dll, value in everything.items() if dll in names}
         updated = dict(current)
-        for dll, value in record["added"].items():
-            if current.get(dll) != value:
-                continue  # Changed by the user since; theirs to keep.
+        for dll in sorted(record["added"]):
             previous = record["previous"].get(dll)
-            bottle.write(key, dll, previous)
-            if previous is None:
-                updated.pop(dll, None)
-            else:
-                updated[dll] = previous
+            if self._release(bottle, records, record_key, dll, everything, key, delete=False):
+                if previous is None:
+                    updated.pop(dll, None)
+                else:
+                    updated[dll] = previous
         del records[record_key]
         self._save(records)
         return {

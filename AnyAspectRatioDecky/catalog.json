@@ -151,12 +151,13 @@
       "source": {
         "kind": "archive",
         "path": "Cuphead/Cuphead-v1.0.0.zip",
-        "sha256": "f5fc13bbfa58b67dded3dfd2d6377b51a31ff30fa8cf986c7623b52feb2eee57"
+        "sha256": "8808ba63dac46d7560818add3c26bf1a675377d3535b95bd12c473363dd3c57d"
       },
       "files": ["winhttp.dll", "Cuphead_ARFix.asi", "Cuphead_ARFix.ini"],
       "ini_file": "Cuphead_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["winhttp=n,b"]
+      "wine_dll_overrides": ["winhttp=n,b"],
+      "display_tags": ["proton-only"]
     },
     {
       "id": "tekken-7",
@@ -994,11 +995,12 @@
       "source": {
         "kind": "archive",
         "path": "Hades/Hades-v1.1.0.zip",
-        "sha256": "76b987a478468d6872cc52ef4b1e0b4f884a591b993fd02fd96e0531c3cc4142"
+        "sha256": "537c7decab0879df4faa85a83668d32e33db5856d79191329405599753487b16"
       },
       "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini"],
       "ini_file": "x64Vk/Hades_ARFix.ini",
-      "wine_dll_overrides": ["winmm=n,b"]
+      "wine_dll_overrides": ["winmm=n,b"],
+      "display_tags": ["proton-only"]
     },
     {
       "id": "ori-and-the-will-of-the-wisps",
@@ -1216,13 +1218,13 @@
       "source": {
         "kind": "archive",
         "path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.5.0.zip",
-        "sha256": "0395e2e408c63c7ed526c369da10c0c3176ebf9cf9e45afdc72f7dfc8fd97130"
+        "sha256": "50f762cd152132af13e92363977b5e00a7a5ea786e8350e74eb3af4c01f5ef00"
       },
       "files": ["winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini"],
       "ini_file": "Dave_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["winmm=n,b"],
-      "display_tags": ["adjustable-text-size"]
+      "display_tags": ["proton-only", "adjustable-text-size"]
     },
     {
       "id": "dead-cells",
@@ -1315,12 +1317,13 @@
       "source": {
         "kind": "archive",
         "path": "Metal Gear Rising Revengeance/Metal-Gear-Rising-Revengeance-v1.0.0.zip",
-        "sha256": "6f3dfe22a02759a64cf21db32300b737900f639e5c3bc3aeb2729a4c577c6a89"
+        "sha256": "d1f011f39aed796ab417d783f621f2660c1453a070402668bb0a5bd7cdc56da8"
       },
       "files": ["dinput8.dll", "MetalGearRisingRevengeance_ARFix.asi", "MetalGearRisingRevengeance_ARFix.ini"],
       "ini_file": "MetalGearRisingRevengeance_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "wine_dll_overrides": ["dinput8=n,b"],
+      "display_tags": ["proton-only"]
     },
     {
       "id": "mina-the-hollower",

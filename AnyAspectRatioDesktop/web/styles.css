@@ -301,6 +301,7 @@ html, body {
 /* ReadMe and log views: on the Deck they scroll inside a 60vh box; here the page scrolls and the text uses the window. */
 .aar-content .aar-scroll-pane { max-height: none !important; overflow: visible !important; }
 .aar-content > div > .aar-section:has(.aar-scroll-pane) { max-width: 1000px; }
+.aar-scroll-pane { -webkit-user-select: text; user-select: text; cursor: auto; }
 .aar-readme { line-height: 1.6; }
 .aar-readme h1 { font-size: 26px; margin: 18px 0 10px; }
 .aar-readme h2 { font-size: 20px; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }

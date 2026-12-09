@@ -136,16 +136,17 @@ class DesktopBackend:
         setup = self._launch_setup
         record_key = f"{app_id}:{game.mod_id}"
         with self._main.log.on_error(f"Wine override {action} failed: {game.mod_id}"):
+            required = list(game.wine_dll_overrides)
             if action == "info":
-                return setup.info(game.game_path, game.executable_path, list(game.wine_dll_overrides))
+                return setup.info(record_key, game.game_path, required)
             if action == "set":
-                saved = setup.set_overrides(game.game_path, game.executable_path, str(groups or ""))
+                saved = setup.set_overrides(record_key, game.game_path, game.executable_path, str(groups or ""), required)
                 self._main.log.info("Wine overrides set: %s -> %s", game.mod_id, saved)
                 return saved
             if action == "read":
-                return setup.read(game.game_path, game.executable_path)
+                return setup.read(record_key, game.game_path, required)
             if action == "prepare":
-                return setup.prepare(game.game_path, game.executable_path, groups or [])
+                return setup.prepare(record_key, game.game_path, groups or [])
             if action == "apply":
                 result = setup.apply(record_key, game.game_path, game.executable_path, groups or [])
             elif action == "remove":

@@ -99,8 +99,13 @@ class CheckModTest(unittest.TestCase):
 
     def test_linux_launch_of_an_exe_is_not_native(self):
         app = steam_pics.parse_keyvalues(APPINFO.replace("dd2.sh", "DD2.exe"))["appinfo"]
-        self.assertEqual(verify.native_linux_launches(app), [])
+        self.assertEqual(verify.native_launches(app), [])
         self.assertEqual(verify.check_mod(mod(wine_dll_overrides=["dinput8=n,b"]), app, {}), [])
+
+    def test_dll_mod_for_game_with_native_macos_build_needs_proton_only_tag(self):
+        app = steam_pics.parse_keyvalues(APPINFO.replace('"dd2.sh"', '"DD2.app"').replace('"linux"', '"macos"'))["appinfo"]
+        self.assertEqual(verify.native_launches(app), ["DD2.app"])
+        self.assertIn("proton-only", verify.check_mod(mod(wine_dll_overrides=["dinput8=n,b"]), app, {})[0])
 
     def test_unneeded_and_orphan_exceptions_are_reported(self):
         exceptions = {"dd2": {"steam_launch": [], "reason": ""}, "gone": {"steam_launch": [], "reason": ""}}

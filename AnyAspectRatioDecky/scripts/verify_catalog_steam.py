@@ -2,8 +2,8 @@
 
 `install_dir` must equal Steam's `installdir`; `executable` or one of `executable_alternatives` must
 be a Steam Windows launch entry. A mod loaded through a Wine DLL override needs the `proton-only`
-display tag when Steam also has a native Linux build, because SteamOS runs that build instead of the
-Windows exe. Mods that correctly target another exe (Steam starts a launcher) are listed in steam_catalog_exceptions.json with Steam's launch list at review time; the exception
+display tag when Steam also has a native Linux or macOS build, because SteamOS/macOS Steam runs that
+build instead of the Windows exe. Mods that correctly target another exe (Steam starts a launcher) are listed in steam_catalog_exceptions.json with Steam's launch list at review time; the exception
 lapses when that list changes.
 
 Usage: python scripts/verify_catalog_steam.py
@@ -41,21 +41,22 @@ def windows_launches(appinfo: dict) -> list[str]:
     return list(dict.fromkeys(exe for oslist, exe in _launches(appinfo) if not oslist or "windows" in oslist))
 
 
-def native_linux_launches(appinfo: dict) -> list[str]:
-    """Launch executables Steam runs natively on Linux (an .exe there still goes through Proton)."""
+def native_launches(appinfo: dict) -> list[str]:
+    """Launch executables Steam runs natively on Linux or macOS (an .exe there still goes through Proton/Wine)."""
     return list(dict.fromkeys(
-        exe for oslist, exe in _launches(appinfo) if "linux" in oslist and not exe.lower().endswith(".exe")
+        exe for oslist, exe in _launches(appinfo)
+        if ("linux" in oslist or "macos" in oslist) and not exe.lower().endswith(".exe")
     ))
 
 
 def proton_tag_problem(mod: dict, appinfo: dict) -> str | None:
     tagged = PROTON_ONLY_TAG in mod.get("display_tags", [])
-    linux = native_linux_launches(appinfo) if mod.get("wine_dll_overrides") else []
-    if linux and not tagged:
-        return (f"Steam has a native Linux build {linux} that SteamOS runs instead of the Windows exe; "
+    native = native_launches(appinfo) if mod.get("wine_dll_overrides") else []
+    if native and not tagged:
+        return (f"Steam has a native Linux/macOS build {native} that runs instead of the Windows exe; "
                 f"add display tag {PROTON_ONLY_TAG!r} and a README step to force Proton")
-    if tagged and not linux:
-        return f"display tag {PROTON_ONLY_TAG!r} but the mod needs no Proton (no native Linux build or no DLL override)"
+    if tagged and not native:
+        return f"display tag {PROTON_ONLY_TAG!r} but the mod needs no Proton (no native Linux/macOS build or no DLL override)"
     return None
 
 

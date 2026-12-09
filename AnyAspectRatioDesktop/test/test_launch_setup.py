@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ sys.path.insert(0, str(plugin_root()))
 from helper.errors import PluginError
 
 from launch_setup import (
+    KEY,
     NOTPROTON_NOT_SET_UP,
     STEAM_MANUAL,
     LaunchSetup,
@@ -20,7 +22,7 @@ from launch_setup import (
     parse_overrides,
 )
 
-KEY = r"HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides"
+EXE_KEY = r"HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides"
 
 
 class FakeBottle:
@@ -75,8 +77,8 @@ class LaunchSetupTests(unittest.TestCase):
         bottle = FakeBottle({"winmm": "builtin", "dsound": "native,builtin"})
         setup = FakeSetup(self.records, bottle)
         self.assertEqual(
-            {"currentOptions": "dsound=n,b;winmm=b", "proposedOptions": "dinput8=n,b;dsound=n,b;winmm=n,b"},
-            setup.prepare("/game", "Game.exe", ["dinput8,winmm=n,b"]),
+            {"currentOptions": "winmm=b", "proposedOptions": "dinput8=n,b;winmm=n,b"},
+            setup.prepare("1:mod", "/game", ["dinput8,winmm=n,b"]),
         )
         result = setup.apply("1:mod", "/game", "C:\\Game\\Game.exe", ["dinput8,winmm=n,b", "dsound=n,b"])
         self.assertEqual("dinput8=n,b;dsound=n,b;winmm=n,b", result["updatedOptions"])
@@ -97,11 +99,33 @@ class LaunchSetupTests(unittest.TestCase):
         self.assertEqual({"dinput8": "native"}, bottle.registry[KEY])
         self.assertFalse(setup.remove("1:mod", "/game", "Game.exe")["hadRecord"])
 
+    def test_a_shared_bottle_keeps_a_dll_another_mod_still_needs(self) -> None:
+        bottle = FakeBottle()
+        setup = FakeSetup(self.records, bottle)
+        setup.apply("1:a", "/games/A", "A.exe", ["dinput8=n,b"])
+        setup.apply("2:b", "/games/B", "B.exe", ["dinput8,winmm=n,b"])
+        self.assertFalse(setup.remove("1:a", "/games/A", "A.exe")["changed"])
+        self.assertEqual({"dinput8": "native,builtin", "winmm": "native,builtin"}, bottle.registry[KEY])
+        setup.remove("2:b", "/games/B", "B.exe")
+        self.assertEqual({}, bottle.registry[KEY])
+        self.assertEqual({}, setup._load())
+
+    def test_reapply_moves_an_old_per_exe_record_to_the_prefix_key(self) -> None:
+        bottle = FakeBottle()
+        bottle.registry[EXE_KEY] = {"dsound": "native,builtin"}
+        old = {"previous": {"dsound": None}, "added": {"dsound": "native,builtin"}}
+        self.records.write_text(json.dumps({"1:mod": old}), encoding="utf-8")
+        setup = FakeSetup(self.records, bottle)
+        setup.apply("1:mod", "/game", "Game.exe", ["dsound=n,b"])
+        self.assertEqual(({}, {"dsound": "native,builtin"}), (bottle.registry[EXE_KEY], bottle.registry[KEY]))
+        setup.remove("1:mod", "/game", "Game.exe")
+        self.assertEqual({}, bottle.registry[KEY])
+
     def test_linux_without_a_bottle_explains_the_steam_setting(self) -> None:
         setup = LaunchSetup(self.records, "linux", Path(tempfile.mkdtemp()))
         with self.assertRaisesRegex(PluginError, "Launch Options"):
-            setup.read("/games/Game", "Game.exe")
-        info = setup.info("/games/Game", "Game.exe", ["dinput8=n,b"])
+            setup.read("1:mod", "/games/Game", ["dinput8=n,b"])
+        info = setup.info("1:mod", "/games/Game", ["dinput8=n,b"])
         self.assertEqual((None, STEAM_MANUAL), (info["bottle"], info["message"]))
 
     def test_notproton_uses_the_games_own_prefix_and_its_wine(self) -> None:
@@ -111,11 +135,11 @@ class LaunchSetupTests(unittest.TestCase):
         game.mkdir(parents=True)
         (steamapps / "appmanifest_275390.acf").write_text('"AppState"\n{\n"appid" "275390"\n"name" "Guac"\n"installdir" "Guac"\n}\n')
         setup = LaunchSetup(self.records, "darwin", home)
-        self.assertEqual(STEAM_MANUAL, setup.info(str(game), "Game.exe", ["dinput8=n,b"])["message"])  # No NotProton.
+        self.assertEqual(STEAM_MANUAL, setup.info("1:mod", str(game), ["dinput8=n,b"])["message"])  # No NotProton.
         (home / "Library/Application Support/notproton/runners").mkdir(parents=True)  # Installed, game never run.
         with self.assertRaisesRegex(PluginError, "Start this game once first"):
-            setup.read(str(game), "Game.exe")
-        info = setup.info(str(game), "Game.exe", ["dinput8=n,b"])
+            setup.read("1:mod", str(game), ["dinput8=n,b"])
+        info = setup.info("1:mod", str(game), ["dinput8=n,b"])
         self.assertEqual((None, NOTPROTON_NOT_SET_UP), (info["bottle"], info["message"]))
 
         data = steamapps / "compatdata/275390"
@@ -134,27 +158,36 @@ class LaunchSetupTests(unittest.TestCase):
         home = Path(tempfile.mkdtemp())
         game = home / "Library/Application Support/Steam/steamapps/common/Game"
         game.mkdir(parents=True)
-        info = LaunchSetup(self.records, "darwin", home).info(str(game), "Game.exe", ["winhttp=n,b"])
+        info = LaunchSetup(self.records, "darwin", home).info("1:mod", str(game), ["winhttp=n,b"])
         self.assertEqual((None, STEAM_MANUAL), (info["bottle"], info["message"]))
 
     def test_info_shows_the_bottle_what_is_set_and_what_the_mod_needs(self) -> None:
-        bottle = FakeBottle({"winmm": "native,builtin"})
+        bottle = FakeBottle({"winmm": "native,builtin", "ole32": "builtin"})
         bottle.tool = "CrossOver"
         setup = FakeSetup(self.records, bottle)
-        info = setup.info("/game", "Game.exe", ["dinput8,winmm=n,b"])
+        info = setup.info("1:mod", "/game", ["dinput8,winmm=n,b"])
         self.assertEqual({"name": "Steam", "tool": "CrossOver"}, info["bottle"])
         self.assertEqual(("winmm=n,b", "dinput8=n,b;winmm=n,b"), (info["current"], info["required"]))
 
-    def test_the_typed_overrides_become_exactly_what_the_game_has(self) -> None:
-        bottle = FakeBottle({"winmm": "native,builtin", "dsound": "builtin"})
+    def test_the_typed_overrides_become_exactly_what_the_game_has_and_the_bottle_keeps_the_rest(self) -> None:
+        bottle = FakeBottle({"winmm": "native,builtin", "dsound": "builtin", "ole32": "builtin"})
         setup = FakeSetup(self.records, bottle)
-        self.assertEqual("dinput8=n,b;dsound=b", setup.set_overrides("/game", "Game.exe", " dinput8=n,b ; dsound=builtin;"))
-        self.assertEqual({"dinput8": "native,builtin", "dsound": "builtin"}, bottle.registry[KEY])
+        typed = setup.set_overrides("1:mod", "/game", "Game.exe", " dinput8=n,b ; dsound=builtin;", ["winmm=n,b"])
+        self.assertEqual("dinput8=n,b;dsound=b", typed)
+        self.assertEqual({"dinput8": "native,builtin", "dsound": "builtin", "ole32": "builtin"}, bottle.registry[KEY])
         self.assertEqual([("winmm", None), ("dinput8", "native,builtin")], bottle.writes)
-        self.assertEqual("", setup.set_overrides("/game", "Game.exe", "  "))
-        self.assertEqual({}, bottle.registry[KEY])
+        self.assertEqual("dinput8=n,b;dsound=b", setup.read("1:mod", "/game", ["winmm=n,b"]))
+        self.assertEqual("", setup.set_overrides("1:mod", "/game", "Game.exe", "  ", ["winmm=n,b"]))
+        self.assertEqual({"ole32": "builtin"}, bottle.registry[KEY])
         with self.assertRaisesRegex(PluginError, "dinput8=n,b"):
-            setup.set_overrides("/game", "Game.exe", "dinput8=nb")
+            setup.set_overrides("1:mod", "/game", "Game.exe", "dinput8=nb", [])
+
+    def test_remove_after_the_wine_button_restores_the_bottle_defaults(self) -> None:
+        bottle = FakeBottle({"wininet": "builtin", "ole32": "builtin"})
+        setup = FakeSetup(self.records, bottle)
+        setup.set_overrides("1:mod", "/game", "Game.exe", "dinput8=n,b;wininet=n,b", ["dinput8=n,b"])
+        setup.remove("1:mod", "/game", "Game.exe")
+        self.assertEqual({"wininet": "builtin", "ole32": "builtin"}, bottle.registry[KEY])
 
     def test_a_game_inside_a_prefix_uses_that_prefix(self) -> None:
         home = Path(tempfile.mkdtemp())

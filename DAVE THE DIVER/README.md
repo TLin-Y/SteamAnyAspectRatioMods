@@ -2,6 +2,8 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
 
+The mod needs the Windows version of the game. On macOS Steam: Properties > Compatibility > select NotProton. CrossOver / Whisky (Windows Steam) and SteamOS already use the Windows version.
+
 The fix unlocks the game camera viewport for different aspect ratios, with optional text size and field of view settings.
 
 ## Demo

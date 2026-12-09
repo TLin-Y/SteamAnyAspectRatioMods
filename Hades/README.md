@@ -2,6 +2,8 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
 
+The mod needs the Windows version of the game. On macOS Steam: Properties > Compatibility > select NotProton. CrossOver / Whisky (Windows Steam) and SteamOS already use the Windows version.
+
 ![Hades at 4:3, 16:10 and 32:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Hades/demo.jpg)
 
 Runs the game at any aspect ratio without black bars or stretching. Wider screens show more at the sides; narrower screens (4:3, 16:10) show more above and below. Menus, dialogue and subtitles stay centred.
