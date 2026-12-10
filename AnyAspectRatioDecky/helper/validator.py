@@ -168,4 +168,4 @@ class Validator:
 
         @staticmethod
         def language(value: object) -> bool:
-            return type(value) is str and len(value) <= 16 and set(value) <= Charset.LETTERS | {"-"}
+            return type(value) is str and len(value) <= 16 and set(value) <= Charset.ALNUM | {"-"}
