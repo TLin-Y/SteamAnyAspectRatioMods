@@ -1495,6 +1495,23 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "resident-evil-0",
+      "name": "Resident Evil 0 - Custom Aspect Ratio",
+      "steam_app_id": "339340",
+      "install_dir": "Resident Evil 0",
+      "executable": "re0hd.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Resident Evil 0/Resident-Evil-0-v1.0.0.zip",
+        "sha256": "54dfd7a10cea5b1c83c2c15ec2a4ec06ad3bddf45f846920cb128da968145660"
+      },
+      "files": ["dinput8.dll", "ResidentEvil0_ARFix.asi", "ResidentEvil0_ARFix.ini"],
+      "ini_file": "ResidentEvil0_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["for-16x10"],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "resident-evil-2",
       "name": "Resident Evil 2 Remake - Custom Aspect Ratio",
       "steam_app_id": "883710",
