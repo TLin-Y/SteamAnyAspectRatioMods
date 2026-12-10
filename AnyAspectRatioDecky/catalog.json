@@ -1244,6 +1244,25 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "denshattack",
+      "name": "Denshattack! - Custom Aspect Ratio",
+      "steam_app_id": "2524850",
+      "install_dir": "Denshattack",
+      "executable": "Denshattack_Proto/Binaries/Win64/Denshattack_Proto-Win64-Shipping.exe",
+      "executable_alternatives": ["Denshattack_Proto.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Denshattack/Denshattack-v1.0.0.zip",
+        "sha256": "f746e1308d49d01aaf0ecc627b829469432da1f77f239b4add225b61eb2ebfbe",
+        "destination": "Denshattack_Proto/Binaries/Win64"
+      },
+      "files": ["Denshattack_Proto/Binaries/Win64/winhttp.dll", "Denshattack_Proto/Binaries/Win64/Denshattack_ARFix.asi", "Denshattack_Proto/Binaries/Win64/Denshattack_ARFix.ini"],
+      "ini_file": "Denshattack_Proto/Binaries/Win64/Denshattack_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["for-16x10"],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "devil-may-cry-4-special-edition",
       "name": "Devil May Cry 4 Special Edition - Custom Aspect Ratio",
       "steam_app_id": "329050",
