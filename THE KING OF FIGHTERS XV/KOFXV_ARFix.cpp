@@ -60,6 +60,7 @@ namespace Settings
     std::filesystem::path file;
     std::atomic<float> fovMultiplier = 1.0f;
     std::atomic<bool> interfaceCentered = true;
+    std::atomic<bool> movieFillsScreen = true;
     Size customResolution;
     FILETIME loadedWriteTime{};
 
@@ -100,9 +101,11 @@ namespace Settings
     {
         fovMultiplier = ReadMultiplier();
         interfaceCentered = GetPrivateProfileIntW(L"HUD", L"Center", 1, file.c_str()) != 0;
+        movieFillsScreen = GetPrivateProfileIntW(L"Movie", L"Fill", 1, file.c_str()) != 0;
         customResolution = ReadResolution();
-        SPDLOG_INFO("Resolution {}x{} (0 = in-game), FOV multiplier {:.2f}, interface centered {}.",
-                    customResolution.width, customResolution.height, fovMultiplier.load(), interfaceCentered.load());
+        SPDLOG_INFO("Resolution {}x{} (0 = in-game), FOV multiplier {:.2f}, interface centered {}, movie fills screen {}.",
+                    customResolution.width, customResolution.height, fovMultiplier.load(), interfaceCentered.load(),
+                    movieFillsScreen.load());
     }
 
     void Load(const std::filesystem::path& ini)
@@ -663,6 +666,7 @@ namespace Interface
 
     SizeBoxLayout layout;
     std::uint32_t rootWidgetClass = 0;
+    std::uint32_t titleClass = 0;
     std::vector<std::uint32_t> battleHud;
     SafetyHookInline syncHook;
 
@@ -700,11 +704,10 @@ namespace Interface
         return *functions.begin();
     }
 
-    std::uint32_t OwnerClass(void* sizeBox)
+    void* Owner(void* sizeBox)
     {
         void* const widgetTree = Field<void*>(sizeBox, objectOuter);
-        void* const owner = widgetTree ? Field<void*>(widgetTree, objectOuter) : nullptr;
-        return owner ? Names::ClassOf(owner) : 0;
+        return widgetTree ? Field<void*>(widgetTree, objectOuter) : nullptr;
     }
 
     bool SpreadsToScreen(std::uint32_t owner)
@@ -716,6 +719,8 @@ namespace Interface
     float CanvasAspect(std::uint32_t owner)
     {
         const float screen = Resolution::Current().Aspect();
+        if (owner == titleClass)
+            return originalAspect;
         return screen > originalAspect && !SpreadsToScreen(owner) ? originalAspect : screen;
     }
 
@@ -756,6 +761,13 @@ namespace Interface
         Align(&Field<Alignment>(scaleBoxSlot, scaleBoxSlotAlignment), { alignCenter, alignCenter }, apply);
     }
 
+    void FillOverlay(void* widget)
+    {
+        void* const overlaySlot = Field<void*>(widget, widgetSlot);
+        if (overlaySlot && Names::ClassOf(overlaySlot) == overlaySlotClass)
+            Align(&Field<Alignment>(overlaySlot, overlaySlotAlignment), { alignFill, alignFill }, true);
+    }
+
     void OnSynchronize(std::uint8_t* sizeBox)
     {
         constexpr std::uint8_t bothSet = widthIsSet | heightIsSet;
@@ -767,9 +779,12 @@ namespace Interface
                               IsSixteenByNineDesign(designWidth, designHeight);
         if (isDesign)
         {
-            const std::uint32_t owner = OwnerClass(sizeBox);
+            void* const ownerWidget = Owner(sizeBox);
+            const std::uint32_t owner = Names::ClassOf(ownerWidget);
             if (owner == rootWidgetClass)
                 CenterRoot(sizeBox);
+            if (owner == titleClass)
+                FillOverlay(ownerWidget);
             const float aspect = CanvasAspect(owner);
             if (aspect < originalAspect)
                 height = designWidth / aspect;
@@ -796,6 +811,7 @@ namespace Interface
         }
         layout = { width->flags, width->width, height->width };
         rootWidgetClass = Names::Make(L"WBP_MainViewportWidget_C");
+        titleClass = Names::Make(L"WBP_00_01_Title_C");
         overlaySlotClass = Names::Make(L"OverlaySlot");
         scaleBoxSlotClass = Names::Make(L"ScaleBoxSlot");
         for (const wchar_t* name : battleHudClasses)
@@ -827,8 +843,26 @@ namespace Slots
     };
 
 
+    constexpr std::size_t slotContent = 0x30;
+    constexpr float designWidth = 2560.0f;
+
     std::size_t layoutOffset = 0;
+    std::uint32_t movieClass = 0;
     SafetyHookInline syncHook;
+
+    bool FillsParent(const Layout& layout)
+    {
+        const Rect& a = layout.anchors;
+        const Rect& o = layout.offsets;
+        return a.left == 0.0f && a.top == 0.0f && a.right == 1.0f && a.bottom == 1.0f && o.left == 0.0f &&
+               o.top == 0.0f && o.right == 0.0f && o.bottom == 0.0f;
+    }
+
+    bool IsMovie(std::uint8_t* slot, const Layout& layout)
+    {
+        return Resolution::Current().Aspect() < originalAspect && FillsParent(layout) &&
+               Names::ClassOf(Field<void*>(slot, slotContent)) == movieClass;
+    }
 
     bool IsTopLeftDesignBlock(const Layout& layout)
     {
@@ -845,6 +879,15 @@ namespace Slots
         const Layout gameLayout = layout;
         if (IsTopLeftDesignBlock(gameLayout))
         {
+            layout.anchors = { 0.5f, 0.5f, 0.5f, 0.5f };
+            layout.alignmentX = 0.5f;
+            layout.alignmentY = 0.5f;
+        }
+        else if (IsMovie(slot, gameLayout))
+        {
+            const float height = Settings::movieFillsScreen ? designWidth / Resolution::Current().Aspect()
+                                                            : designWidth / originalAspect;
+            layout.offsets = { 0.0f, 0.0f, height * originalAspect, height };
             layout.anchors = { 0.5f, 0.5f, 0.5f, 0.5f };
             layout.alignmentX = 0.5f;
             layout.alignmentY = 0.5f;
@@ -887,6 +930,7 @@ namespace Slots
 
     bool Install()
     {
+        movieClass = Names::Make(L"WBP_Movie_C");
         return Game::Hook(syncHook, FindSynchronize(), OnSynchronize);
     }
 }

@@ -32,11 +32,15 @@ Multiplier = 1.0
 
 [HUD]
 Center = 1
+
+[Movie]
+Fill = 1
 ```
 
 `Width` and `Height` set the game resolution and aspect ratio (default 1280x800, 16:10). Your screen size gives borderless full screen. Set both to `0` to use the in-game resolution instead. While they are set, the in-game display settings are ignored.
 `Multiplier` scales the camera field of view (0.5 to 2.0).
 `Center` is for screens wider than 16:9: `1` keeps menus, the HUD and movies 16:9 in the middle, `0` spreads the main menu and battle HUD to the screen edges.
+`Fill` is for screens narrower than 16:9: `1` makes movies fill the screen (the sides are cropped), `0` keeps them 16:9.
 
 FOV and resolution changes apply while the game is running.
 

@@ -1812,8 +1812,8 @@
       "executable_alternatives": ["KOFXV_Steam.exe"],
       "source": {
         "kind": "archive",
-        "path": "THE KING OF FIGHTERS XV/THE-KING-OF-FIGHTERS-XV-v1.0.0.zip",
-        "sha256": "b712941878a759440d708cb430021537e1fd362e424fd6d0df8ac6fac5e46393",
+        "path": "THE KING OF FIGHTERS XV/THE-KING-OF-FIGHTERS-XV-v1.1.0.zip",
+        "sha256": "6b8eef1d580268bed8ac8bcf473cf8c200867b98d96db056434481ba6e35d1d7",
         "destination": "KOFXV/Binaries/Win64"
       },
       "files": ["KOFXV/Binaries/Win64/dxgi.dll", "KOFXV/Binaries/Win64/KOFXV_ARFix.asi", "KOFXV/Binaries/Win64/KOFXV_ARFix.ini"],
