@@ -765,6 +765,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "injustice-2",
+      "name": "Injustice 2 - Custom Aspect Ratio",
+      "steam_app_id": "627270",
+      "install_dir": "Injustice2",
+      "executable": "Binaries/Retail/Injustice2.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Injustice 2/Injustice-2-v1.0.1.zip",
+        "sha256": "c9df6189a27b97b9c83f3966377f5ce017069d715ac55abe594dfd02f47e08c5",
+        "destination": "Binaries/Retail"
+      },
+      "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/Injustice2_ARFix.asi", "Binaries/Retail/Injustice2_ARFix.ini"],
+      "ini_file": "Binaries/Retail/Injustice2_ARFix.ini",
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "ninja-gaiden-sigma-2",
       "name": "Ninja Gaiden Sigma 2 - Custom Aspect Ratio",
       "steam_app_id": "1580790",
