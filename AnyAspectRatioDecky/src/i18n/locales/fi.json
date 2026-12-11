@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Päivitä kaikki modit ({count})",
   "Apply all mods ({count})": "Ota kaikki modit käyttöön ({count})",
   "Apply {apply} and update {update} mods": "Ota käyttöön {apply} ja päivitä {update} modia",
-  "Apply mods to these games ({count})?": "Otetaanko modit käyttöön näissä peleissä ({count})?"
+  "Apply mods to these games ({count})?": "Otetaanko modit käyttöön näissä peleissä ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} ajaa tätä peliä tarkkuudella {resolution}, ei tämän näytön muodossa. Avaa pelin asetukset {emulator}:ssa ja valitse tarkkuus kohdasta “This screen's shape”.",
+  "Fix controllers in SDL games": "Korjaa ohjaimet SDL-peleissä",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Peleille kuten Hades, jotka eivät näe ohjainta {app}:ssa. Lisää yhden rivin {app}:n asetuksiin kaikille peleille; poista se kytkemällä pois."
 }

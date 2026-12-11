@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Tüm modları güncelle ({count})",
   "Apply all mods ({count})": "Tüm modları uygula ({count})",
   "Apply {apply} and update {update} mods": "{apply} mod uygula ve {update} mod güncelle",
-  "Apply mods to these games ({count})?": "Bu oyunlara modlar uygulansın mı ({count})?"
+  "Apply mods to these games ({count})?": "Bu oyunlara modlar uygulansın mı ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} bu oyunu bu ekranın biçiminde değil, {resolution} çözünürlükte çalıştırıyor. Oyunun ayarlarını {emulator} içinde açın ve “This screen's shape” altından bir çözünürlük seçin.",
+  "Fix controllers in SDL games": "SDL oyunlarında kontrolcüleri düzelt",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "{app} içinde kontrolcü görmeyen Hades gibi oyunlar için. Tüm oyunlar için {app} ayarlarına bir satır ekler; kaldırmak için kapatın."
 }

@@ -1,4 +1,4 @@
-[![Game mods](https://img.shields.io/badge/Game%20mods-191-2EA043?style=for-the-badge)](https://github.com/TLin-Y/SteamAnyAspectRatioMods#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-201-2EA043?style=for-the-badge)](https://github.com/TLin-Y/SteamAnyAspectRatioMods#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 ### Play at full-screen at any aspect ratio (32:9/16:10/4:3/3:2...), one tap per game.
 ---------------------------------------------------------------------------
@@ -15,47 +15,32 @@ On **SteamOS, Windows, macOS and Linux**. No file copying, no terminal.
 - **Windows / macOS / Linux (desktop app):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioDesktop/README.md)
 - **iOS: iPhone / iPad (Madeira, BCD, in LiveContainer):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioIOS/README.md)
 
-## What's new in v2.3.0
+## What's new in v2.4.0
 
-- **11 languages:** the plugin follows Steam's language (English, 简体中文, 繁體中文, 日本語, 한국어, Français, Deutsch, Español, Italiano, Português (Brasil), Русский), or pick one in Settings.
-- **Apply / update all at once:** **Apply all mods** and **Update all mods** in the Games tab.
-- **DLC editions:** when a DLC edition lives in its own folder (DRAGON BALL Z: KAKAROT HD), Apply installs the fix there too.
-- **macOS with NotProton:** games run through NotProton get their Wine overrides set on Apply, like CrossOver bottles.
-- **Fixed on Steam Deck, Linux and macOS:** Black Myth: Wukong, Deus Ex: Mankind Divided, Dragon Age II, Dragon Age: Origins, DRAGON QUEST III HD-2D Remake, DRAGON QUEST TREASURES, Mandragora, Master Detective Archives: RAIN CODE Plus, Syberia: The World Before and Watch_Dogs failed to install there; they work now.
+- **31 languages:** 20 more in Steam's order (ไทย, العربية, Bahasa Indonesia, Bahasa Melayu, Български, Čeština, Dansk, Español (Latinoamérica), Ελληνικά, Magyar, Nederlands, Norsk, Polski, Português, Română, Suomi, Svenska, Türkçe, Tiếng Việt, Українська). The plugin follows Steam's language, or pick one in Settings.
+- **iOS app:** iPhone / iPad, for Steam games in Madeira or BCD inside LiveContainer.
 
-### Games added since 2.2.0
+### Games added since 2.3.0
 
-1. Alabaster Dawn
-2. DRAGON BALL Z: KAKAROT (both Play and Play HD)
-3. God of War
-4. God of War Ragnarok
-5. METAL GEAR RISING: REVENGEANCE
-6. Mina the Hollower
-7. Mortal Kombat 11
-8. NARUTO SHIPPUDEN: Ultimate Ninja STORM 4
-9. NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS
-10. Rayman Legends Retold
-11. Romancing SaGa 2: Revenge of the Seven
-12. SCARLET NEXUS
-13. Sea of Stars
-14. SHINOBI: Art of Vengeance
-15. Shogun Showdown
-16. THE KING OF FIGHTERS XV
-17. The Messenger
-18. To the Moon
+1. ACE COMBAT 8: WINGS OF THEVE
+2. Cuphead
+3. Denshattack!
+4. Devil May Cry HD Collection
+5. Mortal Kombat 1
+6. Phantom Blade Zero
+7. Resident Evil 0
+8. TEKKEN 7
+9. TEKKEN 8
+10. Virtua Fighter 5 R.E.V.O. World Stage
 
-### Games updated since 2.2.0
-1. Absolum (My build now)
-2. AI: THE SOMNIUM FILES
-3. DAVE THE DIVER
-4. Dead Cells
-5. Hades
-6. Life is Strange 2
-7. Monster Hunter Rise
-8. Monster Hunter: World
-9. Persona 5 Royal
-10. Resident Evil 2/3/4/7/Village/Requiem
-11. SANABI
+### Games updated since 2.3.0
+
+1. DAVE THE DIVER
+2. Hades
+3. METAL GEAR RISING: REVENGEANCE
+4. Mortal Kombat 11
+5. Visions of Mana
+6. WARRIORS OROCHI 3 Ultimate
 
 ## Support
 

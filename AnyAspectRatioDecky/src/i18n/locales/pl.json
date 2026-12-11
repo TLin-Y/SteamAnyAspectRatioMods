@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Zaktualizuj wszystkie mody ({count})",
   "Apply all mods ({count})": "Zastosuj wszystkie mody ({count})",
   "Apply {apply} and update {update} mods": "Zastosuj mody: {apply}, zaktualizuj: {update}",
-  "Apply mods to these games ({count})?": "Zastosować mody w tych grach ({count})?"
+  "Apply mods to these games ({count})?": "Zastosować mody w tych grach ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} uruchamia tę grę w rozdzielczości {resolution}, a nie w kształcie tego ekranu. Otwórz ustawienia gry w {emulator} i wybierz rozdzielczość w sekcji “This screen's shape”.",
+  "Fix controllers in SDL games": "Napraw kontrolery w grach SDL",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Dla gier takich jak Hades, które nie widzą kontrolera w {app}. Dodaje jedną linię do ustawień {app} dla wszystkich gier; wyłącz, aby ją usunąć."
 }

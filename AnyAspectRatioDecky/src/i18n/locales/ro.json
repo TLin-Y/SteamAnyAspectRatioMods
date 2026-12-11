@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Actualizează toate modurile ({count})",
   "Apply all mods ({count})": "Aplică toate modurile ({count})",
   "Apply {apply} and update {update} mods": "Aplică {apply} și actualizează {update} moduri",
-  "Apply mods to these games ({count})?": "Aplici moduri acestor jocuri ({count})?"
+  "Apply mods to these games ({count})?": "Aplici moduri acestor jocuri ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} rulează acest joc la {resolution}, nu în forma acestui ecran. Deschide setările jocului în {emulator} și alege o rezoluție sub “This screen's shape”.",
+  "Fix controllers in SDL games": "Repară controlerele în jocurile SDL",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Pentru jocuri precum Hades care nu văd niciun controler în {app}. Adaugă un rând în setările {app} pentru toate jocurile; dezactivează pentru a-l elimina."
 }

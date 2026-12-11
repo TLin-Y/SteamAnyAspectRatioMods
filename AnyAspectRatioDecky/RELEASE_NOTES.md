@@ -1,4 +1,11 @@
-# AnyAspectRatio v2.3.0: one tap per game on Steam Deck, Windows, macOS and Linux, now in 11 languages
+# AnyAspectRatio v2.4.0: one tap per game on Steam Deck, Windows, macOS, Linux and iOS, now in 31 languages
+
+## New in 2.4.0
+
+- **New fixes:** ACE COMBAT 8: WINGS OF THEVE, Cuphead, Denshattack!, Devil May Cry HD Collection, Mortal Kombat 1, Phantom Blade Zero, Resident Evil 0, TEKKEN 7, TEKKEN 8 and Virtua Fighter 5 R.E.V.O. World Stage.
+- **Updated:** DAVE THE DIVER, Hades, METAL GEAR RISING: REVENGEANCE, Mortal Kombat 11, Visions of Mana and WARRIORS OROCHI 3 Ultimate.
+- **31 languages.** 20 more languages in Steam's order: ไทย, العربية, Bahasa Indonesia, Bahasa Melayu, Български, Čeština, Dansk, Español (Latinoamérica), Ελληνικά, Magyar, Nederlands, Norsk, Polski, Português, Română, Suomi, Svenska, Türkçe, Tiếng Việt, Українська. The plugin follows Steam's language, or pick one in Settings.
+- **iOS app.** The same app for iPhone and iPad, for Steam games run in Wine apps (Madeira, BCD) inside LiveContainer. See the [iOS guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioIOS/README.md).
 
 ## New in 2.3.0
 

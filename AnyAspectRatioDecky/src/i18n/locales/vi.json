@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Cập nhật tất cả mod ({count})",
   "Apply all mods ({count})": "Áp dụng tất cả mod ({count})",
   "Apply {apply} and update {update} mods": "Áp dụng {apply} và cập nhật {update} mod",
-  "Apply mods to these games ({count})?": "Áp dụng mod cho các trò chơi này ({count})?"
+  "Apply mods to these games ({count})?": "Áp dụng mod cho các trò chơi này ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} chạy trò chơi này ở {resolution}, không theo tỉ lệ của màn hình này. Mở cài đặt của trò chơi trong {emulator} và chọn độ phân giải trong “This screen's shape”.",
+  "Fix controllers in SDL games": "Sửa tay cầm trong trò chơi SDL",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Dành cho các trò chơi như Hades không nhận tay cầm trong {app}. Thêm một dòng vào cài đặt của {app} cho mọi trò chơi; tắt để gỡ bỏ."
 }

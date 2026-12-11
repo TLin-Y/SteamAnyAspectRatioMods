@@ -289,5 +289,8 @@
   "Update all mods ({count})": "อัปเดตม็อดทั้งหมด ({count})",
   "Apply all mods ({count})": "ใช้ม็อดทั้งหมด ({count})",
   "Apply {apply} and update {update} mods": "ใช้ {apply} ม็อดและอัปเดต {update} ม็อด",
-  "Apply mods to these games ({count})?": "ใช้ม็อดกับเกมเหล่านี้ ({count}) หรือไม่?"
+  "Apply mods to these games ({count})?": "ใช้ม็อดกับเกมเหล่านี้ ({count}) หรือไม่?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} รันเกมนี้ที่ {resolution} ไม่ใช่สัดส่วนของหน้าจอนี้ เปิดการตั้งค่าของเกมใน {emulator} แล้วเลือกความละเอียดใต้ “This screen's shape”",
+  "Fix controllers in SDL games": "แก้คอนโทรลเลอร์ในเกม SDL",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "สำหรับเกมอย่าง Hades ที่มองไม่เห็นคอนโทรลเลอร์ใน {app} เพิ่มหนึ่งบรรทัดในการตั้งค่าของ {app} สำหรับทุกเกม ปิดเพื่อลบออก"
 }

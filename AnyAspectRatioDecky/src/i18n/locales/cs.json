@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Aktualizovat všechny mody ({count})",
   "Apply all mods ({count})": "Použít všechny mody ({count})",
   "Apply {apply} and update {update} mods": "Použít {apply} a aktualizovat {update} modů",
-  "Apply mods to these games ({count})?": "Použít mody na tyto hry ({count})?"
+  "Apply mods to these games ({count})?": "Použít mody na tyto hry ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} spouští tuto hru v rozlišení {resolution}, ne ve tvaru této obrazovky. Otevřete nastavení hry v {emulator} a vyberte rozlišení pod “This screen's shape”.",
+  "Fix controllers in SDL games": "Opravit ovladače ve hrách SDL",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Pro hry jako Hades, které v {app} nevidí žádný ovladač. Přidá jeden řádek do nastavení {app} pro všechny hry; vypnutím jej odeberete."
 }

@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Összes mod frissítése ({count})",
   "Apply all mods ({count})": "Összes mod alkalmazása ({count})",
   "Apply {apply} and update {update} mods": "{apply} mod alkalmazása és {update} frissítése",
-  "Apply mods to these games ({count})?": "Alkalmazod a modokat ezekre a játékokra ({count})?"
+  "Apply mods to these games ({count})?": "Alkalmazod a modokat ezekre a játékokra ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "A(z) {emulator} {resolution} felbontásban futtatja ezt a játékot, nem ennek a képernyőnek az arányában. Nyisd meg a játék beállításait a(z) {emulator} alkalmazásban, és válassz felbontást a(z) “This screen's shape” alatt.",
+  "Fix controllers in SDL games": "Kontrollerek javítása SDL-játékokban",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Olyan játékokhoz, mint a Hades, amelyek nem látnak kontrollert a(z) {app} alatt. Egy sort ad a(z) {app} beállításaihoz minden játékhoz; kikapcsolva eltávolítja."
 }

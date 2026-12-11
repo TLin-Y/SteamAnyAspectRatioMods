@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Ενημέρωση όλων των mod ({count})",
   "Apply all mods ({count})": "Εφαρμογή όλων των mod ({count})",
   "Apply {apply} and update {update} mods": "Εφαρμογή {apply} και ενημέρωση {update} mod",
-  "Apply mods to these games ({count})?": "Εφαρμογή mod σε αυτά τα παιχνίδια ({count});"
+  "Apply mods to these games ({count})?": "Εφαρμογή mod σε αυτά τα παιχνίδια ({count});",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "Το {emulator} τρέχει αυτό το παιχνίδι σε {resolution}, όχι στο σχήμα αυτής της οθόνης. Ανοίξτε τις ρυθμίσεις του παιχνιδιού στο {emulator} και επιλέξτε ανάλυση κάτω από “This screen's shape”.",
+  "Fix controllers in SDL games": "Διόρθωση χειριστηρίων σε παιχνίδια SDL",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Για παιχνίδια όπως το Hades που δεν βλέπουν χειριστήριο στο {app}. Προσθέτει μία γραμμή στις ρυθμίσεις του {app} για όλα τα παιχνίδια· απενεργοποιήστε το για να την αφαιρέσετε."
 }

@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Perbarui semua mod ({count})",
   "Apply all mods ({count})": "Terapkan semua mod ({count})",
   "Apply {apply} and update {update} mods": "Terapkan {apply} dan perbarui {update} mod",
-  "Apply mods to these games ({count})?": "Terapkan mod ke game ini ({count})?"
+  "Apply mods to these games ({count})?": "Terapkan mod ke game ini ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} menjalankan game ini di {resolution}, bukan dalam bentuk layar ini. Buka pengaturan game di {emulator} dan pilih resolusi di bawah “This screen's shape”.",
+  "Fix controllers in SDL games": "Perbaiki kontroler di game SDL",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Untuk game seperti Hades yang tidak melihat kontroler di {app}. Menambahkan satu baris ke pengaturan {app} untuk semua game; matikan untuk menghapusnya."
 }
