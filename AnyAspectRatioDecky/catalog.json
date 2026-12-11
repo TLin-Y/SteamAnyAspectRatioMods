@@ -1528,6 +1528,23 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "resident-evil-hd-remaster",
+      "name": "Resident Evil HD Remaster - Custom Aspect Ratio",
+      "steam_app_id": "304240",
+      "install_dir": "Resident Evil Biohazard HD REMASTER",
+      "executable": "bhd.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Resident Evil HD Remaster/Resident-Evil-HD-Remaster-v1.0.0.zip",
+        "sha256": "1c2b3b8a22c04e596080e250e14ca637f84d27387cf372c6e1b52d397d08af38"
+      },
+      "files": ["dinput8.dll", "ResidentEvilHD_ARFix.asi", "ResidentEvilHD_ARFix.ini"],
+      "ini_file": "ResidentEvilHD_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["for-16x10"],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "resident-evil-2",
       "name": "Resident Evil 2 Remake - Custom Aspect Ratio",
       "steam_app_id": "883710",
