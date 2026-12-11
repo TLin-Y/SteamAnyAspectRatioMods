@@ -1,0 +1,29 @@
+# TALES-OF-VESPERIA-DEFINITIVE-EDITION-Any-Aspect-Ratio
+
+[![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
+
+![Tales of Vesperia: Definitive Edition at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Tales%20of%20Vesperia%20Definitive%20Edition/demo.jpg)
+
+## 1. Install
+
+Extract the ZIP into the game folder, beside `TOV_DE.exe`.
+
+## 2. SteamOS / Winlator
+
+Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
+
+## 3. Custom Aspect Ratio
+
+Edit `Width` and `Height` in `[Resolution]` in `TOV_DE_ARFix.ini`. The default is
+1280x800 (16:10). The game runs in a borderless window of that size; use your screen
+resolution to fill the screen. `0` uses the game's own settings.
+
+The game fills the screen with no black bars. Menus, the HUD and movies keep their
+16:9 shape in the middle of the screen. Other graphics settings (VSync, LOD, shadows,
+antialiasing) still work in **Configs > Graphics Settings**.
+
+## 4. FOV
+
+Wider screens show more at the sides, taller ones (16:10, 4:3) show more above and
+below. To change it, edit `Multiplier` in `[FOV]` in `TOV_DE_ARFix.ini` (`1.1` = 110%,
+`0.9` = 90%, range 0.5 to 2.0).

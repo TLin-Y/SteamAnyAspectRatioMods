@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-204-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-205-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -251,6 +251,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Syberia: The World Before | Lyall | [1410640](https://store.steampowered.com/app/1410640) | [v1.0.3](./external/Lyall/SyberiaTWBFix/SyberiaTWBFix_1.0.3.zip) | 2025-06-21 | [SyberiaTWBFix](https://codeberg.org/Lyall/SyberiaTWBFix) |
 | Tales of Arise | TLin-Y | [740130](https://store.steampowered.com/app/740130) | [v1.1.0](./Tales%20of%20Arise/Tales-of-Arise-v1.1.0.zip) | 2026-11-03 | [README](./Tales%20of%20Arise/README.md) |
 | Tales of Berseria Remastered | Lyall | [2331020](https://store.steampowered.com/app/2331020) | [v0.0.1](./external/Lyall/ToBRFix/ToBRFix_0.0.1.zip) | 2026-03-29 | [ToBRFix](https://codeberg.org/Lyall/ToBRFix) |
+| Tales of Vesperia: Definitive Edition | TLin-Y | [738540](https://store.steampowered.com/app/738540) | [v1.0.0](./Tales%20of%20Vesperia%20Definitive%20Edition/Tales-of-Vesperia-Definitive-Edition-v1.0.0.zip) | 2026-12-11 | [README](./Tales%20of%20Vesperia%20Definitive%20Edition/README.md) |
 | Tales of Xillia Remastered | Lyall | [2246670](https://store.steampowered.com/app/2246670) | [v0.0.1](./external/Lyall/TalesofXilliaFix/TalesofXilliaFix_0.0.1.zip) | 2025-11-18 | [TalesofXilliaFix](https://codeberg.org/Lyall/TalesofXilliaFix) |
 | TEKKEN 7 | TLin-Y | [389730](https://store.steampowered.com/app/389730) | [v1.0.0](./TEKKEN%207/TEKKEN-7-v1.0.0.zip) | 2026-12-07 | [README](./TEKKEN%207/README.md) |
 | TEKKEN 8 | TLin-Y | [1778820](https://store.steampowered.com/app/1778820) | [v1.0.0](./TEKKEN%208/TEKKEN-8-v1.0.0.zip) | 2026-12-07 | [README](./TEKKEN%208/README.md) |
