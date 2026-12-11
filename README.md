@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-203-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-204-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -98,6 +98,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | ASTLIBRA Revision | TLin-Y | [1718570](https://store.steampowered.com/app/1718570) | [v1.0.0](./ASTLIBRA%20Revision/ASTLIBRA-Revision-v1.0.0.zip) | 2026-11-17 | [README](./ASTLIBRA%20Revision/README.md) |
 | BRAVELY DEFAULT II | Lyall | [1446650](https://store.steampowered.com/app/1446650) | [v0.0.4](./external/Lyall/BravelyDefault2Fix/BravelyDefault2Fix_0.0.4.zip) | 2025-06-21 | [BravelyDefault2Fix](https://codeberg.org/Lyall/BravelyDefault2Fix) |
 | Brotato | TLin-Y | [1942280](https://store.steampowered.com/app/1942280) | [v1.0.0](./Brotato/Brotato-v1.0.0.zip) | 2026-11-16 | [README](./Brotato/README.md) |
+| Call of Juarez: Gunslinger | TLin-Y | [204450](https://store.steampowered.com/app/204450) | [v1.0.0](./Call%20of%20Juarez%20Gunslinger/Call-of-Juarez-Gunslinger-v1.0.0.zip) | 2026-12-10 | [README](./Call%20of%20Juarez%20Gunslinger/README.md) |
 | Clair Obscur: Expedition 33 | Lyall | [1903340](https://store.steampowered.com/app/1903340) | [v0.0.15](./external/Lyall/ClairObscurFix/ClairObscurFix_0.0.15.zip) | 2025-12-22 | [ClairObscurFix](https://codeberg.org/Lyall/ClairObscurFix) |
 | CODE VEIN | TLin-Y | [678960](https://store.steampowered.com/app/678960) | [v1.0.0](./CODE%20VEIN/CODE-VEIN-v1.0.0.zip) | 2026-11-17 | [README](./CODE%20VEIN/README.md) |
 | CRISIS CORE -FINAL FANTASY VII- REUNION | TLin-Y | [1608070](https://store.steampowered.com/app/1608070) | [v1.0.0](./Crisis%20Core%20Final%20Fantasy%20VII%20Reunion/Crisis-Core-Final-Fantasy-VII-Reunion-v1.0.0.zip) | 2026-11-21 | [README](./Crisis%20Core%20Final%20Fantasy%20VII%20Reunion/README.md) |

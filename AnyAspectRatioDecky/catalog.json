@@ -109,6 +109,22 @@
       "wine_dll_overrides": []
     },
     {
+      "id": "call-of-juarez-gunslinger",
+      "name": "Call of Juarez: Gunslinger - Any Aspect Ratio",
+      "steam_app_id": "204450",
+      "install_dir": "CoJ Gunslinger",
+      "executable": "CoJGunslinger.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Call of Juarez Gunslinger/Call-of-Juarez-Gunslinger-v1.0.0.zip",
+        "sha256": "58df0ef538ab155b8031b14015c30062a3d76a4e93090d067f8c7d662d47e109"
+      },
+      "files": ["d3d9.dll", "CoJGunslinger_ARFix.asi", "CoJGunslinger_ARFix.ini"],
+      "ini_file": "CoJGunslinger_ARFix.ini",
+      "display_tags": ["fullscreen", "4x3-to-16x9-fix", "fov-fix"],
+      "wine_dll_overrides": ["d3d9=n,b"]
+    },
+    {
       "id": "code-vein",
       "name": "CODE VEIN - Custom Aspect Ratio",
       "steam_app_id": "678960",

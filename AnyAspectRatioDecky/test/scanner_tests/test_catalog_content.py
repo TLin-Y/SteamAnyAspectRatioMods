@@ -23,7 +23,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 102, 101, 1, 0, 107
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 103, 102, 1, 0, 107
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -186,6 +186,13 @@ PINNED = {
         "files": ("override.cfg", "AnyAspectRatio.gd"), "ini_file": None, "wine_dll_overrides": (),
         "display_tags": ("fullscreen",),
         "source.kind": "archive", "source.path": "Brotato/Brotato-v1.0.0.zip",
+    },
+    "call-of-juarez-gunslinger": {
+        "steam_app_id": "204450", "install_dir": "CoJ Gunslinger", "executable": "CoJGunslinger.exe",
+        "files": ("d3d9.dll", "CoJGunslinger_ARFix.asi", "CoJGunslinger_ARFix.ini"), "ini_file": "CoJGunslinger_ARFix.ini",
+        "wine_dll_overrides": ("d3d9=n,b",), "source.kind": "archive",
+        "source.path": "Call of Juarez Gunslinger/Call-of-Juarez-Gunslinger-v1.0.0.zip",
+        "display_tags": ("fullscreen", "4x3-to-16x9-fix", "fov-fix"),
     },
     "pentiment": {
         "steam_app_id": "1205520", "install_dir": "Pentiment", "executable": "Pentiment.exe",
