@@ -579,8 +579,8 @@
       "executable": "ffxv_s.exe",
       "source": {
         "kind": "archive",
-        "path": "Final Fantasy XV/Final-Fantasy-XV-v1.0.1.zip",
-        "sha256": "6871b91030b550c3f9a2788c59f11948e410a6fb7f797bad1e2457e39275943a"
+        "path": "Final Fantasy XV/Final-Fantasy-XV-v1.0.2.zip",
+        "sha256": "d84fc9cdd0fb312fb350db876872e2515e3dbe93d270ff42feb90f7217e91de1"
       },
       "files": ["dinput8.dll", "FFXV_ARFix.asi", "FFXV_ARFix.ini"],
       "ini_file": "FFXV_ARFix.ini",

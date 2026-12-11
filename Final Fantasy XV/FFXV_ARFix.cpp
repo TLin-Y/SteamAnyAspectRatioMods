@@ -32,6 +32,7 @@ namespace
         int widthReg;
         int heightReg;
         bool moveHeightToRbx;
+        const char* armPatch;
     };
 
     HMODULE ownModule = nullptr;
@@ -48,6 +49,7 @@ namespace
     float fovMultiplier = 1.0f;
     uintptr_t uiSingletonStorage = 0;
     float* fovValue = nullptr;
+    bool armHost = false;
 
     enum Reg { RAX, RCX, RDX, RBX, RSI, R12, R15 };
 
@@ -138,8 +140,60 @@ namespace
         return displacementAddress + 4 + displacement;
     }
 
+    bool IsArmHost()
+    {
+        using IsWow64Process2Fn = BOOL(WINAPI*)(HANDLE, USHORT*, USHORT*);
+        const auto isWow64Process2 = reinterpret_cast<IsWow64Process2Fn>(
+            GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2"));
+        USHORT processMachine = 0;
+        USHORT nativeMachine = 0;
+        if (!isWow64Process2 || !isWow64Process2(GetCurrentProcess(), &processMachine, &nativeMachine))
+            return false;
+        logFile->info("Native machine 0x{:X}", nativeMachine);
+        return nativeMachine == IMAGE_FILE_MACHINE_ARM64;
+    }
+
+    bool ApplyPatch(const Breakpoint& bp)
+    {
+        const auto bytes = Memory::PatternToBytes(bp.armPatch);
+        auto* target = reinterpret_cast<uint8_t*>(bp.address);
+        DWORD protect = 0;
+        if (bytes.size() != bp.length || !VirtualProtect(target, bytes.size(), PAGE_EXECUTE_READWRITE, &protect))
+            return false;
+        for (size_t i = 0; i < bytes.size(); ++i)
+            target[i] = static_cast<uint8_t>(bytes[i]);
+        VirtualProtect(target, bytes.size(), protect, &protect);
+        FlushInstructionCache(GetCurrentProcess(), target, bytes.size());
+        return true;
+    }
+
+    BOOL CALLBACK FindGameWindow(HWND window, LPARAM result)
+    {
+        DWORD process = 0;
+        GetWindowThreadProcessId(window, &process);
+        RECT client{};
+        if (process != GetCurrentProcessId() || !IsWindowVisible(window) || GetWindow(window, GW_OWNER) ||
+            !GetClientRect(window, &client))
+            return TRUE;
+        auto* best = reinterpret_cast<RECT*>(result);
+        if (client.right * client.bottom > best->right * best->bottom)
+            *best = client;
+        return TRUE;
+    }
+
+    void ReadWindowSize()
+    {
+        RECT client{};
+        EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&client));
+        if (client.right >= 320 && client.bottom >= 200)
+        {
+            renderWidth.store(static_cast<uint32_t>(client.right));
+            renderHeight.store(static_cast<uint32_t>(client.bottom));
+        }
+    }
+
     bool AddFit(const char* name, std::initializer_list<const char*> patterns, size_t cmovOffset, uint8_t cmovLength,
-                int widthReg, int heightReg, bool moveHeightToRbx = false)
+                int widthReg, int heightReg, const char* armPatch, bool moveHeightToRbx = false)
     {
         std::vector<uintptr_t> found;
         for (const char* pattern : patterns)
@@ -152,7 +206,8 @@ namespace
             logFile->error("{}: {} candidates", name, found.size());
             return false;
         }
-        breakpoints[breakpointCount++] = {found[0] + cmovOffset, cmovLength, widthReg, heightReg, moveHeightToRbx};
+        breakpoints[breakpointCount++] = {found[0] + cmovOffset, cmovLength, widthReg, heightReg, moveHeightToRbx,
+                                          armPatch};
         logFile->info("{} at game+0x{:X}", name, found[0] + cmovOffset - imageBase);
         return true;
     }
@@ -326,7 +381,10 @@ namespace
         uint32_t lastHeight = 0;
         for (int tick = 0;; ++tick)
         {
-            ArmAllThreads();
+            if (armHost)
+                ReadWindowSize();
+            else
+                ArmAllThreads();
             if (tick < 6000)
             {
                 Sleep(20);
@@ -402,10 +460,11 @@ namespace
 
         LoadSections();
         bool ok = AddFit("Startup fit", {"8D 04 C9 C1 E8 04 39 D0 44 0F 42 C0", "8D 04 C9 C1 E8 04 3B C2 44 0F 42 C0"}, 8, 4,
-                         RCX, RDX);
-        ok = AddFit("Settings fit", {"43 8D 1C FF C1 EB 04 44 3B E3 41 0F 46 DC"}, 10, 4, R15, R12, true) && ok;
+                         RCX, RDX, "90 90 90 90");
+        ok = AddFit("Settings fit", {"43 8D 1C FF C1 EB 04 44 3B E3 41 0F 46 DC"}, 10, 4, R15, R12, "44 89 E3 90", true) &&
+             ok;
         ok = AddFit("Renderer fit", {"8D 04 F6 C1 E8 04 39 D8 0F 42 D8", "8D 04 F6 C1 E8 04 3B C3 0F 42 D8"}, 8, 3, RSI,
-                    RBX) && ok;
+                    RBX, "90 90 90") && ok;
         if (!ok)
         {
             Notify("FFXV_ARFix: unsupported game version. See FFXV_ARFix.log.");
@@ -413,6 +472,19 @@ namespace
             return false;
         }
         uiSingletonStorage = ResolveUiSingleton();
+        armHost = IsArmHost();
+        if (armHost)
+        {
+            for (size_t i = 0; i < breakpointCount; ++i)
+                if (!ApplyPatch(breakpoints[i]))
+                {
+                    logFile->error("Patch failed at game+0x{:X}", breakpoints[i].address - imageBase);
+                    Notify("FFXV_ARFix: patching failed. See FFXV_ARFix.log.");
+                    return false;
+                }
+            logFile->info("ARM host: fits patched");
+            return true;
+        }
         if (!AddVectoredExceptionHandler(1, Handler))
         {
             logFile->error("Exception handler failed");
