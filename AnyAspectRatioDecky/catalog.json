@@ -1518,8 +1518,8 @@
       "executable": "re0hd.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 0/Resident-Evil-0-v1.0.0.zip",
-        "sha256": "54dfd7a10cea5b1c83c2c15ec2a4ec06ad3bddf45f846920cb128da968145660"
+        "path": "Resident Evil 0/Resident-Evil-0-v1.0.1.zip",
+        "sha256": "c749c8d9c0ae150c7656881a444cbfd159f0a3c3282eb50e353758071aafd3b6"
       },
       "files": ["dinput8.dll", "ResidentEvil0_ARFix.asi", "ResidentEvil0_ARFix.ini"],
       "ini_file": "ResidentEvil0_ARFix.ini",

@@ -190,6 +190,39 @@ namespace
         return tex;
     }
 
+    struct ViewportUse { IDirect3DSurface9* target; UINT bottom; };
+    ViewportUse viewportUses[128];
+    int viewportCount = 0;
+
+    using SetViewportFn = HRESULT(__stdcall*)(IDirect3DDevice9*, const D3DVIEWPORT9*);
+    SetViewportFn origSetViewport;
+    HRESULT __stdcall SetViewport(IDirect3DDevice9* device, const D3DVIEWPORT9* view)
+    {
+        IDirect3DSurface9* target = RenderTarget(device);
+        if (target && view) {
+            int i = 0;
+            while (i < viewportCount && viewportUses[i].target != target) ++i;
+            if (i == viewportCount && viewportCount < 128) viewportUses[viewportCount++] = { target, 0 };
+            if (i < viewportCount) viewportUses[i].bottom = std::max<UINT>(viewportUses[i].bottom, view->Y + view->Height);
+        }
+        return origSetViewport(device, view);
+    }
+
+    float RenderedRows(IDirect3DDevice9* device, float unknown)
+    {
+        float rows = unknown;
+        IDirect3DBaseTexture9* base = nullptr;
+        IDirect3DSurface9* surface = nullptr;
+        if (SUCCEEDED(device->GetTexture(0, &base)) && base) {
+            if (base->GetType() == D3DRTYPE_TEXTURE) static_cast<IDirect3DTexture9*>(base)->GetSurfaceLevel(0, &surface);
+            base->Release();
+        }
+        for (int i = 0; i < viewportCount; ++i)
+            if (viewportUses[i].target == surface) rows = float(viewportUses[i].bottom);
+        if (surface) surface->Release();
+        return rows;
+    }
+
     template <typename F>
     bool EditQuad(IDirect3DDevice9* device, UINT start, F edit)
     {
@@ -235,6 +268,8 @@ namespace
             }
             float bandW = (u1 - u0) * tex.Width, bandH = (v1 - v0) * tex.Height, full = bandW * 3.0f / 4.0f;
             if (bandH <= 0.0f || std::fabs(bandW / bandH - 16.0f / 9.0f) > 0.01f || full > tex.Height) return false;
+            full = std::min(full, RenderedRows(device, full));
+            if (full < bandH + 0.5f) return false;
             float sceneH = std::min(full, bandW / std::max(ScreenAspect(), 4.0f / 3.0f));
             float sceneTop = full > bandH ? v0 * tex.Height * (full - sceneH) / (full - bandH) : 0.0f;
             float partH = std::min(sceneH, bandW * target.Height / target.Width);
@@ -272,6 +307,42 @@ namespace
         });
     }
 
+    struct ScreenVertex { float x, y, u, v; };
+
+    bool ShowFullScreenThroughGameCopy(IDirect3DDevice9* device, UINT start)
+    {
+        IDirect3DVertexBuffer9* vb = nullptr;
+        UINT offset = 0, stride = 0;
+        if (!fullScreenTexture || FAILED(device->GetStreamSource(0, &vb, &offset, &stride)) || !vb) return false;
+        ScreenVertex quad[4];
+        bool read = false;
+        D3DVERTEXBUFFER_DESC desc{};
+        vb->GetDesc(&desc);
+        UINT at = offset + start * stride;
+        void* data = nullptr;
+        if (stride == sizeof(ScreenVertex) && at + 4 * stride <= desc.Size && SUCCEEDED(vb->Lock(at, 4 * stride, &data, D3DLOCK_READONLY))) {
+            std::memcpy(quad, data, sizeof(quad));
+            vb->Unlock();
+            read = true;
+        }
+        if (read) {
+            for (ScreenVertex& vertex : quad) {
+                vertex.u = vertex.x > 0.0f ? 1.0f : 0.0f;
+                vertex.v = vertex.y > 0.0f ? 0.0f : 1.0f;
+                vertex.y = vertex.y > 0.0f ? 1.0f : -1.0f;
+            }
+            IDirect3DBaseTexture9* gameCopy = nullptr;
+            device->GetTexture(0, &gameCopy);
+            device->SetTexture(0, fullScreenTexture);
+            device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quad, sizeof(ScreenVertex));
+            device->SetTexture(0, gameCopy);
+            if (gameCopy) gameCopy->Release();
+            device->SetStreamSource(0, vb, offset, stride);
+        }
+        vb->Release();
+        return read;
+    }
+
     using DrawFn = HRESULT(__stdcall*)(IDirect3DDevice9*, D3DPRIMITIVETYPE, UINT, UINT);
     DrawFn origDraw;
     HRESULT __stdcall Draw(IDirect3DDevice9* device, D3DPRIMITIVETYPE type, UINT start, UINT count)
@@ -287,17 +358,20 @@ namespace
             }
             return hr;
         }
-        if (!gameFrame) return origDraw(device, type, start, count);
         D3DSURFACE_DESC desc{};
         IDirect3DSurface9* target = RenderTarget(device, &desc);
+        bool screen = int(desc.Width) == settings.width && int(desc.Height) == settings.height;
+        if (screen) viewportCount = 0;
+        if (!gameFrame) return origDraw(device, type, start, count);
         if (target == gameFrame) {
             bool overlay = FullScreenOverlay(device, start, quad);
             HRESULT hr = origDraw(device, type, start, count);
             if (overlay) DrawFullScreen(device, quad);
             return hr;
         }
-        if (int(desc.Width) == settings.width && int(desc.Height) == settings.height) {
-            if (fullScreenSurface) device->StretchRect(fullScreenSurface, nullptr, target, nullptr, D3DTEXF_NONE);
+        if (screen) {
+            if (fullScreenSurface && !ShowFullScreenThroughGameCopy(device, start))
+                device->StretchRect(fullScreenSurface, nullptr, target, nullptr, D3DTEXF_NONE);
             gameFrame = nullptr;
         }
         return origDraw(device, type, start, count);
@@ -308,6 +382,7 @@ namespace
     HRESULT __stdcall Reset(IDirect3DDevice9* device, D3DPRESENT_PARAMETERS* pp)
     {
         ReleaseFullScreen();
+        viewportCount = 0;
         return origReset(device, pp);
     }
 
@@ -321,7 +396,7 @@ namespace
             auto vt = *reinterpret_cast<void***>(*device);
             origDraw = reinterpret_cast<DrawFn>(PatchVtable(vt, 81, &Draw));
             origReset = reinterpret_cast<ResetFn>(PatchVtable(vt, 16, &Reset));
-        }
+            origSetViewport = reinterpret_cast<SetViewportFn>(PatchVtable(vt, 47, &SetViewport));        }
         return hr;
     }
 
