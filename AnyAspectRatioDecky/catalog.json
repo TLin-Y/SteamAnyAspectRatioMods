@@ -788,8 +788,8 @@
       "executable": "Binaries/Retail/Injustice2.exe",
       "source": {
         "kind": "archive",
-        "path": "Injustice 2/Injustice-2-v1.0.1.zip",
-        "sha256": "c9df6189a27b97b9c83f3966377f5ce017069d715ac55abe594dfd02f47e08c5",
+        "path": "Injustice 2/Injustice-2-v1.1.0.zip",
+        "sha256": "98743732788192ab016640d91a5e0d5e00610fed09ee88c7c74e461621dd342b",
         "destination": "Binaries/Retail"
       },
       "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/Injustice2_ARFix.asi", "Binaries/Retail/Injustice2_ARFix.ini"],

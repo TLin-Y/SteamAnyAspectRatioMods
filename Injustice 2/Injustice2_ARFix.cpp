@@ -5,8 +5,9 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <span>
 #include <optional>
+#include <span>
+#include <utility>
 #include <vector>
 #include <safetyhook.hpp>
 #include <spdlog/spdlog.h>
@@ -26,6 +27,7 @@ namespace Game
 
     Bytes image;
     std::vector<Bytes> code;
+    std::vector<Bytes> constants;
 
     void Load()
     {
@@ -34,8 +36,13 @@ namespace Game
         const auto nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + dos->e_lfanew);
         image = { base, nt->OptionalHeader.SizeOfImage };
         for (const auto& section : std::span(IMAGE_FIRST_SECTION(nt), nt->FileHeader.NumberOfSections))
+        {
+            const Bytes area{ base + section.VirtualAddress, section.Misc.VirtualSize };
             if (section.Characteristics & IMAGE_SCN_MEM_EXECUTE)
-                code.push_back({ base + section.VirtualAddress, section.Misc.VirtualSize });
+                code.push_back(area);
+            else if (!(section.Characteristics & (IMAGE_SCN_MEM_WRITE | IMAGE_SCN_MEM_DISCARDABLE)))
+                constants.push_back(area);
+        }
     }
 
     std::uint8_t* FindOne(const Pattern& pattern, const char* name)
@@ -166,7 +173,7 @@ bool Apply(const BranchPatch& patch)
     return true;
 }
 
-namespace Letterbox
+namespace Movies
 {
     struct Viewport
     {
@@ -183,8 +190,9 @@ namespace Letterbox
     };
     static_assert(sizeof(Viewport) == 0x34);
 
-    constexpr const char* movieName = "ui_i_LetterBox";
     constexpr std::size_t namePath[] = { 0x18, 0x150, 0x80 };
+    constexpr std::size_t setBackgroundColorAfterSetViewport = 20;
+    constexpr std::uint32_t opaqueBlack = 0xFF000000;
 
     const Game::Pattern setViewport{
         0x40, 0x53, 0x56, 0x57,
@@ -198,16 +206,22 @@ namespace Letterbox
         0xE8,
     };
 
-    SafetyHookInline hook;
+    enum class Kind { Other, Video, CinematicBars, HealthBars, SuperMeter };
 
-    bool IsLetterbox(const void* movie)
+    bool hideCinematicBars = false;
+    bool blackBesideVideos = false;
+    bool hudAtEdges = false;
+    void (*setBackgroundColor)(void* movie, const std::uint32_t* color) = nullptr;
+    SafetyHookInline viewportHook;
+
+    bool NameContains(const void* movie, const char* text)
     {
         __try
         {
             auto level = static_cast<const std::uint8_t*>(movie);
             for (const std::size_t offset : namePath)
                 level = *reinterpret_cast<const std::uint8_t* const*>(level + offset);
-            return std::strstr(reinterpret_cast<const char*>(level), movieName) != nullptr;
+            return std::strstr(reinterpret_cast<const char*>(level), text) != nullptr;
         }
         __except (EXCEPTION_EXECUTE_HANDLER)
         {
@@ -215,24 +229,84 @@ namespace Letterbox
         }
     }
 
+    Kind KindOf(const void* movie)
+    {
+        constexpr std::pair<const char*, Kind> names[] = {
+            { "ui_c_moviePlayer", Kind::Video },
+            { "ui_i_LetterBox", Kind::CinematicBars },
+            { "ui_i_HUD_Health", Kind::HealthBars },
+            { "ui_i_HUD_SuperMeter", Kind::SuperMeter },
+            { "ui_i_GM_", Kind::SuperMeter },
+        };
+        for (const auto& [name, kind] : names)
+            if (NameContains(movie, name))
+                return kind;
+        return Kind::Other;
+    }
+
+    int TopMargin(const Viewport& view)
+    {
+        return static_cast<int>(std::lround((view.height - view.width / wideAspect) / 2.0f));
+    }
+
+    Viewport Place(Kind kind, const Viewport& view)
+    {
+        Viewport placed = view;
+        const int margin = hudAtEdges ? (std::max)(0, TopMargin(view)) : 0;
+        if (kind == Kind::HealthBars)
+            placed.top -= margin;
+        if (kind == Kind::SuperMeter)
+            placed.top += margin;
+        if (kind == Kind::CinematicBars && hideCinematicBars)
+        {
+            placed.left = view.bufferWidth;
+            placed.top = view.bufferHeight;
+        }
+        return placed;
+    }
+
     void OnSetViewport(void* movie, const Viewport* view)
     {
-        if (!IsLetterbox(movie))
-            return hook.call<void>(movie, view);
-        Viewport offScreen = *view;
-        offScreen.left = view->bufferWidth;
-        offScreen.top = view->bufferHeight;
-        hook.call<void>(movie, &offScreen);
+        const Kind kind = KindOf(movie);
+        const Viewport placed = Place(kind, *view);
+        viewportHook.call<void>(movie, &placed);
+        if (kind == Kind::Video && blackBesideVideos)
+            setBackgroundColor(movie, &opaqueBlack);
+    }
+
+    std::uint8_t* const* FindMovieClass(const std::uint8_t* setViewportFunction)
+    {
+        std::vector<std::uint8_t* const*> slots;
+        for (const Game::Bytes area : Game::constants)
+        {
+            const auto entries = reinterpret_cast<std::uint8_t* const*>(area.data());
+            for (std::size_t i = 0; i + setBackgroundColorAfterSetViewport < area.size() / sizeof(void*); ++i)
+                if (entries[i] == setViewportFunction)
+                    slots.push_back(&entries[i]);
+        }
+        if (slots.size() != 1)
+        {
+            SPDLOG_ERROR("Movie class found {} times.", slots.size());
+            return nullptr;
+        }
+        return slots.front();
     }
 
     bool Install()
     {
         std::uint8_t* const function = Game::FindOne(setViewport, "Movie viewport");
-        if (function)
-            hook = safetyhook::create_inline(function, OnSetViewport, SafetyHookInline::StartDisabled);
-        if (!hook || !hook.enable())
+        if (!function)
             return false;
-        SPDLOG_INFO("Cinematic bars at game+0x{:X} hidden.", Game::Offset(function));
+        std::uint8_t* const* const movieClass = FindMovieClass(function);
+        if (!movieClass)
+            return false;
+        setBackgroundColor = reinterpret_cast<decltype(setBackgroundColor)>(movieClass[setBackgroundColorAfterSetViewport]);
+        viewportHook = safetyhook::create_inline(function, OnSetViewport, SafetyHookInline::StartDisabled);
+        if (!viewportHook || !viewportHook.enable())
+            return false;
+        SPDLOG_INFO("Movies at game+0x{:X}: HUD {}, cinematic bars {}, {} beside videos.", Game::Offset(function),
+                    hudAtEdges ? "at the edges below 16:9" : "centered", hideCinematicBars ? "hidden" : "shown",
+                    blackBesideVideos ? "black" : "scene");
         return true;
     }
 }
@@ -276,10 +350,14 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     };
     Game::Load();
     bool supported = true;
-    if (isEnabled(L"FullScreen"))
+    const bool fullScreen = isEnabled(L"FullScreen");
+    if (fullScreen)
         supported = Apply(keepFullHeight) && Apply(keepFullWidth) && Apply(keepFullScreenRect) && supported;
-    if (isEnabled(L"HideCinematicBars"))
-        supported = Letterbox::Install() && supported;
+    Movies::hideCinematicBars = isEnabled(L"HideCinematicBars");
+    Movies::blackBesideVideos = isEnabled(L"BlackBesideVideos");
+    Movies::hudAtEdges = fullScreen && GetPrivateProfileIntW(L"HUD", L"Layout", 2, ini.c_str()) != 1;
+    if (Movies::hideCinematicBars || Movies::blackBesideVideos || Movies::hudAtEdges)
+        supported = Movies::Install() && supported;
     if (!supported)
         MessageBoxA(nullptr, "Unsupported game version. See the log.", sFixName.c_str(), MB_OK | MB_ICONERROR);
     return TRUE;

@@ -4,7 +4,7 @@
 
 ![Injustice 2 at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Injustice%202/demo.jpg)
 
-Runs the game at any aspect ratio without black bars, from 4:3 to 48:9. Narrower screens show more above and below; wider screens show more at the sides. Menus and the HUD stay in the middle at 16:9. In-game story scenes show the whole picture without cinematic bars. Story cutscenes are 16:9 videos, so they keep their side bars.
+Runs the game at any aspect ratio without black bars, from 4:3 to 48:9. Narrower screens show more above and below; wider screens show more at the sides. On 4:3 and 16:10 the fight HUD sits at the top and bottom of the screen; on wider screens it stays in the middle at 16:9. In-game story scenes show the whole picture without cinematic bars. Story videos stay 16:9 with black around them.
 
 ## Install
 
@@ -28,6 +28,17 @@ Edit `Injustice2_ARFix.ini`:
 [Features]
 FullScreen = 1
 HideCinematicBars = 1
+BlackBesideVideos = 1
+
+[HUD]
+Layout = 2
 ```
 
-`FullScreen = 1` fills the whole screen. `HideCinematicBars = 1` removes the black bars of in-game story scenes. Set either to `0` to turn it off. Restart the game after changing it.
+Restart the game after changing it.
+
+- `FullScreen`: `1` = fill the whole screen
+- `HideCinematicBars`: `1` = remove the black bars of in-game story scenes
+- `BlackBesideVideos`: `1` = black around story videos, `0` = show the 3D scene there
+- `Layout`: HUD position
+  - `2`: top and bottom of the screen on 4:3 and 16:10, centered 16:9 on wider screens
+  - `1`: centered 16:9
