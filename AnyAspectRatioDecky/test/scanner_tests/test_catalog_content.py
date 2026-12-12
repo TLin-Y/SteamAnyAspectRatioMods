@@ -23,7 +23,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 104, 103, 1, 0, 108
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 105, 104, 1, 0, 109
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -193,6 +193,15 @@ PINNED = {
         "wine_dll_overrides": ("d3d9=n,b",), "source.kind": "archive",
         "source.path": "Call of Juarez Gunslinger/Call-of-Juarez-Gunslinger-v1.0.0.zip",
         "display_tags": ("fullscreen", "4x3-to-16x9-fix", "fov-fix"),
+    },
+    "octopath-traveler": {
+        "steam_app_id": "921570", "install_dir": "OCTOPATH TRAVELER",
+        "executable": f"Octopath_Traveler/{WIN64}/Octopath_Traveler-Win64-Shipping.exe",
+        "executable_alternatives": ("Octopath_Traveler.exe",), "source.destination": f"Octopath_Traveler/{WIN64}",
+        "source.path": "OCTOPATH TRAVELER/OCTOPATH-TRAVELER-v1.0.0.zip",
+        "files": _in(f"Octopath_Traveler/{WIN64}", "winhttp.dll", "OctopathTraveler_ARFix.asi", "OctopathTraveler_ARFix.ini"),
+        "ini_file": f"Octopath_Traveler/{WIN64}/OctopathTraveler_ARFix.ini", "wine_dll_overrides": ("winhttp=n,b",),
+        "ini_resolution": (IniResolutionPair("Resolution", "Width", "Height", "pixels"),),
     },
     "tales-of-vesperia-definitive-edition": {
         "steam_app_id": "738540", "install_dir": "Tales of Vesperia Definitive Edition", "executable": "TOV_DE.exe",

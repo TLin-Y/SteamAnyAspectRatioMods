@@ -834,6 +834,24 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "octopath-traveler",
+      "name": "OCTOPATH TRAVELER - Custom Aspect Ratio",
+      "steam_app_id": "921570",
+      "install_dir": "OCTOPATH TRAVELER",
+      "executable": "Octopath_Traveler/Binaries/Win64/Octopath_Traveler-Win64-Shipping.exe",
+      "executable_alternatives": ["Octopath_Traveler.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "OCTOPATH TRAVELER/OCTOPATH-TRAVELER-v1.0.0.zip",
+        "sha256": "a668d0bcd740c04a4bc2774d70224eb4fbe34caa49dd1de81401c8f95846a893",
+        "destination": "Octopath_Traveler/Binaries/Win64"
+      },
+      "files": ["Octopath_Traveler/Binaries/Win64/winhttp.dll", "Octopath_Traveler/Binaries/Win64/OctopathTraveler_ARFix.asi", "Octopath_Traveler/Binaries/Win64/OctopathTraveler_ARFix.ini"],
+      "ini_file": "Octopath_Traveler/Binaries/Win64/OctopathTraveler_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "one-piece-pirate-warriors-3",
       "name": "ONE PIECE PIRATE WARRIORS 3 - Custom Aspect Ratio",
       "steam_app_id": "331600",

@@ -1,4 +1,4 @@
-[![Game mods](https://img.shields.io/badge/Game%20mods-201-2EA043?style=for-the-badge)](https://github.com/TLin-Y/SteamAnyAspectRatioMods#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-206-2EA043?style=for-the-badge)](https://github.com/TLin-Y/SteamAnyAspectRatioMods#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 ### Play at full-screen at any aspect ratio (32:9/16:10/4:3/3:2...), one tap per game.
 ---------------------------------------------------------------------------
@@ -23,24 +23,31 @@ On **SteamOS, Windows, macOS and Linux**. No file copying, no terminal.
 ### Games added since 2.3.0
 
 1. ACE COMBAT 8: WINGS OF THEVE
-2. Cuphead
-3. Denshattack!
-4. Devil May Cry HD Collection
-5. Mortal Kombat 1
-6. Phantom Blade Zero
-7. Resident Evil 0
-8. TEKKEN 7
-9. TEKKEN 8
-10. Virtua Fighter 5 R.E.V.O. World Stage
+2. Call of Juarez: Gunslinger
+3. Cuphead
+4. Denshattack!
+5. Devil May Cry HD Collection
+6. Injustice 2
+7. Mortal Kombat 1
+8. OCTOPATH TRAVELER
+9. Phantom Blade Zero
+10. Resident Evil 0
+11. Resident Evil HD Remaster
+12. Tales of Vesperia: Definitive Edition
+13. TEKKEN 7
+14. TEKKEN 8
+15. Virtua Fighter 5 R.E.V.O. World Stage
 
 ### Games updated since 2.3.0
 
 1. DAVE THE DIVER
-2. Hades
-3. METAL GEAR RISING: REVENGEANCE
-4. Mortal Kombat 11
-5. Visions of Mana
-6. WARRIORS OROCHI 3 Ultimate
+2. FINAL FANTASY XV WINDOWS EDITION
+3. Hades
+4. METAL GEAR RISING: REVENGEANCE
+5. Mortal Kombat 11
+6. THE KING OF FIGHTERS XV
+7. Visions of Mana
+8. WARRIORS OROCHI 3 Ultimate
 
 ## Support
 
