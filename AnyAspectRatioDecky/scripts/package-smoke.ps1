@@ -55,6 +55,7 @@ $runtimeFiles = @(
     "helper\__init__.py",
     "helper\build_flavor.py",
     "helper\errors.py",
+    "helper\platform_hooks.py",
     "helper\validated_types.py",
     "helper\validator.py",
     "installer\__init__.py",
