@@ -41,13 +41,17 @@ On **SteamOS, Windows, macOS and Linux**. No file copying, no terminal.
 ### Games updated since 2.3.0
 
 1. DAVE THE DIVER
-2. FINAL FANTASY XV WINDOWS EDITION
-3. Hades
-4. METAL GEAR RISING: REVENGEANCE
-5. Mortal Kombat 11
-6. THE KING OF FIGHTERS XV
-7. Visions of Mana
-8. WARRIORS OROCHI 3 Ultimate
+2. DYNASTY WARRIORS 9
+3. DYNASTY WARRIORS 9 Empires
+4. FINAL FANTASY XV WINDOWS EDITION
+5. Hades
+6. METAL GEAR RISING: REVENGEANCE
+7. Mortal Kombat 11
+8. SAMURAI WARRIORS 4 DX
+9. THE KING OF FIGHTERS XV
+10. Visions of Mana
+11. WARRIORS OROCHI 3 Ultimate
+12. Ys VIII: Lacrimosa of DANA
 
 ## Support
 

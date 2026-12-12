@@ -3,7 +3,7 @@
 ## New in 2.4.0
 
 - **New fixes:** ACE COMBAT 8: WINGS OF THEVE, Call of Juarez: Gunslinger, Cuphead, Denshattack!, Devil May Cry HD Collection, Injustice 2, Mortal Kombat 1, OCTOPATH TRAVELER, Phantom Blade Zero, Resident Evil 0, Resident Evil HD Remaster, Tales of Vesperia: Definitive Edition, TEKKEN 7, TEKKEN 8 and Virtua Fighter 5 R.E.V.O. World Stage.
-- **Updated:** DAVE THE DIVER, FINAL FANTASY XV WINDOWS EDITION, Hades, METAL GEAR RISING: REVENGEANCE, Mortal Kombat 11, THE KING OF FIGHTERS XV, Visions of Mana and WARRIORS OROCHI 3 Ultimate.
+- **Updated:** DAVE THE DIVER, DYNASTY WARRIORS 9, DYNASTY WARRIORS 9 Empires, FINAL FANTASY XV WINDOWS EDITION, Hades, METAL GEAR RISING: REVENGEANCE, Mortal Kombat 11, SAMURAI WARRIORS 4 DX, THE KING OF FIGHTERS XV, Visions of Mana, WARRIORS OROCHI 3 Ultimate and Ys VIII: Lacrimosa of DANA.
 - **31 languages.** 20 more languages in Steam's order: ไทย, العربية, Bahasa Indonesia, Bahasa Melayu, Български, Čeština, Dansk, Español (Latinoamérica), Ελληνικά, Magyar, Nederlands, Norsk, Polski, Português, Română, Suomi, Svenska, Türkçe, Tiếng Việt, Українська. The plugin follows Steam's language, or pick one in Settings.
 - **iOS app.** The same app for iPhone and iPad, for Steam games run in Wine apps (Madeira, BCD) inside LiveContainer. See the [iOS guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioIOS/README.md).
 
