@@ -1733,6 +1733,22 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "toy-story-3-complete-edition",
+      "name": "Toy Story 3 Complete Edition - Custom Aspect Ratio",
+      "steam_app_id": "4049180",
+      "install_dir": "Toy Story 3 Complete Edition",
+      "executable": "Toy Story 3 Complete Edition.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Toy Story 3 Complete Edition/Toy-Story-3-Complete-Edition-v1.0.0.zip",
+        "sha256": "9325451ea610886a16ffc647bfa00560675513c92d7db7c92ab9e9d3c744cec6"
+      },
+      "files": ["dinput8.dll", "ToyStory3_ARFix.asi", "ToyStory3_ARFix.ini"],
+      "ini_file": "ToyStory3_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "trials-of-mana",
       "name": "Trials of Mana - Custom Aspect Ratio",
       "steam_app_id": "924980",

@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-206-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-207-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -265,6 +265,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | To the Moon | TLin-Y | [206440](https://store.steampowered.com/app/206440) | [v1.0.0](./To%20the%20Moon/To-the-Moon-v1.0.0.zip) | 2026-12-05 | [README](./To%20the%20Moon/README.md) |
 | Tom Clancy's Ghost Recon: Future Soldier | Lyall | [212630](https://store.steampowered.com/app/212630) | [v0.0.2](./external/Lyall/FutureSoldierFix/FutureSoldierFix_0.0.2.zip) | 2026-02-14 | [FutureSoldierFix](https://codeberg.org/Lyall/FutureSoldierFix) |
 | Tormented Souls 2 | Lyall | [2464280](https://store.steampowered.com/app/2464280) | [v0.0.1](./external/Lyall/TormentedSouls2Fix/TormentedSouls2Fix_0.0.1.zip) | 2025-12-11 | [TormentedSouls2Fix](https://codeberg.org/Lyall/TormentedSouls2Fix) |
+| Toy Story 3 Complete Edition | TLin-Y | [4049180](https://store.steampowered.com/app/4049180) | [v1.0.0](./Toy%20Story%203%20Complete%20Edition/Toy-Story-3-Complete-Edition-v1.0.0.zip) | 2026-12-12 | [README](./Toy%20Story%203%20Complete%20Edition/README.md) |
 | Trails in the Sky 1st Chapter | Lyall | [3375780](https://store.steampowered.com/app/3375780) | [v0.0.2](./external/Lyall/Sky1stChapterFix/Sky1stChapterFix_0.0.2.zip) | 2025-10-20 | [Sky1stChapterFix](https://codeberg.org/Lyall/Sky1stChapterFix) |
 | Trials of Mana | TLin-Y | [924980](https://store.steampowered.com/app/924980) | [v1.0.1](./Trials%20of%20Mana/Trials-of-Mana-v1.0.1.zip) | 2026-11-17 | [README](./Trials%20of%20Mana/README.md) |
 | Undertale | Twig | [391540](https://store.steampowered.com/app/391540) | [Widescreen Fix](./external/Twig/Undertale/Undertale-Ultrawide-Fix.zip) | 2026-11-06 | [Steam Community](https://steamcommunity.com/sharedfiles/filedetails/?id=2953302517) |
