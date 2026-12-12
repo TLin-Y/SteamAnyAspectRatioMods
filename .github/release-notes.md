@@ -40,18 +40,18 @@ On **SteamOS, Windows, macOS, Linux, iOS and Android (DroidDeck)**. No file copy
 
 ### Games updated since 2.3.0
 
-1. DAVE THE DIVER
+1. DAVE THE DIVER (Dec update: game changed the engine, reimplemented the mod)
 2. DYNASTY WARRIORS 9
 3. DYNASTY WARRIORS 9 Empires
-4. FINAL FANTASY XV WINDOWS EDITION
-5. Hades
-6. METAL GEAR RISING: REVENGEANCE
-7. Mortal Kombat 11
-8. SAMURAI WARRIORS 4 DX
-9. THE KING OF FIGHTERS XV
-10. Visions of Mana
-11. WARRIORS OROCHI 3 Ultimate
-12. Ys VIII: Lacrimosa of DANA
+4. FINAL FANTASY XV WINDOWS EDITION (ARM64 patch)
+5. Hades (Now support both 64bit/32bit)
+6. METAL GEAR RISING: REVENGEANCE (Few bug fixes)
+7. Mortal Kombat 11 (Allow HUD stay in 16:9)
+8. SAMURAI WARRIORS 4 DX (Few bug fixes)
+9. THE KING OF FIGHTERS XV (stretched movie fixed)
+10. Visions of Mana (cutscene letterbox removal)
+11. WARRIORS OROCHI 3 Ultimate (added minimap defog feature)
+12. Ys VIII: Lacrimosa of DANA (ARM64 patch)
 
 ## Support
 
