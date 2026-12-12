@@ -46,9 +46,36 @@ namespace
     bool bCameraAspect = true;
     bool bRemoveLetterbox = true;
     bool bSharedProjection = false;
+    using DrawIndexedFn = void(STDMETHODCALLTYPE*)(ID3D11DeviceContext*, UINT, UINT, INT);
     SafetyHookInline drawIndexedHook;
     SafetyHookInline deferredDrawIndexedHook;
+    DrawIndexedFn drawIndexedOriginal = nullptr;
+    DrawIndexedFn deferredDrawIndexedOriginal = nullptr;
     std::atomic<bool> sceneFillObserved = false;
+
+    bool IsArmHost()
+    {
+        using IsWow64Process2Fn = BOOL(WINAPI*)(HANDLE, USHORT*, USHORT*);
+        auto isWow64Process2 = reinterpret_cast<IsWow64Process2Fn>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2"));
+        USHORT processMachine = 0, nativeMachine = 0;
+        return isWow64Process2 && isWow64Process2(GetCurrentProcess(), &processMachine, &nativeMachine) && nativeMachine == IMAGE_FILE_MACHINE_ARM64;
+    }
+
+    const bool armHost = IsArmHost();
+
+    DrawIndexedFn HookMethod(void** entry, void* detour, SafetyHookInline& hook)
+    {
+        if (!armHost) {
+            hook = safetyhook::create_inline(*entry, detour);
+            return hook ? hook.original<DrawIndexedFn>() : nullptr;
+        }
+        DWORD protect = 0;
+        if (!VirtualProtect(entry, sizeof(void*), PAGE_READWRITE, &protect)) return nullptr;
+        auto original = reinterpret_cast<DrawIndexedFn>(*entry);
+        *entry = detour;
+        VirtualProtect(entry, sizeof(void*), protect, &protect);
+        return original;
+    }
 
     bool TextureSize(ID3D11Resource* resource, UINT& width, UINT& height)
     {
@@ -91,7 +118,7 @@ namespace
         return sourceSized && sourceWidth == width && sourceHeight == height;
     }
 
-    template<SafetyHookInline& Hook>
+    template<DrawIndexedFn& Original>
     void STDMETHODCALLTYPE DrawIndexedDetour(ID3D11DeviceContext* ctx, UINT count, UINT start, INT base)
     {
         D3D11_VIEWPORT vp{};
@@ -101,17 +128,17 @@ namespace
         UINT width = 0, height = 0;
         if (viewports != 1 || (vp.TopLeftX < 0.5f && vp.TopLeftY < 0.5f)) {
             filledThisPass = false;
-            Hook.stdcall<void>(ctx, count, start, base);
+            Original(ctx, count, start, base);
             return;
         }
         if (filledThisPass || !IsSceneCopy(ctx, vp, width, height)) {
-            Hook.stdcall<void>(ctx, count, start, base);
+            Original(ctx, count, start, base);
             return;
         }
         filledThisPass = true;
         const D3D11_VIEWPORT full{ 0.0f, 0.0f, static_cast<float>(width), static_cast<float>(height), vp.MinDepth, vp.MaxDepth };
         ctx->RSSetViewports(1, &full);
-        Hook.stdcall<void>(ctx, count, start, base);
+        Original(ctx, count, start, base);
         ctx->RSSetViewports(1, &vp);
         if (!sceneFillObserved.exchange(true))
             SPDLOG_INFO("Scene fill active: {}x{} scene, HUD kept in {}x{} at {},{}.",
@@ -130,18 +157,19 @@ namespace
             return 1;
         }
         void** table = *reinterpret_cast<void***>(context);
-        drawIndexedHook = safetyhook::create_inline(table[12], reinterpret_cast<void*>(&DrawIndexedDetour<drawIndexedHook>));
+        void* immediateDraw = table[12];
+        drawIndexedOriginal = HookMethod(&table[12], reinterpret_cast<void*>(&DrawIndexedDetour<drawIndexedOriginal>), drawIndexedHook);
         ID3D11DeviceContext* deferred = nullptr;
         if (SUCCEEDED(device->CreateDeferredContext(0, &deferred))) {
             void** deferredTable = *reinterpret_cast<void***>(deferred);
-            if (deferredTable[12] != table[12])
-                deferredDrawIndexedHook = safetyhook::create_inline(deferredTable[12], reinterpret_cast<void*>(&DrawIndexedDetour<deferredDrawIndexedHook>));
+            if (deferredTable[12] != immediateDraw && deferredTable[12] != reinterpret_cast<void*>(&DrawIndexedDetour<drawIndexedOriginal>))
+                deferredDrawIndexedOriginal = HookMethod(&deferredTable[12], reinterpret_cast<void*>(&DrawIndexedDetour<deferredDrawIndexedOriginal>), deferredDrawIndexedHook);
             deferred->Release();
         }
         context->Release();
         device->Release();
-        if (drawIndexedHook)
-            SPDLOG_INFO("Scene fill hook installed.");
+        if (drawIndexedOriginal)
+            SPDLOG_INFO("Scene fill hook installed{}.", armHost ? " (vtable)" : "");
         else
             SPDLOG_ERROR("Scene fill hook failed.");
         return 0;

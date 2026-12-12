@@ -458,8 +458,8 @@
       "executable": "DW9Emp.exe",
       "source": {
         "kind": "archive",
-        "path": "DYNASTY WARRIORS 9 Empires/Dynasty-Warriors-9-Empires-v1.0.0.zip",
-        "sha256": "0e0e7b85c40acf05fa6cc6ccd0983bec51018b5e124bcab1981967cd23a4d6e5"
+        "path": "DYNASTY WARRIORS 9 Empires/Dynasty-Warriors-9-Empires-v1.0.1.zip",
+        "sha256": "eed9d128abd7db3070da0e946ad90c22a297e1c6f88e1fc0384159614053cf18"
       },
       "files": ["dinput8.dll", "DW9E_ARFix.asi", "DW9E_ARFix.ini"],
       "ini_file": "DW9E_ARFix.ini",
@@ -594,8 +594,8 @@
       "executable": "ys8.exe",
       "source": {
         "kind": "archive",
-        "path": "Ys VIII Lacrimosa of DANA/Ys-VIII-Lacrimosa-of-DANA-v1.2.0.zip",
-        "sha256": "e65b42d8266b62795dfc85ddcd51a94789537f32771a5138ff2572cd3d2600a5"
+        "path": "Ys VIII Lacrimosa of DANA/Ys-VIII-Lacrimosa-of-DANA-v1.2.1.zip",
+        "sha256": "c0b4edfee2d56e19c3bd7ba1806d6c0676208ad03d3359657b264a472f897952"
       },
       "files": ["dinput8.dll", "Ys8_AspectPatch.asi", "Ys8_AspectPatch.ini"],
       "ini_file": "Ys8_AspectPatch.ini",
@@ -1760,8 +1760,8 @@
       "executable": "SamuraiWarriors4DX.exe",
       "source": {
         "kind": "archive",
-        "path": "SAMURAI WARRIORS 4 DX/Samurai-Warriors-4-DX-v1.0.0.zip",
-        "sha256": "ae08175271e9ba265dc9e204910b23c90e419251956a6836884e3f56bb228bb8"
+        "path": "SAMURAI WARRIORS 4 DX/Samurai-Warriors-4-DX-v1.0.1.zip",
+        "sha256": "1b3145d18edfea6735bc4f8b574426b954a885fed962aaa1b1ff679eeb9e4bcc"
       },
       "files": ["dinput8.dll", "SW4DX_ARFix.asi", "SW4DX_ARFix.ini"],
       "ini_file": "SW4DX_ARFix.ini",
