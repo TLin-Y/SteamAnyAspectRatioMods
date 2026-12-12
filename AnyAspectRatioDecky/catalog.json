@@ -1352,8 +1352,8 @@
       "executable": "dmcLauncher.exe",
       "source": {
         "kind": "archive",
-        "path": "Devil May Cry HD Collection/Devil-May-Cry-HD-Collection-v1.0.0.zip",
-        "sha256": "fbadc7b3e960d46496cdf785ee03fe1eeab3d2e276f01ba95946cbd6bdb92b5c"
+        "path": "Devil May Cry HD Collection/Devil-May-Cry-HD-Collection-v1.0.1.zip",
+        "sha256": "cffa7751b6a9f93f05a4d04391723d8aa0e2f0c5154e79302a6d9a68814dd3e2"
       },
       "files": ["dinput8.dll", "DMCHD_ARFix.asi", "DMCHD_ARFix.ini"],
       "ini_file": "DMCHD_ARFix.ini",

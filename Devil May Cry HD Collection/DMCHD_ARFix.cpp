@@ -608,18 +608,47 @@ namespace
     namespace Swap
     {
         constexpr int kPresent = 8, kSetFullscreenState = 10, kResizeBuffers = 13, kDrawIndexed = 12, kSetViewports = 44;
-        SafetyHookInline present, setFullscreen, resizeBuffers, setViewports, drawIndexed;
+        struct Hook
+        {
+            SafetyHookInline code;
+            void* original = nullptr;
+            explicit operator bool() const { return original != nullptr; }
+
+            template <typename R, typename... Args>
+            R Call(Args... args) const { return reinterpret_cast<R(STDMETHODCALLTYPE*)(Args...)>(original)(args...); }
+        };
+
+        Hook present, setFullscreen, resizeBuffers, setViewports, drawIndexed;
         std::atomic<int> bufferWidth{ 0 }, bufferHeight{ 0 };
         bool launcher = false;
         bool indexedDrawsAreScene = false;
         decltype(&D3D11CreateDeviceAndSwapChain) createDevice = &D3D11CreateDeviceAndSwapChain;
 
-        void* Method(void* object, int slot) { return (*reinterpret_cast<void***>(object))[slot]; }
-
-        template <typename T>
-        void Detour(void* target, void* detour, T& hook)
+        bool IsArmHost()
         {
-            hook = safetyhook::create_inline(target, detour);
+            using IsWow64Process2Fn = BOOL(WINAPI*)(HANDLE, USHORT*, USHORT*);
+            auto isWow64Process2 = reinterpret_cast<IsWow64Process2Fn>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2"));
+            USHORT processMachine = 0, nativeMachine = 0;
+            return isWow64Process2 && isWow64Process2(GetCurrentProcess(), &processMachine, &nativeMachine) && nativeMachine == IMAGE_FILE_MACHINE_ARM64;
+        }
+
+        const bool armHost = IsArmHost();
+
+        void Detour(void* object, int slot, void* detour, Hook& hook)
+        {
+            void** entry = &(*reinterpret_cast<void***>(object))[slot];
+            if (!armHost)
+            {
+                hook.code = safetyhook::create_inline(*entry, detour);
+                hook.original = hook.code ? hook.code.original<void*>() : nullptr;
+                return;
+            }
+            DWORD protect = 0;
+            if (!VirtualProtect(entry, sizeof(void*), PAGE_READWRITE, &protect))
+                return;
+            hook.original = *entry;
+            *entry = detour;
+            VirtualProtect(entry, sizeof(void*), protect, &protect);
         }
 
         void Remember(IDXGISwapChain* chain)
@@ -639,18 +668,18 @@ namespace
             Dmc3Screen::Update();
             Dmc1Screen::Update();
             Dmc2Ui::Update();
-            return present.stdcall<HRESULT>(chain, sync, flags);
+            return present.Call<HRESULT>(chain, sync, flags);
         }
 
         void STDMETHODCALLTYPE DrawIndexed(ID3D11DeviceContext* context, UINT count, UINT start, INT base)
         {
             Scene::Signal();
-            drawIndexed.stdcall<void>(context, count, start, base);
+            drawIndexed.Call<void>(context, count, start, base);
         }
 
         HRESULT STDMETHODCALLTYPE SetFullscreenState(IDXGISwapChain* chain, BOOL, IDXGIOutput*)
         {
-            return setFullscreen.stdcall<HRESULT>(chain, FALSE, nullptr);
+            return setFullscreen.Call<HRESULT>(chain, BOOL(FALSE), static_cast<IDXGIOutput*>(nullptr));
         }
 
         HRESULT STDMETHODCALLTYPE ResizeBuffers(IDXGISwapChain* chain, UINT count, UINT width, UINT height, DXGI_FORMAT format, UINT flags)
@@ -660,7 +689,7 @@ namespace
                 width = UINT(Screen::width);
                 height = UINT(Screen::height);
             }
-            const HRESULT result = resizeBuffers.stdcall<HRESULT>(chain, count, width, height, format, flags);
+            const HRESULT result = resizeBuffers.Call<HRESULT>(chain, count, width, height, format, flags);
             Remember(chain);
             return result;
         }
@@ -676,9 +705,9 @@ namespace
                 fitted.Height = std::min(height, width / kWide);
                 fitted.TopLeftX = std::floor((width - fitted.Width) * 0.5f);
                 fitted.TopLeftY = std::floor((height - fitted.Height) * 0.5f);
-                return setViewports.stdcall<void>(context, 1u, &fitted);
+                return setViewports.Call<void>(context, 1u, static_cast<const D3D11_VIEWPORT*>(&fitted));
             }
-            setViewports.stdcall<void>(context, count, viewports);
+            setViewports.Call<void>(context, count, viewports);
         }
 
         HRESULT WINAPI CreateDeviceAndSwapChain(IDXGIAdapter* adapter, D3D_DRIVER_TYPE type, HMODULE software, UINT flags,
@@ -698,16 +727,17 @@ namespace
             if (FAILED(result) || !chain || !*chain || !context || !*context || resizeBuffers)
                 return result;
             Remember(*chain);
-            Detour(Method(*chain, kResizeBuffers), &ResizeBuffers, resizeBuffers);
+            Detour(*chain, kResizeBuffers, &ResizeBuffers, resizeBuffers);
             if (launcher)
             {
-                Detour(Method(*context, kSetViewports), &CenterLauncherViewport, setViewports);
+                Detour(*context, kSetViewports, &CenterLauncherViewport, setViewports);
                 return result;
             }
-            Detour(Method(*chain, kPresent), &Present, present);
-            Detour(Method(*chain, kSetFullscreenState), &SetFullscreenState, setFullscreen);
+            Detour(*chain, kPresent, &Present, present);
+            Detour(*chain, kSetFullscreenState, &SetFullscreenState, setFullscreen);
             if (indexedDrawsAreScene)
-                Detour(Method(*context, kDrawIndexed), &DrawIndexed, drawIndexed);
+                Detour(*context, kDrawIndexed, &DrawIndexed, drawIndexed);
+            spdlog::info("Swap chain hooks {}{}", present && setFullscreen && resizeBuffers ? "installed" : "failed", armHost ? " (vtable)" : "");
             return result;
         }
 
