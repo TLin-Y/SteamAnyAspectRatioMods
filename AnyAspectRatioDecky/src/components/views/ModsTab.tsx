@@ -18,6 +18,7 @@ import type { CreditsInfo } from "../../services/types";
 import { t } from "../../i18n";
 
 const EXTERNAL_GRAY = "#9e9e9e";
+const SUPPORTERS = ["SanjiSasuke", "G3dE0nn"];
 
 type ActionState = { busy: boolean; status: string; completions: number };
 
@@ -250,6 +251,17 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
                   </DialogButton>
                 ))}
               </div>
+              {author.name === "TLin-Y" && (
+                <div
+                  style={{
+                    marginTop: "4px", padding: "6px 8px", fontSize: "12px", textAlign: "center", color: "#9e9e9e",
+                    border: "1px solid rgba(255,255,255,0.25)", borderRadius: "3px",
+                  }}
+                >
+                  Special thanks for supporting these open-source fixes:
+                  <div style={{ marginTop: "2px", color: "#dcdedf" }}>{SUPPORTERS.join(" · ")}</div>
+                </div>
+              )}
             </div>
           </PanelSectionRow>
           </Fragment>
