@@ -39,6 +39,8 @@
   "Applied {count} mod files": "{count} file di mod applicati",
   "* Incomplete — {present}/{total} mod files present": "* Incompleto — {present}/{total} file di mod presenti",
   "Not applied — no mod files present": "Non applicato — nessun file di mod presente",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Rilevata la versione nativa per {system}: questa correzione richiede la versione Windows tramite Proton/Wine. Dopo averla cambiata in Steam, premi Scansiona.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Impossibile stabilire quale versione del gioco viene avviata. Questa correzione funziona solo con la versione Windows tramite Proton/Wine. Dopo averla cambiata in Steam, premi Scansiona.",
   "Offline": "Solo offline",
   "Custom": "Personalizzato",
   "New": "Aggiornamento",

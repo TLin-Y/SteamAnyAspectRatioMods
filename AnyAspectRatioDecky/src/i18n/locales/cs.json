@@ -39,6 +39,8 @@
   "Applied {count} mod files": "Použito souborů modu: {count}",
   "* Incomplete — {present}/{total} mod files present": "* Neúplné — přítomno souborů modu: {present}/{total}",
   "Not applied — no mod files present": "Nepoužito — žádné soubory modu",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Zjištěna nativní verze pro {system} — tato oprava vyžaduje verzi pro Windows přes Proton/Wine. Po přepnutí ve Steamu stiskněte Prohledat.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Nelze určit, která verze hry se spouští. Tato oprava funguje jen s verzí pro Windows přes Proton/Wine. Po přepnutí ve Steamu stiskněte Prohledat.",
   "Offline": "Pouze offline",
   "Custom": "Vlastní",
   "New": "Aktualizace",

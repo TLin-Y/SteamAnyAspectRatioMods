@@ -39,6 +39,8 @@
   "Applied {count} mod files": "{count} file mod diterapkan",
   "* Incomplete — {present}/{total} mod files present": "* Tidak lengkap — {present}/{total} file mod ada",
   "Not applied — no mod files present": "Belum diterapkan — tidak ada file mod",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Versi native {system} terdeteksi — perbaikan ini memerlukan versi Windows melalui Proton/Wine. Setelah menggantinya di Steam, tekan Pindai.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Tidak dapat menentukan versi game yang dijalankan. Perbaikan ini hanya berfungsi dengan versi Windows melalui Proton/Wine. Setelah menggantinya di Steam, tekan Pindai.",
   "Offline": "Hanya offline",
   "Custom": "Kustom",
   "New": "Pembaruan",

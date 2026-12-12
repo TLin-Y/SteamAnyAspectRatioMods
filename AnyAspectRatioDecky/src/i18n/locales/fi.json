@@ -39,6 +39,8 @@
   "Applied {count} mod files": "{count} moditiedostoa käytössä",
   "* Incomplete — {present}/{total} mod files present": "* Keskeneräinen — {present}/{total} moditiedostoa paikalla",
   "Not applied — no mod files present": "Ei käytössä — ei moditiedostoja",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Natiivi {system}-versio havaittu — tämä korjaus vaatii Windows-version Protonin/Winen kautta. Kun olet vaihtanut version Steamissa, paina Etsi.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Ei voitu selvittää, mikä versio pelistä käynnistyy. Tämä korjaus toimii vain Windows-version kanssa Protonin/Winen kautta. Kun olet vaihtanut version Steamissa, paina Etsi.",
   "Offline": "Vain offline",
   "Custom": "Mukautettu",
   "New": "Päivitys",

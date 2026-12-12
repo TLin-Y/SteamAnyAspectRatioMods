@@ -34,7 +34,7 @@ import {
 } from "../../services/modals";
 import { errorText, formatBytes, formatRelativeTime, HIGHLIGHT_YELLOW } from "../../services/formatters";
 import { useRemembered } from "../../services/remembered";
-import { gameName, type SupportedGameReport, type SupportedGame, type ModLogResult } from "../../services/types";
+import { gameName, needsWindowsBuild, type SupportedGameReport, type SupportedGame, type ModLogResult } from "../../services/types";
 import { withSteamNames } from "../../services/steamNames";
 import { t } from "../../i18n";
 import {
@@ -351,7 +351,7 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
 
   const unresolved = ([first]: SupportedGame[]) => !!first.ambiguity_group && !first.match_locked;
   const needsApply = (game: SupportedGame) => game.file_status !== "complete" && !(game.download_page && !game.download_file);
-  const batchGroups = gameGroups.filter((group) => !!group[0].game_path && !group[0].manual &&
+  const batchGroups = gameGroups.filter((group) => !!group[0].game_path && !group[0].manual && !needsWindowsBuild(group[0]) &&
     (!!group[0].update_available || group.every(needsApply)));
   const newGroups = batchGroups.filter(([first]) => first.file_status !== "complete");
 

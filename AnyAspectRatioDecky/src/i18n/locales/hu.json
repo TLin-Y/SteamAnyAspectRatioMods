@@ -39,6 +39,8 @@
   "Applied {count} mod files": "{count} modfájl alkalmazva",
   "* Incomplete — {present}/{total} mod files present": "* Hiányos — {present}/{total} modfájl van jelen",
   "Not applied — no mod files present": "Nincs alkalmazva — nincsenek modfájlok",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Natív {system}-verzió észlelve — ehhez a javításhoz a Windows-verzió szükséges Proton/Wine használatával. A Steamben történt váltás után nyomd meg a Keresés gombot.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Nem állapítható meg, hogy a játék melyik verziója fut. Ez a javítás csak a Windows-verzióval működik Proton/Wine használatával. A Steamben történt váltás után nyomd meg a Keresés gombot.",
   "Offline": "Csak offline",
   "Custom": "Egyéni",
   "New": "Frissítés",

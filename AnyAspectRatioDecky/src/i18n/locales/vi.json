@@ -39,6 +39,8 @@
   "Applied {count} mod files": "Đã áp dụng {count} tệp mod",
   "* Incomplete — {present}/{total} mod files present": "* Chưa đầy đủ — có {present}/{total} tệp mod",
   "Not applied — no mod files present": "Chưa áp dụng — không có tệp mod nào",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Phát hiện bản gốc cho {system} — bản sửa này cần bản Windows chạy qua Proton/Wine. Sau khi chuyển trong Steam, hãy nhấn Quét.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Không xác định được bản nào của trò chơi đang chạy. Bản sửa này chỉ hoạt động với bản Windows chạy qua Proton/Wine. Sau khi chuyển trong Steam, hãy nhấn Quét.",
   "Offline": "Chỉ ngoại tuyến",
   "Custom": "Tùy chỉnh",
   "New": "Có cập nhật",

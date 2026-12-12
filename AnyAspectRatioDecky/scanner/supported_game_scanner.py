@@ -8,6 +8,7 @@ from logger.plugin_logger import log
 from scanner.author_downloads import find_downloads, scan_download_folders
 from scanner.local_archives import LocalArchive, build_local_mods, scan_local_archives
 from scanner.mod_catalog import ModDefinition, SourceKind, load_mod_catalog
+from scanner.native_build import NATIVE_SYSTEMS, detect_native_build
 from scanner.non_steam_shortcuts import scan_non_steam_shortcuts
 from scanner.steam_library_scanner import (
     InstalledApp,
@@ -18,6 +19,7 @@ from scanner.steam_library_scanner import (
 
 # Stands in for a Steam app id on games found in the user's own game folders.
 CUSTOM_APP_ID = "custom"
+PROTON_ONLY_TAG = "proton-only"
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,11 @@ class SupportedGame:
     download_page: str = ""
     download_file: str = ""
     resolution_mismatch: dict[str, str] = field(default_factory=dict)
+    native_build: str = ""
+
+    @property
+    def needs_windows_build(self) -> bool:
+        return self.native_build in NATIVE_SYSTEMS
 
     def to_dict(self) -> dict[str, object]:
         data = asdict(self)
@@ -177,6 +184,11 @@ def _build_game(
         display_tags=list(mod.display_tags),
         backup_files=[item.target for item in mod.file_backups],
         download_page=mod.source.page,
+        native_build=(
+            detect_native_build(game_path, executable_found, PROTON_ONLY_TAG in mod.display_tags)
+            if game_path is not None and mod.wine_dll_overrides and _executable_paths(mod)
+            else ""
+        ),
     )
 
 
@@ -267,7 +279,7 @@ def _shortcut_roots(
 def _layout_warnings(
     mod: ModDefinition, app: InstalledApp, game: SupportedGame, directory_cache: dict[Path, bool],
 ) -> list[str]:
-    if app.game_path is None:
+    if app.game_path is None or game.needs_windows_build:
         return []
     
     warnings = []

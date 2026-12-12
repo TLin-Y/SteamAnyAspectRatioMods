@@ -39,6 +39,8 @@
   "Applied {count} mod files": "تم تطبيق {count} من ملفات التعديل",
   "* Incomplete — {present}/{total} mod files present": "* غير مكتمل — {present}/{total} من ملفات التعديل موجودة",
   "Not applied — no mod files present": "غير مطبق — لا توجد ملفات تعديل",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "تم اكتشاف إصدار {system} الأصلي — يتطلب هذا الإصلاح إصدار Windows عبر Proton/Wine. بعد التبديل في Steam، اضغط على فحص.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "تعذّر تحديد أي إصدار من هذه اللعبة يعمل. لا يعمل هذا الإصلاح إلا مع إصدار Windows عبر Proton/Wine. بعد التبديل في Steam، اضغط على فحص.",
   "Offline": "دون اتصال فقط",
   "Custom": "مخصص",
   "New": "تحديث متاح",

@@ -39,6 +39,8 @@
   "Applied {count} mod files": "{count} mod dosyası uygulandı",
   "* Incomplete — {present}/{total} mod files present": "* Eksik — {present}/{total} mod dosyası mevcut",
   "Not applied — no mod files present": "Uygulanmadı — mod dosyası yok",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Yerel {system} sürümü algılandı — bu düzeltme, Proton/Wine üzerinden Windows sürümünü gerektirir. Steam'de değiştirdikten sonra Tara'ya basın.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Oyunun hangi sürümünün çalıştığı belirlenemedi. Bu düzeltme yalnızca Proton/Wine üzerinden Windows sürümüyle çalışır. Steam'de değiştirdikten sonra Tara'ya basın.",
   "Offline": "Yalnızca çevrimdışı",
   "Custom": "Özel",
   "New": "Güncelleme",

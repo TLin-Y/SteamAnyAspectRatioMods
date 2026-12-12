@@ -172,6 +172,39 @@ class SteamGameMatchTests(MatchingTest):
         self.assertEqual([], report.supported_games)
         self.assertTrue(any("denied" in warning for warning in report.warnings))
 
+    def native_build(self, platform: str, entry: ModDefinition = MOD) -> tuple[str, bool, list[str]]:
+        with patch("sys.platform", platform):
+            report = self.match(entry, apps=[self.steam_app(entry)])
+        (game,) = report.supported_games
+        return game.native_build, game.needs_windows_build, report.warnings
+
+    def test_native_build_is_told_from_the_windows_build(self) -> None:
+        shogun = catalog_mod("shogun-showdown")
+        self.assertEqual("unsure", self.native_build("linux", shogun)[0])
+        self.assertEqual("", self.native_build("linux")[0])
+
+        (self.game / "ShogunShowdown.x86_64").write_bytes(b"\x7fELF\x02")
+        for file in shogun.files:
+            self.touch(file)
+        self.assertEqual(("linux", True, []), self.native_build("linux", shogun))
+        self.assertEqual("", self.native_build("win32", shogun)[0])
+        self.assertEqual("", self.native_build("linux", replace(shogun, wine_dll_overrides=()))[0])
+
+        self.touch("launcher.exe")
+        self.assertEqual(("unsure", False), self.native_build("linux", shogun)[:2])
+        self.touch(shogun.executable)
+        self.assertEqual(("unsure", False), self.native_build("linux", shogun)[:2])
+        (self.game / "ShogunShowdown.x86_64").unlink()
+        (self.game / "tool.sh").write_bytes(b"#!/bin/sh\n")
+        self.assertEqual("", self.native_build("linux", shogun)[0])
+
+    def test_native_launcher_script_or_app_bundle_is_a_native_build(self) -> None:
+        (self.game / "Game.app").mkdir()
+        self.assertEqual("macos", self.native_build("darwin")[0])
+        self.assertEqual("", self.native_build("linux")[0])
+        (self.game / "game.sh").write_bytes(b"#!/bin/bash\n")
+        self.assertEqual("linux", self.native_build("linux")[0])
+
     def test_missing_executable_or_destination_is_warned_about(self) -> None:
         moved = replace(MOD, executable="new/game.exe", source=replace(MOD.source, destination="old/Binaries"))
         report = self.match(moved, apps=[self.steam_app()])

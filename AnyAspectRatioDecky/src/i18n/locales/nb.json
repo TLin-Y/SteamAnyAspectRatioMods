@@ -39,6 +39,8 @@
   "Applied {count} mod files": "{count} moddfiler brukt",
   "* Incomplete — {present}/{total} mod files present": "* Ufullstendig — {present}/{total} moddfiler finnes",
   "Not applied — no mod files present": "Ikke brukt — ingen moddfiler finnes",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Innebygd {system}-versjon funnet — denne fiksen krever Windows-versjonen via Proton/Wine. Trykk på Skann når du har byttet i Steam.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Kunne ikke avgjøre hvilken versjon av spillet som kjører. Denne fiksen virker bare med Windows-versjonen via Proton/Wine. Trykk på Skann når du har byttet i Steam.",
   "Offline": "Kun frakoblet",
   "Custom": "Egendefinert",
   "New": "Oppdatering",

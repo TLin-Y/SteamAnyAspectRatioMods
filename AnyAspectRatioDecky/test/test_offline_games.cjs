@@ -165,6 +165,32 @@ test("Other games apply without an Offline prompt; Offline games remove without 
   }
 });
 
+test("A native build blocks Apply and Apply all but keeps Remove", () => {
+  const card = (fields) => {
+    const tree = harness({
+      supported_games: [{ ...game(false), ...fields }],
+      warnings: [], steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 1,
+    }).render();
+    return {
+      locked: !!nodes(tree, "ToggleField")[0].props.disabled,
+      alert: nodes(tree, "div").filter((node) => node.props.role === "alert").map((node) => String(node.props.children)).join(),
+      batch: nodes(tree, "ButtonItem").some((node) => String(node.props.children).startsWith("Apply all")),
+      remove: nodes(tree, "ButtonItem").find((node) => node.props.children === "Remove partial mod files"),
+    };
+  };
+  const native = card({ native_build: "linux" });
+  assert.ok(native.locked && !native.batch);
+  assert.match(native.alert, /^Native Linux build detected/);
+  assert.match(card({ native_build: "macos" }).alert, /^Native macOS build detected/);
+  assert.ok(!card({ native_build: "linux", file_status: "complete" }).locked);
+  assert.equal(card({ native_build: "linux", file_status: "partial" }).remove.props.disabled, false);
+  const unsure = card({ native_build: "unsure" });
+  assert.ok(!unsure.locked && unsure.batch);
+  assert.match(unsure.alert, /^Could not tell which build/);
+  const windows = card({ native_build: "" });
+  assert.ok(!windows.locked && windows.batch && !windows.alert);
+});
+
 test("Author downloads offer the author's page and stay off until the zip is found", () => {
   const page = "https://example.com/mod";
   let h;

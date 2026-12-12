@@ -39,6 +39,8 @@
   "Applied {count} mod files": "Применено файлов мода: {count}",
   "* Incomplete — {present}/{total} mod files present": "* Неполный — есть {present}/{total} файлов мода",
   "Not applied — no mod files present": "Не применён — файлов мода нет",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Обнаружена нативная версия для {system} — для этого исправления нужна версия для Windows через Proton/Wine. После переключения в Steam нажмите «Сканировать».",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Не удалось определить, какая версия игры запускается. Это исправление работает только с версией для Windows через Proton/Wine. После переключения в Steam нажмите «Сканировать».",
   "Offline": "Только офлайн",
   "Custom": "Свой",
   "New": "Обновление",

@@ -249,7 +249,7 @@ class Plugin:
         return report
 
     @staticmethod
-    def _resolve_mod_game(mod_id: str, game_path: str) -> tuple[ModDefinition, str]:
+    def _resolve_mod_game(mod_id: str, game_path: str, applying: bool = False) -> tuple[ModDefinition, str]:
         report = Plugin._scan()
         mod = report.mods.get(mod_id)
         if mod is None:
@@ -264,6 +264,8 @@ class Plugin:
         )
         if game is None or game.game_path is None:
             raise PluginError("Game installation is no longer available")
+        if applying and game.needs_windows_build:
+            raise PluginError("The native build of this game is installed; this fix requires the Windows build via Proton/Wine")
         return mod, game.game_path
 
     @staticmethod
@@ -650,7 +652,7 @@ class Plugin:
         log.info("Mod %s started: %s", phase, mod_id)
         ini_warnings: list[str] = []
         with log.on_error(f"Mod {phase} failed: {mod_id}"):
-            mod, path = self._resolve_mod_game(mod_id, game_path)
+            mod, path = self._resolve_mod_game(mod_id, game_path, applying=applied)
             store = get_store()
             settings = store.load_settings()
             resolution = platform_hooks.game_resolution(

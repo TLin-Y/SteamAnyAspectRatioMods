@@ -39,6 +39,8 @@
   "Applied {count} mod files": "已套用 {count} 個模組檔案",
   "* Incomplete — {present}/{total} mod files present": "* 不完整——有 {present}/{total} 個模組檔案",
   "Not applied — no mod files present": "未套用——沒有模組檔案",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "偵測到 {system} 原生版本——此修正需要透過 Proton/Wine 執行的 Windows 版本。在 Steam 中切換後，請按「掃描」。",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "無法確定此遊戲執行的是哪個版本。此修正僅適用於透過 Proton/Wine 執行的 Windows 版本。在 Steam 中切換後，請按「掃描」。",
   "Offline": "僅限離線",
   "Custom": "自訂",
   "New": "有更新",

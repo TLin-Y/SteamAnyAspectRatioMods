@@ -39,6 +39,8 @@
   "Applied {count} mod files": "{count} fișiere de mod aplicate",
   "* Incomplete — {present}/{total} mod files present": "* Incomplet — {present}/{total} fișiere de mod prezente",
   "Not applied — no mod files present": "Neaplicat — nu există fișiere de mod",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "A fost detectată versiunea nativă pentru {system} — această corecție necesită versiunea Windows prin Proton/Wine. După schimbarea în Steam, apasă Scanează.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Nu s-a putut stabili ce versiune a jocului rulează. Această corecție funcționează doar cu versiunea Windows prin Proton/Wine. După schimbarea în Steam, apasă Scanează.",
   "Offline": "Doar offline",
   "Custom": "Personalizat",
   "New": "Actualizare",

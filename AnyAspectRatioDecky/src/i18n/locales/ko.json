@@ -39,6 +39,8 @@
   "Applied {count} mod files": "모드 파일 {count}개 적용됨",
   "* Incomplete — {present}/{total} mod files present": "* 불완전 — 모드 파일 {present}/{total}개 있음",
   "Not applied — no mod files present": "적용 안 됨 — 모드 파일 없음",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "{system} 네이티브 버전이 감지되었습니다 — 이 수정은 Proton/Wine으로 실행하는 Windows 버전이 필요합니다. Steam에서 전환한 후 스캔을 누르세요.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "이 게임의 어떤 버전이 실행되는지 확인할 수 없습니다. 이 수정은 Proton/Wine으로 실행하는 Windows 버전에서만 작동합니다. Steam에서 전환한 후 스캔을 누르세요.",
   "Offline": "오프라인 전용",
   "Custom": "사용자 지정",
   "New": "업데이트 있음",

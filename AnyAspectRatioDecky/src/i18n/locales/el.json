@@ -39,6 +39,8 @@
   "Applied {count} mod files": "Εφαρμόστηκαν {count} αρχεία mod",
   "* Incomplete — {present}/{total} mod files present": "* Ημιτελές — υπάρχουν {present}/{total} αρχεία mod",
   "Not applied — no mod files present": "Δεν εφαρμόστηκε — δεν υπάρχουν αρχεία mod",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Εντοπίστηκε εγγενής έκδοση {system} — αυτή η διόρθωση απαιτεί την έκδοση Windows μέσω Proton/Wine. Μετά την αλλαγή στο Steam, πάτησε Σάρωση.",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "Δεν ήταν δυνατό να διαπιστωθεί ποια έκδοση του παιχνιδιού εκτελείται. Αυτή η διόρθωση λειτουργεί μόνο με την έκδοση Windows μέσω Proton/Wine. Μετά την αλλαγή στο Steam, πάτησε Σάρωση.",
   "Offline": "Μόνο εκτός σύνδεσης",
   "Custom": "Προσαρμοσμένο",
   "New": "Ενημέρωση",

@@ -39,6 +39,8 @@
   "Applied {count} mod files": "{count}個のMODファイルを適用済み",
   "* Incomplete — {present}/{total} mod files present": "* 不完全 — {present}/{total}個のMODファイルがあります",
   "Not applied — no mod files present": "未適用 — MODファイルがありません",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "{system}ネイティブ版を検出しました — この修正にはProton/Wineで動かすWindows版が必要です。Steamで切り替えた後、スキャンを押してください。",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "このゲームのどの版が起動するか判別できませんでした。この修正はProton/Wineで動かすWindows版でのみ機能します。Steamで切り替えた後、スキャンを押してください。",
   "Offline": "オフライン専用",
   "Custom": "カスタム",
   "New": "更新あり",

@@ -39,6 +39,8 @@
   "Applied {count} mod files": "ใช้ไฟล์ม็อดแล้ว {count} ไฟล์",
   "* Incomplete — {present}/{total} mod files present": "* ไม่ครบ — มีไฟล์ม็อด {present}/{total} ไฟล์",
   "Not applied — no mod files present": "ยังไม่ได้ใช้ — ไม่มีไฟล์ม็อด",
+  "Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.": "พบเวอร์ชันเนทีฟของ {system} — ตัวแก้ไขนี้ต้องใช้เวอร์ชัน Windows ผ่าน Proton/Wine หลังจากเปลี่ยนใน Steam แล้ว ให้กดสแกน",
+  "Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.": "ไม่สามารถระบุได้ว่าเกมนี้รันเวอร์ชันใด ตัวแก้ไขนี้ใช้ได้กับเวอร์ชัน Windows ผ่าน Proton/Wine เท่านั้น หลังจากเปลี่ยนใน Steam แล้ว ให้กดสแกน",
   "Offline": "ออฟไลน์เท่านั้น",
   "Custom": "กำหนดเอง",
   "New": "มีอัปเดต",

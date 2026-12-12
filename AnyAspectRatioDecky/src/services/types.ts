@@ -34,6 +34,7 @@ export type SupportedGameReport = {
     download_page?: string;
     download_file?: string;
     resolution_mismatch?: { emulator?: string; resolution?: string };
+    native_build?: "" | "linux" | "macos" | "unsure";
   }[];
   warnings: string[];
 };
@@ -100,6 +101,10 @@ export type SupportedGame = SupportedGameReport["supported_games"][number];
 
 /** Games found in Settings > Game folders carry this in place of a Steam app id (CUSTOM_APP_ID in the scanner). */
 export const isFolderGame = (game: SupportedGame) => game.steam_app_id === "custom";
+
+/** Only the native Linux/macOS build is installed, which cannot load this Windows fix. */
+export const needsWindowsBuild = (game: SupportedGame) =>
+  game.native_build === "linux" || game.native_build === "macos";
 
 export const gameName = (game: SupportedGame) => game.steam_name || game.app_name;
 

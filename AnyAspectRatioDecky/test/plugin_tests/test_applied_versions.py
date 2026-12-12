@@ -53,6 +53,21 @@ class AppliedVersionTests(PluginTest):
         self.set_applied(updated, False, [])
         self.assertEqual({}, self.applied_hashes())
 
+    def test_native_build_refuses_apply_but_not_remove(self) -> None:
+        entry = catalog_mod("shogun-showdown")
+        report = self.report(entry, apps=[app_for(entry, self.game, "Game")])
+        report.supported_games = [replace(report.supported_games[0], native_build="linux")]
+        with (
+            self.catalog(lambda: (entry,), lambda: report),
+            patch.object(self.main, "apply_mod_files") as apply_files,
+            patch.object(self.main, "remove_mod_files", return_value=[]) as remove_files,
+        ):
+            with self.assertRaisesRegex(ValueError, "Proton"):
+                self.call("set_mod_applied", entry.mod_id, str(self.game), True)
+            self.call("set_mod_applied", entry.mod_id, str(self.game), False)
+        apply_files.assert_not_called()
+        remove_files.assert_called_once()
+
     def test_missing_archive_refreshes_the_catalog_once_and_applies_the_new_entry(self) -> None:
         refreshed = replace(HASHED, source=replace(HASHED.source, sha256="b" * 64))
         game = (str(self.game),)

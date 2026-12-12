@@ -2,7 +2,7 @@ import { ButtonItem, DialogButton, Navigation, PanelSection, PanelSectionRow, To
 import { HIGHLIGHT_YELLOW, MOD_LOG_BUTTON_STYLE } from "../../services/formatters";
 import { openAuthorPage } from "../../services/modals";
 import { DESKTOP_ACTIONS } from "../../services/platform";
-import type { SupportedGame } from "../../services/types";
+import { needsWindowsBuild, type SupportedGame } from "../../services/types";
 import { GameTitle } from "./GameDetails";
 import { t } from "../../i18n";
 
@@ -60,7 +60,7 @@ export function GameCard({
       key={`${game.steam_app_id}-${toggleRevision}`}
       label={game.file_status === "partial" ? `${t("Apply")} *` : t("Apply")}
       checked={game.file_status === "complete"}
-      disabled={updating || !game.game_path || needsZip}
+      disabled={updating || !game.game_path || needsZip || (needsWindowsBuild(game) && game.file_status !== "complete")}
       onChange={(checked) => onApply(game, checked)}
     />
   );
@@ -80,6 +80,15 @@ export function GameCard({
               emulator: game.resolution_mismatch.emulator,
               resolution: game.resolution_mismatch.resolution ?? "",
             })}
+          </div>
+        </PanelSectionRow>
+      )}
+      {game.native_build && (
+        <PanelSectionRow>
+          <div role="alert" style={{ color: HIGHLIGHT_YELLOW, overflowWrap: "anywhere" }}>
+            {needsWindowsBuild(game)
+              ? t("Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.", { system: game.native_build === "macos" ? "macOS" : "Linux" })
+              : t("Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.")}
           </div>
         </PanelSectionRow>
       )}
