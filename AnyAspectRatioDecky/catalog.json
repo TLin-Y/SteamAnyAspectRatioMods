@@ -442,8 +442,8 @@
       "executable": "DW9.exe",
       "source": {
         "kind": "archive",
-        "path": "DYNASTY WARRIORS 9/Dynasty-Warriors-9-v1.0.0.zip",
-        "sha256": "dc6b2b6c5755f89d57bddddd8ec27a323e8589d4df65f199489528d418bc5883"
+        "path": "DYNASTY WARRIORS 9/Dynasty-Warriors-9-v1.0.1.zip",
+        "sha256": "7846ecbb16e61fa6d39ca69cfe5d6e24486bf8213d4eada28ec78cb727283252"
       },
       "files": ["dinput8.dll", "DW9_ARFix.asi", "DW9_ARFix.ini"],
       "ini_file": "DW9_ARFix.ini",

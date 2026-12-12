@@ -350,7 +350,14 @@ constexpr UINT kMovieHeight = 1080;
 constexpr int kDrawIndexedSlot = 12;
 constexpr int kCreateDeferredContextSlot = 27;
 
+using DrawFn = void(STDMETHODCALLTYPE*)(ID3D11DeviceContext*, UINT, UINT, INT);
+using CreateDeferredFn = HRESULT(STDMETHODCALLTYPE*)(ID3D11Device*, UINT, ID3D11DeviceContext**);
+
 SafetyHookInline drawImmediate, drawDeferred, createDeferred;
+DrawFn drawImmediateOriginal = nullptr;
+DrawFn drawDeferredOriginal = nullptr;
+CreateDeferredFn createDeferredOriginal = nullptr;
+void* drawImmediateTarget = nullptr;
 std::atomic<ID3D11ShaderResourceView*> lastView{ nullptr };
 std::atomic<bool> lastWasMovie{ false };
 
@@ -370,8 +377,8 @@ bool ShowsMovie(ID3D11DeviceContext* context) {
     return movie;
 }
 
-void DrawFitted(SafetyHookInline& draw, ID3D11DeviceContext* context, UINT count, UINT start, INT base) {
-    if (!ShowsMovie(context)) return draw.call<void>(context, count, start, base);
+void DrawFitted(DrawFn draw, ID3D11DeviceContext* context, UINT count, UINT start, INT base) {
+    if (!ShowsMovie(context)) return draw(context, count, start, base);
     UINT viewports = 1;
     D3D11_VIEWPORT full{};
     context->RSGetViewports(&viewports, &full);
@@ -381,34 +388,66 @@ void DrawFitted(SafetyHookInline& draw, ID3D11DeviceContext* context, UINT count
     box.TopLeftX = full.TopLeftX + (full.Width - box.Width) / 2;
     box.TopLeftY = full.TopLeftY + (full.Height - box.Height) / 2;
     context->RSSetViewports(1, &box);
-    draw.call<void>(context, count, start, base);
+    draw(context, count, start, base);
     context->RSSetViewports(1, &full);
 }
 
 void STDMETHODCALLTYPE DrawImmediate(ID3D11DeviceContext* context, UINT count, UINT start, INT base) {
-    DrawFitted(drawImmediate, context, count, start, base);
+    DrawFitted(drawImmediateOriginal, context, count, start, base);
 }
 
 void STDMETHODCALLTYPE DrawDeferred(ID3D11DeviceContext* context, UINT count, UINT start, INT base) {
-    DrawFitted(drawDeferred, context, count, start, base);
+    DrawFitted(drawDeferredOriginal, context, count, start, base);
 }
 
 void* Method(void* object, int slot) {
     return (*reinterpret_cast<void***>(object))[slot];
 }
 
+bool IsArmHost() {
+    using IsWow64Process2Fn = BOOL(WINAPI*)(HANDLE, USHORT*, USHORT*);
+    auto isWow64Process2 = reinterpret_cast<IsWow64Process2Fn>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2"));
+    USHORT processMachine = 0, nativeMachine = 0;
+    return isWow64Process2 && isWow64Process2(GetCurrentProcess(), &processMachine, &nativeMachine) && nativeMachine == IMAGE_FILE_MACHINE_ARM64;
+}
+
+const bool armHost = IsArmHost();
+
+template<typename Fn>
+Fn HookMethod(void* object, int slot, void* detour, SafetyHookInline& hook) {
+    void** entry = &(*reinterpret_cast<void***>(object))[slot];
+    if (!armHost) {
+        hook = safetyhook::create_inline(*entry, detour);
+        return hook ? hook.original<Fn>() : nullptr;
+    }
+    DWORD protect = 0;
+    if (!VirtualProtect(entry, sizeof(void*), PAGE_READWRITE, &protect)) return nullptr;
+    auto original = reinterpret_cast<Fn>(*entry);
+    *entry = detour;
+    VirtualProtect(entry, sizeof(void*), protect, &protect);
+    return original;
+}
+
 HRESULT STDMETHODCALLTYPE CreateDeferred(ID3D11Device* device, UINT flags, ID3D11DeviceContext** context) {
-    HRESULT result = createDeferred.call<HRESULT>(device, flags, context);
-    if (SUCCEEDED(result) && context && *context && !drawDeferred && Method(*context, kDrawIndexedSlot) != drawImmediate.target())
-        drawDeferred = safetyhook::create_inline(Method(*context, kDrawIndexedSlot), &DrawDeferred);
+    HRESULT result = createDeferredOriginal(device, flags, context);
+    if (SUCCEEDED(result) && context && *context && !drawDeferredOriginal) {
+        void* draw = Method(*context, kDrawIndexedSlot);
+        if (draw != drawImmediateTarget && draw != reinterpret_cast<void*>(&DrawImmediate))
+            drawDeferredOriginal = HookMethod<DrawFn>(*context, kDrawIndexedSlot, reinterpret_cast<void*>(&DrawDeferred), drawDeferred);
+    }
     return result;
 }
 
 void Watch(ID3D11Device* device, ID3D11DeviceContext* context) {
-    if (Screen::IsNative() || drawImmediate) return;
-    drawImmediate = safetyhook::create_inline(Method(context, kDrawIndexedSlot), &DrawImmediate);
-    createDeferred = safetyhook::create_inline(Method(device, kCreateDeferredContextSlot), &CreateDeferred);
-    SPDLOG_INFO("Movies: kept 16:9.");
+    if (Screen::IsNative() || drawImmediateOriginal) return;
+    drawImmediateTarget = Method(context, kDrawIndexedSlot);
+    drawImmediateOriginal = HookMethod<DrawFn>(context, kDrawIndexedSlot, reinterpret_cast<void*>(&DrawImmediate), drawImmediate);
+    createDeferredOriginal = HookMethod<CreateDeferredFn>(device, kCreateDeferredContextSlot, reinterpret_cast<void*>(&CreateDeferred), createDeferred);
+    if (!drawImmediateOriginal || !createDeferredOriginal) {
+        SPDLOG_ERROR("Movies: D3D11 hooks failed; movies are stretched.");
+        return;
+    }
+    SPDLOG_INFO("Movies: kept 16:9{}.", armHost ? " (vtable)" : "");
 }
 
 }
