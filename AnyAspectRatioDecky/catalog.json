@@ -1905,6 +1905,22 @@
       "wine_dll_overrides": ["dxgi=n,b"]
     },
     {
+      "id": "waltz-and-jam",
+      "name": "Waltz and Jam - Custom Aspect Ratio",
+      "steam_app_id": "2686570",
+      "install_dir": "WaltzAndJam",
+      "executable": "WaltzAndJam.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Waltz and Jam/Waltz-and-Jam-v1.0.0.zip",
+        "sha256": "b97fda677439d89261586e5f09f4472a9dd7f6f88b4b00536c2097499afe76f3"
+      },
+      "files": ["winhttp.dll", "WaltzAndJam_ARFix.asi", "WaltzAndJam_ARFix.ini"],
+      "ini_file": "WaltzAndJam_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "warriors-orochi-3-ultimate",
       "name": "Warriors Orochi 3 Ultimate - Custom Aspect Ratio",
       "steam_app_id": "1879330",
