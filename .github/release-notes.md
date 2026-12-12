@@ -15,9 +15,14 @@ On **SteamOS, Windows, macOS, Linux, iOS and Android (DroidDeck)**. No file copy
 - **Windows / macOS / Linux (desktop app):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioDesktop/README.md)
 - **iOS: iPhone / iPad (Madeira, BCD, in LiveContainer):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioIOS/README.md)
 
+## What's new in v2.4.1
+
+- **Fixed:** the Decky plugin 2.4.0 didn't start, so Scan did nothing. If you have 2.4.0, download `AnyAspectRatio-2.4.1.zip` and install it by hand.
+- **Updated:** Devil May Cry HD Collection
+
 ## What's new in v2.4.0
 
-- **31 languages:** 20 more in Steam's order (ไทย, العربية, Bahasa Indonesia, Bahasa Melayu, Български, Čeština, Dansk, Español (Latinoamérica), Ελληνικά, Magyar, Nederlands, Norsk, Polski, Português, Română, Suomi, Svenska, Türkçe, Tiếng Việt, Українська). The plugin follows Steam's language, or pick one in Settings.
+- **31 languages:** 20 more in Steam's order
 - **iOS app:** iPhone / iPad, for Steam games in Madeira or BCD inside LiveContainer.
 
 ### Games added since 2.3.0
@@ -60,3 +65,5 @@ If these fixes make your games better, you can [support the author on Ko-fi](htt
 Special thanks to everyone below for supporting these open-source fixes:
 
 - G3dE0nn
+
+<img width="4800" height="3600" alt="demo" src="https://github.com/user-attachments/assets/79d7b129-e30a-42c7-af25-5faa9ee5e200" />

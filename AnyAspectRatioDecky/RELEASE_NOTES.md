@@ -1,4 +1,9 @@
-# AnyAspectRatio v2.4.0: one tap per game on Steam Deck, Windows, macOS, Linux and iOS, now in 31 languages
+# AnyAspectRatio v2.4.1: one tap per game on Steam Deck, Windows, macOS, Linux and iOS, now in 31 languages
+
+## New in 2.4.1
+
+- **Fixed:** the Decky plugin 2.4.0 didn't start, so Scan did nothing. If you have 2.4.0, install the 2.4.1 zip by hand.
+- **Updated:** Devil May Cry HD Collection.
 
 ## New in 2.4.0
 
