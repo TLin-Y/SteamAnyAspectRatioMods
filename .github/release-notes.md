@@ -3,7 +3,7 @@
 ### Play at full-screen at any aspect ratio (32:9/16:10/4:3/3:2...), one tap per game.
 ---------------------------------------------------------------------------
 **AnyAspectRatio** finds the games you own, installs the right aspect-ratio fix, and sets the launch options for you.
-On **SteamOS, Windows, macOS and Linux**. No file copying, no terminal.
+On **SteamOS, Windows, macOS, Linux, iOS and Android (DroidDeck)**. No file copying, no terminal.
 
 - This plugin only finds your games and copies the mod files into them. 
 - An applied mod stays in the game folder and works without the plugin.
