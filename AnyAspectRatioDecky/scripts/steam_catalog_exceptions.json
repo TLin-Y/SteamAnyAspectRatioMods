@@ -31,6 +31,10 @@
     "steam_launch": ["Palworld.exe"],
     "reason": "Unreal bootstrap exe; the mod targets the Win64 Shipping exe."
   },
+  "spyro-reignited-trilogy": {
+    "steam_launch": ["Spyro.exe"],
+    "reason": "Unreal bootstrap exe; the mod targets the Win64 Shipping exe."
+  },
   "visions-of-mana": {
     "steam_launch": ["VisionsofMana.exe"],
     "reason": "Unreal bootstrap exe; the mod targets the Win64 Shipping exe."

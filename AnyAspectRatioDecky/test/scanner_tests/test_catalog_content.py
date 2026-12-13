@@ -23,7 +23,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 107, 106, 1, 0, 111
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 108, 107, 1, 0, 112
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -167,6 +167,13 @@ PINNED = {
     "palworld": {
         "install_dir": "Palworld", "executable": f"Pal/{WIN64}/Palworld-Win64-Shipping.exe",
         "files": _in(f"Pal/{WIN64}", "winmm.dll", "Palworld_ARFix.asi", "Palworld_ARFix.ini"),
+    },
+    "spyro-reignited-trilogy": {
+        "install_dir": "Spyro Reignited Trilogy", "executable": f"Falcon/{WIN64}/Spyro-Win64-Shipping.exe",
+        "source.destination": f"Falcon/{WIN64}",
+        "files": _in(f"Falcon/{WIN64}", "winhttp.dll", "Spyro_ARFix.asi", "Spyro_ARFix.ini"),
+        "ini_file": f"Falcon/{WIN64}/Spyro_ARFix.ini", "wine_dll_overrides": ("winhttp=n,b",),
+        "source.path": "Spyro Reignited Trilogy/Spyro-Reignited-Trilogy-v1.0.0.zip",
     },
     "absolumfix": {
         "steam_app_id": "1904480", "install_dir": "Absolum", "executable": "x64.steam/Absolum.exe",

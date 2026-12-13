@@ -1733,6 +1733,23 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "spyro-reignited-trilogy",
+      "name": "Spyro Reignited Trilogy - Custom Aspect Ratio",
+      "steam_app_id": "996580",
+      "install_dir": "Spyro Reignited Trilogy",
+      "executable": "Falcon/Binaries/Win64/Spyro-Win64-Shipping.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Spyro Reignited Trilogy/Spyro-Reignited-Trilogy-v1.0.0.zip",
+        "sha256": "51ca6e6c881aa2535e461fda605ce63f28721ec98a111779bfbfd0be724b6d01",
+        "destination": "Falcon/Binaries/Win64"
+      },
+      "files": ["Falcon/Binaries/Win64/winhttp.dll", "Falcon/Binaries/Win64/Spyro_ARFix.asi", "Falcon/Binaries/Win64/Spyro_ARFix.ini"],
+      "ini_file": "Falcon/Binaries/Win64/Spyro_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "toy-story-3-complete-edition",
       "name": "Toy Story 3 Complete Edition - Custom Aspect Ratio",
       "steam_app_id": "4049180",
