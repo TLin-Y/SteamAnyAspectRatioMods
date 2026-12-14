@@ -2,14 +2,13 @@
 #include "version.h"
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <map>
 #include <optional>
-#include <set>
 #include <span>
+#include <string>
+#include <string_view>
 #include <tuple>
 #include <vector>
 #include <safetyhook.hpp>
@@ -23,12 +22,34 @@ namespace
 
 namespace Config
 {
-    bool centerHud = true;
+    bool fixHud = true;
+    bool bottomEdge = true;
+    float ultrawide = 1.0f;
+    bool fixFov = true;
+    float fovMultiplier = 1.0f;
+
+    std::wstring Text(const std::filesystem::path& ini, const wchar_t* section, const wchar_t* key, const wchar_t* fallback)
+    {
+        wchar_t text[64]{};
+        GetPrivateProfileStringW(section, key, fallback, text, static_cast<DWORD>(std::size(text)), ini.c_str());
+        return text;
+    }
+
+    bool Flag(const std::filesystem::path& ini, const wchar_t* section, const wchar_t* key)
+    {
+        const std::wstring value = Text(ini, section, key, L"true");
+        return _wcsicmp(value.c_str(), L"true") == 0 || std::wcstol(value.c_str(), nullptr, 10) != 0;
+    }
 
     void Load(const std::filesystem::path& ini)
     {
-        centerHud = GetPrivateProfileIntW(L"HUD", L"Center16x9", 1, ini.c_str()) != 0;
-        SPDLOG_INFO("HUD kept in a centred 16:9 area: {}.", centerHud);
+        fixHud = Flag(ini, L"HUD", L"Fix");
+        bottomEdge = Flag(ini, L"HUD", L"BottomEdge");
+        ultrawide = std::clamp(std::wcstof(Text(ini, L"HUD", L"Ultrawide", L"100").c_str(), nullptr), 0.0f, 100.0f) / 100.0f;
+        fixFov = Flag(ini, L"FOV", L"Fix");
+        fovMultiplier = std::clamp(std::wcstof(Text(ini, L"FOV", L"Multiplier", L"1.0").c_str(), nullptr), 0.5f, 2.0f);
+        SPDLOG_INFO("HUD fix: {}. Bottom edge: {}. Ultrawide HUD centring: {}. FOV fix: {}. FOV multiplier: {}.", fixHud,
+                    bottomEdge, ultrawide, fixFov, fovMultiplier);
     }
 }
 
@@ -127,23 +148,6 @@ namespace Game
         return Contains(image, target, sizeof(float)) ? reinterpret_cast<const float*>(target) : nullptr;
     }
 
-    std::uint8_t* FunctionStart(std::uint8_t* address)
-    {
-        constexpr std::uint8_t chained = UNW_FLAG_CHAININFO << 3;
-        constexpr std::size_t headerSize = 4;
-        DWORD64 base = 0;
-        auto entry = RtlLookupFunctionEntry(reinterpret_cast<DWORD64>(address), &base, nullptr);
-        while (entry)
-        {
-            const auto unwind = reinterpret_cast<std::uint8_t*>(base + entry->UnwindData);
-            if (!(unwind[0] & chained))
-                return reinterpret_cast<std::uint8_t*>(base + entry->BeginAddress);
-            const std::size_t evenCodeCount = (unwind[2] + 1) & ~1;
-            entry = reinterpret_cast<RUNTIME_FUNCTION*>(unwind + headerSize + evenCodeCount * sizeof(std::uint16_t));
-        }
-        return nullptr;
-    }
-
     std::size_t Offset(const void* address)
     {
         return static_cast<const std::uint8_t*>(address) - image.data();
@@ -174,11 +178,10 @@ namespace Renderer
     struct Layout
     {
         void** manager = nullptr;
-        std::uint8_t** options = nullptr;
         std::int32_t requestedMode = 0;
         std::int32_t contentSize = 0;
+        std::uint8_t* aspectStore = nullptr;
         std::int32_t aspect = 0;
-        std::int32_t fixedLayoutFlag = 0;
 
         std::int32_t ActiveMode() const { return requestedMode - static_cast<std::int32_t>(sizeof(std::int32_t)); }
         void* Manager() const { return *manager; }
@@ -186,6 +189,15 @@ namespace Renderer
     };
 
     Layout layout;
+
+    float ScreenAspect()
+    {
+        void* const manager = layout.Manager();
+        if (!manager)
+            return 0.0f;
+        const auto& size = Game::Field<std::int32_t[2]>(manager, layout.contentSize);
+        return size[1] > 0 ? static_cast<float>(size[0]) / static_cast<float>(size[1]) : 0.0f;
+    }
 
     bool FindManager()
     {
@@ -224,24 +236,9 @@ namespace Renderer
         const auto aspect = Game::FindIn(applyKeepSize, 0x40, storeAspect);
         if (aspect.empty())
             return false;
-        layout.aspect = Game::Read<std::int32_t>(aspect.front() + storeAspect.size());
+        layout.aspectStore = aspect.front();
+        layout.aspect = Game::Read<std::int32_t>(layout.aspectStore + storeAspect.size());
         return true;
-    }
-
-    bool FindLayoutFlag()
-    {
-        const Game::Pattern readFlag{ 0x48, 0x8B, 0x05, Game::any, Game::any, Game::any, Game::any,
-                                      0x0F, 0xB6, 0x88, Game::any, Game::any, Game::any, Game::any };
-        const Game::Pattern storeRequested = Game::Join({ { 0x89, 0x86 }, Game::BytesOf(layout.requestedMode) });
-        std::vector<std::uint8_t*> found;
-        for (std::uint8_t* const match : Game::FindAll(readFlag))
-            if (!Game::FindIn(match, 0x30, storeRequested).empty())
-                found.push_back(match);
-        if (found.size() != 1)
-            return false;
-        layout.options = reinterpret_cast<std::uint8_t**>(Game::RelativeTarget(found.front() + 7));
-        layout.fixedLayoutFlag = Game::Read<std::int32_t>(found.front() + 10);
-        return Game::Contains(Game::image, layout.options, sizeof(void*));
     }
 }
 
@@ -346,273 +343,240 @@ namespace Letterbox
                 return false;
             SPDLOG_INFO("Aspect preset fit at game+0x{:X} now keeps the screen size.", Game::Offset(site.skipJump));
         }
-        RebuildExistingLayout();
+        return true;
+    }
+}
+
+namespace Ultrawide
+{
+    constexpr float wideAspect = 16.0f / 9.0f;
+
+    SafetyHookMid factorHook;
+    void** guiManager = nullptr;
+    std::int32_t factorField = 0;
+
+    float Factor(float aspect)
+    {
+        return aspect > wideAspect ? Config::ultrawide : 0.0f;
+    }
+
+    void Apply(float aspect)
+    {
+        if (factorField && *guiManager)
+            Game::Field<float>(*guiManager, factorField) = Factor(aspect);
+    }
+
+    void OnFactorStore(SafetyHookContext& context)
+    {
+        if (void* const manager = Renderer::layout.Manager())
+            context.xmm2.f32[0] = Factor(Game::Field<float>(manager, Renderer::layout.aspect));
+    }
+
+    std::uint8_t* FindSetter()
+    {
+        const Game::Pattern clampFactorThenReadAspect = Game::Join({
+            { 0x0F, 0x57, 0xD2, 0x0F, 0x2F, 0xCA, 0x72, Game::any, 0x0F, 0x28, 0xD1,
+              0xF3, 0x0F, 0x5D, 0x15, Game::any, Game::any, Game::any, Game::any,
+              0xF3, 0x0F, 0x11, 0x91, Game::any, Game::any, Game::any, Game::any,
+              0x48, 0x8B, 0x05, Game::any, Game::any, Game::any, Game::any,
+              0xF3, 0x0F, 0x10, 0x80 },
+            Game::BytesOf(Renderer::layout.aspect) });
+        const auto found = Game::FindAll(clampFactorThenReadAspect);
+        return found.size() == 1 ? found.front() : nullptr;
+    }
+
+    void** FindManager(std::uint8_t* setter)
+    {
+        const Game::Pattern passFactor{ 0x48, 0x8B, 0x0D, Game::any, Game::any, Game::any, Game::any,
+                                        0x0F, 0x28, 0xC8, 0xE9, Game::any, Game::any, Game::any, Game::any };
+        std::vector<void**> found;
+        for (std::uint8_t* const match : Game::FindAll(passFactor))
+            if (Game::RelativeTarget(match + passFactor.size()) == setter)
+                found.push_back(reinterpret_cast<void**>(Game::RelativeTarget(match + 7)));
+        return found.size() == 1 && Game::Contains(Game::image, found.front(), sizeof(void*)) ? found.front() : nullptr;
+    }
+
+    bool Install()
+    {
+        constexpr std::size_t storeFactor = 19;
+        std::uint8_t* const setter = FindSetter();
+        void** const manager = setter ? FindManager(setter) : nullptr;
+        if (!manager)
+        {
+            SPDLOG_ERROR("Ultrawide UI layout setter not found.");
+            return false;
+        }
+        const auto field = Game::Read<std::int32_t>(setter + storeFactor + 4);
+        factorHook = safetyhook::create_mid(setter + storeFactor, OnFactorStore);
+        if (!factorHook)
+            return false;
+        guiManager = manager;
+        factorField = field;
+        SPDLOG_INFO("Ultrawide UI layout setter at game+0x{:X} sets the HUD centring.", Game::Offset(setter));
         return true;
     }
 }
 
 namespace Hud
 {
-    using Rect = std::int32_t[4];
+    SafetyHookMid aspectHook;
 
-    std::int32_t guiSize = 0;
-    std::atomic<std::int32_t> guiWidth = 0;
-    std::atomic<std::int32_t> guiHeight = 0;
-    std::atomic<std::int32_t> offsetX = 0;
-    std::atomic<std::int32_t> offsetY = 0;
-    SafetyHookMid effectViewportHook;
-    SafetyHookMid scissorHook;
-    std::vector<SafetyHookMid> layoutViewportHooks;
-
-    Renderer::Size Fit16x9(Renderer::Size screen)
+    void OnAspectStore(SafetyHookContext& context)
     {
-        const std::int32_t width16x9 = screen.height * 16 / 9;
-        const std::int32_t height16x9 = screen.width * 9 / 16;
-        return { (std::min)(screen.width, width16x9), (std::min)(screen.height, height16x9) };
+        constexpr float wideAspect = 16.0f / 9.0f;
+        float& aspect = context.xmm1.f32[0];
+        Ultrawide::Apply(aspect);
+        if (Config::fixHud)
+            aspect = (std::max)(aspect, wideAspect);
     }
 
-    void UpdateGuiSize()
+    bool Install()
     {
-        void* const manager = Renderer::layout.Manager();
-        if (!manager)
-            return;
-        const Renderer::Size screen = Renderer::layout.Content();
-        if (screen.width <= 0 || screen.height <= 0)
-            return;
-        const Renderer::Size gui = Fit16x9(screen);
-        auto& stored = Game::Field<Renderer::Size>(manager, guiSize);
-        if (stored != gui)
-            stored = gui;
-        if (gui != screen)
-            Game::Field<float>(manager, Renderer::layout.aspect) = static_cast<float>(gui.width) / static_cast<float>(gui.height);
-        guiWidth = gui.width;
-        guiHeight = gui.height;
-        offsetX = (screen.width - gui.width) / 2;
-        offsetY = (screen.height - gui.height) / 2;
-    }
-
-    bool IsShifted()
-    {
-        return offsetX > 0 || offsetY > 0;
-    }
-
-    void Shift(Rect& rect)
-    {
-        rect[0] += offsetX;
-        rect[1] += offsetY;
-        rect[2] += offsetX;
-        rect[3] += offsetY;
-    }
-
-    void OnLayoutViewport(SafetyHookContext& context)
-    {
-        UpdateGuiSize();
-        auto& rect = *reinterpret_cast<Rect*>(context.rdx);
-        if (IsShifted() && rect[0] == 0 && rect[1] == 0 && rect[2] == guiWidth && rect[3] == guiHeight)
-            Shift(rect);
-    }
-
-    void OnScissor(SafetyHookContext& context)
-    {
-        const auto& viewport = *reinterpret_cast<const Rect*>(context.rbx + 0xF8);
-        Rect scissor;
-        std::memcpy(scissor, reinterpret_cast<const void*>(context.rdi + 0x6C), sizeof(scissor));
-        if (!IsShifted() || viewport[0] != offsetX || viewport[1] != offsetY)
-            return;
-        Shift(scissor);
-        auto& clipped = *reinterpret_cast<Rect*>(context.rsp + 0x40);
-        clipped[0] = (std::max)(viewport[0], scissor[0]);
-        clipped[1] = (std::max)(viewport[1], scissor[1]);
-        clipped[2] = (std::min)(viewport[2], scissor[2]);
-        clipped[3] = (std::min)(viewport[3], scissor[3]);
-        context.rsi = static_cast<std::uint32_t>(clipped[0]);
-        context.r10 = static_cast<std::uint32_t>(clipped[1]);
-        context.r11 = static_cast<std::uint32_t>(clipped[2]);
-        context.r9 = static_cast<std::uint32_t>(clipped[3]);
-    }
-
-    std::uint8_t* FindScissorClip()
-    {
-        const Game::Pattern clipScissorToViewport{
-            0x44, 0x8B, 0x93, 0xFC, 0x00, 0x00, 0x00, 0x44, 0x8B, 0x9B, 0x00, 0x01, 0x00, 0x00,
-            0x44, 0x8B, 0x8B, 0x04, 0x01, 0x00, 0x00, 0x8B, 0xB3, 0xF8, 0x00, 0x00, 0x00,
-            0x39, 0x77, 0x6C, 0x0F, 0x4F, 0x77, 0x6C, 0x44, 0x39, 0x57, 0x70, 0x89, 0x74, 0x24, 0x40,
-            0x44, 0x0F, 0x4F, 0x57, 0x70, 0x44, 0x39, 0x5F, 0x74, 0x44, 0x89, 0x54, 0x24, 0x44,
-            0x44, 0x0F, 0x4C, 0x5F, 0x74, 0x44, 0x39, 0x4F, 0x78, 0x44, 0x89, 0x5C, 0x24, 0x48,
-            0x44, 0x0F, 0x4C, 0x4F, 0x78, 0x44, 0x89, 0x4C, 0x24, 0x4C, 0x41, 0x3B, 0xF3 };
-        constexpr std::size_t compareLength = 3;
-        const auto found = Game::FindAll(clipScissorToViewport);
-        return found.size() == 1 ? found.front() + clipScissorToViewport.size() - compareLength : nullptr;
-    }
-
-    void OnEffectViewport(SafetyHookContext& context)
-    {
-        auto& rect = *reinterpret_cast<Rect*>(context.rdx);
-        const Renderer::Size screen = Renderer::layout.Content();
-        if (IsShifted() && rect[0] == 0 && rect[1] == 0 && rect[2] == screen.width && rect[3] == screen.height)
-            Shift(rect);
-    }
-
-    struct SizeRead
-    {
-        std::uint8_t* displacement;
-        std::int32_t alternative;
-    };
-
-    bool IsQwordFieldRead(const std::uint8_t* bytes)
-    {
-        constexpr std::uint8_t rexW = 0x48;
-        constexpr std::uint8_t rexWithoutIndex = 0xFA;
-        constexpr std::uint8_t modDisp32 = 0x80;
-        constexpr std::uint8_t sibBase = 0x04;
-        return (bytes[0] & rexWithoutIndex) == rexW && bytes[1] == 0x8B && (bytes[2] & 0xC0) == modDisp32 &&
-               (bytes[2] & 0x07) != sibBase;
-    }
-
-    std::optional<SizeRead> ReadAfterFlagTest(std::uint8_t* flagTestEnd)
-    {
-        constexpr std::size_t window = 0x30;
-        constexpr std::size_t readLength = 7;
-        if (!Game::IsCode(flagTestEnd, window * 2 + readLength))
-            return std::nullopt;
-        for (std::size_t first = 0; first < window; ++first)
-        {
-            std::uint8_t* const read = flagTestEnd + first;
-            if (!IsQwordFieldRead(read) || Game::Read<std::int32_t>(read + 3) != Renderer::layout.contentSize)
-                continue;
-            for (std::size_t second = readLength; second < window; ++second)
-            {
-                std::uint8_t* const other = read + second;
-                const auto field = Game::Read<std::int32_t>(other + 3);
-                if (IsQwordFieldRead(other) && field != Renderer::layout.contentSize && field > 0 && field < 0x1000)
-                    return SizeRead{ read + 3, field };
-            }
-            return std::nullopt;
-        }
-        return std::nullopt;
-    }
-
-    std::vector<SizeRead> FindSizeReads()
-    {
-        const Game::Pattern flag = Game::BytesOf(Renderer::layout.fixedLayoutFlag);
-        const Game::Pattern compareWithZero = Game::Join({ { 0x80, Game::any }, flag, { 0x00 } });
-        const Game::Pattern compareWithRegister = Game::Join({ { 0x38, Game::any }, flag });
-        std::vector<SizeRead> reads;
-        constexpr std::uint8_t modDisp32 = 0x80;
-        constexpr std::uint8_t compareOpcode = 0x38;
-        for (const auto& [pattern, length, needsCompareOpcode] :
-             { std::tuple{ compareWithZero, 7, true }, std::tuple{ compareWithRegister, 6, false } })
-            for (std::uint8_t* const match : Game::FindAll(pattern))
-            {
-                const std::uint8_t modrm = match[1];
-                const bool isCompare = !needsCompareOpcode || (modrm & compareOpcode) == compareOpcode;
-                if ((modrm & 0xC0) == modDisp32 && isCompare)
-                    if (const auto read = ReadAfterFlagTest(match + length))
-                        reads.push_back(*read);
-            }
-        return reads;
-    }
-
-    std::int32_t MostCommonAlternative(const std::vector<SizeRead>& reads)
-    {
-        std::map<std::int32_t, std::size_t> counts;
-        for (const SizeRead& read : reads)
-            ++counts[read.alternative];
-        return std::ranges::max_element(counts, {}, [](const auto& entry) { return entry.second; })->first;
-    }
-
-    std::uint8_t* FindSetViewport()
-    {
-        const Game::Pattern compareViewport{ 0x8B, 0x41, 0x64, 0x48, 0x8B, 0xD9, 0x39, 0x42, 0x08, 0x75, Game::any,
-                                             0x8B, 0x41, 0x60, 0x39, 0x42, 0x04 };
-        const auto found = Game::FindAll(compareViewport);
-        return found.size() == 1 ? Game::FunctionStart(found.front()) : nullptr;
-    }
-
-    std::vector<std::uint8_t*> CallsTo(std::uint8_t* target, std::uint8_t* from, std::size_t length, const Game::Pattern& before)
-    {
-        std::vector<std::uint8_t*> calls;
-        const Game::Pattern call = Game::Join({ before, { 0xE8, Game::any, Game::any, Game::any, Game::any } });
-        for (std::uint8_t* const match : Game::FindIn(from, length, call))
-        {
-            std::uint8_t* const instruction = match + before.size();
-            if (Game::RelativeTarget(instruction + 5) == target)
-                calls.push_back(instruction);
-        }
-        return calls;
-    }
-
-    bool HookViewports(const std::vector<SizeRead>& reads, std::uint8_t* setViewport)
-    {
-        constexpr std::size_t layoutWindow = 0x100;
-        const Game::Pattern rectOnStack{ 0x48, 0x8D, 0x54, 0x24, Game::any };
-        std::set<std::uint8_t*> layoutCalls;
-        for (const SizeRead& read : reads)
-            for (std::uint8_t* const call : CallsTo(setViewport, read.displacement, layoutWindow, rectOnStack))
-                layoutCalls.insert(call);
-
-        const Game::Pattern saveViewport{ 0x8B, 0x41, 0x5C, 0x89, 0x83, Game::any, Game::any, Game::any, Game::any,
-                                          0x8B, 0x41, 0x60, 0x89, 0x83, Game::any, Game::any, Game::any, Game::any,
-                                          0x8B, 0x41, 0x64, 0x89, 0x83, Game::any, Game::any, Game::any, Game::any,
-                                          0x8B, 0x41, 0x68, 0x89, 0x83 };
-        const auto saves = Game::FindAll(saveViewport);
-        const auto effectCalls = saves.size() == 1 ? CallsTo(setViewport, saves.front(), 0x60, {}) : std::vector<std::uint8_t*>{};
-        if (layoutCalls.empty() || effectCalls.size() != 1)
-        {
-            SPDLOG_ERROR("GUI viewport calls: {} layout, {} effect.", layoutCalls.size(), effectCalls.size());
+        aspectHook = safetyhook::create_mid(Renderer::layout.aspectStore, OnAspectStore);
+        if (!aspectHook)
             return false;
-        }
-
-        for (std::uint8_t* const call : layoutCalls)
-        {
-            auto hook = safetyhook::create_mid(call, OnLayoutViewport, safetyhook::MidHook::StartDisabled);
-            if (!hook || !hook.enable())
-                return false;
-            SPDLOG_INFO("GUI layout viewport at game+0x{:X}.", Game::Offset(call));
-            layoutViewportHooks.push_back(std::move(hook));
-        }
-        effectViewportHook = safetyhook::create_mid(effectCalls.front(), OnEffectViewport, safetyhook::MidHook::StartDisabled);
-        if (!effectViewportHook || !effectViewportHook.enable())
-            return false;
-        SPDLOG_INFO("GUI effect viewport at game+0x{:X}.", Game::Offset(effectCalls.front()));
+        SPDLOG_INFO("GUI aspect store at game+0x{:X} sets the HUD width.", Game::Offset(Renderer::layout.aspectStore));
         return true;
     }
+}
 
-    bool Center()
+namespace Fov
+{
+    SafetyHookMid projectionHook;
+
+    void OnProjection(SafetyHookContext& context)
     {
-        constexpr std::size_t minimumReads = 40;
-        if (!Renderer::FindLayoutFlag())
+        constexpr float wideAspect = 16.0f / 9.0f;
+        constexpr float maxFov = 170.0f * 3.14159265f / 180.0f;
+        const float aspect = context.xmm0.f32[0];
+        float& fov = context.xmm3.f32[0];
+        fov *= Config::fovMultiplier;
+        if (Config::fixFov && aspect < wideAspect && std::abs(aspect - Renderer::ScreenAspect()) < 0.01f)
+            fov = 2.0f * std::atan(std::tan(fov * 0.5f) * wideAspect / aspect);
+        fov = (std::min)(fov, maxFov);
+    }
+
+    bool Install()
+    {
+        const Game::Pattern cameraProjection{
+            0xF3, 0x0F, 0x10, 0x99, Game::any, Game::any, Game::any, Game::any,
+            0x48, 0x8B, 0xDA,
+            0xF3, 0x0F, 0x10, 0x81, Game::any, Game::any, Game::any, Game::any,
+            0xF3, 0x0F, 0x10, 0x91, Game::any, Game::any, Game::any, Game::any,
+            0xF3, 0x0F, 0x10, 0x89, Game::any, Game::any, Game::any, Game::any,
+            0x48, 0x8B, 0xCA,
+            0xF3, 0x0F, 0x59, 0x1D, Game::any, Game::any, Game::any, Game::any,
+            0xF3, 0x0F, 0x11, 0x44, 0x24, 0x20, 0xE8 };
+        constexpr std::size_t radiansEnd = 46;
+        constexpr float degreesToRadians = 3.14159265f / 180.0f;
+        const auto found = Game::FindAll(cameraProjection);
+        if (found.size() != 1)
         {
-            SPDLOG_ERROR("GUI layout flag not found.");
+            SPDLOG_ERROR("Found {} camera projection(s), expected 1.", found.size());
             return false;
         }
-        std::vector<SizeRead> reads = FindSizeReads();
-        if (reads.size() < minimumReads)
+        const float* const scale = Game::RipTarget(found.front() + radiansEnd);
+        if (!scale || std::abs(*scale - degreesToRadians) > 1e-6f)
         {
-            SPDLOG_ERROR("Found {} GUI size reads.", reads.size());
+            SPDLOG_ERROR("Camera projection does not convert degrees.");
             return false;
         }
-        guiSize = MostCommonAlternative(reads);
-        std::erase_if(reads, [](const SizeRead& read) { return read.alternative != guiSize; });
-        std::uint8_t* const setViewport = FindSetViewport();
-        std::uint8_t* const scissorClip = FindScissorClip();
-        if (!scissorClip)
+        projectionHook = safetyhook::create_mid(found.front() + radiansEnd, OnProjection);
+        if (!projectionHook)
+            return false;
+        SPDLOG_INFO("Camera projection at game+0x{:X} scales the FOV.", Game::Offset(found.front()));
+        return true;
+    }
+}
+
+namespace HudLayout
+{
+    constexpr std::ptrdiff_t parentOffset = 0x78;
+    constexpr std::size_t getTypeSlot = 4;
+    constexpr float wideAspect = 16.0f / 9.0f;
+    constexpr float layoutHeight = 1080.0f;
+
+    SafetyHookMid layoutHook;
+    std::vector<std::uintptr_t> typeGetters;
+
+    std::uintptr_t FindTypeGetter(std::string_view name)
+    {
+        Game::Pattern text(name.begin(), name.end());
+        text.push_back(0);
+        const auto names = Game::FindAll(text, { &Game::image, 1 });
+        if (names.size() != 1)
+            return 0;
+        const auto nameAddress = reinterpret_cast<std::uintptr_t>(names.front());
+        const Game::Pattern loadType{ 0x48, 0x8D, 0x05, Game::any, Game::any, Game::any, Game::any, 0xC3 };
+        for (std::uint8_t* const getter : Game::FindAll(loadType))
         {
-            SPDLOG_ERROR("GUI scissor clip not found.");
-            return false;
+            const auto type = Game::RelativeTarget(getter + 7);
+            if (Game::Contains(Game::image, type + sizeof(void*), sizeof(void*)) &&
+                Game::Read<std::uintptr_t>(type + sizeof(void*)) == nameAddress)
+                return reinterpret_cast<std::uintptr_t>(getter);
         }
-        if (!setViewport || !HookViewports(reads, setViewport))
-            return false;
-        scissorHook = safetyhook::create_mid(scissorClip, OnScissor, safetyhook::MidHook::StartDisabled);
-        if (!scissorHook || !scissorHook.enable())
-            return false;
-        SPDLOG_INFO("GUI scissor clip at game+0x{:X}.", Game::Offset(scissorClip));
-        UpdateGuiSize();
-        for (const SizeRead& read : reads)
-            if (!Game::Write(read.displacement, &guiSize, sizeof(guiSize)))
+        return 0;
+    }
+
+    bool IsTopLevel(std::uintptr_t element)
+    {
+        const auto parent = *reinterpret_cast<const std::uintptr_t*>(element + parentOffset);
+        return parent && !*reinterpret_cast<const std::uintptr_t*>(parent + parentOffset);
+    }
+
+    bool IsBottomHud(std::uintptr_t owner)
+    {
+        const auto vtable = *reinterpret_cast<const std::uintptr_t* const*>(owner);
+        return std::ranges::find(typeGetters, vtable[getTypeSlot]) != typeGetters.end();
+    }
+
+    void OnElementLayout(SafetyHookContext& context)
+    {
+        const float aspect = Renderer::ScreenAspect();
+        if (aspect <= 0.0f || !context.rdi)
+            return;
+        if (aspect < wideAspect && IsTopLevel(context.rbx) && IsBottomHud(context.rdi))
+            context.xmm4.f32[0] += layoutHeight * wideAspect / aspect - layoutHeight;
+    }
+
+    std::uint8_t* FindElementLayout()
+    {
+        const Game::Pattern loadPosition{
+            0x48, 0x8B, 0xB9, 0x80, 0x00, 0x00, 0x00, 0x48, 0x85, 0xFF, 0x0F, 0x84, Game::any, Game::any, Game::any, Game::any,
+            0xF3, 0x0F, 0x10, 0x91, 0xB0, 0x00, 0x00, 0x00, 0xF3, 0x0F, 0x10, 0xA1, 0xB4, 0x00, 0x00, 0x00 };
+        const Game::Pattern objectInRbx{ 0x48, 0x8B, 0xD9 };
+        const Game::Pattern addOffsetThenOwnerFlags{ 0xF3, 0x41, 0x0F, 0x58, 0x90, Game::any, Game::any, Game::any, Game::any,
+                                                     0x8B, 0x87, Game::any, Game::any, Game::any, Game::any, 0x0F, 0x57, 0xF6 };
+        constexpr std::size_t addLength = 9;
+        const auto loads = Game::FindAll(loadPosition);
+        if (loads.size() != 1 || Game::FindIn(loads.front() - 0x40, 0x40, objectInRbx).empty())
+            return nullptr;
+        const auto adds = Game::FindIn(loads.front(), 0x100, addOffsetThenOwnerFlags);
+        return adds.size() == 1 ? adds.front() + addLength : nullptr;
+    }
+
+    bool Install()
+    {
+        for (const std::string_view name : { "uGUIHudRadar", "uGUIHudItemWindow", "uGUIHudSlinger", "uGUIHudItemRingShortcut" })
+        {
+            const std::uintptr_t getter = FindTypeGetter(name);
+            if (!getter)
+            {
+                SPDLOG_ERROR("GUI type {} not found.", name);
                 return false;
-        SPDLOG_INFO("{} GUI size reads use +0x{:X} instead of the screen size +0x{:X}.", reads.size(), guiSize,
-                    Renderer::layout.contentSize);
+            }
+            typeGetters.push_back(getter);
+        }
+        std::uint8_t* const site = FindElementLayout();
+        if (!site)
+        {
+            SPDLOG_ERROR("GUI element layout not found.");
+            return false;
+        }
+        layoutHook = safetyhook::create_mid(site, OnElementLayout);
+        if (!layoutHook)
+            return false;
+        SPDLOG_INFO("GUI element layout at game+0x{:X} places the bottom HUD.", Game::Offset(site));
         return true;
     }
 }
@@ -633,8 +597,15 @@ bool Install()
 {
     if (!Letterbox::Remove())
         return false;
-    if (Config::centerHud && !Hud::Center())
+    if (!Ultrawide::Install())
+        SPDLOG_WARN("Ultrawide HUD follows the game's own UI layout option.");
+    if (!Hud::Install())
         SPDLOG_WARN("HUD stays at the game's own position.");
+    if (Config::bottomEdge && !HudLayout::Install())
+        SPDLOG_WARN("Bottom HUD stays at the game's own position.");
+    if ((Config::fixFov || Config::fovMultiplier != 1.0f) && !Fov::Install())
+        SPDLOG_WARN("FOV stays at the game's own value.");
+    Letterbox::RebuildExistingLayout();
     return true;
 }
 

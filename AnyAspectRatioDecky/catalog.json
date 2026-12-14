@@ -739,8 +739,8 @@
       "executable": "MonsterHunterWorld.exe",
       "source": {
         "kind": "archive",
-        "path": "Monster Hunter World/Monster-Hunter-World-v1.1.0.zip",
-        "sha256": "1740276f8c6fb732463a1280dd06640092f3da14944c9960df4df9a9540ff187"
+        "path": "Monster Hunter World/Monster-Hunter-World-v1.2.0.zip",
+        "sha256": "e3815123593527df4e4db895278606941d12fe71fcb0d8e74305a6accf82879e"
       },
       "files": ["dinput8.dll", "MonsterHunterWorld_ARFix.asi", "MonsterHunterWorld_ARFix.ini"],
       "ini_file": "MonsterHunterWorld_ARFix.ini",
