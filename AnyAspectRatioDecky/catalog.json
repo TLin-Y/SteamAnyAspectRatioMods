@@ -875,10 +875,10 @@
       "executable": "OnimushaWotS.exe",
       "source": {
         "kind": "archive",
-        "path": "Onimusha Way of the Sword/Onimusha-Way-of-the-Sword-v1.0.0.zip",
-        "sha256": "e51714638ad030dfe840cd270273f5eacb6d5cb4fb1e4927470d92cd9055b9aa"
+        "path": "Onimusha Way of the Sword/Onimusha-Way-of-the-Sword-v1.1.0.zip",
+        "sha256": "bb857c6caaf3a50087f9b3e4b0e3e9c8d97aafbbb1008461c2973b255546e875"
       },
-      "files": ["dinput8.dll", "OnimushaWotS_ARFix.asi", "OnimushaWotS_ARFix.ini"],
+      "files": ["dinput8.dll", "OnimushaWotS_ARFix.asi", "OnimushaWotS_ARFix.ini", "OnimushaWotS_Compat.asi"],
       "ini_file": "OnimushaWotS_ARFix.ini",
       "ini_resolution": [{"section": "Window", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["dinput8=n,b"]
