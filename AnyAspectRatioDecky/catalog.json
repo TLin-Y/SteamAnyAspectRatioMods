@@ -1670,10 +1670,10 @@
       "executable": "re9.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.2.0.zip",
-        "sha256": "6ebcd49f54e343f764eaee80899a545fe64c13b293968757a50db36a84ab42db"
+        "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.2.1.zip",
+        "sha256": "9b4a68e3c09a50e5a7efa7849ba5100e8301b56dac71169db7878b0d6246df3f"
       },
-      "files": ["dinput8.dll", "RE9_ARFix.asi", "RE9_ARFix.ini"],
+      "files": ["dinput8.dll", "RE9_ARFix.asi", "RE9_ARFix.ini", "RE9_Compat.asi"],
       "ini_file": "RE9_ARFix.ini",
       "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
       "wine_dll_overrides": ["dinput8=n,b"]
