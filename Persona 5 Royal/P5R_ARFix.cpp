@@ -16,6 +16,8 @@
 #include <string>
 #include <vector>
 #include <iterator>
+#include <smmintrin.h>
+#include <climits>
 
 namespace
 {
@@ -4215,21 +4217,62 @@ namespace
         float x0, x1, y0, y1;
     };
 
+    const size_t kScratchSize = 256 * 1024;
+    DWORD scratchTls = TlsAlloc();
+    const bool streamLoads = IsProcessorFeaturePresent(PF_SSE4_1_INSTRUCTIONS_AVAILABLE) != FALSE;
+
+    uint8_t* Scratch()
+    {
+        auto p = static_cast<uint8_t*>(TlsGetValue(scratchTls));
+        if (!p) {
+            p = static_cast<uint8_t*>(VirtualAlloc(nullptr, kScratchSize, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+            TlsSetValue(scratchTls, p);
+        }
+        return p;
+    }
+
+    // Mapped buffers can be write-combined (Steam Deck): single reads from them are very slow, whole 16-byte
+    // streaming reads are not. Returns where src's first byte landed in dst (16-byte aligned).
+    const uint8_t* CopyMapped(uint8_t* dst, const uint8_t* src, size_t size)
+    {
+        if (!streamLoads) {
+            std::memcpy(dst, src, size);
+            return dst;
+        }
+        auto from = reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(src) & ~static_cast<uintptr_t>(15));
+        auto to = reinterpret_cast<__m128i*>(dst);
+        for (const uint8_t* end = src + size; reinterpret_cast<const uint8_t*>(from) < end; ++from, ++to)
+            _mm_store_si128(to, _mm_stream_load_si128(from));
+        return dst + (reinterpret_cast<uintptr_t>(src) & 15);
+    }
+
     bool MeshBounds(ID3D11DeviceContext* c, UINT count, UINT start, INT base, Bounds& b)
     {
         auto slot = ShaderSlot(c);
         if (!slot || !slot->vb || !slot->ib || slot->stride < 16) return false;
         auto vertices = MappedData(slot->vb);
         auto indices = MappedData(slot->ib);
-        if (!vertices || !indices) return false;
+        uint8_t* scratch = Scratch();
+        if (!vertices || !indices || !scratch) return false;
         bool wide = slot->ibFormat == DXGI_FORMAT_R32_UINT;
+        size_t indexBytes = static_cast<size_t>(count) * (wide ? 4 : 2);
+        size_t vertexAt = (indexBytes + 32) & ~static_cast<size_t>(15);
         b = { 1e9f, -1e9f, 1e9f, -1e9f };
         __try {
-            const uint8_t* ip = indices + slot->ibOffset + static_cast<size_t>(start) * (wide ? 4 : 2);
-            const uint8_t* vp = vertices + slot->vbOffset + static_cast<ptrdiff_t>(base) * slot->stride;
+            const uint8_t* ip = CopyMapped(scratch, indices + slot->ibOffset + static_cast<size_t>(start) * (wide ? 4 : 2), indexBytes);
+            UINT lo = UINT_MAX, hi = 0;
             for (UINT i = 0; i < count; ++i) {
                 UINT k = wide ? reinterpret_cast<const uint32_t*>(ip)[i] : reinterpret_cast<const uint16_t*>(ip)[i];
-                auto f = reinterpret_cast<const float*>(vp + static_cast<size_t>(k) * slot->stride);
+                lo = (std::min)(lo, k);
+                hi = (std::max)(hi, k);
+            }
+            if (!count) return true;
+            const uint8_t* vp = vertices + slot->vbOffset + (static_cast<ptrdiff_t>(base) + lo) * slot->stride;
+            size_t vertexBytes = static_cast<size_t>(hi - lo) * slot->stride + 8;
+            if (vertexAt + vertexBytes + 16 <= kScratchSize) vp = CopyMapped(scratch + vertexAt, vp, vertexBytes);
+            for (UINT i = 0; i < count; ++i) {
+                UINT k = wide ? reinterpret_cast<const uint32_t*>(ip)[i] : reinterpret_cast<const uint16_t*>(ip)[i];
+                auto f = reinterpret_cast<const float*>(vp + static_cast<size_t>(k - lo) * slot->stride);
                 b.x0 = (std::min)(b.x0, f[0]);
                 b.x1 = (std::max)(b.x1, f[0]);
                 b.y0 = (std::min)(b.y0, f[1]);
