@@ -1361,6 +1361,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "dragons-dogma-2",
+      "name": "Dragon's Dogma 2 - Custom Aspect Ratio",
+      "steam_app_id": "2054970",
+      "install_dir": "Dragons Dogma 2",
+      "executable": "DD2.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Dragons Dogma 2/Dragons-Dogma-2-v1.0.0.zip",
+        "sha256": "bf599de8d050aa89c4da890b7cfcba1157e61bb85959602e23080957508cbf42"
+      },
+      "files": ["dinput8.dll", "DD2_ARFix.asi", "DD2_ARFix.ini", "DD2_Compat.asi"],
+      "ini_file": "DD2_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "dmc-devil-may-cry",
       "name": "DmC Devil May Cry - Custom Aspect Ratio",
       "steam_app_id": "220440",

@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-209-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-210-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -128,6 +128,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | DRAGON QUEST TREASURES | Lyall | [2021210](https://store.steampowered.com/app/2021210) | [v0.0.4](./external/Lyall/DQTreasuresFix/DQTreasuresFix_0.0.4.zip) | 2025-06-04 | [DQTreasuresFix](https://codeberg.org/Lyall/DQTreasuresFix) |
 | DRAGON QUEST VII Reimagined | Lyall | [2499860](https://store.steampowered.com/app/2499860) | [v0.0.5](./external/Lyall/DQ7RFix/DQ7RFix_0.0.5.zip) | 2026-03-10 | [DQ7RFix](https://codeberg.org/Lyall/DQ7RFix) |
 | DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition | Lyall | [1295510](https://store.steampowered.com/app/1295510) | [v0.9.3](./external/Lyall/DQXISFix/DQXISFix_0.9.3.zip) | 2026-01-18 | [DQXISFix](https://codeberg.org/Lyall/DQXISFix) |
+| Dragon's Dogma 2 | TLin-Y | [2054970](https://store.steampowered.com/app/2054970) | [v1.0.0](./Dragons%20Dogma%202/Dragons-Dogma-2-v1.0.0.zip) | 2026-12-14 | [README](./Dragons%20Dogma%202/README.md) |
 | Dragon's Dogma: Dark Arisen | Lyall | [367500](https://store.steampowered.com/app/367500) | [v0.9.1](./external/Lyall/DDDAFix/DDDAFix_0.9.1.zip) | 2025-06-21 | [DDDAFix](https://codeberg.org/Lyall/DDDAFix) |
 | DragonSword: Awakening | TLin-Y | [4570720](https://store.steampowered.com/app/4570720) | [v1.0.0](./DragonSword%20Awakening/DragonSword-Awakening-v1.0.0.zip) | 2026-11-15 | [README](./DragonSword%20Awakening/README.md) |
 | Dynasty Warriors 3: Complete Edition Remastered | TLin-Y | [3841510](https://store.steampowered.com/app/3841510) | [v1.2.0](./Dynasty%20Warriors%203%20Remastered/DW3RE-v1.2.0.zip) | 2026-11-21 | [README](./Dynasty%20Warriors%203%20Remastered/README.md) |
