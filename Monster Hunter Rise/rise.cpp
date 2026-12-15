@@ -188,7 +188,10 @@ namespace FitScreen
     std::uintptr_t guiViewType = 0;
     std::atomic<bool> wideScreen{ false };
     std::set<std::uintptr_t> arenas;
+    std::set<std::uintptr_t> blocks;
     std::set<std::string> logged;
+    constexpr std::uintptr_t BlockSize = 0x10000;
+    constexpr size_t ChunkSize = 16u << 20;
 
     template <typename T>
     T& At(std::uintptr_t base, size_t offset)
@@ -265,16 +268,35 @@ namespace FitScreen
         return false;
     }
 
-    void ScanHeapRegion(std::uintptr_t start, size_t size, std::vector<std::uintptr_t>& scenes, std::vector<std::uintptr_t>& guis)
+    std::vector<std::uintptr_t> blockBuffer(BlockSize / sizeof(std::uintptr_t));
+
+    void Collect(const std::uintptr_t* p, size_t count, std::uintptr_t base, std::vector<std::uintptr_t>& scenes, std::vector<std::uintptr_t>& guis)
     {
-        __try {
-            const auto* p = reinterpret_cast<const std::uintptr_t*>(start);
-            for (size_t i = 0, n = size / sizeof(std::uintptr_t); i < n; ++i) {
-                if (p[i] == sceneViewType) scenes.push_back(reinterpret_cast<std::uintptr_t>(p + i));
-                else if (p[i] == guiViewType) guis.push_back(reinterpret_cast<std::uintptr_t>(p + i));
-            }
-        } __except (EXCEPTION_EXECUTE_HANDLER) {
+        const auto own = reinterpret_cast<std::uintptr_t>(blockBuffer.data());
+        for (size_t i = 0; i < count; ++i) {
+            if (p[i] != sceneViewType && p[i] != guiViewType) continue;
+            const auto address = base + i * sizeof(std::uintptr_t);
+            if (address - own < BlockSize) continue;
+            (p[i] == sceneViewType ? scenes : guis).push_back(address);
         }
+    }
+
+    bool ReadAndCollect(std::uintptr_t start, size_t size, std::vector<std::uintptr_t>& scenes, std::vector<std::uintptr_t>& guis)
+    {
+        SIZE_T read = 0;
+        if (!ReadProcessMemory(GetCurrentProcess(), reinterpret_cast<void*>(start), blockBuffer.data(), size, &read) || read != size) return false;
+        Collect(blockBuffer.data(), size / sizeof(std::uintptr_t), start, scenes, guis);
+        return true;
+    }
+
+    size_t ReadBlock(std::uintptr_t start, size_t size, std::vector<std::uintptr_t>& scenes, std::vector<std::uintptr_t>& guis)
+    {
+        if (ReadAndCollect(start, size, scenes, guis)) return size;
+        size_t read = 0;
+        for (size_t page = 0; page < size; page += 0x1000) {
+            if (ReadAndCollect(start + page, 0x1000, scenes, guis)) read += 0x1000;
+        }
+        return read;
     }
 
     size_t scannedBytes = 0;
@@ -289,12 +311,30 @@ namespace FitScreen
             const auto allocation = reinterpret_cast<std::uintptr_t>(mbi.AllocationBase);
             if (!full && !arenas.count(allocation)) continue;
             const size_t before = scenes.size() + guis.size();
-            ScanHeapRegion(reinterpret_cast<std::uintptr_t>(mbi.BaseAddress), mbi.RegionSize, scenes, guis);
-            scannedBytes += mbi.RegionSize;
+            const auto start = reinterpret_cast<std::uintptr_t>(mbi.BaseAddress);
+            for (size_t offset = 0; offset < mbi.RegionSize; offset += BlockSize) {
+                const size_t size = std::min<size_t>(BlockSize, mbi.RegionSize - offset);
+                ReadBlock(start + offset, size, scenes, guis);
+                scannedBytes += size;
+                if (scannedBytes % ChunkSize < BlockSize) Sleep(1);
+            }
             if (scenes.size() + guis.size() != before) found.insert(allocation);
         }
         if (full) arenas = found;
         else arenas.insert(found.begin(), found.end());
+    }
+
+    void ScanBlocks(std::vector<std::uintptr_t>& scenes, std::vector<std::uintptr_t>& guis)
+    {
+        for (auto it = blocks.begin(); it != blocks.end();) {
+            if (ReadBlock(*it, BlockSize, scenes, guis)) ++it;
+            else it = blocks.erase(it);
+        }
+    }
+
+    void AddBlocks(const std::vector<std::uintptr_t>& views)
+    {
+        for (auto view : views) blocks.insert(view & ~(BlockSize - 1));
     }
 
     int FixSceneView(std::uintptr_t view, float& width, float& height)
@@ -432,15 +472,45 @@ namespace FitScreen
             if (HANDLE fixer = CreateThread(NULL, 0, FixerThread, 0, NULL, 0)) CloseHandle(fixer);
         }
 
+        constexpr unsigned MinInterval = 10, MaxInterval = 160;
+        unsigned interval = MinInterval, nextScan = 0, scans = 0;
+        double slowest[2]{};
+        std::vector<std::uintptr_t> lastGuis;
         for (unsigned tick = 0;; ++tick) {
             std::vector<std::uintptr_t> scenes, guis;
-            const bool full = arenas.empty() || tick % 100 == 0;
-            const DWORD start = GetTickCount();
-            scannedBytes = 0;
-            Scan(full, scenes, guis);
-            if (full || tick % 100 == 1) {
-                SPDLOG_INFO("Fit Screen: {} scan {} MB in {} ms, {} views.", full ? "full" : "arena", scannedBytes >> 20, GetTickCount() - start, guis.size());
+            ScanBlocks(scenes, guis);
+            std::sort(guis.begin(), guis.end());
+            if (!std::includes(lastGuis.begin(), lastGuis.end(), guis.begin(), guis.end()) && tick + MinInterval < nextScan) {
+                interval = MinInterval;
+                nextScan = tick + MinInterval;
             }
+            if (tick >= nextScan) {
+                const bool full = arenas.empty() || scans++ % 4 == 0;
+                std::vector<std::uintptr_t> allScenes, allGuis;
+                LARGE_INTEGER t0{}, t1{}, frequency{};
+                QueryPerformanceCounter(&t0);
+                scannedBytes = 0;
+                Scan(full, allScenes, allGuis);
+                QueryPerformanceCounter(&t1);
+                QueryPerformanceFrequency(&frequency);
+                const double ms = 1000.0 * (t1.QuadPart - t0.QuadPart) / frequency.QuadPart;
+                if (ms > slowest[full] * 1.5 + 1.0) {
+                    slowest[full] = ms;
+                    SPDLOG_INFO("Fit Screen: {} scan {} MB in {:.0f} ms, {} views.", full ? "full" : "arena", scannedBytes >> 20, ms, allGuis.size());
+                }
+                std::sort(allGuis.begin(), allGuis.end());
+                std::sort(scenes.begin(), scenes.end());
+                std::sort(allScenes.begin(), allScenes.end());
+                const bool missed = !std::includes(guis.begin(), guis.end(), allGuis.begin(), allGuis.end())
+                    || !std::includes(scenes.begin(), scenes.end(), allScenes.begin(), allScenes.end());
+                AddBlocks(allScenes);
+                AddBlocks(allGuis);
+                scenes = std::move(allScenes);
+                guis = std::move(allGuis);
+                interval = missed || scenes.empty() ? MinInterval : std::min(interval * 2, MaxInterval);
+                nextScan = tick + interval;
+            }
+            lastGuis = guis;
             float width = 0.0f, height = 0.0f;
             for (auto view : scenes) {
                 if (const int old = FixSceneView(view, width, height)) {
