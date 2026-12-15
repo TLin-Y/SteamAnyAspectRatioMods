@@ -1,0 +1,35 @@
+# Celeste-Any-Aspect-Ratio
+
+[![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
+
+The game fills any screen shape with no black bars and keeps its sharp pixel art. Wider screens show more of the level to the sides; 16:10 and 4:3 show more above and below. The 3D mountain fills the screen too. The HUD, menus and dialog stay in the centred 16:9 area, and screen fades cover the whole screen.
+
+## Demo
+
+![Celeste at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Celeste/demo.jpg)
+
+## Install
+
+1. Extract the archive into the game folder containing `Celeste.exe`.
+2. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
+3. On SteamOS / Proton, set the Steam launch option to:
+   `WINEDLLOVERRIDES="winmm=n,b" %command%`
+4. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winmm=n,b`.
+
+## Custom Aspect Ratio
+
+Edit `Width` and `Height` in `Celeste_ARFix.ini`. In windowed mode the window takes that size; in fullscreen the game uses the screen resolution. The default is 1280x800 (16:10, Steam Deck).
+
+```ini
+[AspectRatio]
+Enabled = true
+
+[Resolution]
+Width = 1280
+Height = 800
+```
+
+## Known Issues
+
+- At the edges of some rooms you can see a little past the room, where the game repeats the edge tiles.
+- The loading screen at game start keeps its 16:9 look for a few seconds.
