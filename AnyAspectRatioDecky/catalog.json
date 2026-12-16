@@ -1679,6 +1679,23 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "resident-evil-4-2005",
+      "name": "Resident Evil 4 (2005) - Custom Aspect Ratio",
+      "steam_app_id": "254700",
+      "install_dir": "Resident Evil 4",
+      "executable": "Bin32/bio4.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Resident Evil 4 2005/Resident-Evil-4-2005-v1.0.0.zip",
+        "sha256": "f628cb2d5151ba7c4c33bf66fa174bc4d928c450b9ec58c9581420fa69e5b1df",
+        "destination": "Bin32"
+      },
+      "files": ["Bin32/dinput8.dll", "Bin32/RE4_2005_ARFix.asi", "Bin32/RE4_2005_ARFix.ini"],
+      "ini_file": "Bin32/RE4_2005_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "resident-evil-4",
       "name": "Resident Evil 4 Remake - Custom Aspect Ratio",
       "steam_app_id": "2050650",

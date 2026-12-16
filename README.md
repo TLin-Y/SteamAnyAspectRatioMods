@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-212-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-213-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -227,6 +227,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Resident Evil 0 | TLin-Y | [339340](https://store.steampowered.com/app/339340) | [v1.0.1](./Resident%20Evil%200/Resident-Evil-0-v1.0.1.zip) | 2026-12-10 | [README](./Resident%20Evil%200/README.md) |
 | Resident Evil 2 Remake | TLin-Y | [883710](https://store.steampowered.com/app/883710) | [v1.6.0](./Resident%20Evil%202%20Remake/Resident-Evil-2-Remake-v1.6.0.zip) | 2026-12-04 | [README](./Resident%20Evil%202%20Remake/README.md) |
 | Resident Evil 3 Remake | TLin-Y | [952060](https://store.steampowered.com/app/952060) | [v1.7.0](./Resident%20Evil%203%20Remake/Resident-Evil-3-Remake-v1.7.0.zip) | 2026-12-04 | [README](./Resident%20Evil%203%20Remake/README.md) |
+| Resident Evil 4 (2005) | TLin-Y | [254700](https://store.steampowered.com/app/254700) | [v1.0.0](./Resident%20Evil%204%202005/Resident-Evil-4-2005-v1.0.0.zip) | 2026-12-16 | [README](./Resident%20Evil%204%202005/README.md) |
 | Resident Evil 4 Remake | TLin-Y | [2050650](https://store.steampowered.com/app/2050650) | [v1.6.0](./Resident%20Evil%204%20Remake/Resident-Evil-4-Remake-v1.6.0.zip) | 2026-12-04 | [README](./Resident%20Evil%204%20Remake/README.md) |
 | Resident Evil 5 | Lyall | [21690](https://store.steampowered.com/app/21690) | [v1.0.5](./external/Lyall/RE5Fix/RE5Fix_1.0.5.zip) | 2026-10-25 | [RE5Fix](https://codeberg.org/Lyall/RE5Fix) |
 | Resident Evil 7 | TLin-Y | [418370](https://store.steampowered.com/app/418370) | [v1.5.0](./Resident%20Evil%207/Resident-Evil-7-v1.5.0.zip) | 2026-11-22 | [README](./Resident%20Evil%207/README.md) |
