@@ -655,6 +655,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "god-eater-3",
+      "name": "GOD EATER 3 - Custom Aspect Ratio",
+      "steam_app_id": "899440",
+      "install_dir": "GOD EATER 3",
+      "executable": "ge3.exe",
+      "source": {
+        "kind": "archive",
+        "path": "GOD EATER 3/GOD-EATER-3-v1.0.0.zip",
+        "sha256": "b6afe490d54e693c8f9078a4dde6d928846a7fda28bb1110c3e6a68476ac075d"
+      },
+      "files": ["dinput8.dll", "ge3_ARFix.asi", "ge3_ARFix.ini"],
+      "ini_file": "ge3_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "god-of-war",
       "name": "God of War - Custom Aspect Ratio",
       "steam_app_id": "1593500",
