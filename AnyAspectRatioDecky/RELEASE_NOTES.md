@@ -19,7 +19,7 @@
 - **11 languages.** The plugin follows Steam's language: English, Simplified and Traditional Chinese, Japanese, Korean, French, German, Spanish, Italian, Brazilian Portuguese and Russian. You can also pick one in Settings.
 - **Apply or update everything at once.** The Games tab has **Apply all mods** and **Update all mods**. It lists the games before it starts, then applies them one by one, asking each game what its own Apply would ask.
 - **DLC editions.** When a game's DLC edition lives in its own folder (DRAGON BALL Z: KAKAROT HD), Apply installs the fix there too, and Remove takes it out of both.
-- **macOS with NotProton.** Games that macOS Steam runs through NotProton get their Wine DLL overrides set on Apply, like games in a CrossOver bottle.
+- **macOS with NotProton.** Games that macOS Steam runs through NotProton (Properties > Compatibility > a CrossOver version) get their Wine DLL overrides set on Apply, like games in a CrossOver bottle. CrossOver Preview (CrossArch, not Wine) needs none.
 - **Fixes on Steam Deck, Linux and macOS:** Black Myth: Wukong, Deus Ex: Mankind Divided, Dragon Age II, Dragon Age: Origins, DRAGON QUEST III HD-2D Remake, DRAGON QUEST TREASURES, Mandragora, Master Detective Archives: RAIN CODE Plus, Syberia: The World Before and Watch_Dogs now install there (their zips use Windows-style paths).
 - **Fixes:** saving a mod's settings no longer overwrites changes made elsewhere in the meantime, and a page that fails to load no longer reopens the same error dialog over and over.
 

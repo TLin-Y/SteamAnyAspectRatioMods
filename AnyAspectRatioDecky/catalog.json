@@ -184,7 +184,7 @@
       "source": {
         "kind": "archive",
         "path": "Cuphead/Cuphead-v1.0.0.zip",
-        "sha256": "8808ba63dac46d7560818add3c26bf1a675377d3535b95bd12c473363dd3c57d"
+        "sha256": "0eb1f663b55899a74dea1887f8ba15db9882f5fea0b45e5de5f1849e40abe39b"
       },
       "files": ["winhttp.dll", "Cuphead_ARFix.asi", "Cuphead_ARFix.ini"],
       "ini_file": "Cuphead_ARFix.ini",
@@ -204,7 +204,7 @@
       "source": {
         "kind": "archive",
         "path": "Hotline Miami/Hotline-Miami-v1.0.0.zip",
-        "sha256": "b4fde8009df446071f8a5f54bdf5e68309f9f7020fea6e773629343776e4683d"
+        "sha256": "6023714066085a6a4017f48d258f57652a3471d5f68356f078eaff70f242dc9d"
       },
       "files": [
         "dinput8.dll",
@@ -776,7 +776,7 @@
       "source": {
         "kind": "archive",
         "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.3.2.zip",
-        "sha256": "ebfe17149389f117e05adbaaa677b70004fe99a6a2dd63ef47160d889e4e1043"
+        "sha256": "fa45de4d28af20393b4b05cf97fddfde75d892eb8be7479f60861024dfedb945"
       },
       "files": ["dinput8.dll", "MHRiseFix.asi", "MHRiseFix.ini"],
       "ini_file": "MHRiseFix.ini",
@@ -928,7 +928,7 @@
       "source": {
         "kind": "archive",
         "path": "Onimusha Way of the Sword/Onimusha-Way-of-the-Sword-v1.1.2.zip",
-        "sha256": "189274ca7e35ea4cc1672c1da2e1f34b9b29bb2f77f17609314cfb2a8120fa1c"
+        "sha256": "563a5ee54e4feac855de2d383d06f42bd0f0bb48fcfa7f23d80a2e7f08f4c31a"
       },
       "files": ["dinput8.dll", "OnimushaWotS_ARFix.asi", "OnimushaWotS_ARFix.ini", "OnimushaWotS_Compat.asi"],
       "ini_file": "OnimushaWotS_ARFix.ini",
@@ -1097,7 +1097,7 @@
       "source": {
         "kind": "archive",
         "path": "Hades/Hades-v1.2.0.zip",
-        "sha256": "8d970926e8670045e0d16c554252a118bc19a97d5fde8bcac49d04c85e5cd9b9"
+        "sha256": "f933506d032d1e0f9fddf7d7ea94d9627fce3a9aa5c75ead8c144b8fa856c509"
       },
       "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini", "x86/winmm.dll", "x86/Hades_ARFix.asi", "x86/Hades_ARFix.ini"],
       "ini_file": "x64Vk/Hades_ARFix.ini",
@@ -1145,7 +1145,7 @@
       "source": {
         "kind": "archive",
         "path": "Apollo Justice Ace Attorney Trilogy/Apollo-Justice-Ace-Attorney-Trilogy-v1.0.1.zip",
-        "sha256": "e4a2622682f1ba2257cbafabfd859c7579cf29ce12573dfc9bea4443f431ddcf"
+        "sha256": "7cf2b1d626fda31023dcfdc8af43a89fd61ead9c967fc6632eff832242b09642"
       },
       "files": ["dinput8.dll", "GS456_ARFix.asi", "GS456_ARFix.ini"],
       "ini_file": "GS456_ARFix.ini",
@@ -1320,7 +1320,7 @@
       "source": {
         "kind": "archive",
         "path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.5.0.zip",
-        "sha256": "50f762cd152132af13e92363977b5e00a7a5ea786e8350e74eb3af4c01f5ef00"
+        "sha256": "aead2dd6ac5ac733199e589475ec3bd5a273a1762f906a7b663a2a2e583552b2"
       },
       "files": ["winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini"],
       "ini_file": "Dave_ARFix.ini",
@@ -1470,7 +1470,7 @@
       "source": {
         "kind": "archive",
         "path": "Metal Gear Rising Revengeance/Metal-Gear-Rising-Revengeance-v1.0.0.zip",
-        "sha256": "d1f011f39aed796ab417d783f621f2660c1453a070402668bb0a5bd7cdc56da8"
+        "sha256": "e958ca58cf9fbc54ef228091b685ccb86d0f7ff9d50f70178b50030c3b7cc8fe"
       },
       "files": ["dinput8.dll", "MetalGearRisingRevengeance_ARFix.asi", "MetalGearRisingRevengeance_ARFix.ini"],
       "ini_file": "MetalGearRisingRevengeance_ARFix.ini",

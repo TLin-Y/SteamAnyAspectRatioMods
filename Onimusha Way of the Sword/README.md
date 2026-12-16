@@ -11,17 +11,25 @@ Why?
 
 Extract the ZIP into the game folder, beside `OnimushaWotS.exe`.
 
-## 2. Optional: SteamOS / Proton / Winlator / macOS
+## 2. SteamOS / Proton / Winlator
 
 Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
-## 3. Custom Aspect Ratio
+## 3. macOS
+
+- macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version.
+- Windows Steam in a CrossOver bottle: no Compatibility setting is needed.
+- CrossOver Preview (CrossArch, not Wine): no Wine DLL override is needed.
+
+With NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets the Wine DLL override on Apply.
+
+## 4. Custom Aspect Ratio
 
 Edit `Width` and `Height` in `[Window]` in `OnimushaWotS_ARFix.ini`. The default is
 1280x800 (16:10). The game runs in a borderless window of that size and fills
 it without black bars. Set `Borderless = false` to keep window borders.
 
-## 4. FOV
+## 5. FOV
 
 Set `FOVScale` in `[FOV]` (default 1.0, range 0 - 2.0) to widen or narrow the camera view.
 

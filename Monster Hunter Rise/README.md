@@ -20,7 +20,15 @@ For Winlator / Wine, add the following environment variable to the game or conta
 Name: WINEDLLOVERRIDES
 Value: dinput8=n,b
 
-3. Full Screen (default, also macOS / CrossOver)
+3. macOS
+
+- macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version.
+- Windows Steam in a CrossOver bottle: no Compatibility setting is needed.
+- CrossOver Preview (CrossArch, not Wine): no Wine DLL override is needed.
+
+With NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets the Wine DLL override on Apply.
+
+4. Full Screen (default)
 
 Set the in-game resolution to your screen resolution (for example 1280x800 on Steam Deck) and keep the in-game Aspect Ratio at 16:9. The game fills the whole screen; the status bar stays at the top, the minimap and item bar at the bottom, and menus are centered.
 
@@ -30,7 +38,7 @@ HUD: `AlignHUD = true` under `[FitScreen]` in MHRiseFix.ini moves the HUD to fit
 
 Field of view: change `Multiplier` under `[FOV]` in MHRiseFix.ini (1.0 = default, 1.1 = 110%).
 
-4. Full-Screen Stretching (old way)
+5. Full-Screen Stretching (old way)
 
 Set your SteamOS display scaling to "Stretch" and set the in-game resolution to 1280x720. The picture is rendered at the ratio in the ini (TargetWidth / TargetHeight, default 16:10) and stretched to fill the screen.
 

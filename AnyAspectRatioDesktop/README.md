@@ -20,7 +20,7 @@ Download the file for your system from the [latest release](https://github.com/T
 
 Then press **Scan for supported games** and turn on **Apply** for a game.
 
-- **macOS:** works with Windows Steam inside a CrossOver or Whisky bottle. The app sets up the bottle for you.
+- **macOS:** works with macOS Steam running games through NotProton (Properties > Compatibility > pick a CrossOver version) and with Windows Steam in a CrossOver or Whisky bottle. The app sets the Wine DLL override on Apply. CrossOver Preview (CrossArch, not Wine) needs no override.
 - **Linux:** the app shows a launch option to paste into the game's Steam properties.
 - **Games outside Steam:** add their folder under **Settings → Game folders**.
 
