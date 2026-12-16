@@ -3,6 +3,8 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <inipp/inipp.h>
+#include <safetyhook.hpp>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <set>
@@ -30,7 +32,7 @@ namespace
         bool borderless = true;
         int width = 1280;
         int height = 800;
-        bool forceFit = true;
+        bool forceAspectDisplayType = true;
         bool ignoreFixedSize = true;
     } settings;
 
@@ -103,6 +105,43 @@ namespace
         return getters;
     }
 
+    constexpr float BaseAspect = 16.0f / 9.0f;
+
+    int UniformDisplayType(float aspect)
+    {
+        struct Uniform { int type; float aspect; };
+        constexpr Uniform uniforms[] = {
+            { 1, 4.0f / 3.0f }, { 3, 16.0f / 10.0f }, { 2, 16.0f / 9.0f },
+            { 4, 21.0f / 9.0f }, { 5, 32.0f / 9.0f }, { 6, 48.0f / 9.0f }
+        };
+        for (const auto& uniform : uniforms) {
+            if (std::fabs(aspect - uniform.aspect) <= uniform.aspect * 0.01f) return uniform.type;
+        }
+        if (aspect > BaseAspect) return 0;
+        for (const auto& uniform : uniforms) {
+            if (uniform.aspect > aspect) return uniform.type;
+        }
+        return 2;
+    }
+
+    HWND FindGameWindow();
+
+    float WindowAspect()
+    {
+        if (settings.width > 0 && settings.height > 0) {
+            return static_cast<float>(settings.width) / static_cast<float>(settings.height);
+        }
+        if (HWND window = FindGameWindow()) {
+            RECT client{};
+            if (GetClientRect(window, &client) && client.right > 0 && client.bottom > 0) {
+                return static_cast<float>(client.right) / static_cast<float>(client.bottom);
+            }
+        }
+        const int width = GetSystemMetrics(SM_CXSCREEN);
+        const int height = GetSystemMetrics(SM_CYSCREEN);
+        return height > 0 ? static_cast<float>(width) / static_cast<float>(height) : BaseAspect;
+    }
+
     bool WriteMemory(void* address, const void* data, size_t size)
     {
         DWORD oldProtect;
@@ -112,6 +151,9 @@ namespace
         FlushInstructionCache(GetCurrentProcess(), address, size);
         return true;
     }
+
+    int forcedDisplayType = 0;
+    std::vector<SafetyHookMid> displayTypeHooks;
 
     std::uintptr_t Rva(const void* p)
     {
@@ -141,10 +183,26 @@ namespace
             }
         }
 
-        if (settings.forceFit) {
-            static constexpr std::uint8_t forceFit[] = { 0x45, 0x31, 0xF6, 0x90 };
+        if (settings.forceAspectDisplayType) {
+            const float aspect = WindowAspect();
+            forcedDisplayType = UniformDisplayType(aspect);
             for (auto read : reads) {
-                if (WriteMemory(read, forceFit, sizeof(forceFit))) SPDLOG_INFO("DisplayType forced to Fit at RVA 0x{:X}.", Rva(read));
+                SafetyHookMid hook;
+                switch (read[2] & 7) {
+                case 0: hook = safetyhook::create_mid(read, [](SafetyHookContext& ctx) { *reinterpret_cast<int*>(ctx.rax + 0x70) = forcedDisplayType; }); break;
+                case 1: hook = safetyhook::create_mid(read, [](SafetyHookContext& ctx) { *reinterpret_cast<int*>(ctx.rcx + 0x70) = forcedDisplayType; }); break;
+                case 2: hook = safetyhook::create_mid(read, [](SafetyHookContext& ctx) { *reinterpret_cast<int*>(ctx.rdx + 0x70) = forcedDisplayType; }); break;
+                case 3: hook = safetyhook::create_mid(read, [](SafetyHookContext& ctx) { *reinterpret_cast<int*>(ctx.rbx + 0x70) = forcedDisplayType; }); break;
+                case 5: hook = safetyhook::create_mid(read, [](SafetyHookContext& ctx) { *reinterpret_cast<int*>(ctx.rbp + 0x70) = forcedDisplayType; }); break;
+                case 6: hook = safetyhook::create_mid(read, [](SafetyHookContext& ctx) { *reinterpret_cast<int*>(ctx.rsi + 0x70) = forcedDisplayType; }); break;
+                case 7: hook = safetyhook::create_mid(read, [](SafetyHookContext& ctx) { *reinterpret_cast<int*>(ctx.rdi + 0x70) = forcedDisplayType; }); break;
+                }
+                if (!hook) {
+                    SPDLOG_ERROR("DisplayType hook failed at RVA 0x{:X}.", Rva(read));
+                    continue;
+                }
+                displayTypeHooks.push_back(std::move(hook));
+                SPDLOG_INFO("DisplayType set to {} for aspect {:.3f} at RVA 0x{:X}.", forcedDisplayType, aspect, Rva(read));
             }
         }
     }
@@ -254,7 +312,7 @@ namespace
                        << "Width = 1280\n"
                        << "Height = 800\n\n"
                        << "[Letterbox]\n"
-                       << "ForceFit = true\n"
+                       << "ForceAspectDisplayType = true\n"
                        << "IgnoreFixedSize = true\n";
         }
         std::ifstream iniFile(path);
@@ -266,7 +324,8 @@ namespace
             inipp::get_value(ini.sections["Window"], "Borderless", settings.borderless);
             inipp::get_value(ini.sections["Window"], "Width", settings.width);
             inipp::get_value(ini.sections["Window"], "Height", settings.height);
-            inipp::get_value(ini.sections["Letterbox"], "ForceFit", settings.forceFit);
+            inipp::get_value(ini.sections["Letterbox"], "ForceFit", settings.forceAspectDisplayType);
+            inipp::get_value(ini.sections["Letterbox"], "ForceAspectDisplayType", settings.forceAspectDisplayType);
             inipp::get_value(ini.sections["Letterbox"], "IgnoreFixedSize", settings.ignoreFixedSize);
         }
         if (settings.width < 0 || settings.height < 0 || settings.width > 16384 || settings.height > 16384
@@ -275,9 +334,9 @@ namespace
             settings.width = 1280;
             settings.height = 800;
         }
-        SPDLOG_INFO("Config: Window={} {}x{} borderless={}, ForceFit={}, IgnoreFixedSize={}",
+        SPDLOG_INFO("Config: Window={} {}x{} borderless={}, ForceAspectDisplayType={}, IgnoreFixedSize={}",
             settings.windowEnabled, settings.width, settings.height, settings.borderless,
-            settings.forceFit, settings.ignoreFixedSize);
+            settings.forceAspectDisplayType, settings.ignoreFixedSize);
     }
 
     DWORD WINAPI MainThread(void*)
@@ -285,7 +344,7 @@ namespace
         if (!InitializeLogging()) return 1;
         LoadConfiguration();
 
-        if (settings.forceFit || settings.ignoreFixedSize) RemoveLetterbox();
+        if (settings.forceAspectDisplayType || settings.ignoreFixedSize) RemoveLetterbox();
         if (!settings.windowEnabled) return 0;
 
         for (;;) {

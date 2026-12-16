@@ -10,6 +10,7 @@
 #include <vector>
 #include <set>
 #include <cstring>
+#include <cmath>
 
 #if !defined(_M_X64)
 #error Resident Evil Requiem is a 64-bit game. Compile this project as x64.
@@ -26,9 +27,11 @@ namespace
     constexpr char sLogFile[] = "RE9_ARFix.log";
 
     bool bEnableARFix = true;
-    int iAspectWidth = 16;
-    int iAspectHeight = 10;
-    float fTargetAR = 1.6f;
+    int iAspectWidth = 0;
+    int iAspectHeight = 0;
+    bool bAutoAspect = true;
+    float fTargetAR = 0.0f;
+    constexpr float kNativeAR = 16.0f / 9.0f;
     bool bEnableFOVFix = true;
     float fFOVScale = 1.0f;
     bool bFitScreen = true;
@@ -37,6 +40,39 @@ namespace
     SafetyHookMid projectionHook{};
     std::atomic<std::uintptr_t> mainCamera{ 0 };
     int projectionCameraReg = -1;
+
+    std::atomic<HWND> gameWindow{ nullptr };
+
+    BOOL CALLBACK PickLargestWindow(HWND hwnd, LPARAM param)
+    {
+        auto& best = *reinterpret_cast<std::pair<HWND, LONG>*>(param);
+        DWORD pid = 0;
+        GetWindowThreadProcessId(hwnd, &pid);
+        RECT rect{};
+        if (pid != GetCurrentProcessId() || !IsWindowVisible(hwnd) || !GetClientRect(hwnd, &rect)) return TRUE;
+        const LONG area = rect.right * rect.bottom;
+        if (area > best.second) best = { hwnd, area };
+        return TRUE;
+    }
+
+    float WindowAspect()
+    {
+        HWND window = gameWindow;
+        if (!window || !IsWindow(window)) {
+            std::pair<HWND, LONG> best{ nullptr, 0 };
+            EnumWindows(PickLargestWindow, reinterpret_cast<LPARAM>(&best));
+            window = best.first;
+            gameWindow = window;
+        }
+        RECT rect{};
+        if (!window || !GetClientRect(window, &rect) || rect.right <= 0 || rect.bottom <= 0) return 0.0f;
+        return static_cast<float>(rect.right) / static_cast<float>(rect.bottom);
+    }
+
+    float TargetAspect()
+    {
+        return bAutoAspect ? WindowAspect() : fTargetAR;
+    }
 
     struct Region
     {
@@ -253,7 +289,13 @@ namespace
             }
         }
 
-        if (bFitScreen && fTargetAR > 16.0f / 9.0f + 0.01f) HideCutsceneBars(ImageRegions(true));
+        float aspect = TargetAspect();
+        for (int attempt = 0; attempt < 120 && aspect <= 0.0f; ++attempt) {
+            Sleep(500);
+            aspect = TargetAspect();
+        }
+        if (bAutoAspect) SPDLOG_INFO("Screen aspect {:.4f}.", aspect);
+        if (bFitScreen && aspect > kNativeAR + 0.01f) HideCutsceneBars(ImageRegions(true));
     }
 
 
@@ -292,7 +334,9 @@ namespace
         std::uint8_t* aspectTarget = aspectSite + 7;
         aspectHook = safetyhook::create_mid(aspectTarget, [](SafetyHookContext& ctx) {
             if (ctx.rax) mainCamera = ctx.rax;
-            if (bEnableARFix) ctx.xmm0.f32[0] = fTargetAR;
+            if (!bEnableARFix) return;
+            const float aspect = TargetAspect();
+            if (aspect > 0.0f) ctx.xmm0.f32[0] = aspect;
         });
         if (!aspectHook) {
             SPDLOG_ERROR("Camera aspect hook could not be installed.");
@@ -300,7 +344,7 @@ namespace
         }
         SPDLOG_INFO("Camera aspect hook installed at RVA 0x{:X}.", Rva(aspectTarget));
 
-        if (!bEnableFOVFix || fFOVScale == 1.0f) return;
+        if (!bEnableFOVFix) return;
 
         std::uint8_t* projectionSite = nullptr;
         const int projectionCount = FindUnique(projectionPattern, &projectionSite);
@@ -318,12 +362,15 @@ namespace
         std::uint8_t* projectionTarget = projectionSite + 21;
         projectionHook = safetyhook::create_mid(projectionTarget, [](SafetyHookContext& ctx) {
             const std::uintptr_t camera = mainCamera;
-            if (camera && ContextReg(ctx, projectionCameraReg) == camera) {
-                float halfAngle = ctx.xmm0.f32[0] * fFOVScale;
-                if (halfAngle < 0.001f) halfAngle = 0.001f;
-                if (halfAngle > 1.48f) halfAngle = 1.48f;
-                ctx.xmm0.f32[0] = halfAngle;
-            }
+            if (!camera || ContextReg(ctx, projectionCameraReg) != camera) return;
+            const float aspect = *reinterpret_cast<const float*>(camera + 0x44);
+            float widen = fFOVScale;
+            if (aspect > 0.0f && aspect < kNativeAR) widen *= kNativeAR / aspect;
+            if (widen == 1.0f) return;
+            float angle = 2.0f * std::atan(std::tan(ctx.xmm0.f32[0] * 0.5f) * widen);
+            if (angle < 0.01f) angle = 0.01f;
+            if (angle > 2.97f) angle = 2.97f;
+            ctx.xmm0.f32[0] = angle;
         });
         if (projectionHook) {
             SPDLOG_INFO("Camera FOV hook installed at RVA 0x{:X}.", Rva(projectionTarget));
@@ -372,17 +419,19 @@ namespace
         } else {
             SPDLOG_WARN("{} not found; using defaults.", sConfigFile);
         }
-        if (iAspectWidth > 0 && iAspectHeight > 0) {
-            fTargetAR = static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
-        } else {
-            SPDLOG_ERROR("Invalid aspect {}:{}; using 16:10.", iAspectWidth, iAspectHeight);
-        }
+        bAutoAspect = iAspectWidth <= 0 || iAspectHeight <= 0;
+        if (!bAutoAspect) fTargetAR = static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
         if (!(fFOVScale > 0.0f && fFOVScale <= 2.0f)) {
             SPDLOG_ERROR("FOVScale {} out of range (0 - 2.0); using 1.0.", fFOVScale);
             fFOVScale = 1.0f;
         }
-        SPDLOG_INFO("Config: AR={} ({}:{} = {:.4f}), FOV={} scale {:.3f}, FitScreen={}",
-            bEnableARFix, iAspectWidth, iAspectHeight, fTargetAR, bEnableFOVFix, fFOVScale, bFitScreen);
+        if (bAutoAspect) {
+            SPDLOG_INFO("Config: AR={} (auto, from the game window), FOV={} scale {:.3f}, FitScreen={}",
+                bEnableARFix, bEnableFOVFix, fFOVScale, bFitScreen);
+        } else {
+            SPDLOG_INFO("Config: AR={} ({}:{} = {:.4f}), FOV={} scale {:.3f}, FitScreen={}",
+                bEnableARFix, iAspectWidth, iAspectHeight, fTargetAR, bEnableFOVFix, fFOVScale, bFitScreen);
+        }
     }
 
     DWORD WINAPI MainThread(void*)

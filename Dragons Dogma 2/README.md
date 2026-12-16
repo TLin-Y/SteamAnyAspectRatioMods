@@ -29,4 +29,4 @@ Value: dinput8=n,b
 - AlignToEdges: on screens narrower than 16:9, moves the HUD (health bars, notices, map title) to the screen edges.
 - DisableVignette: removes the dark screen corners.
 
-The bundled dinput8.dll is from Ultimate ASI Loader. Its MIT license is included in Dragons-Dogma-2-v1.0.0.zip and in the repository root.
+The bundled dinput8.dll is from Ultimate ASI Loader. Its MIT license is included in Dragons-Dogma-2-v1.0.1.zip and in the repository root.

@@ -892,8 +892,8 @@
       "executable": "OnimushaWotS.exe",
       "source": {
         "kind": "archive",
-        "path": "Onimusha Way of the Sword/Onimusha-Way-of-the-Sword-v1.1.0.zip",
-        "sha256": "bb857c6caaf3a50087f9b3e4b0e3e9c8d97aafbbb1008461c2973b255546e875"
+        "path": "Onimusha Way of the Sword/Onimusha-Way-of-the-Sword-v1.1.1.zip",
+        "sha256": "b5344f6b8ab71a41472f2232969e1b2da2a73f2bea8a017d1ca8db40e09949a3"
       },
       "files": ["dinput8.dll", "OnimushaWotS_ARFix.asi", "OnimushaWotS_ARFix.ini", "OnimushaWotS_Compat.asi"],
       "ini_file": "OnimushaWotS_ARFix.ini",
@@ -1385,8 +1385,8 @@
       "executable": "DD2.exe",
       "source": {
         "kind": "archive",
-        "path": "Dragons Dogma 2/Dragons-Dogma-2-v1.0.0.zip",
-        "sha256": "bf599de8d050aa89c4da890b7cfcba1157e61bb85959602e23080957508cbf42"
+        "path": "Dragons Dogma 2/Dragons-Dogma-2-v1.0.1.zip",
+        "sha256": "9b13eaf78cfbd229d9faf6724bd294740279aef166d683e1bcc96fa679dd963b"
       },
       "files": ["dinput8.dll", "DD2_ARFix.asi", "DD2_ARFix.ini", "DD2_Compat.asi"],
       "ini_file": "DD2_ARFix.ini",
@@ -1569,10 +1569,10 @@
       "executable": "PRAGMATA.exe",
       "source": {
         "kind": "archive",
-        "path": "PRAGMATA/PRAGMATA-v1.0.0.zip",
-        "sha256": "fa8047e710572bf5e5a90b5236e37eb6b484f46271dddf3357c365909e6838d0"
+        "path": "PRAGMATA/PRAGMATA-v1.1.0.zip",
+        "sha256": "3cd5d39dcf046b7d4fb043df4bede23ed2ed26afe20f76dfcebd3c4a6fbb0ec1"
       },
-      "files": ["dinput8.dll", "PRAGMATA_ARFix.asi", "PRAGMATA_ARFix.ini"],
+      "files": ["dinput8.dll", "PRAGMATA_ARFix.asi", "PRAGMATA_ARFix.ini", "PRAGMATA_Compat.asi"],
       "ini_file": "PRAGMATA_ARFix.ini",
       "ini_resolution": [{"section": "Window", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["dinput8=n,b"]
@@ -1703,8 +1703,8 @@
       "executable": "re9.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.2.1.zip",
-        "sha256": "9b4a68e3c09a50e5a7efa7849ba5100e8301b56dac71169db7878b0d6246df3f"
+        "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.3.0.zip",
+        "sha256": "24f9f513277d605107912cad5999a245572e38a34447b0ebe8bb7d2e81c413aa"
       },
       "files": ["dinput8.dll", "RE9_ARFix.asi", "RE9_ARFix.ini", "RE9_Compat.asi"],
       "ini_file": "RE9_ARFix.ini",
