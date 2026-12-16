@@ -1,0 +1,39 @@
+# HOTLINE-MIAMI-Any-Aspect-Ratio
+
+[![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
+
+The mod needs the Windows version of the game. On macOS Steam: Properties > Compatibility > select NotProton. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version.
+
+![Hotline Miami at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Hotline%20Miami/demo.jpg)
+
+The game fills any screen shape with no black bars. Wider screens show more to the sides, 16:10 and 4:3 show more above and below, at the normal pixel size. The crosshair reaches the whole screen. On 4:3 and 16:10 the HUD and dialogue move to the screen edges; on wider screens they stay in the middle 16:9 area. Menus keep their 16:9 layout.
+
+## 1. Install
+
+Extract the ZIP into the game folder, beside `HotlineGL.exe`.
+
+## 2. SteamOS / Winlator
+
+Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command% -skip`
+
+`-skip` starts the game without the launcher window. On Windows, the launch option `-skip` does the same.
+
+## 3. Custom Aspect Ratio
+
+Edit `Width` and `Height` in `[Resolution]` in `HotlineMiami_ARFix.ini`. The default is 1280x800 (16:10).
+
+The game runs in a borderless window of that size. The resolution and "Windowed" box in the game launcher are ignored. If you open the launcher, keep "Updated" selected (the "Original" version is not changed by the mod). Set both values to `0` to use the launcher settings instead.
+
+## 4. Field of View
+
+`FOV` in `[View]` shows more of the world: `1.5` = 50% more, `1.0` = the normal zoom (range 1.0 to 3.0). Changes apply while playing.
+
+Areas outside the level stay black. The pause screen shows the game picture in a 16:9 box.
+
+## 5. Scanlines
+
+Set `Scanlines = false` in `[View]` to turn off the scanline effect. Changes apply while playing.
+
+## 6. HUD
+
+`Layout` in `[HUD]`: `2` = screen edges on 4:3 and 16:10, centered 16:9 on wider screens (default), `1` = centered 16:9, `0` = screen edges. Changes apply while playing.

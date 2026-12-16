@@ -193,6 +193,41 @@
       "display_tags": ["proton-only"]
     },
     {
+      "id": "hotline-miami",
+      "name": "Hotline Miami - Custom Aspect Ratio",
+      "steam_app_id": "219150",
+      "install_dir": "hotline_miami",
+      "executable": "HotlineMiami.exe",
+      "executable_alternatives": [
+        "HotlineGL.exe"
+      ],
+      "source": {
+        "kind": "archive",
+        "path": "Hotline Miami/Hotline-Miami-v1.0.0.zip",
+        "sha256": "b4fde8009df446071f8a5f54bdf5e68309f9f7020fea6e773629343776e4683d"
+      },
+      "files": [
+        "dinput8.dll",
+        "HotlineMiami_ARFix.asi",
+        "HotlineMiami_ARFix.ini"
+      ],
+      "ini_file": "HotlineMiami_ARFix.ini",
+      "ini_resolution": [
+        {
+          "section": "Resolution",
+          "width": "Width",
+          "height": "Height",
+          "kind": "pixels"
+        }
+      ],
+      "wine_dll_overrides": [
+        "dinput8=n,b"
+      ],
+      "display_tags": [
+        "proton-only"
+      ]
+    },
+    {
       "id": "tekken-7",
       "name": "TEKKEN 7 - Custom Aspect Ratio",
       "steam_app_id": "389730",
