@@ -122,9 +122,24 @@ namespace
         return *reinterpret_cast<T*>(base + offset);
     }
 
-    const char* PoolString(std::uintptr_t pool, std::int32_t offset)
+    constexpr DWORD ReadableProtect = PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+
+    bool ReadableRange(std::uintptr_t start, size_t size)
     {
-        return offset >= 0 ? reinterpret_cast<const char*>(pool + offset) : "";
+        const auto end = start + size;
+        if (start < 0x10000 || end < start || end > 0x7FFFFFFF0000ull) return false;
+        MEMORY_BASIC_INFORMATION mbi{};
+        for (auto addr = start; addr < end; addr = reinterpret_cast<std::uintptr_t>(mbi.BaseAddress) + mbi.RegionSize) {
+            if (!VirtualQuery(reinterpret_cast<void*>(addr), &mbi, sizeof(mbi))) return false;
+            if (!Readable(mbi) || !(mbi.Protect & ReadableProtect)) return false;
+        }
+        return true;
+    }
+
+    bool PoolString(std::uintptr_t pool, size_t poolSize, std::int32_t offset, const char* text)
+    {
+        const size_t length = std::strlen(text) + 1;
+        return offset >= 0 && static_cast<size_t>(offset) + length <= poolSize && !std::memcmp(reinterpret_cast<const char*>(pool + offset), text, length);
     }
 
     bool TryReadTypes(std::uintptr_t tdb, TypeIds& ids, bool& valid)
@@ -137,33 +152,38 @@ namespace
         const auto typesImpl = At<std::uintptr_t>(tdb, 0x68);
         const auto stringPool = At<std::uintptr_t>(tdb, 0xD0);
         const auto bytePool = At<std::uintptr_t>(tdb, 0xD8);
-        if (!types || !typesImpl || !stringPool || bytePool <= stringPool) return false;
+        if (!types || !typesImpl || !stringPool || bytePool <= stringPool || bytePool - stringPool > (1ull << 30)) return false;
+        if (!ReadableRange(types, numTypes * 0x48ull) || !ReadableRange(stringPool, bytePool - stringPool)) return false;
+
+        std::uint64_t implCount = 0;
+        for (std::uint32_t i = 0; i < numTypes; ++i) {
+            implCount = std::max<std::uint64_t>(implCount, ((At<std::uint64_t>(types + i * 0x48ull, 8) >> 38) & 0x3FFFF) + 1);
+        }
+        if (!ReadableRange(typesImpl, implCount * 0x30)) return false;
         valid = true;
 
+        const size_t poolSize = bytePool - stringPool;
         for (std::uint32_t i = 0; i < numTypes; ++i) {
             const auto record = types + static_cast<std::uintptr_t>(i) * 0x48;
             const auto impl = (At<std::uint64_t>(record, 8) >> 38) & 0x3FFFF;
             const auto implRecord = typesImpl + impl * 0x30;
-            const char* name = PoolString(stringPool, At<std::int32_t>(implRecord, 0));
-            const char* ns = PoolString(stringPool, At<std::int32_t>(implRecord, 4));
+            const auto name = At<std::int32_t>(implRecord, 0);
+            const auto ns = At<std::int32_t>(implRecord, 4);
             const auto vt = At<std::uintptr_t>(record, 0x40);
-            if (std::strcmp(name, "SceneView") == 0 && std::strcmp(ns, "via") == 0) ids.sceneView = vt;
-            else if (std::strcmp(name, "View") == 0 && std::strcmp(ns, "via.gui") == 0) ids.guiView = vt;
+            if (PoolString(stringPool, poolSize, name, "SceneView") && PoolString(stringPool, poolSize, ns, "via")) ids.sceneView = vt;
+            else if (PoolString(stringPool, poolSize, name, "View") && PoolString(stringPool, poolSize, ns, "via.gui")) ids.guiView = vt;
         }
         return ids.sceneView && ids.guiView;
     }
 
     std::uintptr_t ScanForTdb(const Region& r, bool& sawTdb, TypeIds& ids)
     {
-        __try {
-            for (size_t i = 0; i + 0x100 <= r.size; i += 4) {
-                const auto p = r.start + i;
-                if (*reinterpret_cast<const std::uint32_t*>(p) != 0x00424454u) continue;
-                bool valid = false;
-                if (TryReadTypes(p, ids, valid)) return p;
-                sawTdb |= valid;
-            }
-        } __except (EXCEPTION_EXECUTE_HANDLER) {
+        for (size_t i = 0; i + 0x100 <= r.size; i += 4) {
+            const auto p = r.start + i;
+            if (*reinterpret_cast<const std::uint32_t*>(p) != 0x00424454u) continue;
+            bool valid = false;
+            if (TryReadTypes(p, ids, valid)) return p;
+            sawTdb |= valid;
         }
         return 0;
     }
@@ -192,11 +212,11 @@ namespace
     std::wstring ViewName(std::uintptr_t gui)
     {
         const auto gameObject = At<std::uintptr_t>(gui, GuiGameObjectOffset);
-        if (!gameObject) return {};
+        if (!ReadableRange(gameObject, GameObjectNameOffset + 8)) return {};
         const auto text = At<std::uintptr_t>(gameObject, GameObjectNameOffset);
-        if (!text) return {};
+        if (!ReadableRange(text, 0x14)) return {};
         const int length = At<int>(text, 0x10);
-        if (length <= 0 || length > 128) return {};
+        if (length <= 0 || length > 128 || !ReadableRange(text + 0x14, length * sizeof(wchar_t))) return {};
         return std::wstring(reinterpret_cast<const wchar_t*>(text + 0x14), static_cast<size_t>(length));
     }
 
@@ -227,9 +247,9 @@ namespace
 
     void ApplyView(std::uintptr_t view, bool narrow)
     {
-        if (At<std::uintptr_t>(view, ParentOffset) != 0) return;
+        if (!ReadableRange(view, ScreenSizeOffset + 8) || At<std::uintptr_t>(view, ParentOffset) != 0) return;
         const auto gui = At<std::uintptr_t>(view, GuiOffset);
-        if (!gui || At<std::uintptr_t>(gui, GuiViewOffset) != view) return;
+        if (!ReadableRange(gui, GuiViewOffset + 8) || At<std::uintptr_t>(gui, GuiViewOffset) != view) return;
 
         float* screen = &At<float>(view, ScreenSizeOffset);
         const std::wstring name = ViewName(gui);
@@ -267,6 +287,7 @@ namespace
 
     void ApplySceneView(std::uintptr_t view)
     {
+        if (!ReadableRange(view, SceneViewDisplayTypeOffset + 4)) return;
         auto& displayType = At<std::int32_t>(view, SceneViewDisplayTypeOffset);
         const float* rect = &At<float>(view, SceneViewRectOffset);
         if (displayType <= 0 || displayType > 0x20 || !(rect[0] > 0.0f && rect[0] < 65536.0f && rect[1] > 0.0f && rect[1] < 65536.0f)) return;

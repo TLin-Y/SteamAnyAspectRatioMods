@@ -209,6 +209,26 @@ namespace FitScreen
         if (logged.insert(text).second) SPDLOG_INFO("{}", text);
     }
 
+    constexpr DWORD ReadableProtect = PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+
+    bool Readable(std::uintptr_t start, size_t size)
+    {
+        const auto end = start + size;
+        if (start < 0x10000 || end < start || end > 0x7FFFFFFF0000ull) return false;
+        MEMORY_BASIC_INFORMATION mbi{};
+        for (auto addr = start; addr < end; addr = reinterpret_cast<std::uintptr_t>(mbi.BaseAddress) + mbi.RegionSize) {
+            if (!VirtualQuery(reinterpret_cast<void*>(addr), &mbi, sizeof(mbi))) return false;
+            if (mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) || !(mbi.Protect & ReadableProtect)) return false;
+        }
+        return true;
+    }
+
+    bool PoolString(std::uintptr_t pool, size_t poolSize, std::int32_t offset, const char* text)
+    {
+        const size_t length = std::strlen(text) + 1;
+        return offset >= 0 && static_cast<size_t>(offset) + length <= poolSize && !std::memcmp(reinterpret_cast<const char*>(pool + offset), text, length);
+    }
+
     bool ReadTypes(std::uintptr_t tdb)
     {
         const auto version = At<std::uint32_t>(tdb, 4);
@@ -219,19 +239,24 @@ namespace FitScreen
         const auto impls = At<std::uintptr_t>(tdb, 0x68);
         const auto pool = At<std::uintptr_t>(tdb, 0xD0);
         const auto bytes = At<std::uintptr_t>(tdb, 0xD8);
-        if (!types || !impls || !pool || bytes <= pool) return false;
+        if (!Pointer(types) || !Pointer(impls) || !pool || bytes <= pool || bytes - pool > (1ull << 30)) return false;
+        if (!Readable(types, numTypes * 0x48ull) || !Readable(pool, bytes - pool)) return false;
 
+        std::uint64_t implCount = 0;
+        for (std::uint32_t i = 0; i < numTypes; ++i) {
+            implCount = std::max<std::uint64_t>(implCount, ((At<std::uint64_t>(types + i * 0x48ull, 8) >> 38) & 0x3FFFF) + 1);
+        }
+        if (!Readable(impls, implCount * 0x30)) return false;
+
+        const size_t poolSize = bytes - pool;
         std::uintptr_t scene = 0, gui = 0;
         for (std::uint32_t i = 0; i < numTypes; ++i) {
             const auto record = types + i * 0x48ull;
             const auto impl = impls + ((At<std::uint64_t>(record, 8) >> 38) & 0x3FFFF) * 0x30;
             const auto name = At<std::int32_t>(impl, 0);
             const auto ns = At<std::int32_t>(impl, 4);
-            if (name < 0 || ns < 0) continue;
-            const char* n = reinterpret_cast<const char*>(pool + name);
-            const char* s = reinterpret_cast<const char*>(pool + ns);
-            if (!std::strcmp(n, "SceneView") && !std::strcmp(s, "via")) scene = At<std::uintptr_t>(record, 0x40);
-            else if (!std::strcmp(n, "View") && !std::strcmp(s, "via.gui")) gui = At<std::uintptr_t>(record, 0x40);
+            if (PoolString(pool, poolSize, name, "SceneView") && PoolString(pool, poolSize, ns, "via")) scene = At<std::uintptr_t>(record, 0x40);
+            else if (PoolString(pool, poolSize, name, "View") && PoolString(pool, poolSize, ns, "via.gui")) gui = At<std::uintptr_t>(record, 0x40);
         }
         if (!scene || !gui) return false;
         sceneViewType = scene;
@@ -241,11 +266,8 @@ namespace FitScreen
 
     bool ScanImageRegion(std::uintptr_t start, size_t size)
     {
-        __try {
-            for (size_t i = 0; i + 0x100 <= size; i += 4) {
-                if (At<std::uint32_t>(start, i) == 0x00424454u && ReadTypes(start + i)) return true;
-            }
-        } __except (EXCEPTION_EXECUTE_HANDLER) {
+        for (size_t i = 0; i + 0x100 <= size; i += 4) {
+            if (At<std::uint32_t>(start, i) == 0x00424454u && ReadTypes(start + i)) return true;
         }
         return false;
     }
@@ -357,7 +379,7 @@ namespace FitScreen
         return 0;
     }
 
-    bool SetAnchor(std::uintptr_t object, Anchor from, Anchor to)
+    __forceinline bool SetAnchor(std::uintptr_t object, Anchor from, Anchor to)
     {
         auto& flags = At<std::uint64_t>(object, FlagsOffset);
         if (!(flags & AdjustBit) || ((flags & AnchorMask) >> AnchorShift) != from) return false;
@@ -396,7 +418,7 @@ namespace FitScreen
         return false;
     }
 
-    bool CenterColumn(std::uintptr_t object)
+    __forceinline bool CenterColumn(std::uintptr_t object)
     {
         auto& flags = At<std::uint64_t>(object, FlagsOffset);
         const auto anchor = (flags & AnchorMask) >> AnchorShift;

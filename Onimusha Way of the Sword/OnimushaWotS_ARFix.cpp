@@ -85,6 +85,26 @@ namespace
 
     std::uintptr_t sceneViewType = 0;
 
+    constexpr DWORD ReadableProtect = PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+
+    bool Readable(std::uintptr_t start, size_t size)
+    {
+        const auto end = start + size;
+        if (start < 0x10000 || end < start || end > 0x7FFFFFFF0000ull) return false;
+        MEMORY_BASIC_INFORMATION mbi{};
+        for (auto addr = start; addr < end; addr = reinterpret_cast<std::uintptr_t>(mbi.BaseAddress) + mbi.RegionSize) {
+            if (!VirtualQuery(reinterpret_cast<void*>(addr), &mbi, sizeof(mbi))) return false;
+            if (mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) || !(mbi.Protect & ReadableProtect)) return false;
+        }
+        return true;
+    }
+
+    bool PoolString(std::uintptr_t pool, size_t poolSize, std::uint32_t offset, const char* text)
+    {
+        const size_t length = std::strlen(text) + 1;
+        return offset + length <= poolSize && !std::memcmp(reinterpret_cast<const char*>(pool + offset), text, length);
+    }
+
     bool ReadTypes(std::uintptr_t tdb)
     {
         const auto version = At<std::uint32_t>(tdb, 4);
@@ -95,7 +115,8 @@ namespace
         const auto types = At<std::uintptr_t>(tdb, 0x68);
         const auto impls = At<std::uintptr_t>(tdb, 0x70);
         const auto pool = At<std::uintptr_t>(tdb, 0xD8);
-        if (!numTypes || numTypes >= (1u << 19) || !types || !impls || !pool || !poolSize) return false;
+        if (!numTypes || numTypes >= (1u << 19) || !numImpls || numImpls >= (1u << 19) || !types || !impls || !pool || !poolSize) return false;
+        if (!Readable(types, numTypes * 0x50ull) || !Readable(impls, numImpls * 0x30ull) || !Readable(pool, poolSize)) return false;
 
         for (std::uint32_t i = 0; i < numTypes; ++i) {
             const auto record = types + i * 0x50ull;
@@ -103,9 +124,7 @@ namespace
             if (impl >= numImpls) continue;
             const auto name = At<std::uint32_t>(impls + impl * 0x30, 0);
             const auto ns = At<std::uint32_t>(impls + impl * 0x30, 4);
-            if (name >= poolSize || ns >= poolSize) continue;
-            if (!std::strcmp(reinterpret_cast<const char*>(pool + name), "SceneView")
-                && !std::strcmp(reinterpret_cast<const char*>(pool + ns), "via")) {
+            if (PoolString(pool, poolSize, name, "SceneView") && PoolString(pool, poolSize, ns, "via")) {
                 sceneViewType = At<std::uintptr_t>(record, 0x40);
                 SPDLOG_INFO("Type database version {} found; scene view type size 0x{:X}.", version, At<std::uint32_t>(record, 0x14));
                 return sceneViewType != 0;
@@ -116,11 +135,8 @@ namespace
 
     bool ScanForTypes(std::uintptr_t start, size_t size)
     {
-        __try {
-            for (size_t i = 0; i + 0x100 <= size; i += 4) {
-                if (At<std::uint32_t>(start, i) == 0x00424454u && ReadTypes(start + i)) return true;
-            }
-        } __except (EXCEPTION_EXECUTE_HANDLER) {
+        for (size_t i = 0; i + 0x100 <= size; i += 4) {
+            if (At<std::uint32_t>(start, i) == 0x00424454u && ReadTypes(start + i)) return true;
         }
         return false;
     }

@@ -775,8 +775,8 @@
       "executable": "MonsterHunterRise.exe",
       "source": {
         "kind": "archive",
-        "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.3.1.zip",
-        "sha256": "ef5627148da4538333c289eec52b22dabd1e15e6bc86b7ce6368c42a37bbae59"
+        "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.3.2.zip",
+        "sha256": "ebfe17149389f117e05adbaaa677b70004fe99a6a2dd63ef47160d889e4e1043"
       },
       "files": ["dinput8.dll", "MHRiseFix.asi", "MHRiseFix.ini"],
       "ini_file": "MHRiseFix.ini",
@@ -927,8 +927,8 @@
       "executable": "OnimushaWotS.exe",
       "source": {
         "kind": "archive",
-        "path": "Onimusha Way of the Sword/Onimusha-Way-of-the-Sword-v1.1.1.zip",
-        "sha256": "b5344f6b8ab71a41472f2232969e1b2da2a73f2bea8a017d1ca8db40e09949a3"
+        "path": "Onimusha Way of the Sword/Onimusha-Way-of-the-Sword-v1.1.2.zip",
+        "sha256": "189274ca7e35ea4cc1672c1da2e1f34b9b29bb2f77f17609314cfb2a8120fa1c"
       },
       "files": ["dinput8.dll", "OnimushaWotS_ARFix.asi", "OnimushaWotS_ARFix.ini", "OnimushaWotS_Compat.asi"],
       "ini_file": "OnimushaWotS_ARFix.ini",
@@ -1144,8 +1144,8 @@
       "executable": "GS456.exe",
       "source": {
         "kind": "archive",
-        "path": "Apollo Justice Ace Attorney Trilogy/Apollo-Justice-Ace-Attorney-Trilogy-v1.0.0.zip",
-        "sha256": "71f316529f91a4c2f0dde64b58356546c22406f863df21445befd57844c7f286"
+        "path": "Apollo Justice Ace Attorney Trilogy/Apollo-Justice-Ace-Attorney-Trilogy-v1.0.1.zip",
+        "sha256": "e4a2622682f1ba2257cbafabfd859c7579cf29ce12573dfc9bea4443f431ddcf"
       },
       "files": ["dinput8.dll", "GS456_ARFix.asi", "GS456_ARFix.ini"],
       "ini_file": "GS456_ARFix.ini",
