@@ -18,7 +18,7 @@ import type { CreditsInfo } from "../../services/types";
 import { t } from "../../i18n";
 
 const EXTERNAL_GRAY = "#9e9e9e";
-const SUPPORTERS = ["SanjiSasuke", "G3dE0nn"];
+const SUPPORTERS = ["SanjiSasuke", "woasnoafloaf", "G3dE0nn"];
 
 type ActionState = { busy: boolean; status: string; completions: number };
 
@@ -258,7 +258,7 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
                     border: "1px solid rgba(255,255,255,0.25)", borderRadius: "3px",
                   }}
                 >
-                  Special thanks for supporting these open-source fixes:
+                  Special thanks to supporters
                   <div style={{ marginTop: "2px", color: "#dcdedf" }}>{SUPPORTERS.join(" · ")}</div>
                 </div>
               )}

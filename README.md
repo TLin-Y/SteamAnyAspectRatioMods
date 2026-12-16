@@ -27,7 +27,7 @@ If these fixes make your games better, you can [support the author on Ko-fi](htt
 
 Special thanks to everyone below for supporting these open-source fixes:
 
-- SanjiSasuke, G3dE0nn
+- SanjiSasuke, woasnoafloaf, G3dE0nn
 
 ## About this collection
 

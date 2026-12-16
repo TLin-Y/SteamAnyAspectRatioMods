@@ -65,6 +65,7 @@ If these fixes make your games better, you can [support the author on Ko-fi](htt
 Special thanks to everyone below for supporting these open-source fixes:
 
 - SanjiSasuke
+- woasnoafloaf
 - G3dE0nn
 
 <img width="4800" height="3600" alt="demo" src="https://github.com/user-attachments/assets/79d7b129-e30a-42c7-af25-5faa9ee5e200" />
