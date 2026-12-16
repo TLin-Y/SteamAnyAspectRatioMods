@@ -159,7 +159,6 @@ namespace
         float cameraAspect = StockCameraAspect;
         float vertPlus = 1.0f;
         bool menu = false;
-        bool overlay = false;
 
         void Update()
         {
@@ -210,7 +209,6 @@ namespace
         SafetyHookInline textureProjection;
         std::vector<float*> cachedFovs;
         std::vector<uintptr_t> sceneCalls;
-        constexpr int MenuScenes = 4;
         int scenes = 0;
 
         void InvalidateCachedFovs()
@@ -245,9 +243,7 @@ namespace
         void __cdecl Projection(float* m, float fovY, float aspect, float zNear, float zFar)
         {
             const bool scene = std::find(sceneCalls.begin(), sceneCalls.end(), reinterpret_cast<uintptr_t>(_ReturnAddress())) != sceneCalls.end();
-            if (scene) {
-                if (++scenes >= MenuScenes) SetMenu(true);
-            }
+            if (scene) ++scenes;
             Layout::Update();
             fovY = Adjust(aspect, fovY, scene);
             projection.ccall<void>(m, fovY, aspect, zNear, zFar);
@@ -357,18 +353,16 @@ namespace
     namespace View
     {
         constexpr int MenuWidth = 640;
-        constexpr int OverlayFrames = 4;
+        constexpr int OverlayFrames = 6;
 
-        int emptyFrames = 0;
+        int idleFrames = 0;
 
         SafetyHookInline viewport;
 
         void __cdecl Viewport(int width, int height)
         {
             Camera::SetMenu((width & 0xFFFF) == MenuWidth);
-            emptyFrames = Camera::scenes == 0 ? emptyFrames + 1 : 0;
-            Layout::overlay = emptyFrames >= OverlayFrames;
-            Camera::scenes = 0;
+            idleFrames = 0;
             viewport.ccall<void>(width, height);
         }
 
@@ -494,7 +488,9 @@ namespace
 
         HRESULT __stdcall Present(IDirect3DDevice9* device, const RECT* source, const RECT* dest, HWND window, const RGNDATA* dirty)
         {
-            if (Layout::menu || Layout::overlay) ClearBars(device);
+            if (Camera::scenes) View::idleFrames = 0;
+            Camera::scenes = 0;
+            if (Layout::menu || ++View::idleFrames > View::OverlayFrames) ClearBars(device);
             return present(device, source, dest, window, dirty);
         }
 
