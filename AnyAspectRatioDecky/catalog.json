@@ -67,8 +67,8 @@
       "executable": "Animal Well.exe",
       "source": {
         "kind": "archive",
-        "path": "Animal Well/Animal-Well-v1.0.2.zip",
-        "sha256": "713980fea0090bad9f2d3dbf9d64faceda8e5cc53293a3d9b2a4e47873a44307"
+        "path": "Animal Well/Animal-Well-v1.0.3.zip",
+        "sha256": "b1eb90e5cb6be70e3c48776e84192461b7ffdbaaec35fedfdbf9766afee4476d"
       },
       "files": ["dxgi.dll", "AnimalWell_ARFix.asi", "AnimalWell_ARFix.ini"],
       "ini_file": "AnimalWell_ARFix.ini",

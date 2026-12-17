@@ -517,18 +517,20 @@ namespace
             return bits;
         }
 
-        int PatchCanvasLiterals(bool apply)
+        struct Program
         {
-            const struct
-            {
-                std::uint32_t from, to;
-            } literals[] = {{Bits(320.0f), Bits(float(Canvas::width))},       {Bits(180.0f), Bits(float(Canvas::height))},
-                            {Bits(1.0f / 320), Bits(1.0f / Canvas::width)},   {Bits(1.0f / 180), Bits(1.0f / Canvas::height)},
-                            {Bits(1.0f / 1280), Bits(1.0f / (Canvas::width * 4))},  {Bits(1.0f / 720), Bits(1.0f / (Canvas::height * 4))},
-                            {320, std::uint32_t(Canvas::width)},               {180, std::uint32_t(Canvas::height)}};
+            std::uint8_t* blob;
+            std::uint32_t size;
+            std::uint32_t chunk;
+            std::uint32_t* tokens;
+            std::uint32_t count;
+        };
+
+        template <typename Visit>
+        void ForEachProgram(Visit visit)
+        {
             const auto* nt = reinterpret_cast<PIMAGE_NT_HEADERS>(Image::base + reinterpret_cast<PIMAGE_DOS_HEADER>(Image::base)->e_lfanew);
             const auto* section = IMAGE_FIRST_SECTION(nt);
-            int shaders = 0;
             for (int s = 0; s < nt->FileHeader.NumberOfSections; ++s, ++section)
             {
                 if (std::memcmp(section->Name, ".rdata", 6) != 0)
@@ -549,37 +551,209 @@ namespace
                     if (std::memcmp(sum, blob + 4, 16) != 0)
                         continue;
                     at += size - 4;
-                    int replaced = 0;
-                    DWORD protection = 0;
-                    if (apply)
-                        VirtualProtect(blob, size, PAGE_READWRITE, &protection);
                     for (std::uint32_t c = 0; c < chunks; ++c)
                     {
                         const std::uint32_t chunk = *reinterpret_cast<std::uint32_t*>(blob + 32 + 4 * c);
                         if (chunk + 8 > size || std::memcmp(blob + chunk, "SHEX", 4) != 0)
                             continue;
                         const std::uint32_t chunkLength = *reinterpret_cast<std::uint32_t*>(blob + chunk + 4);
-                        auto* tokens = reinterpret_cast<std::uint32_t*>(blob + chunk + 8);
-                        for (std::uint32_t t = 0; t < chunkLength / 4; ++t)
-                            for (const auto& literal : literals)
-                                if (tokens[t] == literal.from)
-                                {
-                                    if (apply)
-                                        tokens[t] = literal.to;
-                                    ++replaced;
-                                    break;
-                                }
+                        if (chunk + 8 + chunkLength > size)
+                            continue;
+                        visit(Program{blob, size, chunk, reinterpret_cast<std::uint32_t*>(blob + chunk + 8), chunkLength / 4});
                     }
-                    if (apply)
-                    {
-                        if (replaced)
-                            Checksum(blob, size, reinterpret_cast<std::uint32_t*>(blob + 4));
-                        VirtualProtect(blob, size, protection, &protection);
-                    }
-                    shaders += replaced > 0;
                 }
             }
+        }
+
+        void Reseal(const Program& program)
+        {
+            Checksum(program.blob, program.size, reinterpret_cast<std::uint32_t*>(program.blob + 4));
+        }
+
+        int PatchCanvasLiterals(bool apply)
+        {
+            const struct
+            {
+                std::uint32_t from, to;
+            } literals[] = {{Bits(320.0f), Bits(float(Canvas::width))},       {Bits(180.0f), Bits(float(Canvas::height))},
+                            {Bits(1.0f / 320), Bits(1.0f / Canvas::width)},   {Bits(1.0f / 180), Bits(1.0f / Canvas::height)},
+                            {Bits(1.0f / 1280), Bits(1.0f / (Canvas::width * 4))},  {Bits(1.0f / 720), Bits(1.0f / (Canvas::height * 4))},
+                            {320, std::uint32_t(Canvas::width)},               {180, std::uint32_t(Canvas::height)}};
+            int shaders = 0;
+            ForEachProgram([&](const Program& program) {
+                int replaced = 0;
+                DWORD protection = 0;
+                if (apply)
+                    VirtualProtect(program.blob, program.size, PAGE_READWRITE, &protection);
+                for (std::uint32_t t = 0; t < program.count; ++t)
+                    for (const auto& literal : literals)
+                        if (program.tokens[t] == literal.from)
+                        {
+                            if (apply)
+                                program.tokens[t] = literal.to;
+                            ++replaced;
+                            break;
+                        }
+                if (apply)
+                {
+                    if (replaced)
+                        Reseal(program);
+                    VirtualProtect(program.blob, program.size, protection, &protection);
+                }
+                shaders += replaced > 0;
+            });
             return shaders;
+        }
+    }
+
+    namespace RoomAnchoring
+    {
+        using Tokens = std::vector<std::uint32_t>;
+
+        struct Edit
+        {
+            const char* name;
+            Tokens find;
+            Tokens replace;
+            int applied = 0;
+        };
+
+        std::vector<std::vector<std::uint8_t>> movedPrograms;
+
+        Tokens Join(std::initializer_list<Tokens> parts)
+        {
+            Tokens joined;
+            for (const auto& part : parts)
+                joined.insert(joined.end(), part.begin(), part.end());
+            return joined;
+        }
+
+        Tokens Immediate(float x, float y, float z, float w)
+        {
+            return {0x00004002, Shaders::Bits(x), Shaders::Bits(y), Shaders::Bits(z), Shaders::Bits(w)};
+        }
+
+        std::vector<Edit> Edits()
+        {
+            const float x = -float(Canvas::offsetX), y = -float(Canvas::offsetY);
+            const Tokens pixelZw = {0x001000c2, 0, 0x00101406, 2, 0x00208406, 2, 0};
+            const Tokens shadowPixel = {0x00100032, 0, 0x00101046, 2, 0x00208046, 2, 0};
+            const Tokens shadowJitter = {0x09000032, 0x00100012, 0, 0x0010000a, 0, 0x00004001, 0x43670000, 0x0010001a, 0};
+            const Tokens causticsScale = {0x09000037, 0x00100012, 0, 0x0010000a, 0, 0x00004001, 0x3dcccccd, 0x00004001, 0x3d4ccccd};
+            const Tokens fogSeed = {0x08000036, 0x001000a2, 1, 0x00004002, 0, 0, 0, 0x447a0000,
+                                    0x0a000032, 0x00100032, 1, 0x00101046, 2, 0x00208046, 2, 0, 0x00100046, 1};
+            const float lift = -0.05f * float(Canvas::designHeight) / float(Canvas::height);
+            std::vector<Edit> edits;
+            edits.push_back({"light bands", Join({{0x08000038}, pixelZw}), Join({{0x0d000032}, pixelZw, Immediate(0, 0, x, y)})});
+            edits.push_back({"water caustics", Join({causticsScale, {0x07000038, 0x00100032, 0, 0x00100006, 0, 0x00101046, 2}}),
+                             Join({causticsScale, {0x0a000000, 0x00100062, 0, 0x00101106, 2}, Immediate(0, x / Canvas::width, y / Canvas::height, 0),
+                                   {0x07000038, 0x00100032, 0, 0x00100006, 0, 0x00100596, 0}})});
+            edits.push_back({"shadow outline", Join({{0x08000038}, shadowPixel, shadowJitter}), Join({{0x0d000032}, shadowPixel, Immediate(x, y, 0, 0), shadowJitter})});
+            edits.push_back({"fog", fogSeed, Join({fogSeed, {0x0a000000, 0x00100032, 1, 0x00100046, 1}, Immediate(x, y, 0, 0)})});
+            edits.push_back({"glow lift", Join({{0x0a000000, 0x00100032, 0, 0x00100046, 0}, Immediate(0, -0.05f, 0, 0)}),
+                             Join({{0x0a000000, 0x00100032, 0, 0x00100046, 0}, Immediate(0, lift, 0, 0)})});
+            return edits;
+        }
+
+        bool Apply(Tokens& tokens, Edit& edit)
+        {
+            bool changed = false;
+            for (std::size_t at = 0; at + edit.find.size() <= tokens.size();)
+            {
+                if (!std::equal(edit.find.begin(), edit.find.end(), tokens.begin() + at))
+                {
+                    ++at;
+                    continue;
+                }
+                tokens.erase(tokens.begin() + at, tokens.begin() + at + edit.find.size());
+                tokens.insert(tokens.begin() + at, edit.replace.begin(), edit.replace.end());
+                at += edit.replace.size();
+                ++edit.applied;
+                changed = true;
+            }
+            return changed;
+        }
+
+        std::uint64_t* FindTableSlot(const Shaders::Program& program)
+        {
+            const auto* nt = reinterpret_cast<PIMAGE_NT_HEADERS>(Image::base + reinterpret_cast<PIMAGE_DOS_HEADER>(Image::base)->e_lfanew);
+            const auto* section = IMAGE_FIRST_SECTION(nt);
+            std::uint64_t* found = nullptr;
+            int hits = 0;
+            for (int s = 0; s < nt->FileHeader.NumberOfSections; ++s, ++section)
+            {
+                if ((section->Characteristics & (IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE | IMAGE_SCN_MEM_EXECUTE)) != (IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE))
+                    continue;
+                auto* slots = reinterpret_cast<std::uint64_t*>(Image::base + section->VirtualAddress);
+                const std::size_t count = section->Misc.VirtualSize / 8;
+                for (std::size_t i = 0; i + 1 < count; ++i)
+                    if (slots[i] == reinterpret_cast<std::uint64_t>(program.blob) && slots[i + 1] == program.size)
+                    {
+                        found = slots + i;
+                        ++hits;
+                    }
+            }
+            return hits == 1 ? found : nullptr;
+        }
+
+        bool Move(const Shaders::Program& program, const Tokens& tokens)
+        {
+            auto* slot = FindTableSlot(program);
+            if (!slot)
+                return false;
+            const std::uint32_t oldBytes = program.count * 4, newBytes = std::uint32_t(tokens.size() * 4);
+            const std::uint32_t tail = program.chunk + 8 + oldBytes;
+            std::vector<std::uint8_t> moved(program.blob, program.blob + program.chunk + 8);
+            moved.resize(moved.size() + newBytes);
+            std::memcpy(moved.data() + program.chunk + 8, tokens.data(), newBytes);
+            moved.insert(moved.end(), program.blob + tail, program.blob + program.size);
+            const std::uint32_t growth = newBytes - oldBytes, size = std::uint32_t(moved.size());
+            *reinterpret_cast<std::uint32_t*>(moved.data() + program.chunk + 4) = newBytes;
+            *reinterpret_cast<std::uint32_t*>(moved.data() + program.chunk + 12) = std::uint32_t(tokens.size());
+            *reinterpret_cast<std::uint32_t*>(moved.data() + 24) = size;
+            const std::uint32_t chunks = *reinterpret_cast<std::uint32_t*>(moved.data() + 28);
+            for (std::uint32_t c = 0; c < chunks; ++c)
+            {
+                auto* offset = reinterpret_cast<std::uint32_t*>(moved.data() + 32 + 4 * c);
+                if (*offset > program.chunk)
+                    *offset += growth;
+            }
+            Shaders::Checksum(moved.data(), size, reinterpret_cast<std::uint32_t*>(moved.data() + 4));
+            movedPrograms.push_back(std::move(moved));
+            const std::uint64_t entry[2] = {reinterpret_cast<std::uint64_t>(movedPrograms.back().data()), size};
+            Memory::PatchBytes(reinterpret_cast<std::uint8_t*>(slot), reinterpret_cast<const char*>(entry), sizeof(entry));
+            return true;
+        }
+
+        void Install()
+        {
+            if (!Canvas::offsetX && !Canvas::offsetY)
+                return;
+            auto edits = Edits();
+            int failed = 0;
+            Shaders::ForEachProgram([&](const Shaders::Program& program) {
+                Tokens tokens(program.tokens, program.tokens + program.count);
+                bool changed = false;
+                for (auto& edit : edits)
+                    changed |= Apply(tokens, edit);
+                if (!changed)
+                    return;
+                if (tokens.size() == program.count)
+                {
+                    DWORD protection = 0;
+                    VirtualProtect(program.blob, program.size, PAGE_READWRITE, &protection);
+                    std::memcpy(program.tokens, tokens.data(), tokens.size() * 4);
+                    Shaders::Reseal(program);
+                    VirtualProtect(program.blob, program.size, protection, &protection);
+                }
+                else if (!Move(program, tokens))
+                    ++failed;
+            });
+            for (const auto& edit : edits)
+                if (edit.applied == 0)
+                    SPDLOG_WARN("Shader pattern not found: {}", edit.name);
+            if (failed)
+                SPDLOG_WARN("{} shaders could not be moved", failed);
         }
     }
 
@@ -633,6 +807,8 @@ namespace
             cells->height = float(Canvas::height);
             for (const auto& pair : Sites::sizePairs)
             {
+                if (pair.heightImm[4] == 0xE8 && Image::RipTarget(pair.heightImm + 5) == Sites::sprite)
+                    continue;
                 Image::Write<std::int32_t>(pair.widthImm, Canvas::width);
                 Image::Write<std::int32_t>(pair.heightImm, Canvas::height);
             }
@@ -665,8 +841,14 @@ namespace
             Image::Write<float>(Sites::shaderSizeImm + 2, float(Canvas::width));
             Image::Write<float>(Sites::shaderSizeImm + 6, float(Canvas::height));
             Shaders::PatchCanvasLiterals(true);
+            RoomAnchoring::Install();
             return true;
         }
+    }
+
+    namespace Neighbours
+    {
+        void EndFrame();
     }
 
     namespace Picture
@@ -683,6 +865,7 @@ namespace
             offset[1] = (window[1] - size[1]) / 2;
             Translation::ApplyCanvasOffset();
             LiveConfig::Poll();
+            Neighbours::EndFrame();
         }
 
         bool Install()
@@ -702,8 +885,9 @@ namespace
         constexpr std::size_t changedEnd = waterOffset + 4;
         constexpr int lightCount = 16;
         constexpr int lightStride = 4;
+        constexpr int waterGlowReach = 100;
 
-        SafetyHookMid fillHook, spriteHook, uploadHook, uploadDoneHook;
+        SafetyHookMid fillHook, uploadHook, uploadDoneHook;
         std::uint8_t savedConstants[changedEnd - lightsOffset];
 
         bool IsFullCanvas(const safetyhook::Context& ctx)
@@ -743,12 +927,6 @@ namespace
                 CoverCanvas(ctx);
         }
 
-        void OnSprite(safetyhook::Context& ctx)
-        {
-            if (IsFullCanvas(ctx))
-                CoverCanvas(ctx);
-        }
-
         void Shift(float* position)
         {
             position[0] += float(Canvas::offsetX);
@@ -764,7 +942,8 @@ namespace
                 Shift(lights + i * lightStride);
             Shift(reinterpret_cast<float*>(block + mapOffset));
             Shift(reinterpret_cast<float*>(block + playerOffset));
-            *reinterpret_cast<float*>(block + waterOffset) += float(Canvas::offsetY);
+            auto* water = reinterpret_cast<float*>(block + waterOffset);
+            *water = *water < float(Canvas::designHeight) ? *water + float(Canvas::offsetY) : float(Canvas::height + waterGlowReach);
             auto* gain = reinterpret_cast<float*>(block + colorGainOffset);
             for (int channel = 0; channel < 3; ++channel)
                 gain[channel] *= 100.0f / Config::brightness;
@@ -778,10 +957,9 @@ namespace
         bool Install()
         {
             fillHook = safetyhook::create_mid(Sites::fillRect, OnFill);
-            spriteHook = safetyhook::create_mid(Sites::sprite, OnSprite);
             uploadHook = safetyhook::create_mid(Sites::upload, OnUpload);
             uploadDoneHook = safetyhook::create_mid(Sites::uploadDone, OnUploadDone);
-            return fillHook && spriteHook && uploadHook && uploadDoneHook;
+            return fillHook && uploadHook && uploadDoneHook;
         }
     }
 
@@ -808,6 +986,7 @@ namespace
     {
         constexpr int quadVertexCount = 4;
         constexpr int vertexFloats = 8;
+        constexpr float bandHeight = 20.0f;
 
         SafetyHookInline gameHook;
         SafetyHookMid quadHook;
@@ -837,9 +1016,9 @@ namespace
                 centerY += vertices[v * vertexFloats + 1] / quadVertexCount;
             const float designY = centerY - float(Canvas::offsetY);
             float shift = 0.0f;
-            if (designY > Canvas::designHeight * 0.75f)
+            if (designY > Canvas::designHeight - bandHeight)
                 shift = float(Canvas::offsetY);
-            else if (designY < Canvas::designHeight * 0.25f)
+            else if (designY < bandHeight)
                 shift = -float(Canvas::offsetY);
             for (int v = 0; v < quadVertexCount; ++v)
                 vertices[v * vertexFloats + 1] += shift;
@@ -863,13 +1042,31 @@ namespace
         constexpr int roomTilesHigh = 22;
         constexpr int tileSize = 8;
         constexpr int batchReserve = 20;
+        constexpr int batchMargin = 30;
 
         using TileAt = std::uint32_t* (*)(std::uint16_t* room, int x, int y, int layer);
         using TileFlags = std::uint16_t (*)(std::uint16_t* room, int x, int y, int layer);
         using EmitTile = void (*)(int x, int y, std::uint16_t room, int tileX, int tileY, int layer, std::uint32_t tile, std::uint64_t a, std::uint64_t b);
 
         SafetyHookInline roomTilesHook;
-        int roomsLeft = 0, roomsRight = 0, roomsUp = 0, roomsDown = 0;
+        std::vector<std::pair<int, int>> offsets;
+        int frameBatches = 0, frameCalls = 0, callBudget = 0;
+
+        int BatchCount()
+        {
+            return *reinterpret_cast<int*>(Translation::Platform() + Sites::batchCountOffset);
+        }
+
+        void EndFrame()
+        {
+            if (offsets.empty() || !Translation::Platform())
+                return;
+            const int others = BatchCount() - frameBatches;
+            const int budget = Sites::batchCapacity - batchMargin - others;
+            callBudget = frameCalls ? std::max(0, budget / frameCalls) : 0;
+            frameBatches = 0;
+            frameCalls = 0;
+        }
 
         std::uint16_t Neighbour(std::uint16_t room, int dx, int dy)
         {
@@ -878,7 +1075,7 @@ namespace
             return std::uint16_t(x | (y << 8));
         }
 
-        void DrawVisibleTiles(std::uint16_t room, int layer, std::uint64_t a, std::uint64_t b, std::uint16_t skipFlags, int dx, int dy)
+        bool DrawVisibleTiles(std::uint16_t room, int layer, std::uint64_t a, std::uint64_t b, std::uint16_t skipFlags, int dx, int dy, int start)
         {
             const int left = -Canvas::offsetX - dx * Canvas::roomWidth;
             const int top = -Canvas::offsetY - dy * Canvas::roomHeight;
@@ -889,46 +1086,55 @@ namespace
             const auto tileAt = reinterpret_cast<TileAt>(Sites::tileAt);
             const auto tileFlags = reinterpret_cast<TileFlags>(Sites::tileFlags);
             const auto emit = reinterpret_cast<EmitTile>(Sites::emitTile);
-            const auto* batches = reinterpret_cast<int*>(Translation::Platform() + Sites::batchCountOffset);
             for (int y = firstY; y <= lastY; ++y)
                 for (int x = firstX; x <= lastX; ++x)
                 {
-                    if (*batches >= Sites::batchCapacity - batchReserve)
-                        return;
+                    const int batches = BatchCount();
+                    if (batches - start >= callBudget || batches >= Sites::batchCapacity - batchReserve)
+                        return false;
                     std::uint16_t here = room;
                     const std::uint32_t tile = *tileAt(&here, x, y, layer);
                     if (tileFlags(&here, x, y, layer) & skipFlags)
                         continue;
                     emit(x * tileSize, y * tileSize, here, x, y, layer, tile, a, b);
                 }
+            return true;
         }
 
         void DrawRoomTiles(std::uint64_t room, std::uint64_t layer, std::uint64_t a, std::uint64_t b, std::uint64_t skipFlags)
         {
             float* translation = Translation::Current();
-            for (int dy = -roomsUp; dy <= roomsDown; ++dy)
-                for (int dx = -roomsLeft; dx <= roomsRight; ++dx)
-                {
-                    if (!dx && !dy)
-                        continue;
-                    const float x = translation[0], y = translation[1];
-                    translation[0] += float(dx * Canvas::roomWidth);
-                    translation[1] += float(dy * Canvas::roomHeight);
-                    DrawVisibleTiles(Neighbour(std::uint16_t(room), dx, dy), int(layer), a, b, std::uint16_t(skipFlags), dx, dy);
-                    translation[0] = x;
-                    translation[1] = y;
-                }
+            const int start = BatchCount();
+            ++frameCalls;
+            for (const auto& [dx, dy] : offsets)
+            {
+                const float x = translation[0], y = translation[1];
+                translation[0] += float(dx * Canvas::roomWidth);
+                translation[1] += float(dy * Canvas::roomHeight);
+                const bool drawn = DrawVisibleTiles(Neighbour(std::uint16_t(room), dx, dy), int(layer), a, b, std::uint16_t(skipFlags), dx, dy, start);
+                translation[0] = x;
+                translation[1] = y;
+                if (!drawn)
+                    break;
+            }
+            frameBatches += BatchCount() - start;
             roomTilesHook.call<void>(room, layer, a, b, skipFlags);
         }
 
         bool Install()
         {
-            roomsLeft = (Canvas::offsetX + Canvas::roomWidth - 1) / Canvas::roomWidth;
-            roomsRight = (Canvas::width - Canvas::offsetX - Canvas::designWidth + Canvas::roomWidth - 1) / Canvas::roomWidth;
-            roomsUp = (Canvas::offsetY + Canvas::roomHeight - 1) / Canvas::roomHeight;
-            roomsDown = std::max(0, (Canvas::height - Canvas::offsetY - Canvas::designHeight + Canvas::roomHeight - 1) / Canvas::roomHeight);
-            if (!roomsLeft && !roomsRight && !roomsUp && !roomsDown)
+            const int roomsLeft = (Canvas::offsetX + Canvas::roomWidth - 1) / Canvas::roomWidth;
+            const int roomsRight = (Canvas::width - Canvas::offsetX - Canvas::designWidth + Canvas::roomWidth - 1) / Canvas::roomWidth;
+            const int roomsUp = (Canvas::offsetY + Canvas::roomHeight - 1) / Canvas::roomHeight;
+            const int roomsDown = std::max(0, (Canvas::height - Canvas::offsetY - Canvas::designHeight + Canvas::roomHeight - 1) / Canvas::roomHeight);
+            for (int dy = -roomsUp; dy <= roomsDown; ++dy)
+                for (int dx = -roomsLeft; dx <= roomsRight; ++dx)
+                    if (dx || dy)
+                        offsets.emplace_back(dx, dy);
+            if (offsets.empty())
                 return true;
+            std::stable_sort(offsets.begin(), offsets.end(),
+                             [](const auto& l, const auto& r) { return l.first * l.first + l.second * l.second < r.first * r.first + r.second * r.second; });
             roomTilesHook = safetyhook::create_inline(Sites::roomTiles, reinterpret_cast<void*>(&DrawRoomTiles), safetyhook::InlineHook::StartDisabled);
             return roomTilesHook && roomTilesHook.enable().has_value();
         }
