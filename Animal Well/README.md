@@ -25,6 +25,10 @@ Edit `Width` and `Height` in `AnimalWell_ARFix.ini`. The game runs in a borderle
 
 `ShowNeighbours = false` shows black around the current room instead of the neighbouring rooms.
 
+## Brightness
+
+`Brightness` sets the picture brightness in percent: `100` is the normal game, `180` is 180%. Range 50 to 300. Dark areas get the most lift, so it helps on OLED screens. Changes in the INI apply while playing.
+
 ```ini
 [AspectRatio]
 Enabled = true
@@ -35,4 +39,5 @@ Height = 800
 
 [View]
 ShowNeighbours = true
+Brightness = 100
 ```

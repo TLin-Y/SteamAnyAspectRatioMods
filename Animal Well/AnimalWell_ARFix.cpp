@@ -22,6 +22,46 @@ namespace
         int width = 1280;
         int height = 800;
         bool showNeighbours = true;
+        float brightness = 100.0f;
+    }
+
+    namespace LiveConfig
+    {
+        constexpr int framesBetweenChecks = 60;
+        constexpr float minBrightness = 50.0f;
+        constexpr float maxBrightness = 300.0f;
+        std::filesystem::path path;
+        std::filesystem::file_time_type lastWrite{};
+        int framesUntilCheck = framesBetweenChecks;
+
+        float ClampBrightness(float brightness)
+        {
+            return (brightness >= minBrightness && brightness <= maxBrightness) ? brightness : 100.0f;
+        }
+
+        void Poll()
+        {
+            if (--framesUntilCheck > 0)
+                return;
+            framesUntilCheck = framesBetweenChecks;
+            std::error_code error;
+            const auto written = std::filesystem::last_write_time(path, error);
+            if (error || written == lastWrite)
+                return;
+            lastWrite = written;
+            std::ifstream file(path);
+            inipp::Ini<char> ini;
+            ini.parse(file);
+            ini.strip_trailing_comments();
+            float brightness = Config::brightness;
+            inipp::get_value(ini.sections["View"], "Brightness", brightness);
+            brightness = ClampBrightness(brightness);
+            if (brightness != Config::brightness)
+            {
+                Config::brightness = brightness;
+                SPDLOG_INFO("Brightness changed to {}%", brightness);
+            }
+        }
     }
 
     namespace Image
@@ -629,6 +669,7 @@ namespace
             offset[0] = (window[0] - size[0]) / 2;
             offset[1] = (window[1] - size[1]) / 2;
             Translation::ApplyCanvasOffset();
+            LiveConfig::Poll();
         }
 
         bool Install()
@@ -641,14 +682,16 @@ namespace
     namespace Centering
     {
         constexpr std::size_t lightsOffset = 0x2E0;
+        constexpr std::size_t colorGainOffset = 0x520;
+        constexpr std::size_t mapOffset = 0x548;
         constexpr std::size_t playerOffset = 0x558;
         constexpr std::size_t waterOffset = 0x588;
+        constexpr std::size_t changedEnd = waterOffset + 4;
         constexpr int lightCount = 16;
+        constexpr int lightStride = 4;
 
         SafetyHookMid fillHook, spriteHook, uploadHook, uploadDoneHook;
-        float savedLights[lightCount][2];
-        float savedPlayer[2];
-        float savedWater;
+        std::uint8_t savedConstants[changedEnd - lightsOffset];
 
         bool IsFullCanvas(const safetyhook::Context& ctx)
         {
@@ -693,40 +736,30 @@ namespace
                 CoverCanvas(ctx);
         }
 
+        void Shift(float* position)
+        {
+            position[0] += float(Canvas::offsetX);
+            position[1] += float(Canvas::offsetY);
+        }
+
         void OnUpload(safetyhook::Context& ctx)
         {
             auto* block = reinterpret_cast<std::uint8_t*>(ctx.rdi);
+            std::memcpy(savedConstants, block + lightsOffset, sizeof(savedConstants));
             auto* lights = reinterpret_cast<float*>(block + lightsOffset);
             for (int i = 0; i < lightCount; ++i)
-            {
-                savedLights[i][0] = lights[i * 4];
-                savedLights[i][1] = lights[i * 4 + 1];
-                lights[i * 4] += float(Canvas::offsetX);
-                lights[i * 4 + 1] += float(Canvas::offsetY);
-            }
-            auto* player = reinterpret_cast<float*>(block + playerOffset);
-            savedPlayer[0] = player[0];
-            savedPlayer[1] = player[1];
-            player[0] += float(Canvas::offsetX);
-            player[1] += float(Canvas::offsetY);
-            auto* water = reinterpret_cast<float*>(block + waterOffset);
-            savedWater = *water;
-            *water += float(Canvas::offsetY);
+                Shift(lights + i * lightStride);
+            Shift(reinterpret_cast<float*>(block + mapOffset));
+            Shift(reinterpret_cast<float*>(block + playerOffset));
+            *reinterpret_cast<float*>(block + waterOffset) += float(Canvas::offsetY);
+            auto* gain = reinterpret_cast<float*>(block + colorGainOffset);
+            for (int channel = 0; channel < 3; ++channel)
+                gain[channel] *= 100.0f / Config::brightness;
         }
 
         void OnUploadDone(safetyhook::Context& ctx)
         {
-            auto* block = reinterpret_cast<std::uint8_t*>(ctx.rdi);
-            auto* lights = reinterpret_cast<float*>(block + lightsOffset);
-            for (int i = 0; i < lightCount; ++i)
-            {
-                lights[i * 4] = savedLights[i][0];
-                lights[i * 4 + 1] = savedLights[i][1];
-            }
-            auto* player = reinterpret_cast<float*>(block + playerOffset);
-            player[0] = savedPlayer[0];
-            player[1] = savedPlayer[1];
-            *reinterpret_cast<float*>(block + waterOffset) = savedWater;
+            std::memcpy(reinterpret_cast<std::uint8_t*>(ctx.rdi) + lightsOffset, savedConstants, sizeof(savedConstants));
         }
 
         bool Install()
@@ -899,7 +932,17 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Width", Config::width);
         inipp::get_value(ini.sections["Resolution"], "Height", Config::height);
         inipp::get_value(ini.sections["View"], "ShowNeighbours", Config::showNeighbours);
-        SPDLOG_INFO("Enabled={}, Resolution={}x{}, ShowNeighbours={}", Config::enabled, Config::width, Config::height, Config::showNeighbours);
+        inipp::get_value(ini.sections["View"], "Brightness", Config::brightness);
+        if (LiveConfig::ClampBrightness(Config::brightness) != Config::brightness)
+        {
+            SPDLOG_ERROR("Invalid [View] Brightness {} (allowed {} to {}), using 100.", Config::brightness, LiveConfig::minBrightness, LiveConfig::maxBrightness);
+            Config::brightness = 100.0f;
+        }
+        std::error_code error;
+        LiveConfig::path = path;
+        LiveConfig::lastWrite = std::filesystem::last_write_time(path, error);
+        SPDLOG_INFO("Enabled={}, Resolution={}x{}, ShowNeighbours={}, Brightness={}", Config::enabled, Config::width, Config::height,
+                    Config::showNeighbours, Config::brightness);
         return true;
     }
 
