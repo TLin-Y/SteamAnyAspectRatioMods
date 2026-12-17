@@ -23,6 +23,7 @@ namespace
         int height = 800;
         bool showNeighbours = true;
         float brightness = 100.0f;
+        bool hudAtScreenEdge = true;
     }
 
     namespace LiveConfig
@@ -264,6 +265,9 @@ namespace
         std::uint8_t* upload = nullptr;
         std::uint8_t* uploadDone = nullptr;
         std::uint8_t* roomTiles = nullptr;
+        std::uint8_t* lightTranslation = nullptr;
+        std::uint8_t* gameHud = nullptr;
+        std::uint8_t* quadVertices = nullptr;
         std::uint8_t* tileAt = nullptr;
         std::uint8_t* tileFlags = nullptr;
         std::uint8_t* emitTile = nullptr;
@@ -402,6 +406,14 @@ namespace
             }
             Need(upload = Image::FindUnique("48 8B 8F 60 07 00 00"), "constant upload");
             Need(uploadDone = Image::FindUnique("48 8D 97 B0 05 00 00"), "constant upload end");
+            auto* getter = Image::FindUnique("48 89 C8 48 8B 0D ?? ?? ?? ?? 48 63 91 ?? ?? ?? ?? 48 8B 8C D1 ?? ?? ?? ?? 48 89 08 C3");
+            if (Need(getter && reinterpret_cast<std::uintptr_t*>(Image::RipTarget(getter + 6)) == platform &&
+                         Image::Imm(getter + 13) == translationDepthOffset && Image::Imm(getter + 21) == translationStackOffset,
+                     "light position translation"))
+                lightTranslation = getter;
+            auto* gameHudCall = Image::FindUnique("4C 89 F1 4C 89 EA 49 89 E8 E8 ?? ?? ?? ?? 31 C9 E8");
+            Need(gameHud = gameHudCall ? CallTarget(gameHudCall + 9) : nullptr, "game HUD");
+            Need(quadVertices = Image::FindUnique("0F 28 02 0F 29 82 80 00 00 00 0F 28 42 10 0F 29 82 90 00 00 00"), "quad vertices");
             if (Need(roomTiles = Image::FindUnique("41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC 68 4C 89 4C 24 60"), "room tiles"))
                 Need(FindRoomTileCalls(), "room tile helpers");
             return !missing;
@@ -512,6 +524,7 @@ namespace
                 std::uint32_t from, to;
             } literals[] = {{Bits(320.0f), Bits(float(Canvas::width))},       {Bits(180.0f), Bits(float(Canvas::height))},
                             {Bits(1.0f / 320), Bits(1.0f / Canvas::width)},   {Bits(1.0f / 180), Bits(1.0f / Canvas::height)},
+                            {Bits(1.0f / 1280), Bits(1.0f / (Canvas::width * 4))},  {Bits(1.0f / 720), Bits(1.0f / (Canvas::height * 4))},
                             {320, std::uint32_t(Canvas::width)},               {180, std::uint32_t(Canvas::height)}};
             const auto* nt = reinterpret_cast<PIMAGE_NT_HEADERS>(Image::base + reinterpret_cast<PIMAGE_DOS_HEADER>(Image::base)->e_lfanew);
             const auto* section = IMAGE_FIRST_SECTION(nt);
@@ -772,6 +785,75 @@ namespace
         }
     }
 
+    namespace Lights
+    {
+        SafetyHookInline translationHook;
+
+        float* TranslationInRoom(float* out)
+        {
+            const float* translation = Translation::Current();
+            out[0] = translation[0] - float(Canvas::offsetX);
+            out[1] = translation[1] - float(Canvas::offsetY);
+            return out;
+        }
+
+        bool Install()
+        {
+            translationHook = safetyhook::create_inline(Sites::lightTranslation, reinterpret_cast<void*>(&TranslationInRoom));
+            return bool(translationHook);
+        }
+    }
+
+    namespace Hud
+    {
+        constexpr int quadVertexCount = 4;
+        constexpr int vertexFloats = 8;
+
+        SafetyHookInline gameHook;
+        SafetyHookMid quadHook;
+        int drawing = 0;
+
+        template <SafetyHookInline* hook>
+        void Draw(std::uint64_t a, std::uint64_t b, std::uint64_t c, std::uint64_t d, std::uint64_t e)
+        {
+            ++drawing;
+            hook->call<void>(a, b, c, d, e);
+            --drawing;
+        }
+
+        bool Wrap(SafetyHookInline& hook, std::uint8_t* target, void* wrapper)
+        {
+            hook = safetyhook::create_inline(target, wrapper, safetyhook::InlineHook::StartDisabled);
+            return hook && hook.enable().has_value();
+        }
+
+        void OnQuad(safetyhook::Context& ctx)
+        {
+            if (!drawing)
+                return;
+            auto* vertices = reinterpret_cast<float*>(ctx.rdx);
+            float centerY = 0.0f;
+            for (int v = 0; v < quadVertexCount; ++v)
+                centerY += vertices[v * vertexFloats + 1] / quadVertexCount;
+            const float designY = centerY - float(Canvas::offsetY);
+            float shift = 0.0f;
+            if (designY > Canvas::designHeight * 0.75f)
+                shift = float(Canvas::offsetY);
+            else if (designY < Canvas::designHeight * 0.25f)
+                shift = -float(Canvas::offsetY);
+            for (int v = 0; v < quadVertexCount; ++v)
+                vertices[v * vertexFloats + 1] += shift;
+        }
+
+        bool Install()
+        {
+            if (Canvas::offsetY == 0)
+                return true;
+            quadHook = safetyhook::create_mid(Sites::quadVertices, OnQuad);
+            return quadHook && Wrap(gameHook, Sites::gameHud, reinterpret_cast<void*>(&Draw<&gameHook>));
+        }
+    }
+
     namespace Neighbours
     {
         constexpr int worldWidth = 20;
@@ -933,6 +1015,7 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Height", Config::height);
         inipp::get_value(ini.sections["View"], "ShowNeighbours", Config::showNeighbours);
         inipp::get_value(ini.sections["View"], "Brightness", Config::brightness);
+        inipp::get_value(ini.sections["HUD"], "ScreenEdge", Config::hudAtScreenEdge);
         if (LiveConfig::ClampBrightness(Config::brightness) != Config::brightness)
         {
             SPDLOG_ERROR("Invalid [View] Brightness {} (allowed {} to {}), using 100.", Config::brightness, LiveConfig::minBrightness, LiveConfig::maxBrightness);
@@ -941,8 +1024,8 @@ namespace
         std::error_code error;
         LiveConfig::path = path;
         LiveConfig::lastWrite = std::filesystem::last_write_time(path, error);
-        SPDLOG_INFO("Enabled={}, Resolution={}x{}, ShowNeighbours={}, Brightness={}", Config::enabled, Config::width, Config::height,
-                    Config::showNeighbours, Config::brightness);
+        SPDLOG_INFO("Enabled={}, Resolution={}x{}, ShowNeighbours={}, Brightness={}, HUD ScreenEdge={}", Config::enabled, Config::width,
+                    Config::height, Config::showNeighbours, Config::brightness, Config::hudAtScreenEdge);
         return true;
     }
 
@@ -984,11 +1067,13 @@ namespace
         }
         SPDLOG_INFO("Window {}x{}, canvas {}x{}, room offset {},{}, {} shaders", Canvas::windowWidth, Canvas::windowHeight, Canvas::width,
                     Canvas::height, Canvas::offsetX, Canvas::offsetY, shaders);
-        if (!Guarded(Resize::Install) || !Guarded(Picture::Install) || !Guarded(Centering::Install) || !Guarded(Pointer::Install))
+        if (!Guarded(Resize::Install) || !Guarded(Picture::Install) || !Guarded(Centering::Install) || !Guarded(Lights::Install) || !Guarded(Pointer::Install))
         {
             SPDLOG_ERROR("Unsupported game version: patching failed.");
             return;
         }
+        if (Config::hudAtScreenEdge && !Guarded(Hud::Install))
+            SPDLOG_ERROR("Unsupported game version: HUD stays in the 16:9 area.");
         if (Config::showNeighbours && !Guarded(Neighbours::Install))
             SPDLOG_ERROR("Unsupported game version: neighbouring rooms are not drawn.");
         if (!Guarded(Window::Install))

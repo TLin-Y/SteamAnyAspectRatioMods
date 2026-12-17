@@ -5,6 +5,7 @@
 **Known issues:**
 - Lighting and shadow effects only cover the 16:9 area of the current room. The neighbouring rooms around it can look darker, mostly in dark rooms.
 - On the title screen with the two rabbits, the light can flash.
+- The zoomed-in map can show a little of the map outside its frame.
 
 The game fills any screen shape with no black bars and keeps its sharp pixel art. The extra space shows the neighbouring rooms: above and below on 16:10 and 4:3, left and right on wider screens.
 
@@ -29,6 +30,10 @@ Edit `Width` and `Height` in `AnimalWell_ARFix.ini`. The game runs in a borderle
 
 `Brightness` sets the picture brightness in percent: `100` is the normal game, `180` is 180%. Range 50 to 300. Dark areas get the most lift, so it helps on OLED screens. Changes in the INI apply while playing.
 
+## HUD
+
+`ScreenEdge = true` moves the item box and hearts to the real bottom of screens taller than 16:9. On wider screens the HUD stays in the centre. Set it to `false` to keep the HUD in the 16:9 area.
+
 ```ini
 [AspectRatio]
 Enabled = true
@@ -40,4 +45,7 @@ Height = 800
 [View]
 ShowNeighbours = true
 Brightness = 100
+
+[HUD]
+ScreenEdge = true
 ```
