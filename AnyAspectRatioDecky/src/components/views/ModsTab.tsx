@@ -18,7 +18,7 @@ import type { CreditsInfo } from "../../services/types";
 import { t } from "../../i18n";
 
 const EXTERNAL_GRAY = "#9e9e9e";
-const SUPPORTERS = ["SanjiSasuke", "woasnoafloaf", "G3dE0nn"];
+const SUPPORTERS = ["Adrenadylan", "SanjiSasuke", "woasnoafloaf", "G3dE0nn"];
 
 type ActionState = { busy: boolean; status: string; completions: number };
 

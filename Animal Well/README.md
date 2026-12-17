@@ -1,0 +1,38 @@
+# Animal-Well-Any-Aspect-Ratio
+
+[![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
+
+**Known issues:**
+- Lighting and shadow effects only cover the 16:9 area of the current room. The neighbouring rooms around it can look darker, mostly in dark rooms.
+- On the title screen with the two rabbits, the light can flash.
+
+The game fills any screen shape with no black bars and keeps its sharp pixel art. The extra space shows the neighbouring rooms: above and below on 16:10 and 4:3, left and right on wider screens.
+
+## Demo
+
+![ANIMAL WELL at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Animal%20Well/demo.jpg)
+
+## Install
+
+1. Extract the archive into the game folder containing `Animal Well.exe`.
+2. On SteamOS / Proton, set the Steam launch option to:
+   `WINEDLLOVERRIDES="dxgi=n,b" %command%`
+3. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `dxgi=n,b`.
+
+## Custom Aspect Ratio
+
+Edit `Width` and `Height` in `AnimalWell_ARFix.ini`. The game runs in a borderless window of that size. The default is 1280x800 (16:10, Steam Deck). A size larger than the screen is shrunk to fit. Set both to `0` to use the full display size.
+
+`ShowNeighbours = false` shows black around the current room instead of the neighbouring rooms.
+
+```ini
+[AspectRatio]
+Enabled = true
+
+[Resolution]
+Width = 1280
+Height = 800
+
+[View]
+ShowNeighbours = true
+```

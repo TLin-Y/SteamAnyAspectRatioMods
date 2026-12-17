@@ -60,6 +60,22 @@
       "wine_dll_overrides": []
     },
     {
+      "id": "animal-well",
+      "name": "ANIMAL WELL - Custom Aspect Ratio",
+      "steam_app_id": "813230",
+      "install_dir": "Animal Well",
+      "executable": "Animal Well.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Animal Well/Animal-Well-v1.0.0.zip",
+        "sha256": "47d3d02cfc93878dac774a72c02b4a994c85ee994156f20c232112852da9a50a"
+      },
+      "files": ["dxgi.dll", "AnimalWell_ARFix.asi", "AnimalWell_ARFix.ini"],
+      "ini_file": "AnimalWell_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
       "id": "astlibra-revision",
       "name": "ASTLIBRA Revision - Custom Aspect Ratio",
       "steam_app_id": "1718570",
