@@ -687,6 +687,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "god-eater-resurrection",
+      "name": "GOD EATER RESURRECTION - Custom Aspect Ratio",
+      "steam_app_id": "460870",
+      "install_dir": "GOD EATER RESURRECTION",
+      "executable": "GER.exe",
+      "source": {
+        "kind": "archive",
+        "path": "GOD EATER RESURRECTION/GOD-EATER-RESURRECTION-v1.0.0.zip",
+        "sha256": "1714ee2550abef17d53e115f487d02f61229557e2e5344f9e14bc045577ef062"
+      },
+      "files": ["dinput8.dll", "GER_ARFix.asi", "GER_ARFix.ini"],
+      "ini_file": "GER_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "god-of-war",
       "name": "God of War - Custom Aspect Ratio",
       "steam_app_id": "1593500",
