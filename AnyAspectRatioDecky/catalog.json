@@ -244,6 +244,34 @@
       ]
     },
     {
+      "id": "hotline-miami-2",
+      "name": "Hotline Miami 2: Wrong Number - Custom Aspect Ratio",
+      "steam_app_id": "274170",
+      "install_dir": "Hotline Miami 2",
+      "executable": "HotlineMiami2.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Hotline Miami 2/Hotline-Miami-2-v1.0.0.zip",
+        "sha256": "bb6763e8108a64b4fe8639f1f59d190d73ddea30f00ed954da5e48cb53c8fff0"
+      },
+      "files": ["winmm.dll", "HotlineMiami2_ARFix.asi", "HotlineMiami2_ARFix.ini"],
+      "ini_file": "HotlineMiami2_ARFix.ini",
+      "ini_resolution": [
+        {
+          "section": "Resolution",
+          "width": "Width",
+          "height": "Height",
+          "kind": "pixels"
+        }
+      ],
+      "wine_dll_overrides": [
+        "winmm=n,b"
+      ],
+      "display_tags": [
+        "proton-only"
+      ]
+    },
+    {
       "id": "tekken-7",
       "name": "TEKKEN 7 - Custom Aspect Ratio",
       "steam_app_id": "389730",
