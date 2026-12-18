@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-216-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-217-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -155,6 +155,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Final Fantasy XIII-2 | TEODORMAX | [292140](https://store.steampowered.com/app/292140) | [v1.4.0](./external/TEODORMAX/FFXIII2UW/FFXIII2UW_1.4.0.zip) | 2026-07-17 | [FFXIII2UW](https://www.nexusmods.com/finalfantasyxiii2/mods/42) |
 | FINAL FANTASY XV WINDOWS EDITION | TLin-Y | [637650](https://store.steampowered.com/app/637650) | [v1.0.2](./Final%20Fantasy%20XV/Final-Fantasy-XV-v1.0.2.zip) | 2026-12-11 | [README](./Final%20Fantasy%20XV/README.md) |
 | FINAL FANTASY XVI | Lyall | [2515020](https://store.steampowered.com/app/2515020) | [v0.8.5](./external/Lyall/FFXVIFix/FFXVIFix_0.8.5.zip) | 2025-06-05 | [FFXVIFix](https://codeberg.org/Lyall/FFXVIFix) |
+| GOD EATER 2 Rage Burst | TLin-Y | [438490](https://store.steampowered.com/app/438490) | [v1.0.0](./GOD%20EATER%202%20Rage%20Burst/GOD-EATER-2-Rage-Burst-v1.0.0.zip) | 2026-12-17 | [README](./GOD%20EATER%202%20Rage%20Burst/README.md) |
 | GOD EATER 3 | TLin-Y | [899440](https://store.steampowered.com/app/899440) | [v1.0.0](./GOD%20EATER%203/GOD-EATER-3-v1.0.0.zip) | 2026-12-16 | [README](./GOD%20EATER%203/README.md) |
 | GOD EATER RESURRECTION | TLin-Y | [460870](https://store.steampowered.com/app/460870) | [v1.0.0](./GOD%20EATER%20RESURRECTION/GOD-EATER-RESURRECTION-v1.0.0.zip) | 2026-12-17 | [README](./GOD%20EATER%20RESURRECTION/README.md) |
 | God of War | TLin-Y | [1593500](https://store.steampowered.com/app/1593500) | [v1.0.0](./God%20of%20War/God-of-War-v1.0.0.zip) | 2026-11-28 | [README](./God%20of%20War/README.md) |

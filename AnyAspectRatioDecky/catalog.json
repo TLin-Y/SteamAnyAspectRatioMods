@@ -671,6 +671,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "god-eater-2-rage-burst",
+      "name": "GOD EATER 2 Rage Burst - Custom Aspect Ratio",
+      "steam_app_id": "438490",
+      "install_dir": "GOD EATER 2 Rage Burst",
+      "executable": "GE2RB.exe",
+      "source": {
+        "kind": "archive",
+        "path": "GOD EATER 2 Rage Burst/GOD-EATER-2-Rage-Burst-v1.0.0.zip",
+        "sha256": "ac5a0b110f42f5e4020ea0fc0f79e494258cb2aeff3382770e6f654dfae9d7dd"
+      },
+      "files": ["dinput8.dll", "GE2RB_ARFix.asi", "GE2RB_ARFix.ini"],
+      "ini_file": "GE2RB_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "god-eater-3",
       "name": "GOD EATER 3 - Custom Aspect Ratio",
       "steam_app_id": "899440",
