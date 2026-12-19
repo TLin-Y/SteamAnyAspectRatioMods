@@ -70,6 +70,32 @@ namespace Game
         return reinterpret_cast<const T*>(instructionEnd + displacement);
     }
 
+    const void* Vtable(std::string_view className)
+    {
+        const std::string mangled = ".?AV" + std::string(className) + "@@";
+        const char* name = mangled.c_str();
+        const auto text = std::search(image.begin(), image.end(), name, name + mangled.size() + 1);
+        if (text == image.end())
+            return nullptr;
+        const auto typeDescriptor = std::uint32_t(Offset(&*text) - 0x10);
+        for (std::size_t at = 0; at + 24 <= image.size(); at += 4)
+        {
+            std::uint32_t locator[6];
+            std::memcpy(locator, image.data() + at, sizeof(locator));
+            if (locator[0] != 1 || locator[1] != 0 || locator[3] != typeDescriptor || locator[5] != at)
+                continue;
+            const auto wanted = reinterpret_cast<std::uintptr_t>(image.data() + at);
+            for (std::size_t slot = 0; slot + 16 <= image.size(); slot += 8)
+            {
+                std::uintptr_t pointer = 0;
+                std::memcpy(&pointer, image.data() + slot, sizeof(pointer));
+                if (pointer == wanted)
+                    return image.data() + slot + 8;
+            }
+        }
+        return nullptr;
+    }
+
     bool Write(std::uint8_t* address, std::span<const std::uint8_t> bytes)
     {
         DWORD protection = 0;
@@ -238,6 +264,107 @@ namespace Movie
         if (!pillarbox)
             return false;
         SPDLOG_INFO("Movie screen at game+0x{:X} stays 16:9.", Game::Offset(site + buildProjection));
+        return true;
+    }
+}
+
+namespace Hud
+{
+    enum class Layout
+    {
+        Edges = 0,
+        Centred = 1,
+        EdgesUpTo16By9 = 2,
+    };
+
+    struct Anchor
+    {
+        const char* className;
+        int horizontal;
+        int vertical;
+        const void* vtable = nullptr;
+    };
+
+    Anchor anchors[] = {
+        { "CMenuObjBtlStatus", 0, 1 },
+        { "CMenuObjBtlOVL", -1, 1 },
+        { "CMenuObjBtlSupport", -1, -1 },
+        { "CMenuObjBtlGauge", -1, -1 },
+        { "CMenuObjBtlSkillName", 0, -1 },
+    };
+
+    const Game::Pattern placeObject{
+        0x48, 0x89, 0x5C, 0x24, 0x08,
+        0x55,
+        0x48, 0x8D, 0x6C, 0x24, 0xE0,
+        0x48, 0x81, 0xEC, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x10, 0x89, Game::any, Game::any, Game::any, Game::any,
+        0x48, 0x8B, 0xD9,
+        0xF3, 0x0F, 0x59, 0x0D, Game::any, Game::any, Game::any, Game::any,
+        0x48, 0x8D, 0x4D, Game::any,
+        0xE8, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x10, 0x9B, Game::any, Game::any, Game::any, Game::any,
+        0x48, 0x8D, 0x4D, Game::any,
+        0xF3, 0x0F, 0x10, 0x93, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x10, 0x8B, Game::any, Game::any, Game::any, Game::any,
+        0xE8,
+    };
+    constexpr std::size_t degreesToRadiansLoadEnd = 37;
+    constexpr float degreesToRadians = 3.14159265f / 180.0f;
+    constexpr std::size_t worldPosition = 0x40;
+    constexpr float layoutWidth = 1280.0f;
+    constexpr float layoutHeight = 720.0f;
+
+    Layout layout = Layout::EdgesUpTo16By9;
+    SafetyHookInline place;
+
+    std::uintptr_t OnPlaceObject(std::uint8_t* object)
+    {
+        const auto result = place.call<std::uintptr_t>(object);
+        const float aspect = Interface::screenAspect;
+        if (aspect <= 0)
+            return result;
+        const void* vtable = *reinterpret_cast<const void**>(object);
+        for (const Anchor& anchor : anchors)
+        {
+            if (anchor.vtable != vtable)
+                continue;
+            float* position = reinterpret_cast<float*>(object + worldPosition);
+            if (aspect < wideAspect)
+                position[1] += anchor.vertical * (layoutWidth / aspect - layoutHeight) / 2;
+            else if (layout == Layout::Edges)
+                position[0] += anchor.horizontal * (layoutHeight * aspect - layoutWidth) / 2;
+            break;
+        }
+        return result;
+    }
+
+    bool Install(Layout value)
+    {
+        layout = value;
+        if (layout == Layout::Centred)
+            return true;
+        std::uint8_t* const site = Game::FindOne(placeObject, "Menu object placement");
+        if (!site)
+            return false;
+        if (std::abs(*Game::RipTarget<float>(site + degreesToRadiansLoadEnd) - degreesToRadians) > 1e-6f)
+        {
+            SPDLOG_ERROR("Menu object placement not recognised.");
+            return false;
+        }
+        for (Anchor& anchor : anchors)
+        {
+            anchor.vtable = Game::Vtable(anchor.className);
+            if (!anchor.vtable)
+            {
+                SPDLOG_ERROR("{} not found.", anchor.className);
+                return false;
+            }
+        }
+        place = safetyhook::create_inline(site, OnPlaceObject);
+        if (!place)
+            return false;
+        SPDLOG_INFO("Battle HUD at game+0x{:X}, layout {}.", Game::Offset(site), int(layout));
         return true;
     }
 }
@@ -481,6 +608,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     const float parsed = std::wcstof(fov, nullptr);
     const float multiplier = parsed > 0 ? std::clamp(parsed, 0.5f, 2.0f) : 1.0f;
     supported = Fov::Install(multiplier) && supported;
+    const int layout = int(GetPrivateProfileIntW(L"HUD", L"Layout", 2, ini.c_str()));
+    supported = Hud::Install(Hud::Layout(std::clamp(layout, 0, 2))) && supported;
     if (!supported)
         MessageBoxA(nullptr, "Unsupported game version. See the log.", sFixName.c_str(), MB_OK | MB_ICONERROR);
     return TRUE;
