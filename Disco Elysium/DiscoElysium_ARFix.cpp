@@ -743,7 +743,11 @@ namespace WorldView
         SafetyHookInline getSizeHook;
         SafetyHookInline setSizeHook;
         SafetyHookInline pickingSizeHook;
+        SafetyHookInline streamingHook;
+        SafetyHookInline sunHook;
+        SafetyHookInline pixelSnapHook;
         std::size_t pickingCameraOffset = 0;
+        int renderScopeDepth = 0;
         UnityObject (*mainCamera)(MethodInfo) = nullptr;
         UnityObject (*getTransform)(UnityObject component, MethodInfo) = nullptr;
         bool (*isChildOf)(UnityObject transform, UnityObject parent, MethodInfo) = nullptr;
@@ -763,7 +767,8 @@ namespace WorldView
 
         float OnGetSize(UnityObject camera)
         {
-            if (const ScaledCamera* scaled = Find(camera))
+            const ScaledCamera* const scaled = Find(camera);
+            if (scaled && renderScopeDepth == 0)
                 return scaled->gameSize;
             return getSizeHook.call<float>(camera);
         }
@@ -782,8 +787,37 @@ namespace WorldView
                 setSizeHook.call<void>(camera, size);
                 return;
             }
+            if (renderScopeDepth > 0)
+            {
+                scaled->gameSize = size / scale;
+                setSizeHook.call<void>(camera, size);
+                return;
+            }
             scaled->gameSize = size;
             setSizeHook.call<void>(camera, size * scale);
+        }
+
+        template <SafetyHookInline& hook>
+        void InRenderScope(UnityObject self, MethodInfo method)
+        {
+            ++renderScopeDepth;
+            hook.unsafe_call<void>(self, method);
+            --renderScopeDepth;
+        }
+
+        void InstallRenderScopes()
+        {
+            using Il2Cpp::FindClass;
+            using Il2Cpp::FindMethodCode;
+            if (!InstallHook(streamingHook, FindMethodCode(FindClass("AmplifyTexture", "PrePass"), "UpdateCamera", 0),
+                             InRenderScope<streamingHook>, "AmplifyTexture.PrePass.UpdateCamera"))
+                SPDLOG_WARN("Texture streaming keeps the 16:9 view size for this game version.");
+            if (!InstallHook(sunHook, FindMethodCode(FindClass("", "SunBehaviour"), "CameraParametersToShader", 0),
+                             InRenderScope<sunHook>, "SunBehaviour.CameraParametersToShader"))
+                SPDLOG_WARN("Sun shading keeps the 16:9 view size for this game version.");
+            if (!InstallHook(pixelSnapHook, FindMethodCode(FindClass("", "CameraPositionQuantizer"), "LateUpdate", 0),
+                             InRenderScope<pixelSnapHook>, "CameraPositionQuantizer.LateUpdate"))
+                SPDLOG_WARN("Camera pixel snapping keeps the 16:9 view size for this game version.");
         }
 
         float WantedScale()
@@ -870,7 +904,8 @@ namespace WorldView
             if (!pickerCamera)
                 return false;
             pickingCameraOffset = Il2Cpp::exports.getFieldOffset(pickerCamera);
-            return FindMethod(mainCamera, FindClass("FortressOccident", "CameraController"), "get_Camera", 0) &&
+            const bool installed =
+                   FindMethod(mainCamera, FindClass("FortressOccident", "CameraController"), "get_Camera", 0) &&
                    FindMethod(getTransform, FindClass("UnityEngine", "Component"), "get_transform", 0) &&
                    FindMethod(isChildOf, FindClass("UnityEngine", "Transform"), "IsChildOf", 1) &&
                    FindMethod(findObjects, FindClass("UnityEngine", "Object"), "FindObjectsOfType", 1) &&
@@ -880,6 +915,9 @@ namespace WorldView
                                OnSetSize, "Camera.set_orthographicSize") &&
                    InstallHook(pickingSizeHook, Il2Cpp::FindMethodCode(picker, "get_OrthographicSize", 0), OnPickingSize,
                                "ScreenPointToRay.get_OrthographicSize");
+            if (installed)
+                InstallRenderScopes();
+            return installed;
         }
     }
 }

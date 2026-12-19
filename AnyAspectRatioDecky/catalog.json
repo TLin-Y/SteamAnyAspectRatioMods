@@ -1528,8 +1528,8 @@
       "executable": "disco.exe",
       "source": {
         "kind": "archive",
-        "path": "Disco Elysium/Disco-Elysium-v1.0.0.zip",
-        "sha256": "495335d27d48fc6bbad63c9d75f13fb78c8250b2a0a38cceac4fef12fbc6945d"
+        "path": "Disco Elysium/Disco-Elysium-v1.0.1.zip",
+        "sha256": "177a71cb2a28a0d4723963be6c86a414a4296a0dd6ebf8771b52946cad6a8c4a"
       },
       "files": ["winhttp.dll", "DiscoElysium_ARFix.asi", "DiscoElysium_ARFix.ini"],
       "ini_file": "DiscoElysium_ARFix.ini",
