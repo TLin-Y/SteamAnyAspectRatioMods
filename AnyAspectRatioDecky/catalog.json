@@ -60,6 +60,23 @@
       "wine_dll_overrides": []
     },
     {
+      "id": "alice-madness-returns",
+      "name": "Alice: Madness Returns - Custom Aspect Ratio",
+      "steam_app_id": "19680",
+      "install_dir": "Alice Madness Returns",
+      "executable": "Binaries/Win32/AliceMadnessReturns.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Alice Madness Returns/Alice-Madness-Returns-v1.0.0.zip",
+        "sha256": "086d3b17674b14cd8c54e8cfa8ebec3ceb9be94616f81d76d1d9109dac23259e",
+        "destination": "Binaries/Win32"
+      },
+      "files": ["Binaries/Win32/winmm.dll", "Binaries/Win32/AliceMadnessReturns_ARFix.asi", "Binaries/Win32/AliceMadnessReturns_ARFix.ini"],
+      "ini_file": "Binaries/Win32/AliceMadnessReturns_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winmm=n,b"]
+    },
+    {
       "id": "animal-well",
       "name": "ANIMAL WELL - Custom Aspect Ratio",
       "steam_app_id": "813230",

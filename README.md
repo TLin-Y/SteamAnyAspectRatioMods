@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-221-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-222-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -89,6 +89,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | AI: THE SOMNIUM FILES | TLin-Y | [948740](https://store.steampowered.com/app/948740) | [v1.0.2](./AI%20The%20Somnium%20Files/AI-The-Somnium-Files-v1.0.2.zip) | 2026-12-04 | [README](./AI%20The%20Somnium%20Files/README.md) |
 | AI: THE SOMNIUM FILES - nirvanA Initiative | Lyall | [1449200](https://store.steampowered.com/app/1449200) | [v1.0.7](./external/Lyall/AISomniumFiles2Fix/AISomniumFiles2Fix_1.0.7.zip) | 2025-07-07 | [AISomniumFiles2Fix](https://codeberg.org/Lyall/AISomniumFiles2Fix) |
 | Alabaster Dawn | TLin-Y | [3110760](https://store.steampowered.com/app/3110760) | [v1.0.0](./Alabaster%20Dawn/Alabaster-Dawn-v1.0.0.zip) | 2026-12-05 | [README](./Alabaster%20Dawn/README.md) |
+| Alice: Madness Returns | TLin-Y | [19680](https://store.steampowered.com/app/19680) | [v1.0.0](./Alice%20Madness%20Returns/Alice-Madness-Returns-v1.0.0.zip) | 2026-12-19 | [README](./Alice%20Madness%20Returns/README.md) |
 | ANIMAL WELL | TLin-Y | [813230](https://store.steampowered.com/app/813230) | [v1.0.3](./Animal%20Well/Animal-Well-v1.0.3.zip) | 2026-12-17 | [README](./Animal%20Well/README.md) |
 | Apollo Justice: Ace Attorney Trilogy | TLin-Y | [2187220](https://store.steampowered.com/app/2187220) | [v1.0.1](./Apollo%20Justice%20Ace%20Attorney%20Trilogy/Apollo-Justice-Ace-Attorney-Trilogy-v1.0.1.zip) | 2026-12-15 | [README](./Apollo%20Justice%20Ace%20Attorney%20Trilogy/README.md) |
 | Assassin’s Creed Shadows | Lyall | [3159330](https://store.steampowered.com/app/3159330) | [v0.0.8](./external/Lyall/ACShadowsFix/ACShadowsFix_0.0.8.zip) | 2026-06-17 | [ACShadowsFix](https://codeberg.org/Lyall/ACShadowsFix) |
