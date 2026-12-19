@@ -1943,6 +1943,23 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "signalis",
+      "name": "SIGNALIS - Custom Aspect Ratio",
+      "steam_app_id": "1262350",
+      "install_dir": "SIGNALIS",
+      "executable": "SIGNALIS.exe",
+      "source": {
+        "kind": "archive",
+        "path": "SIGNALIS/SIGNALIS-v1.0.0.zip",
+        "sha256": "00ca452768f348bedf36c3216575d9c04499218fe9586996142530299b3da944"
+      },
+      "files": ["winhttp.dll", "SIGNALIS_ARFix.asi", "SIGNALIS_ARFix.ini"],
+      "ini_file": "SIGNALIS_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"],
+      "display_tags": ["auto-zoom", "press-f9-to-zoom"]
+    },
+    {
       "id": "spyro-reignited-trilogy",
       "name": "Spyro Reignited Trilogy - Custom Aspect Ratio",
       "steam_app_id": "996580",
