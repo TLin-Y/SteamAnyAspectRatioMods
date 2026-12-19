@@ -891,6 +891,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "monster-hunter-wilds",
+      "name": "Monster Hunter Wilds - Custom Aspect Ratio",
+      "steam_app_id": "2246340",
+      "install_dir": "MonsterHunterWilds",
+      "executable": "MonsterHunterWilds.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Monster Hunter Wilds/Monster-Hunter-Wilds-v1.0.0.zip",
+        "sha256": "24e4640cab13a25f1e34fbd01a4ec3042069ae2ec3db5776cfaec61a03264605"
+      },
+      "files": ["winhttp.dll", "MHWilds_ARFix.asi", "MHWilds_ARFix.ini", "MHWilds_Compat.asi"],
+      "ini_file": "MHWilds_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "mortal-kombat-1",
       "name": "Mortal Kombat 1 - Custom Aspect Ratio",
       "steam_app_id": "1971870",
