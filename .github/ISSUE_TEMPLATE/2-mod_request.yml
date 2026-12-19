@@ -1,0 +1,18 @@
+name: Mod request
+description: Ask for a mod for a game that is not supported yet.
+labels: ["mod request"]
+body:
+  - type: input
+    id: store
+    attributes:
+      label: Steam store link
+      placeholder: https://store.steampowered.com/app/<id>/
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong without a mod?
+      description: Black bars, stretched, cropped... and your resolution. A screenshot helps.
+    validations:
+      required: true

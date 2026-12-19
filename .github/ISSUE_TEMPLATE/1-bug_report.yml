@@ -1,0 +1,22 @@
+name: Bug report
+description: A mod, the Decky plugin or the desktop app does not work.
+labels: ["bug"]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game and device
+      placeholder: Persona 5 Royal, Steam Deck
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or screenshot
+      description: Drag the mod's .log file (next to the .asi) or a screenshot here.
