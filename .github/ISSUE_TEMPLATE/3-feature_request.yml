@@ -8,3 +8,10 @@ body:
       label: What would you like?
     validations:
       required: true
+  - type: checkboxes
+    id: readme
+    attributes:
+      label: Before you post
+      options:
+        - label: I read the [plugin README](https://github.com/TLin-Y/SteamAnyAspectRatioMods/tree/main/AnyAspectRatioDecky#readme) and the README of the mod it is about.
+          required: true

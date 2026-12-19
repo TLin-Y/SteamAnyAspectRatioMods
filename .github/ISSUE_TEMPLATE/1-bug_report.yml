@@ -20,3 +20,11 @@ body:
     attributes:
       label: Log or screenshot
       description: Drag the mod's .log file (next to the .asi) or a screenshot here.
+  - type: checkboxes
+    id: readme
+    attributes:
+      label: Before you post
+      options:
+        - label: I followed the game's mod README (linked in the [game list](https://github.com/TLin-Y/SteamAnyAspectRatioMods#readme)), including the launch option on Steam Deck / Linux.
+          required: true
+        - label: If I use the Decky plugin, I read the [plugin README](https://github.com/TLin-Y/SteamAnyAspectRatioMods/tree/main/AnyAspectRatioDecky#readme).

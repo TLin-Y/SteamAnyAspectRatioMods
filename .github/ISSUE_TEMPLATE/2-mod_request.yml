@@ -16,3 +16,10 @@ body:
       description: Black bars, stretched, cropped... and your resolution. A screenshot helps.
     validations:
       required: true
+  - type: checkboxes
+    id: readme
+    attributes:
+      label: Before you post
+      options:
+        - label: The game is not in the [game list](https://github.com/TLin-Y/SteamAnyAspectRatioMods#readme) and has no open or closed request in [issues](https://github.com/TLin-Y/SteamAnyAspectRatioMods/issues?q=is%3Aissue).
+          required: true
