@@ -1521,6 +1521,23 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "disco-elysium",
+      "name": "Disco Elysium - Custom Aspect Ratio",
+      "steam_app_id": "632470",
+      "install_dir": "Disco Elysium",
+      "executable": "disco.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Disco Elysium/Disco-Elysium-v1.0.0.zip",
+        "sha256": "495335d27d48fc6bbad63c9d75f13fb78c8250b2a0a38cceac4fef12fbc6945d"
+      },
+      "files": ["winhttp.dll", "DiscoElysium_ARFix.asi", "DiscoElysium_ARFix.ini"],
+      "ini_file": "DiscoElysium_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"],
+      "display_tags": ["proton-only"]
+    },
+    {
       "id": "dragons-dogma-2",
       "name": "Dragon's Dogma 2 - Custom Aspect Ratio",
       "steam_app_id": "2054970",
