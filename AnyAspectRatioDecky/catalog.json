@@ -1927,6 +1927,22 @@
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
+      "id": "tales-of-eternia-remastered",
+      "name": "Tales of Eternia Remastered - Custom Aspect Ratio",
+      "steam_app_id": "3470960",
+      "install_dir": "Tales of Eternia Remastered",
+      "executable": "Tales of Eternia Remastered.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Tales of Eternia Remastered/Tales-of-Eternia-Remastered-v1.0.0.zip",
+        "sha256": "8a98901edf046a4343907f6b5f066159e2fa455489f6f6332a9681b54c6af959"
+      },
+      "files": ["winhttp.dll", "TOERemaster_ARFix.asi", "TOERemaster_ARFix.ini"],
+      "ini_file": "TOERemaster_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "tales-of-vesperia-definitive-edition",
       "name": "Tales of Vesperia: Definitive Edition - Any Aspect Ratio",
       "steam_app_id": "738540",
