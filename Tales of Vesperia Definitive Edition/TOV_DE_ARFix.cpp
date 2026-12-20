@@ -426,6 +426,7 @@ namespace Glow
 
     SafetyHookMid keepRadius;
     std::uint8_t* function = nullptr;
+    const std::uint8_t* boxWidth = nullptr;
 
     void OnRadiusScale(SafetyHookContext& context)
     {
@@ -444,11 +445,59 @@ namespace Glow
             SPDLOG_ERROR("Glow radius not recognised.");
             return false;
         }
+        boxWidth = Game::RipTarget<std::uint8_t>(site + 5);
         keepRadius = safetyhook::create_mid(site + divide, OnRadiusScale);
         if (!keepRadius)
             return false;
         function = site - functionStart;
         SPDLOG_INFO("Glow radius at game+0x{:X} keeps the 16:9 size.", Game::Offset(site + divide));
+        return true;
+    }
+}
+
+namespace Portrait
+{
+    const Game::Pattern targetSize{
+        0xE8, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x59, 0x05, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x5E, 0x05, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x2C, 0xC0,
+        0x89, 0x47, 0x04,
+        0xE8, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x59, 0x05, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x5E, 0x05, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x44, 0x0F, 0x2C, 0xC0,
+        0x44, 0x89, 0x47, 0x08,
+    };
+    constexpr std::size_t storeHeight = 54;
+    constexpr std::size_t widthField = 4;
+
+    SafetyHookMid keepShape;
+
+    void OnTargetSize(SafetyHookContext& context)
+    {
+        int& width = *reinterpret_cast<int*>(context.rdi + widthField);
+        const int height = int(context.r8);
+        if (width * 9 > height * 16)
+            width = int(std::lround(height * wideAspect));
+        else
+            context.r8 = std::uint32_t(std::lround(width / wideAspect));
+    }
+
+    bool Install()
+    {
+        std::uint8_t* const site = Game::FindOne(targetSize, "Skit portrait");
+        if (!site)
+            return false;
+        if (Game::RipTarget<std::uint8_t>(site + 5) != Glow::boxWidth)
+        {
+            SPDLOG_ERROR("Skit portrait not recognised.");
+            return false;
+        }
+        keepShape = safetyhook::create_mid(site + storeHeight, OnTargetSize);
+        if (!keepShape)
+            return false;
+        SPDLOG_INFO("Skit portrait at game+0x{:X} keeps the 16:9 shape.", Game::Offset(site + storeHeight));
         return true;
     }
 }
@@ -735,7 +784,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     const auto ini = folder / (sFixName + ".ini");
     UsePhysicalPixels();
     Game::Load();
-    bool supported = FullScreen::Install() && Interface::Install() && Movie::Install() && Glow::Install();
+    bool supported = FullScreen::Install() && Interface::Install() && Movie::Install() && Glow::Install() && Portrait::Install();
     const Size size{ int(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str())),
                      int(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str())) };
     if (size.width > 0 && size.height > 0)

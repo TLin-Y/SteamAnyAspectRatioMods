@@ -1950,8 +1950,8 @@
       "executable": "TOV_DE.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.2.0.zip",
-        "sha256": "297ee169834e8d97477650ca6669c8d41da14497708f06600b6f261e3764edc0"
+        "path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.2.1.zip",
+        "sha256": "1bc1b0d1b57655e81cbdb75ee004838ec0f7988db8b160ada970f92b24f6a41d"
       },
       "files": ["dinput8.dll", "TOV_DE_ARFix.asi", "TOV_DE_ARFix.ini"],
       "ini_file": "TOV_DE_ARFix.ini",

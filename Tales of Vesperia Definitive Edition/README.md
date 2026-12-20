@@ -47,3 +47,8 @@ The game has no setting for its blur filters. In `[Image]` in `TOV_DE_ARFix.ini`
 - `1` brings back the game's own look.
 
 ![Tales of Vesperia: Definitive Edition picture settings](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Tales%20of%20Vesperia%20Definitive%20Edition/graphic.jpg)
+
+## 7. Known issue
+
+The blurred background of the main menu (opened with **Y**) is squeezed into the 16:9
+middle on screens that are not 16:9. The menu itself is fine. I am still working on it.
