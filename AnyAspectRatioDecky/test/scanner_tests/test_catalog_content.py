@@ -215,7 +215,7 @@ PINNED = {
         "steam_app_id": "738540", "install_dir": "Tales of Vesperia Definitive Edition", "executable": "TOV_DE.exe",
         "files": ("dinput8.dll", "TOV_DE_ARFix.asi", "TOV_DE_ARFix.ini"), "ini_file": "TOV_DE_ARFix.ini",
         "wine_dll_overrides": ("dinput8=n,b",), "source.kind": "archive",
-        "source.path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.1.0.zip",
+        "source.path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.2.0.zip",
         "display_tags": (),
     },
     "pentiment": {

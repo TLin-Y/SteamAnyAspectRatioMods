@@ -36,3 +36,14 @@ below. To change it, edit `Multiplier` in `[FOV]` in `TOV_DE_ARFix.ini` (`1.1` =
   16:9 middle on wider screens.
 - `0`: at the screen edges on every screen.
 - `1`: always in the 16:9 middle.
+
+## 6. Picture
+
+The game has no setting for its blur filters. In `[Image]` in `TOV_DE_ARFix.ini`:
+
+- `SoftFilter = 0` (default): turns off the full-screen soft filter for a sharper
+  picture. If edges look jagged, turn on antialiasing in **Configs > Graphics Settings**.
+- `Bloom = 0` (default): turns off the bloom halo around lights.
+- `1` brings back the game's own look.
+
+![Tales of Vesperia: Definitive Edition picture settings](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Tales%20of%20Vesperia%20Definitive%20Edition/graphic.jpg)

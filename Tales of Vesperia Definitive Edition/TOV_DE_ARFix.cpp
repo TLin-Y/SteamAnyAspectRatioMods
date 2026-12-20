@@ -411,6 +411,143 @@ namespace Fov
     }
 }
 
+namespace Glow
+{
+    const Game::Pattern radiusScale{
+        0xE8, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x0F, 0x5E, 0x05, Game::any, Game::any, Game::any, Game::any,
+        0xF3, 0x44, 0x0F, 0x59, 0xD0,
+    };
+    constexpr std::size_t referenceWidthLoadEnd = 13;
+    constexpr std::size_t divide = 5;
+    constexpr float referenceWidth = 1280.0f;
+
+    constexpr std::size_t functionStart = 0x24;
+
+    SafetyHookMid keepRadius;
+    std::uint8_t* function = nullptr;
+
+    void OnRadiusScale(SafetyHookContext& context)
+    {
+        const float aspect = Interface::screenAspect;
+        if (aspect > wideAspect)
+            context.xmm0.f32[0] *= wideAspect / aspect;
+    }
+
+    bool Install()
+    {
+        std::uint8_t* const site = Game::FindOne(radiusScale, "Glow radius");
+        if (!site)
+            return false;
+        if (*Game::RipTarget<float>(site + referenceWidthLoadEnd) != referenceWidth)
+        {
+            SPDLOG_ERROR("Glow radius not recognised.");
+            return false;
+        }
+        keepRadius = safetyhook::create_mid(site + divide, OnRadiusScale);
+        if (!keepRadius)
+            return false;
+        function = site - functionStart;
+        SPDLOG_INFO("Glow radius at game+0x{:X} keeps the 16:9 size.", Game::Offset(site + divide));
+        return true;
+    }
+}
+
+namespace SoftFilter
+{
+    const Game::Pattern fullScreenBlur{
+        0x45, 0x33, 0xC9,
+        0xF3, 0x0F, 0x10, 0x51, 0x04,
+        0x33, 0xD2,
+        0xF3, 0x0F, 0x11, 0x44, 0x24, 0x38,
+        0x48, 0x8B, 0xC8,
+        0xF3, 0x0F, 0x11, 0x44, 0x24, 0x30,
+        0xF3, 0x0F, 0x11, 0x44, 0x24, 0x28,
+        0xF3, 0x0F, 0x11, 0x44, 0x24, 0x20,
+        0xE8,
+    };
+    constexpr std::size_t radiusCall = 37;
+
+    SafetyHookMid zeroRadius;
+
+    void OnBlur(SafetyHookContext& context)
+    {
+        context.xmm2.f32[0] = 0.0f;
+    }
+
+    bool Install(bool enabled)
+    {
+        if (enabled)
+            return true;
+        std::uint8_t* const site = Game::FindOne(fullScreenBlur, "Soft filter");
+        if (!site)
+            return false;
+        if (Game::RipTarget<std::uint8_t>(site + radiusCall + 5) != Glow::function)
+        {
+            SPDLOG_ERROR("Soft filter not recognised.");
+            return false;
+        }
+        zeroRadius = safetyhook::create_mid(site + radiusCall, OnBlur);
+        if (!zeroRadius)
+            return false;
+        SPDLOG_INFO("Soft filter at game+0x{:X} off.", Game::Offset(site + radiusCall));
+        return true;
+    }
+}
+
+namespace Bloom
+{
+    const Game::Pattern softFocus{
+        0x48, 0x89, 0x5C, 0x24, 0x10,
+        0x48, 0x89, 0x74, 0x24, 0x18,
+        0x57,
+        0x48, 0x83, 0xEC, 0x60,
+        0x80, 0x39, 0x00,
+        0x49, 0x8B, 0xF9,
+        0x49, 0x8B, 0xF0,
+        0x48, 0x8B, 0xD9,
+        0x0F, 0x84, Game::any, Game::any, Game::any, Game::any,
+        0x80, 0x79, 0x20, 0x00,
+    };
+    constexpr std::size_t skipBranch = 27;
+    constexpr std::size_t skipBranchEnd = 33;
+    constexpr std::uintptr_t zeroFlag = 0x40;
+
+    SafetyHookMid skip;
+
+    void OnEnabledCheck(SafetyHookContext& context)
+    {
+        context.rflags |= zeroFlag;
+    }
+
+    bool CallsGlowRadius(std::uint8_t* from, const std::uint8_t* to)
+    {
+        for (std::uint8_t* at = from; at + 5 <= to; ++at)
+            if (*at == 0xE8 && Game::RipTarget<std::uint8_t>(at + 5) == Glow::function)
+                return true;
+        return false;
+    }
+
+    bool Install(bool enabled)
+    {
+        if (enabled)
+            return true;
+        std::uint8_t* const site = Game::FindOne(softFocus, "Bloom");
+        if (!site)
+            return false;
+        if (!CallsGlowRadius(site + skipBranchEnd, Game::RipTarget<std::uint8_t>(site + skipBranchEnd)))
+        {
+            SPDLOG_ERROR("Bloom not recognised.");
+            return false;
+        }
+        skip = safetyhook::create_mid(site + skipBranch, OnEnabledCheck);
+        if (!skip)
+            return false;
+        SPDLOG_INFO("Bloom at game+0x{:X} off.", Game::Offset(site + skipBranch));
+        return true;
+    }
+}
+
 namespace Resolution
 {
     struct DisplaySettings
@@ -598,7 +735,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     const auto ini = folder / (sFixName + ".ini");
     UsePhysicalPixels();
     Game::Load();
-    bool supported = FullScreen::Install() && Interface::Install() && Movie::Install();
+    bool supported = FullScreen::Install() && Interface::Install() && Movie::Install() && Glow::Install();
     const Size size{ int(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str())),
                      int(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str())) };
     if (size.width > 0 && size.height > 0)
@@ -608,6 +745,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     const float parsed = std::wcstof(fov, nullptr);
     const float multiplier = parsed > 0 ? std::clamp(parsed, 0.5f, 2.0f) : 1.0f;
     supported = Fov::Install(multiplier) && supported;
+    supported = SoftFilter::Install(GetPrivateProfileIntW(L"Image", L"SoftFilter", 0, ini.c_str()) != 0) && supported;
+    supported = Bloom::Install(GetPrivateProfileIntW(L"Image", L"Bloom", 0, ini.c_str()) != 0) && supported;
     const int layout = int(GetPrivateProfileIntW(L"HUD", L"Layout", 2, ini.c_str()));
     supported = Hud::Install(Hud::Layout(std::clamp(layout, 0, 2))) && supported;
     if (!supported)
