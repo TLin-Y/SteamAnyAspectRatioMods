@@ -439,14 +439,14 @@
       "executable": "Game/DarkSoulsIII.exe",
       "source": {
         "kind": "archive",
-        "path": "Dark Souls III/Dark-Souls-III-v1.1.0.zip",
-        "sha256": "09378224fad3a38ec04971e8a738f88b73f5efe05a9b1b26c2bb78c25d008ce3",
+        "path": "Dark Souls III/Dark-Souls-III-v1.2.0.zip",
+        "sha256": "bdf5ab00ce15c3cea2fdab54460cccdb77ba7ce5e38c85a4645426e628746cd1",
         "destination": "Game"
       },
-      "files": ["Game/d3d11.dll", "Game/dinput8.dll", "Game/DS3_ARFix.asi", "Game/DS3_ARFix.ini"],
+      "files": ["Game/dinput8.dll", "Game/DS3_ARFix.asi", "Game/DS3_ARFix.ini"],
       "ini_file": "Game/DS3_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["dinput8,d3d11=n,b"]
+      "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
       "id": "dark-souls-remastered-fov-crop-fix",

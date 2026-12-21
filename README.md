@@ -57,7 +57,6 @@ Our thanks to the creators of the external mods are in [external/THANKS.md](./ex
 - **Yuki** — [Daemon X Machina: Titanic Scion Widescreen Fix](https://yuki.pet/daemon-x-machina-titanic-scion-widescreen-fix/).
 - **m.vico** — Keyblade Masters Ultrawide for [Kingdom Hearts I.5+II.5 ReMIX](https://www.nexusmods.com/kingdomheartsfinalmix/mods/230) and [Kingdom Hearts III](https://www.nexusmods.com/kingdomhearts3/mods/2553): [Ko-fi](https://ko-fi.com/mvico42517).
 - **rebtd7** — [FF13Fix](https://github.com/rebtd7/FF13Fix), based on OneTweakNG by Nucleoprotein.
-- **ellekz** — [Dark Souls III fullscreen fix](https://www.nexusmods.com/darksouls3/mods/2046): [Ko-fi](https://ko-fi.com/loreciao).
 - **Nozomi Miyamori** — [NGS2 NM Plugin](https://github.com/nm004/ngs2-nm-plugin) for Ninja Gaiden Sigma 2.
 - **Fiend Busa** — [Black Mod](https://www.nexusmods.com/ninjagaidenmastercollection/mods/37) for Ninja Gaiden Sigma 2.
 
@@ -109,7 +108,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | CRISIS CORE -FINAL FANTASY VII- REUNION | TLin-Y | [1608070](https://store.steampowered.com/app/1608070) | [v1.0.0](./Crisis%20Core%20Final%20Fantasy%20VII%20Reunion/Crisis-Core-Final-Fantasy-VII-Reunion-v1.0.0.zip) | 2026-11-21 | [README](./Crisis%20Core%20Final%20Fantasy%20VII%20Reunion/README.md) |
 | Cuphead | TLin-Y | [268910](https://store.steampowered.com/app/268910) | [v1.0.0](./Cuphead/Cuphead-v1.0.0.zip) | 2026-12-07 | [README](./Cuphead/README.md) |
 | Daemon X Machina: Titanic Scion | Yuki | [1342490](https://store.steampowered.com/app/1342490) | [patch.zip](./external/Yuki/Daemon%20X%20Machina%20Titanic%20Scion%20Widescreen%20Fix/patch.zip) | 2026-10-05 | [Widescreen Fix](https://yuki.pet/daemon-x-machina-titanic-scion-widescreen-fix/) |
-| Dark Souls III (Offline) | TLin-Y (fullscreen fix by ellekz) | [374320](https://store.steampowered.com/app/374320) | [v1.1.0](./Dark%20Souls%20III/Dark-Souls-III-v1.1.0.zip) | 2026-11-03 | [README](./Dark%20Souls%20III/README.md) |
+| Dark Souls III (Offline) | TLin-Y | [374320](https://store.steampowered.com/app/374320) | [v1.2.0](./Dark%20Souls%20III/Dark-Souls-III-v1.2.0.zip) | 2026-12-21 | [README](./Dark%20Souls%20III/README.md) |
 | DARK SOULS: REMASTERED | TLin-Y | [570940](https://store.steampowered.com/app/570940) | [v1.0.0](./DARK%20SOULS%20REMASTERED%20FOV/Dark-Souls-Remastered-FOV-v1.0.0.zip) | 2026-11-09 | [README](./DARK%20SOULS%20REMASTERED%20FOV/README.md) |
 | DAVE THE DIVER | TLin-Y | [1868140](https://store.steampowered.com/app/1868140) | [v1.5.0](./DAVE%20THE%20DIVER/DAVE-THE-DIVER-v1.5.0.zip) | 2026-12-03 | [README](./DAVE%20THE%20DIVER/README.md) |
 | Dead Cells | TLin-Y | [588650](https://store.steampowered.com/app/588650) | [v1.1.0](./Dead%20Cells/Dead-Cells-v1.1.0.zip) | 2026-11-23 | [README](./Dead%20Cells/README.md) |

@@ -19,7 +19,6 @@ Special thanks to:
 - [m.vico](https://www.nexusmods.com/kingdomheartsfinalmix/mods/230), for Keyblade Masters Ultrawide for [Kingdom Hearts I.5+II.5 ReMIX](https://www.nexusmods.com/kingdomheartsfinalmix/mods/230) and [Kingdom Hearts III](https://www.nexusmods.com/kingdomhearts3/mods/2553).
   If you enjoy their work, consider supporting them on [Ko-fi](https://ko-fi.com/mvico42517).
 - [rebtd7](https://github.com/rebtd7/FF13Fix), for FF13Fix, and Nucleoprotein for OneTweakNG.
-- [ellekz](https://www.nexusmods.com/darksouls3/mods/2046), for the Dark Souls III fullscreen fix.
   If you enjoy their work, consider supporting them on [Ko-fi](https://ko-fi.com/loreciao).
 - [Nozomi Miyamori](https://github.com/nm004/ngs2-nm-plugin), for the Ninja Gaiden Sigma 2 NM Plugin.
 - [Fiend Busa](https://www.nexusmods.com/ninjagaidenmastercollection/mods/37), for the Ninja Gaiden Sigma 2 Black Mod.
