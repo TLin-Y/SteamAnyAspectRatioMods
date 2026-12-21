@@ -1959,6 +1959,22 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "tales-of-symphonia",
+      "name": "Tales of Symphonia - Any Aspect Ratio",
+      "steam_app_id": "372360",
+      "install_dir": "Tales of Symphonia",
+      "executable": "TOS.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Tales of Symphonia/Tales-of-Symphonia-v1.0.0.zip",
+        "sha256": "670467e8d493a26c0f08d26898ae536ebc53e37a75d87b3104fe450eb0fb98fb"
+      },
+      "files": ["dinput8.dll", "TOS_ARFix.asi", "TOS_ARFix.ini"],
+      "ini_file": "TOS_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "tales-of-vesperia-definitive-edition",
       "name": "Tales of Vesperia: Definitive Edition - Any Aspect Ratio",
       "steam_app_id": "738540",
