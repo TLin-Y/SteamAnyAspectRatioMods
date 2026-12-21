@@ -1913,8 +1913,8 @@
       "executable": "Arise/Binaries/Win64/Tales of Arise.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Arise/Tales-of-Arise-v1.3.0.zip",
-        "sha256": "62e6cfc5cdf16b6095b3c03752aded7bf16c07301fbfe071178a0c90ffaa68b0",
+        "path": "Tales of Arise/Tales-of-Arise-v1.3.1.zip",
+        "sha256": "9a9aafa498ac7e140ef1eacdf42f948147781c8b12363aaa711e020b8f2024db",
         "destination": "Arise/Binaries/Win64"
       },
       "files": [

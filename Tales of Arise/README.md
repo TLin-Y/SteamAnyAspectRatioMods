@@ -40,6 +40,7 @@ BattleShade = false
 
 [Movies]
 KeepShape = true
+BlackSides = false
 
 [Intro]
 Skip = true
@@ -54,7 +55,8 @@ Skip = true
   - `1`: centered 16:9
   - `0`: screen edges
 - `BattleShade`: with the centered HUD, `true` = keep the dark shade behind the battle HUD
-- `KeepShape`: play movies in 16:9 with black sides; `false` = let the game stretch them
+- `KeepShape`: play movies in 16:9; `false` = let the game stretch them
+- `BlackSides`: `true` = black around 16:9 movies instead of the 3D scene. The picture can jump in cutscenes that mix movies with 3D scenes
 - `Skip`: skip the logos, the autosave notice and the opening movie, and go straight to the title screen
 
 All settings except `Skip` apply while the game is running.

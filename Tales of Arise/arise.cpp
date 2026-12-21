@@ -46,6 +46,7 @@ namespace
         bool widenOnUltrawide = true;
         float fovMultiplier = 1.0f;
         bool keepMovieShape = true;
+        bool blackMovieSides = false;
         bool showBattleShade = false;
         bool skipIntro = true;
 
@@ -93,9 +94,10 @@ namespace
             hudLayout = static_cast<int>(GetPrivateProfileIntW(L"HUD", L"Layout", CenteredOnWideScreens, file.c_str()));
             showBattleShade = ReadBool(L"HUD", L"BattleShade", false);
             keepMovieShape = ReadBool(L"Movies", L"KeepShape");
+            blackMovieSides = ReadBool(L"Movies", L"BlackSides", false);
             skipIntro = ReadBool(L"Intro", L"Skip");
-            SPDLOG_INFO("Resolution {}x{}, borderless {}, widen {}, FOV multiplier {:.2f}, HUD layout {}, battle shade {}, keep movie shape {}, skip intro {}.",
-                resolution.width, resolution.height, borderless, widenOnUltrawide, fovMultiplier, hudLayout, showBattleShade, keepMovieShape, skipIntro);
+            SPDLOG_INFO("Resolution {}x{}, borderless {}, widen {}, FOV multiplier {:.2f}, HUD layout {}, battle shade {}, keep movie shape {}, black movie sides {}, skip intro {}.",
+                resolution.width, resolution.height, borderless, widenOnUltrawide, fovMultiplier, hudLayout, showBattleShade, keepMovieShape, blackMovieSides, skipIntro);
         }
 
         void ReloadWhenChanged()
@@ -380,7 +382,7 @@ namespace
             Refresh();
             if (!picture.IsValid())
                 return;
-            const float aspect = IsMovieShowing() ? originalAspect : picture.Aspect();
+            const float aspect = settings::blackMovieSides && IsMovieShowing() ? originalAspect : picture.Aspect();
             auto& fov = *reinterpret_cast<float*>(ctx.rdi + viewFov);
             fov = WidenedFov(fov, aspect);
             std::memcpy(&ctx.rax, &aspect, sizeof(aspect));
