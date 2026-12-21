@@ -1913,8 +1913,8 @@
       "executable": "Arise/Binaries/Win64/Tales of Arise.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Arise/Tales-of-Arise-v1.2.0.zip",
-        "sha256": "5f5184957c3f08cbe8f7a4c9cdd170f6068a15503f17a91373dcabacc676ba8f",
+        "path": "Tales of Arise/Tales-of-Arise-v1.3.0.zip",
+        "sha256": "62e6cfc5cdf16b6095b3c03752aded7bf16c07301fbfe071178a0c90ffaa68b0",
         "destination": "Arise/Binaries/Win64"
       },
       "files": [
@@ -1923,7 +1923,7 @@
         "Arise/Binaries/Win64/winmm.dll"
       ],
       "ini_file": "Arise/Binaries/Win64/ToA_ARFix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "TargetWidth", "height": "TargetHeight", "kind": "ratio"}],
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
