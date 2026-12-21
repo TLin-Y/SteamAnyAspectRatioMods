@@ -1913,8 +1913,8 @@
       "executable": "Arise/Binaries/Win64/Tales of Arise.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Arise/Tales-of-Arise-v1.1.0.zip",
-        "sha256": "12e7d01dcccdff05956ef936de3c8b23f46fb41f91a0398e3fadb910d4e121ab",
+        "path": "Tales of Arise/Tales-of-Arise-v1.2.0.zip",
+        "sha256": "5f5184957c3f08cbe8f7a4c9cdd170f6068a15503f17a91373dcabacc676ba8f",
         "destination": "Arise/Binaries/Win64"
       },
       "files": [
@@ -1934,8 +1934,8 @@
       "executable": "Tales of Eternia Remastered.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Eternia Remastered/Tales-of-Eternia-Remastered-v1.0.0.zip",
-        "sha256": "8a98901edf046a4343907f6b5f066159e2fa455489f6f6332a9681b54c6af959"
+        "path": "Tales of Eternia Remastered/Tales-of-Eternia-Remastered-v1.1.0.zip",
+        "sha256": "1ba16e1167dfe35d2fcfd909b52582f5a952c6c3dc1dee3f5a1c599b7897b7c2"
       },
       "files": ["winhttp.dll", "TOERemaster_ARFix.asi", "TOERemaster_ARFix.ini"],
       "ini_file": "TOERemaster_ARFix.ini",

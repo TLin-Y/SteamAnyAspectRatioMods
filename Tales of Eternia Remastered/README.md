@@ -54,6 +54,6 @@ Skip = true
 - `[WorldMap] Extend`: show more of the world map
 - `FillBackground`: in battle on screens taller than 16:9, stretch the battle background to fill the screen
 - `Edges`: in battle on screens taller than 16:9, move the party status and enemy names to the screen edges
-- `Skip`: skip the opening movie and go straight to the title screen
+- `Skip`: skip the logos, the autosave notice and the opening movie, and go straight to the title menu
 
 Resolution changes apply while the game is running.

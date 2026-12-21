@@ -15,3 +15,6 @@ Value: winmm=n,b
 
 # Custom Aspect Ratio
 Open .ini with any text editor. You can easily change TargetWidth and TargetHeight to match any screen ratio you want (e.g., 4:3, 16:10, 21:9).
+
+# Skip Intro
+The logos, the autosave notice and the opening movie are skipped, so the game goes straight to the title screen. Set `Skip = false` under `[Intro]` in the .ini to see them again.

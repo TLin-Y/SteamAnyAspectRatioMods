@@ -10,6 +10,7 @@
 #include <initializer_list>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 #include <safetyhook.hpp>
 #include <spdlog/spdlog.h>
@@ -99,8 +100,6 @@ namespace
             void* (*runtime_invoke)(void*, void*, void**, void**);
             void* (*class_get_field_from_name)(void*, const char*);
             std::uint32_t (*field_get_offset)(void*);
-            char* (*string_to_utf8)(void*);
-            void (*free)(void*);
         } api{};
 
         template <typename T>
@@ -131,9 +130,7 @@ namespace
                 Bind(m, "mono_compile_method", api.compile_method) &
                 Bind(m, "mono_runtime_invoke", api.runtime_invoke) &
                 Bind(m, "mono_class_get_field_from_name", api.class_get_field_from_name) &
-                Bind(m, "mono_field_get_offset", api.field_get_offset) &
-                Bind(m, "mono_string_to_utf8", api.string_to_utf8) &
-                Bind(m, "mono_free", api.free);
+                Bind(m, "mono_field_get_offset", api.field_get_offset);
         }
 
         void* NestedClass(void* owner, const char* name)
@@ -193,17 +190,6 @@ namespace
                 SPDLOG_ERROR("Field {} not found.", name);
             return field ? static_cast<int>(api.field_get_offset(field)) : -1;
         }
-
-        std::string ToUtf8(void* text)
-        {
-            std::string result;
-            if (char* s = text ? api.string_to_utf8(text) : nullptr)
-            {
-                result = s;
-                api.free(s);
-            }
-            return result;
-        }
     }
 
     template <typename Hook, typename Callback>
@@ -230,6 +216,21 @@ namespace
         std::uintptr_t base = 0;
         std::uint8_t* code = nullptr;
         std::size_t codeSize = 0;
+
+        HMODULE Preload()
+        {
+            constexpr std::size_t HookSpace = 0x10000;
+            wchar_t exe[MAX_PATH]{};
+            GetModuleFileNameW(nullptr, exe, MAX_PATH);
+            const std::filesystem::path exePath(exe);
+            const auto plugin = exePath.parent_path() / (exePath.stem().wstring() + L"_Data") / L"Plugins" / L"x86_64" / L"GameNative.dll";
+            const HMODULE module = LoadLibraryExW(plugin.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+            if (!module)
+                SPDLOG_ERROR("GameNative.dll not loaded early, error {}.", GetLastError());
+            else if (!safetyhook::Allocator::global()->allocate_near({ reinterpret_cast<std::uint8_t*>(module) }, HookSpace))
+                SPDLOG_ERROR("No hook space near GameNative.");
+            return module;
+        }
 
         bool Load()
         {
@@ -463,35 +464,124 @@ namespace
         }
     }
 
+    namespace movies
+    {
+        constexpr std::uint32_t Black = 0xFF000000;
+
+        SafetyHookMid openHook;
+        void (*setBackground)(std::uint32_t) = nullptr;
+        std::uint8_t* logoBackground = nullptr;
+
+        void OnOpen(SafetyHookContext&)
+        {
+            setBackground(Black);
+        }
+
+        void Install()
+        {
+            logoBackground = native::Find("logo background", "B9 FF FF FF FF 48 89 05 ?? ?? ?? ?? 89 05 ?? ?? ?? ?? 66 89 05 ?? ?? ?? ?? 66 89 05 ?? ?? ?? ?? C6 05 ?? ?? ?? ?? 02 E8");
+            auto* open = native::Find("movie open", "48 83 EC 38 44 8B C2 83 F9 10 77 ?? 48 63 C1 4C 8D 15");
+            if (!logoBackground || !open)
+            {
+                SPDLOG_ERROR("Movie functions not recognised.");
+                return;
+            }
+            setBackground = reinterpret_cast<void (*)(std::uint32_t)>(native::RipTarget(logoBackground + 40));
+            ::Install(openHook, open, OnOpen, "Movie background");
+        }
+    }
+
     namespace intro
     {
-        SafetyHookInline openHook, statusHook;
-        std::atomic<bool> skipping{ false };
-        constexpr int StatusPlaying = 4;
-        constexpr int StatusFinished = 6;
+        constexpr int AfterLogos = 5;
+        constexpr int NextLogo = 0;
+        constexpr int NoticeFinished = 5;
+        constexpr int TitleMode = 7;
+        constexpr int TitleWithoutAnimation = 0xF4241;
+        constexpr std::uintptr_t LogosShown = 2;
+        constexpr std::uintptr_t StartButton = 8;
 
-        bool Open(void* name, int track)
-        {
-            const bool result = openHook.unsafe_call<bool>(name, track);
-            const std::string file = mono::ToUtf8(name);
-            skipping = settings::skipIntro && _stricmp(file.c_str(), "op.pmf") == 0;
-            if (skipping)
-                SPDLOG_INFO("Opening movie skipped.");
-            return result;
-        }
+        SafetyHookMid logosHook, logoDrawHook, logoBackgroundHook, noticeHook, movieHook, titleHook, pressHook;
+        int* logo = nullptr;
+        int* logoPhase = nullptr;
+        std::uintptr_t logosReturn = 0, noticeReturn = 0;
+        bool booting = true;
+        bool openingMenu = false;
 
-        int Status()
+        void SkipLogos(SafetyHookContext& ctx)
         {
-            const int status = statusHook.unsafe_call<int>();
-            return skipping && status >= StatusPlaying ? StatusFinished : status;
-        }
-
-        void Install(void* movieFunctions)
-        {
-            if (!settings::skipIntro || openHook)
+            if (!booting)
                 return;
-            ::Install(openHook, mono::CompileByName(movieFunctions, "Open", 2), Open, "Movie.Open");
-            ::Install(statusHook, mono::CompileByName(movieFunctions, "GetStatus", 0), Status, "Movie.GetStatus");
+            *logo = AfterLogos;
+            *logoPhase = NextLogo;
+            ctx.rip = logosReturn;
+        }
+
+        void DarkenBackground(SafetyHookContext& ctx)
+        {
+            if (booting)
+                ctx.rcx = movies::Black;
+        }
+
+        void HideLogos(SafetyHookContext& ctx)
+        {
+            if (booting && ctx.rcx == LogosShown)
+                ctx.rcx = NextLogo;
+        }
+
+        void SkipNotice(SafetyHookContext& ctx)
+        {
+            if (booting)
+                ctx.rax = NoticeFinished;
+        }
+
+        void SkipMovie(SafetyHookContext& ctx)
+        {
+            if (!booting)
+                return;
+            ctx.rax = TitleMode;
+            ctx.rip = noticeReturn;
+        }
+
+        void StartTitle(SafetyHookContext& ctx)
+        {
+            if (!std::exchange(booting, false))
+                return;
+            ctx.rax = TitleWithoutAnimation;
+            openingMenu = true;
+        }
+
+        void OpenMenu(SafetyHookContext& ctx)
+        {
+            if (std::exchange(openingMenu, false))
+                ctx.rsi |= StartButton;
+        }
+
+        void Install()
+        {
+            auto* state = native::Find("logo state", "41 BB FF 00 00 00 66 44 39 1D ?? ?? ?? ?? 44 8B 0D ?? ?? ?? ??");
+            auto* logos = native::Find("logos loaded", "C7 05 ?? ?? ?? ?? 02 00 00 00 EB ?? 41 83 F9 04 7E ?? B8 07 00 00 00 66 89 05 ?? ?? ?? ?? B8 1E 00 00 00");
+            auto* notice = native::Find("notice loaded", "B8 04 00 00 00 89 05 ?? ?? ?? ?? 33 C9 E8 ?? ?? ?? ?? B1 01 E8");
+            auto* movie = native::Find("notice end", "C6 05 ?? ?? ?? ?? 01 B8 07 00 00 00 66 89 05 ?? ?? ?? ?? C7 05 ?? ?? ?? ?? 06 00 00 00 33 C0");
+            auto* title = native::Find("title start", "2D 40 42 0F 00 74 ?? 83 E8 01 74 ?? 83 F8 01 75 ?? E8");
+            auto* draw = native::Find("logo drawing", "8B 0D ?? ?? ?? ?? 83 E9 01 0F 84 ?? ?? ?? ?? 83 E9 01 0F 84 ?? ?? ?? ?? 83 F9 01 0F 85 ?? ?? ?? ?? 48 8B 0D");
+            auto* press = native::Find("title press", "40 F6 C6 08 0F 84 ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? F6 40 0C 02");
+            if (!state || !logos || !draw || !movies::logoBackground || !notice || !movie || !title || !press)
+            {
+                SPDLOG_ERROR("Boot sequence not recognised.");
+                return;
+            }
+            logosReturn = reinterpret_cast<std::uintptr_t>(logos + 10);
+            logoPhase = reinterpret_cast<int*>(native::RipTarget(logos + 2) + 4);
+            logo = reinterpret_cast<int*>(native::RipTarget(state + 17));
+            noticeReturn = reinterpret_cast<std::uintptr_t>(movie + 31);
+            ::Install(logosHook, logos, SkipLogos, "Logos");
+            ::Install(logoDrawHook, draw + 6, HideLogos, "Logo drawing");
+            ::Install(logoBackgroundHook, movies::logoBackground + 5, DarkenBackground, "Logo background");
+            ::Install(noticeHook, notice + 5, SkipNotice, "Autosave notice");
+            ::Install(movieHook, movie, SkipMovie, "Opening movie");
+            ::Install(titleHook, title, StartTitle, "Title animation");
+            ::Install(pressHook, press, OpenMenu, "Title menu");
         }
     }
 
@@ -505,7 +595,6 @@ namespace
         void* cameraSetRect = nullptr;
         void* cameraSetBackground = nullptr;
         void* screenSetResolution = nullptr;
-        void* movieFunctions = nullptr;
         thread_local int forcing = 0;
         std::atomic<bool> pending{ false };
 
@@ -533,7 +622,6 @@ namespace
 
         void SetScreenResolution(void* self, std::uint64_t requested, int mode)
         {
-            intro::Install(movieFunctions);
             ++forcing;
             resolutionHook.call<void>(self, PackPoint(screen::width, screen::height), Mode());
             --forcing;
@@ -582,7 +670,7 @@ namespace
         void* drawerManager = nullptr;
         void* graphicsFunctions = nullptr;
         int usedVertexOffset = -1;
-        int offDrawer = -1, offProjection = -1, offScissor = -1, offViewport = -1, offTexture = -1, offCopyTexture = -1;
+        int offDrawer = -1, offProjection = -1, offScissor = -1, offViewport = -1, offTexture = -1, offCopyTexture = -1, offMovie = -1;
         std::vector<int> copyTextures;
         bool allocateTried = false;
 
@@ -665,7 +753,7 @@ namespace
         {
             auto* state = static_cast<std::uint8_t*>(getStaticState(stateId));
             auto* base = static_cast<std::uint8_t*>(getVertexBuffer(self));
-            if (state && base && vertexCount >= 4)
+            if (state && base && vertexCount >= 4 && !state[offMovie])
             {
                 const int first = *reinterpret_cast<int*>(static_cast<std::uint8_t*>(self) + usedVertexOffset);
                 const int texture = *reinterpret_cast<const int*>(state + offTexture);
@@ -713,8 +801,23 @@ namespace
             SPDLOG_INFO("GameNative sites done in {} ms.", GetTickCount() - start);
         }
 
+        void CentreMovie(int* rect)
+        {
+            const int sw = screen::width, sh = screen::height;
+            rect[2] = std::min(sw, sh * 16 / 9);
+            rect[3] = std::min(sh, sw * 9 / 16);
+            rect[0] = (sw - rect[2]) / 2;
+            rect[1] = (sh - rect[3]) / 2;
+        }
+
         void FixState(std::uint8_t* s)
         {
+            if (s[offMovie])
+            {
+                CentreMovie(reinterpret_cast<int*>(s + offViewport));
+                CentreMovie(reinterpret_cast<int*>(s + offScissor + 4));
+                return;
+            }
             if (*reinterpret_cast<const int*>(s + offDrawer) == CopyDrawer)
             {
                 const int handle = *reinterpret_cast<const int*>(s + offCopyTexture);
@@ -791,8 +894,9 @@ namespace
             offViewport = offset("viewport_rect");
             offTexture = offset("tex0_state");
             offCopyTexture = offset("copy_texture_handle");
+            offMovie = offset("is_movie_enable");
             getState = reinterpret_cast<void* (*)(void*, int)>(mono::CompileByName(stateManager, "GetGraphicsState", 1));
-            if (offDrawer < 0 || offProjection < 0 || offScissor < 0 || offViewport < 0 || offTexture < 0 || offCopyTexture < 0 ||
+            if (offDrawer < 0 || offProjection < 0 || offScissor < 0 || offViewport < 0 || offTexture < 0 || offCopyTexture < 0 || offMovie < 0 ||
                 !getState || !graphicsFunctions || !drawerManager)
                 return false;
             return ::Install(applyHook, mono::CompileByName(globalManager, "ApplyGraphicsGlobalState", 4), ApplyGlobalState,
@@ -802,6 +906,12 @@ namespace
 
     bool InstallHooks()
     {
+        if (native::Preload() && native::Load())
+        {
+            movies::Install();
+            if (settings::skipIntro)
+                intro::Install();
+        }
         HMODULE runtime = nullptr;
         void* game = nullptr;
         for (int i = 0; i < 12000 && !game; ++i, Sleep(10))
@@ -831,7 +941,6 @@ namespace
         window::cameraSetRect = mono::FindMethod(camera, "set_rect", false, mono::Void, { mono::ValueType });
         window::cameraSetBackground = mono::FindMethod(camera, "set_backgroundColor", false, mono::Void, { mono::ValueType });
         window::screenSetResolution = mono::FindMethod(unityScreen, "SetResolution", true, mono::Void, { mono::Int32, mono::Int32, mono::ValueType });
-        window::movieFunctions = mono::api.class_from_name(game, "", "UgxMovieFunctions");
         if (!setResolution || !closest || !aspect || !window::cameraGetMain || !window::cameraSetRect || !render::Install(game))
         {
             SPDLOG_ERROR("Unsupported game version.");
