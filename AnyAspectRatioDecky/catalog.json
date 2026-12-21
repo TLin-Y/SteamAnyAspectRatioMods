@@ -1943,6 +1943,22 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "tales-of-graces-f-remastered",
+      "name": "Tales of Graces f Remastered - Any Aspect Ratio",
+      "steam_app_id": "2530980",
+      "install_dir": "Tales of Graces f Remastered",
+      "executable": "Tales of Graces f Remastered.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Tales of Graces f Remastered/Tales-of-Graces-f-Remastered-v1.0.0.zip",
+        "sha256": "42e63c491ccf93c9def8a5479860104bb58ec5730ffb72149a4c41d10119e5c3"
+      },
+      "files": ["winhttp.dll", "TOGFRemaster_ARFix.asi", "TOGFRemaster_ARFix.ini"],
+      "ini_file": "TOGFRemaster_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "tales-of-vesperia-definitive-edition",
       "name": "Tales of Vesperia: Definitive Edition - Any Aspect Ratio",
       "steam_app_id": "738540",
@@ -1950,8 +1966,8 @@
       "executable": "TOV_DE.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.2.1.zip",
-        "sha256": "1bc1b0d1b57655e81cbdb75ee004838ec0f7988db8b160ada970f92b24f6a41d"
+        "path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.3.0.zip",
+        "sha256": "c264164332da26ad94921fe727d5e581d2b28d3b8b6c331f10b8d2f051018a3b"
       },
       "files": ["dinput8.dll", "TOV_DE_ARFix.asi", "TOV_DE_ARFix.ini"],
       "ini_file": "TOV_DE_ARFix.ini",

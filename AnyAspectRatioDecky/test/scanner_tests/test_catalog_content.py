@@ -23,7 +23,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 122, 121, 1, 0, 126
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 123, 122, 1, 0, 127
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -215,7 +215,7 @@ PINNED = {
         "steam_app_id": "738540", "install_dir": "Tales of Vesperia Definitive Edition", "executable": "TOV_DE.exe",
         "files": ("dinput8.dll", "TOV_DE_ARFix.asi", "TOV_DE_ARFix.ini"), "ini_file": "TOV_DE_ARFix.ini",
         "wine_dll_overrides": ("dinput8=n,b",), "source.kind": "archive",
-        "source.path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.2.1.zip",
+        "source.path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.3.0.zip",
         "display_tags": (),
     },
     "pentiment": {

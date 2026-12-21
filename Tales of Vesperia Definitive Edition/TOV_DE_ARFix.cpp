@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstring>
 #include <span>
+#include <utility>
 #include <vector>
 #include <safetyhook.hpp>
 #include <spdlog/spdlog.h>
@@ -742,6 +743,226 @@ namespace Borderless
     }
 }
 
+namespace Fade
+{
+    const Game::Pattern screenQuad{
+        0xC7, 0x44, 0x24, 0x70, 0x00, 0x00, 0x00, 0x00,
+        0xC7, 0x44, 0x24, 0x74, 0x00, 0x00, 0x34, 0xC4,
+        0xC7, 0x44, 0x24, 0x78, 0x00, 0x00, 0x00, 0x00,
+        0xC7, 0x84, 0x24, 0x90, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA0, 0x44,
+        0xC7, 0x84, 0x24, 0x94, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0xC4,
+        0xC7, 0x84, 0x24, 0x98, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0xC7, 0x84, 0x24, 0xB0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x48, 0xC7, 0x84, 0x24, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB4, 0x44,
+        0xC7, 0x84, 0x24, 0xD0, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA0, 0x44,
+        0x48, 0xC7, 0x84, 0x24, 0xD4, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB4, 0x44,
+    };
+    constexpr std::size_t screenCorners = 0x70;
+
+    const Game::Pattern battleQuad{
+        0x41, 0x89, 0xB6, 0xA8, 0x00, 0x00, 0x00,
+        0x41, 0xC7, 0x86, 0xAC, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0xC4,
+        0x41, 0x89, 0xB6, 0xB0, 0x00, 0x00, 0x00,
+        0x41, 0xC7, 0x86, 0xC8, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA0, 0x44,
+        0x41, 0xC7, 0x86, 0xCC, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0xC4,
+        0x41, 0x89, 0xB6, 0xD0, 0x00, 0x00, 0x00,
+        0x41, 0x89, 0xB6, 0xE8, 0x00, 0x00, 0x00,
+        0x49, 0xC7, 0x86, 0xEC, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB4, 0x44,
+        0x41, 0xC7, 0x86, 0x08, 0x01, 0x00, 0x00, 0x00, 0x00, 0xA0, 0x44,
+        0x49, 0xC7, 0x86, 0x0C, 0x01, 0x00, 0x00, 0x00, 0x00, 0xB4, 0x44,
+    };
+    constexpr std::size_t battleCorners = 0xA8;
+
+    struct Corner
+    {
+        float x, y, z;
+        std::uint8_t rest[20];
+    };
+    static_assert(sizeof(Corner) == 0x20);
+
+    constexpr float layoutWidth = 1280.0f;
+    constexpr float layoutHeight = 720.0f;
+
+    SafetyHookMid widenScreen, widenBattle;
+
+    void Widen(std::uintptr_t corners)
+    {
+        const float extra = (layoutHeight * Interface::screenAspect - layoutWidth) / 2;
+        if (extra <= 0)
+            return;
+        for (Corner& corner : std::span(reinterpret_cast<Corner*>(corners), 4))
+            corner.x += corner.x > 0 ? extra : -extra;
+    }
+
+    void OnScreenFade(SafetyHookContext& context)
+    {
+        Widen(context.rsp + screenCorners);
+    }
+
+    void OnBattleFade(SafetyHookContext& context)
+    {
+        Widen(context.r14 + battleCorners);
+    }
+
+    bool Install()
+    {
+        std::uint8_t* const screen = Game::FindOne(screenQuad, "Screen fade");
+        std::uint8_t* const battle = Game::FindOne(battleQuad, "Battle fade");
+        if (!screen || !battle)
+            return false;
+        widenScreen = safetyhook::create_mid(screen + screenQuad.size(), OnScreenFade);
+        widenBattle = safetyhook::create_mid(battle + battleQuad.size(), OnBattleFade);
+        if (!widenScreen || !widenBattle)
+            return false;
+        SPDLOG_INFO("Fades at game+0x{:X} and game+0x{:X} cover the screen.", Game::Offset(screen), Game::Offset(battle));
+        return true;
+    }
+}
+
+namespace Boot
+{
+    enum class Voice
+    {
+        Ask,
+        Japanese,
+        English,
+    };
+
+    const Game::Pattern stateDispatch{
+        0x48, 0x8D, 0x8C, 0x24, Game::any, Game::any, Game::any, Game::any,
+        0xE8, Game::any, Game::any, Game::any, Game::any,
+        0x48, 0x83, 0xF8, 0x06,
+        0x0F, 0x87, Game::any, Game::any, Game::any, Game::any,
+        0x48, 0x8D, 0x0D, Game::any, Game::any, Game::any, Game::any,
+        0x8B, 0x84, 0x81, Game::any, Game::any, Game::any, Game::any,
+        0x48, 0x03, 0xC1,
+        0xFF, 0xE0,
+    };
+    constexpr std::size_t imageLoadEnd = 30;
+    constexpr std::size_t tableOffset = 33;
+    constexpr std::size_t logoState = 2;
+    constexpr std::size_t voiceState = 5;
+
+    const Game::Pattern logosDone{
+        0xBA, 0x03, 0x00, 0x00, 0x00,
+        0x48, 0x8D, 0x8C, 0x24, Game::any, Game::any, Game::any, Game::any,
+        0xE8,
+    };
+
+    const Game::Pattern voiceChosen{
+        0x83, 0xF8, 0x01,
+        0x0F, 0x94, 0xC3,
+        0x8B, 0xCB,
+        0xE8,
+    };
+    constexpr std::size_t storeVoice = 6;
+
+    const Game::Pattern movieSkipCheck{
+        0xB9, 0x0A, 0x00, 0x00, 0x00,
+        0xE8, Game::any, Game::any, Game::any, Game::any,
+        0x84, 0xC0,
+        0x75, Game::any,
+        0xB9, 0x17, 0x00, 0x00, 0x00,
+        0xE8, Game::any, Game::any, Game::any, Game::any,
+        0x84, 0xC0,
+        0x75, Game::any,
+        0xB9, 0x1E, 0x00, 0x00, 0x00,
+        0xE8,
+    };
+    constexpr std::size_t stopBranchEnd = 14;
+
+    Voice voice = Voice::Ask;
+    std::uintptr_t logosExit = 0;
+    std::uintptr_t voiceStore = 0;
+    std::uintptr_t movieStop = 0;
+    bool openingPending = false;
+    SafetyHookMid skipLogos, answerVoice, awaitOpening, skipOpening;
+
+    void OnLogos(SafetyHookContext& context)
+    {
+        context.rip = logosExit;
+    }
+
+    void OnMovieSkipCheck(SafetyHookContext& context)
+    {
+        if (std::exchange(openingPending, false))
+            context.rip = movieStop;
+    }
+
+    void OnVoiceStored(SafetyHookContext&)
+    {
+        openingPending = true;
+    }
+
+    void OnVoicePrompt(SafetyHookContext& context)
+    {
+        context.rbx = voice == Voice::English ? 1 : 0;
+        context.rip = voiceStore;
+    }
+
+    bool Install(bool skipIntro, Voice choice)
+    {
+        voice = choice;
+        if (!skipIntro && voice == Voice::Ask)
+            return true;
+        std::uint8_t* const site = Game::FindOne(stateDispatch, "Boot sequence");
+        if (!site)
+            return false;
+        if (Game::RipTarget<std::uint8_t>(site + imageLoadEnd) != Game::image.data())
+        {
+            SPDLOG_ERROR("Boot sequence not recognised.");
+            return false;
+        }
+        std::int32_t tableRva = 0;
+        std::memcpy(&tableRva, site + tableOffset, sizeof(tableRva));
+        const auto state = [&](std::size_t index) {
+            std::uint32_t rva = 0;
+            std::memcpy(&rva, Game::image.data() + tableRva + index * sizeof(rva), sizeof(rva));
+            return Game::image.data() + rva;
+        };
+        const auto within = [&](const std::uint8_t* at, std::size_t index) { return at > state(index) && at < state(index + 1); };
+        std::uint8_t* const chosen = Game::FindOne(voiceChosen, "Voice choice");
+        if (!chosen || !within(chosen, voiceState))
+        {
+            SPDLOG_ERROR("Voice prompt not recognised.");
+            return false;
+        }
+        voiceStore = reinterpret_cast<std::uintptr_t>(chosen + storeVoice);
+        if (skipIntro)
+        {
+            std::uint8_t* const exit = Game::FindOne(logosDone, "Logo end");
+            if (!exit || !within(exit, logoState))
+            {
+                SPDLOG_ERROR("Logo sequence not recognised.");
+                return false;
+            }
+            logosExit = reinterpret_cast<std::uintptr_t>(exit);
+            skipLogos = safetyhook::create_mid(state(logoState), OnLogos);
+            if (!skipLogos)
+                return false;
+            SPDLOG_INFO("Logos at game+0x{:X} skipped.", Game::Offset(state(logoState)));
+            std::uint8_t* const check = Game::FindOne(movieSkipCheck, "Movie skip check");
+            if (!check)
+                return false;
+            const std::uint8_t* const stop = check + stopBranchEnd + static_cast<std::int8_t>(check[stopBranchEnd - 1]);
+            movieStop = reinterpret_cast<std::uintptr_t>(stop);
+            skipOpening = safetyhook::create_mid(check, OnMovieSkipCheck);
+            awaitOpening = safetyhook::create_mid(chosen + storeVoice, OnVoiceStored);
+            if (!skipOpening || !awaitOpening)
+                return false;
+            SPDLOG_INFO("Opening movie skipped at game+0x{:X}.", Game::Offset(stop));
+        }
+        if (voice != Voice::Ask)
+        {
+            answerVoice = safetyhook::create_mid(state(voiceState), OnVoicePrompt);
+            if (!answerVoice)
+                return false;
+            SPDLOG_INFO("Voice prompt at game+0x{:X} answered: {}.", Game::Offset(state(voiceState)), voice == Voice::English ? "English" : "Japanese");
+        }
+        return true;
+    }
+}
+
 std::filesystem::path ModulePath(HMODULE module)
 {
     wchar_t path[MAX_PATH]{};
@@ -784,7 +1005,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     const auto ini = folder / (sFixName + ".ini");
     UsePhysicalPixels();
     Game::Load();
-    bool supported = FullScreen::Install() && Interface::Install() && Movie::Install() && Glow::Install() && Portrait::Install();
+    bool supported = FullScreen::Install() && Interface::Install() && Movie::Install() && Glow::Install() && Portrait::Install() && Fade::Install();
     const Size size{ int(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str())),
                      int(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str())) };
     if (size.width > 0 && size.height > 0)
@@ -798,6 +1019,12 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     supported = Bloom::Install(GetPrivateProfileIntW(L"Image", L"Bloom", 0, ini.c_str()) != 0) && supported;
     const int layout = int(GetPrivateProfileIntW(L"HUD", L"Layout", 2, ini.c_str()));
     supported = Hud::Install(Hud::Layout(std::clamp(layout, 0, 2))) && supported;
+    wchar_t voice[16]{};
+    GetPrivateProfileStringW(L"Audio", L"Voice", L"English", voice, 16, ini.c_str());
+    const Boot::Voice choice = _wcsicmp(voice, L"English") == 0 ? Boot::Voice::English
+                             : _wcsicmp(voice, L"Japanese") == 0 ? Boot::Voice::Japanese
+                                                                  : Boot::Voice::Ask;
+    supported = Boot::Install(GetPrivateProfileIntW(L"Intro", L"Skip", 1, ini.c_str()) != 0, choice) && supported;
     if (!supported)
         MessageBoxA(nullptr, "Unsupported game version. See the log.", sFixName.c_str(), MB_OK | MB_ICONERROR);
     return TRUE;
