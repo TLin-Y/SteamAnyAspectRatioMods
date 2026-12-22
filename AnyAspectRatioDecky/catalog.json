@@ -2025,6 +2025,23 @@
       "display_tags": ["auto-zoom", "press-f9-to-zoom"]
     },
     {
+      "id": "sleeping-dogs-definitive-edition",
+      "name": "Sleeping Dogs: Definitive Edition - Any Aspect Ratio",
+      "steam_app_id": "307690",
+      "install_dir": "SleepingDogsDefinitiveEdition",
+      "executable": "sdhdship.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Sleeping Dogs Definitive Edition/Sleeping-Dogs-Definitive-Edition-v1.0.0.zip",
+        "sha256": "e04c9409a74d0fa45dcf3c26fe59f27760d0ade069a9ac99304cf21324ce57d2"
+      },
+      "files": ["winhttp.dll", "SleepingDogsDE_ARFix.asi", "SleepingDogsDE_ARFix.ini"],
+      "ini_file": "SleepingDogsDE_ARFix.ini",
+      "display_tags": ["proton-only"],
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "spyro-reignited-trilogy",
       "name": "Spyro Reignited Trilogy - Custom Aspect Ratio",
       "steam_app_id": "996580",
