@@ -5,7 +5,7 @@ import { showErrorModal } from "../../../AnyAspectRatioDecky/src/services/modals
 import { errorText } from "../../../AnyAspectRatioDecky/src/services/formatters";
 import { openFolder, virtualDesktops } from "./decky-api";
 import { showModal } from "./decky-ui";
-import { WineOverridesModal } from "./WineOverridesModal";
+import { ArgsModal } from "./ArgsModal";
 import { IosSettings } from "./IosSettings";
 import { t } from "../../../AnyAspectRatioDecky/src/i18n";
 
@@ -19,9 +19,8 @@ export const DESKTOP_ACTIONS: DesktopActions = {
     if (!game.game_path) return;
     openFolder(game.game_path).catch((error) => showErrorModal(t("Could not open the folder"), errorText(error)));
   },
-  // Games list no overrides on Windows, so the button only shows where Wine runs the game.
-  showWineOverrides: (game) => {
-    showModal(createElement(WineOverridesModal, { game }));
+  showArgs: navigator.userAgent.includes("Windows") ? undefined : (game) => {
+    showModal(createElement(ArgsModal, { game }));
   },
   resolutionChoices: async () => {
     const desktops = await virtualDesktops().catch(() => []);

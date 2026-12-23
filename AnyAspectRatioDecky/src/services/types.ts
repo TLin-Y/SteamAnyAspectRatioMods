@@ -35,6 +35,7 @@ export type SupportedGameReport = {
     download_file?: string;
     resolution_mismatch?: { emulator?: string; resolution?: string };
     native_build?: "" | "linux" | "macos" | "unsure";
+    runtime?: string;
     launch_wrapper?: string;
     needs_first_start?: boolean;
     installed_at?: number;

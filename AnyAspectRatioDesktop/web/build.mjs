@@ -6,10 +6,13 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 
+const deckyPlatform = resolve(here, "../../AnyAspectRatioDecky/src/services/platform");
+
 const desktopPlatform = {
   name: "desktop-platform",
   setup(builder) {
-    builder.onResolve({ filter: /\/services\/platform$/ }, () => ({ path: resolve(here, "src/platform.ts") }));
+    builder.onResolve({ filter: /(^|\/)platform$/ }, (args) =>
+      resolve(args.resolveDir, args.path) === deckyPlatform ? { path: resolve(here, "src/platform.ts") } : undefined);
     builder.onResolve({ filter: /\/launch_options\/steamLaunchOptions$/ }, () => ({
       path: resolve(here, "src/launchOptions.ts"),
     }));

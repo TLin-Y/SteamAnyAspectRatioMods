@@ -419,6 +419,9 @@ export async function prepareLaunchOptions(
   };
 }
 
+export const prepareLaunchRemoval = (_appId: number, _modId: string, _gamePath?: string) =>
+  Promise.resolve<{ quitSteam: boolean } | null>({ quitSteam: false });
+
 export async function applyLaunchOptions(
   plan: LaunchOptionsPlan,
   requiredGroups: string[],
@@ -530,6 +533,7 @@ export async function removeLaunchOptions(
   appId: number,
   modId: string,
   _gamePath = "",
+  _quitSteam = false,
 ): Promise<LaunchOptionsRemovalResult> {
   const state = readState();
   const key = stateKey(appId, modId);

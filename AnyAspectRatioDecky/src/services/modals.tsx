@@ -50,7 +50,7 @@ export function confirmFileReplacement(
   ));
 }
 
-const confirmAction = (title: string, description: string, okText: string) => ask(false, (answer) => (
+export const confirmAction = (title: string, description: string, okText: string) => ask(false, (answer) => (
   <ConfirmModal
     strTitle={title}
     strDescription={description}

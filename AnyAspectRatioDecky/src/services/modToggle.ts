@@ -1,5 +1,5 @@
 import { setModApplied } from "./callables";
-import { errorText } from "./formatters";
+import { errorText, LaunchCancelled } from "./formatters";
 import { launchWrapper } from "./launchWrapper";
 import {
   confirmFileReplacement,
@@ -11,6 +11,7 @@ import {
   applyLaunchOptions,
   type LaunchOptionsPlan,
   prepareLaunchOptions,
+  prepareLaunchRemoval,
   readCurrentLaunchOptions,
   removeLaunchOptions,
 } from "../launch_options/steamLaunchOptions";
@@ -37,10 +38,10 @@ async function currentLaunchOptions(game: SupportedGame): Promise<{ value: strin
   }
 }
 
+export type LaunchPlan = { plan: LaunchOptionsPlan | null; notice: string; cancelled?: boolean };
+
 /** Plan the WINEDLLOVERRIDES change before any file is touched; a notice means it must be set by hand. */
-export async function planLaunchOptions(
-  game: SupportedGame,
-): Promise<{ plan: LaunchOptionsPlan | null; notice: string }> {
+export async function planLaunchOptions(game: SupportedGame): Promise<LaunchPlan> {
   if (isFolderGame(game)) return { plan: null, notice: notInSteam() };
   try {
     const plan = await prepareLaunchOptions(
@@ -51,15 +52,22 @@ export async function planLaunchOptions(
     }
     return { plan, notice: "" };
   } catch (error) {
+    if (error instanceof LaunchCancelled) return { plan: null, notice: "", cancelled: true };
     return { plan: null, notice: errorText(error) };
   }
 }
 
+export async function confirmModRemoval(game: SupportedGame): Promise<{ quitSteam: boolean } | null> {
+  if (isFolderGame(game)) return { quitSteam: false };
+  try {
+    return await prepareLaunchRemoval(Number(game.steam_app_id), game.mod_id, game.game_path ?? "");
+  } catch {
+    return { quitSteam: false };
+  }
+}
+
 /** Write the planned launch options; returns the notice to show when they must be set by hand. */
-export async function setPlannedLaunchOptions(
-  game: SupportedGame,
-  launch: { plan: LaunchOptionsPlan | null; notice: string },
-): Promise<string> {
+export async function setPlannedLaunchOptions(game: SupportedGame, launch: LaunchPlan): Promise<string> {
   if (!launch.plan) return launch.notice;
   try {
     await applyLaunchOptions(launch.plan, game.wine_dll_overrides, game.launch_wrapper ?? "");
@@ -131,6 +139,7 @@ export async function showRemovalFailure(game: SupportedGame, error: unknown, re
 export async function removeModLaunchOptions(
   game: SupportedGame,
   refresh: () => Promise<string | null>,
+  quitSteam = false,
 ): Promise<string | null> {
   if (isFolderGame(game)) {
     const refreshError = await refresh();
@@ -142,7 +151,7 @@ export async function removeModLaunchOptions(
     return refreshError;
   }
   try {
-    const removal = await removeLaunchOptions(Number(game.steam_app_id), game.mod_id, game.game_path ?? "");
+    const removal = await removeLaunchOptions(Number(game.steam_app_id), game.mod_id, game.game_path ?? "", quitSteam);
     const refreshError = await refresh();
     if (!removal.hadRecord) {
       showLaunchOptionsInfo(t("Mod files deleted successfully"), "", [

@@ -65,6 +65,15 @@ def _drop_wine_overrides(method: str, result: object, drop=lambda game: True) ->
             game["wine_dll_overrides"] = []
 
 
+def _describe_runtimes(method: str, result: object, home: Path) -> None:
+    from launch_setup import runtime_label
+
+    for game in _scanned_games(method, result):
+        if game.get("game_path"):
+            native = bool(game.get("launch_wrapper")) or game.get("native_build") in ("linux", "macos")
+            game["runtime"] = runtime_label(game["game_path"], str(game.get("steam_app_id", "")), native, home, sys.platform)
+
+
 def _mark_unstarted(method: str, result: object, home: Path) -> None:
     """Linux: a Proton game's overrides go into its prefix, which Proton makes on the game's first start.
     A native build still waiting for Proton already says what to do, so it gets no second message."""
@@ -143,23 +152,24 @@ class DesktopBackend:
         self._main = load_plugin_module(data_dir or default_data_dir(), logger)
         self._plugin = self._main.Plugin()
         from launch_setup import LaunchSetup  # Imports the plugin packages, so only after load_plugin_module.
+        from steam_launch_options import SteamLaunchOptions
 
-        self._launch_setup = LaunchSetup(self._main.get_store().data_dir / "wine_overrides.json")
+        data = self._main.get_store().data_dir
+        self._launch_setup = LaunchSetup(data / "wine_overrides.json")
+        self._steam_options = SteamLaunchOptions(data / "steam_launch_options.json")
 
     def launch(
         self, action: str, app_id: int | str, mod_id: str | None = None, groups: list[str] | str | None = None,
-        game_path: str | None = None,
+        game_path: str | None = None, quit_steam: bool = False,
     ) -> object:
         """Read, plan, add or remove a game's Wine DLL overrides (the desktop stand-in for Steam launch options)."""
         if NATIVE_WINDOWS:
             raise self._main.PluginError("Windows games load the mod's DLL from their own folder; nothing to set.")
         game = self._find_game(app_id, mod_id, game_path)
         if game.launch_wrapper:
-            from launch_setup import STEAM_MANUAL
-
-            if action == "info":
-                return {"bottle": None, "message": STEAM_MANUAL, "required": ""}
-            raise self._main.PluginError(STEAM_MANUAL)
+            return self._launch_wrapper(action, str(app_id), game, bool(quit_steam))
+        if action == "plan_remove":
+            return {"steamRunning": False}
         setup = self._launch_setup
         record_key = f"{app_id}:{game.mod_id}"
         with self._main.log.on_error(f"Wine override {action} failed: {game.mod_id}"):
@@ -181,6 +191,25 @@ class DesktopBackend:
             else:
                 raise ValueError(f"Unknown launch action: {action}")
         self._main.log.info("Wine overrides %s: %s %s -> %s", action, game.mod_id, result["currentOptions"], result["updatedOptions"])
+        return result
+
+    def _launch_wrapper(self, action: str, app_id: str, game, quit_steam: bool) -> object:
+        options = self._steam_options
+        record_key = f"{app_id}:{game.mod_id}"
+        with self._main.log.on_error(f"Steam launch options {action} failed: {game.mod_id}"):
+            if action == "plan_remove":
+                return options.plan_remove(record_key, app_id, game.game_path)
+            if action == "read":
+                return options.read(app_id, game.game_path)
+            if action == "prepare":
+                return options.prepare(record_key, app_id, game.game_path, game.launch_wrapper)
+            if action == "apply":
+                result = options.apply(record_key, app_id, game.game_path, game.launch_wrapper, quit_steam)
+            elif action == "remove":
+                result = options.remove(record_key, app_id, game.game_path, quit_steam)
+            else:
+                raise ValueError(f"Unknown launch action: {action}")
+        self._main.log.info("Steam launch options %s: %s %s -> %s", action, game.mod_id, result["currentOptions"], result["updatedOptions"])
         return result
 
     def system_info(self) -> dict[str, object]:
@@ -258,12 +287,12 @@ class DesktopBackend:
         if method not in EXPOSED_METHODS:
             raise ValueError(f"Unknown method: {method}")
         result = asyncio.run(getattr(self._plugin, method)(*args, **kwargs))
+        if sys.platform == "darwin" or sys.platform.startswith("linux"):
+            _describe_runtimes(method, result, Path.home())
         if NATIVE_WINDOWS:
             _drop_wine_overrides(method, result)
         elif sys.platform == "darwin":
-            from launch_setup import loads_folder_dlls
-
-            _drop_wine_overrides(method, result, lambda game: bool(game.get("game_path")) and loads_folder_dlls(game["game_path"], Path.home()))
+            _drop_wine_overrides(method, result, lambda game: game.get("runtime") == "CrossArch")
         else:
             _mark_unstarted(method, result, Path.home())
         if method == "get_settings" and isinstance(result, dict):

@@ -68,8 +68,9 @@ const desktopGuide = (): Guide => ({
       heading: t("Turn on a mod"),
       text: [
         t("Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's."),
-        t("**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**."),
+        t("**Linux:** start each game once in Steam before turning on **Apply**."),
         t("**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work."),
+        t("**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first."),
       ],
     },
     ...shared({ games: DESKTOP_GAMES, edit: DESKTOP_EDIT }),

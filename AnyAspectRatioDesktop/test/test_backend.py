@@ -116,23 +116,32 @@ class DesktopBackendTests(unittest.TestCase):
             ]},
         ], groups)
 
-    def test_native_builds_with_a_launch_script_are_set_in_steam_by_hand(self) -> None:
+    def test_native_builds_with_a_launch_script_go_to_steams_launch_options(self) -> None:
         from types import SimpleNamespace
 
-        from launch_setup import STEAM_MANUAL
-
-        game = SimpleNamespace(mod_id="celeste", launch_wrapper="/g/Celeste.app/Contents/Resources/aar_run.sh")
-        setup = mock.Mock()
+        wrapper = "/g/Celeste.app/Contents/Resources/aar_run.sh"
+        game = SimpleNamespace(mod_id="celeste", game_path="/g/Celeste.app/Contents/Resources", launch_wrapper=wrapper)
+        setup, steam = mock.Mock(), mock.Mock()
+        steam.apply.return_value = steam.remove.return_value = {"currentOptions": "", "updatedOptions": ""}
         with (
             mock.patch("backend.NATIVE_WINDOWS", False),
             mock.patch.object(self.backend, "_find_game", return_value=game),
             mock.patch.object(self.backend, "_launch_setup", setup),
+            mock.patch.object(self.backend, "_steam_options", steam),
         ):
-            self.assertEqual({"bottle": None, "message": STEAM_MANUAL, "required": ""}, self.backend.launch("info", 504230, "celeste"))
-            for action in ("read", "prepare", "apply", "remove"):
-                with self.subTest(action=action), self.assertRaisesRegex(ValueError, "Launch Options"):
-                    self.backend.launch(action, 504230, "celeste")
+            self.backend.launch("read", 504230)
+            self.backend.launch("plan_remove", 504230, "celeste", None, game.game_path)
+            self.backend.launch("prepare", 504230, "celeste", [], game.game_path)
+            self.backend.launch("apply", 504230, "celeste", [], game.game_path, True)
+            self.backend.launch("remove", 504230, "celeste", None, game.game_path)
         self.assertEqual([], setup.mock_calls)
+        self.assertEqual([
+            mock.call.read("504230", game.game_path),
+            mock.call.plan_remove("504230:celeste", "504230", game.game_path),
+            mock.call.prepare("504230:celeste", "504230", game.game_path, wrapper),
+            mock.call.apply("504230:celeste", "504230", game.game_path, wrapper, True),
+            mock.call.remove("504230:celeste", "504230", game.game_path, False),
+        ], steam.mock_calls)
 
     def test_launch_actions_use_the_copy_of_the_game_they_were_given(self) -> None:
         from types import SimpleNamespace
@@ -144,7 +153,23 @@ class DesktopBackendTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no longer installed"):
                 self.backend._find_game(1, "mod", "/three")
 
-    def test_overrides_are_dropped_only_where_the_folder_dll_loads_anyway(self) -> None:
+    def test_macos_drops_overrides_only_for_crossarch_bottles(self) -> None:
+        from types import SimpleNamespace
+
+        games = [
+            {"game_path": f"/{runtime}/Game", "steam_app_id": "1", "wine_dll_overrides": ["dinput8=n,b"]}
+            for runtime in ("CrossArch", "CrossOver", "NotProton", "Whisky")
+        ]
+        with (
+            mock.patch("backend.sys", SimpleNamespace(platform="darwin")),
+            mock.patch("backend.NATIVE_WINDOWS", False),
+            mock.patch("launch_setup.runtime_label", lambda path, *_: path.split("/")[1]),
+            mock.patch.object(self.backend._plugin, "get_cached_scan", mock.AsyncMock(return_value={"report": {"supported_games": games}})),
+        ):
+            self.backend.call("get_cached_scan")
+        self.assertEqual([[], ["dinput8=n,b"], ["dinput8=n,b"], ["dinput8=n,b"]], [game["wine_dll_overrides"] for game in games])
+
+    def test_overrides_are_dropped_only_for_the_games_the_filter_picks(self) -> None:
         report = {"supported_games": [
             {"game_path": "/bottle/Game", "wine_dll_overrides": ["dinput8=n,b"]},
             {"game_path": "/whisky/Game", "wine_dll_overrides": ["winmm=n,b"]},

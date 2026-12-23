@@ -28,6 +28,7 @@ MODES = {"n": "native", "b": "builtin"}
 _REG_VALUE = re.compile(r"^\s+(\S+)\s+REG_SZ\s+(.*?)\s*$")
 _APPLICATION_FOLDERS = ("Applications", "/Applications")  # Per user, then system wide.
 _PREVIEW_BOTTLE = re.compile(r'^\s*"Preview"\s*=\s*"1"', re.MULTILINE)
+_ARM64_BOTTLE = re.compile(r'^\s*"WineArch"\s*=\s*"arm64"', re.MULTILINE)
 _CROSSOVER_WINE = "Contents/SharedSupport/CrossOver/bin/wine"
 _WHISKY_WINE = "Library/Application Support/com.isaacmarovitz.Whisky/Libraries/Wine/bin/wine64"
 _NOTPROTON_RUNNERS = "Library/Application Support/notproton/runners"
@@ -41,6 +42,22 @@ GAME_RUNNING = "Close the game first, then try again."
 _REG_ENTRY = re.compile(r'^"((?:[^"\\]|\\.)*)"="((?:[^"\\]|\\.)*)"$')
 _FILETIME_OFFSET = 11644473600
 KEY = r"HKCU\Software\Wine\DllOverrides"
+
+
+def load_records(path: Path, kind: str) -> dict[str, dict]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as error:
+        raise PluginError(f"Saved {kind} records are unreadable: {error}") from error
+
+
+def save_records(path: Path, records: dict[str, dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    staged = path.with_suffix(".tmp")
+    staged.write_text(json.dumps(records, indent=2, sort_keys=True), encoding="utf-8")
+    os.replace(staged, path)
 
 
 def parse_overrides(groups: list[str]) -> dict[str, str]:
@@ -263,13 +280,40 @@ def prefix_missing(game_path: str, app_id: str, home: Path) -> bool:
     return steam_id is not None and find_prefix(game, home, "linux", steam_id) is None
 
 
+def _bottle_config(prefix: Path) -> str:
+    try:
+        return (prefix / "cxbottle.conf").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
 def crossover_edition(prefix: Path) -> str:
     """"CrossOver Preview" for a bottle that Preview made (its cxbottle.conf says so), else "CrossOver"."""
-    try:
-        config = (prefix / "cxbottle.conf").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        config = ""
-    return "CrossOver Preview" if _PREVIEW_BOTTLE.search(config) else "CrossOver"
+    return "CrossOver Preview" if _PREVIEW_BOTTLE.search(_bottle_config(prefix)) else "CrossOver"
+
+
+def runtime_label(game_path: str, app_id: str, native: bool, home: Path, platform: str) -> str:
+    """The engine that runs the game: its native build, or Wine for a Windows build, CrossArch when that Wine is arm64."""
+    if native:
+        return "macOS" if platform == "darwin" else "Linux"
+    game = Path(game_path)
+    steam_id = steam_app_id(game, app_id)
+    found = find_prefix(game, home, platform, steam_id)
+    if platform != "darwin":
+        return "Wine" if found or steam_id else ""
+    if found is None:
+        if any(game.glob("*.app")):
+            return "macOS"
+        if not ((home / _NOTPROTON_RUNNERS).is_dir() and game.parent.name == "common" and game.parent.parent.name == "steamapps"):
+            return ""
+        runner = notproton_runner(home, steam_id or "")
+        return "CrossArch" if runner and runner[1] else "Wine"
+    if found.steam_data is not None:
+        runner = notproton_runner(home, found.steam_data.name, found.steam_data)
+        return "CrossArch" if runner and runner[1] else "Wine"
+    if found.prefix.parent.parent.name == "CrossOver" and _ARM64_BOTTLE.search(_bottle_config(found.prefix)):
+        return "CrossArch"
+    return "Wine"
 
 
 def _crossover_command(prefix: Path, home: Path, edition: str) -> tuple[str, ...] | None:
@@ -307,33 +351,57 @@ def _app_id(library: Path, install_dir: str) -> str | None:
     return None
 
 
-def loads_folder_dlls(game_path: str, home: Path) -> bool:
-    """CrossOver (either edition) and NotProton, which runs CrossOver's Wine, load a DLL from the game folder
-    before their own, so a mod needs no DLL override there."""
-    game = Path(game_path)
-    if "com.isaacmarovitz.Whisky" in game.parts:
-        return False
-    if (home / "Library/Application Support/CrossOver/Bottles") in game.parents:
-        return True
-    return (home / _NOTPROTON_RUNNERS).is_dir() and game.parent.name == "common" and game.parent.parent.name == "steamapps"
+def _first_word(path: Path) -> str:
+    try:
+        words = path.read_text(encoding="utf-8").split()
+    except OSError:
+        return ""
+    return words[0] if words else ""
+
+
+def notproton_runner(home: Path, app_id: str, data: Path | None = None) -> tuple[Path, bool] | None:
+    """NotProton's CrossOver for the game and whether it runs arm64, chosen as NotProton's run script does."""
+    steam = home / "Library/Application Support/Steam"
+    try:
+        config = read_vdf(steam / "config/config.vdf")
+    except (OSError, UnicodeError, VdfParseError):
+        config = {}
+    mapping = _get_ci(config, ("InstallConfigStore", "Software", "Valve", "Steam", "CompatToolMapping"))
+    entry = (mapping.get(app_id) or mapping.get("0")) if isinstance(mapping, dict) else None
+    tool = steam / "compatibilitytools.d" / str(_get_ci(entry, ("name",)) or "")
+    has_tool = isinstance(entry, dict) and (tool / "flavor").is_file()
+    flavor = _first_word(tool / "flavor") if has_tool else ""
+    build = (_first_word(tool / "build") if has_tool else "") or (_first_word(data / "notproton-build") if data else "")
+    if not build:
+        return None
+    root = home / _NOTPROTON_RUNNERS / f"crossover-{build}" / "CrossOver"
+    arm64 = flavor != "rosetta" and (root / "lib/wine/aarch64-unix/wine.app/Contents/MacOS/wine").is_file() \
+        and (root / "bin/wineserver-arm64").is_file()
+    return root, arm64
+
+
+def _get_ci(node: object, path: tuple[str, ...]) -> object:
+    for key in path:
+        if not isinstance(node, dict):
+            return None
+        node = next((value for name, value in node.items() if name.lower() == key.lower()), None)
+    return node
 
 
 def notproton_bottle(data: Path, home: Path, name: str) -> Bottle:
     """A prefix macOS Steam made through NotProton (data = compatdata/<app id>), driven by NotProton's own CrossOver."""
     runners = home / _NOTPROTON_RUNNERS
-    try:
-        build = (data / "notproton-build").read_text(encoding="utf-8").split()[0]  # Written by NotProton's first run.
-    except (OSError, IndexError):
-        raise PluginError(NOTPROTON_NOT_SET_UP if runners.is_dir() else STEAM_MANUAL) from None
-    root = runners / f"crossover-{build}" / "CrossOver"
-    # The same pick as NotProton's launcher: the arm64 Wine (FEX builds) when it is there, else Rosetta's.
-    loader, server, unix = (
-        root / "lib/wine/aarch64-unix/wine.app/Contents/MacOS/wine", root / "bin/wineserver-arm64", "aarch64-unix",
-    )
+    runner = notproton_runner(home, data.name, data)
+    if runner is None:
+        raise PluginError(NOTPROTON_NOT_SET_UP if runners.is_dir() else STEAM_MANUAL)
+    root, arm64 = runner
+    if arm64:
+        loader, server, unix = root / "lib/wine/aarch64-unix/wine.app/Contents/MacOS/wine", root / "bin/wineserver-arm64", "aarch64-unix"
+    else:
+        loader, unix = root / "lib/wine/x86_64-unix/wine", "x86_64-unix"
+        server = root / "bin/wineserver" if (root / "bin/wineserver").is_file() else root / "bin/wineserver-x86"
     if not (loader.is_file() and server.is_file()):
-        loader, server, unix = root / "lib/wine/x86_64-unix/wine", root / "bin/wineserver", "x86_64-unix"
-    if not (loader.is_file() and server.is_file()):
-        raise PluginError(f"NotProton's Wine for build {build} was not found in {runners}. Start the game once with NotProton.")
+        raise PluginError(f"NotProton's Wine for {root.parent.name} was not found in {runners}. Start the game once with NotProton.")
     prefix = data / "pfx"
     environment = (
         ("WINEPREFIX", str(prefix)), ("WINESERVER", str(server)),
@@ -379,18 +447,10 @@ class LaunchSetup:
         return rf"HKCU\Software\Wine\AppDefaults\{exe}\DllOverrides"
 
     def _load(self) -> dict[str, dict]:
-        try:
-            return json.loads(self._records_path.read_text(encoding="utf-8"))
-        except FileNotFoundError:
-            return {}
-        except (OSError, ValueError) as error:
-            raise PluginError(f"Saved Wine override records are unreadable: {error}") from error
+        return load_records(self._records_path, "Wine override")
 
     def _save(self, records: dict[str, dict]) -> None:
-        self._records_path.parent.mkdir(parents=True, exist_ok=True)
-        staged = self._records_path.with_suffix(".tmp")
-        staged.write_text(json.dumps(records, indent=2, sort_keys=True), encoding="utf-8")
-        os.replace(staged, self._records_path)
+        save_records(self._records_path, records)
 
     @staticmethod
     def _copy_key(records: dict, record_key: str, bottle: Bottle) -> str:

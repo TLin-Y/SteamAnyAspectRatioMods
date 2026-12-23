@@ -39,6 +39,7 @@ export function GameTitle({ game, index, unresolved = false }: {
       {game.source_kind === "local_archive" && ` (${t("Custom")})`}
       {game.update_available && <span style={{ color: HIGHLIGHT_YELLOW }}>{` (${t("New")})`}</span>}
       {isFolderGame(game) ? ` (${t("Folder")})` : (unresolved || game.matched_by_executable) && " (.exe)"}
+      {game.runtime && <span style={{ color: "#9e9e9e", fontWeight: "normal" }}>{` - ${game.runtime}`}</span>}
     </strong>
   );
 }

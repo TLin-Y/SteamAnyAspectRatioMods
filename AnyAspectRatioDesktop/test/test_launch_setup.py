@@ -23,9 +23,10 @@ from launch_setup import (
     LaunchSetup,
     bottle_for,
     describe,
-    loads_folder_dlls,
     parse_overrides,
     prefix_missing,
+    notproton_bottle,
+    runtime_label,
 )
 
 EXE_KEY = r"HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides"
@@ -273,19 +274,72 @@ class BottleTests(unittest.TestCase):
         self.assertEqual(((str(stable), "--bottle", "Steam"), "CrossOver"), (bottle_for(steam, home).command, bottle_for(steam, home).tool))
 
 
-    def test_crossover_and_notproton_load_the_mod_dll_without_an_override(self) -> None:
-        home = Path(tempfile.mkdtemp())
+    def test_each_game_is_labelled_by_its_engine(self) -> None:
+        home = Path(tempfile.mkdtemp()).resolve()
         support = home / "Library/Application Support"
-        bottle_game = support / "CrossOver/Bottles/Steam/drive_c/Program Files (x86)/Steam/steamapps/common/Game"
-        mac_game = support / "Steam/steamapps/common/Game"
-        whisky = home / "Library/Containers/com.isaacmarovitz.Whisky/Bottles/X/drive_c/Steam/steamapps/common/Game"
-        self.assertTrue(loads_folder_dlls(str(bottle_game), home))
-        self.assertFalse(loads_folder_dlls(str(mac_game), home))
-        (support / "notproton/runners").mkdir(parents=True)
-        self.assertTrue(loads_folder_dlls(str(mac_game), home))
-        self.assertFalse(loads_folder_dlls(str(whisky), home))
-        self.assertFalse(loads_folder_dlls(str(home / "Games/Folder Game"), home))
 
+        def label(path: Path, platform: str = "darwin", app_id: str = "custom", native: bool = False) -> str:
+            return runtime_label(str(path), app_id, native, home, platform)
+
+        def prefix(root: Path) -> Path:
+            game = root / "drive_c/Games/Game"
+            game.mkdir(parents=True)
+            (root / "user.reg").write_text(USER_REG)
+            return game
+
+        bottle = support / "CrossOver/Bottles/Steam"
+        in_bottle = prefix(bottle)
+        (bottle / "cxbottle.conf").write_text('[Bottle]\n"WineArch" = "arm64"\n"Preview" = "1"\n', encoding="utf-8")
+        self.assertEqual("CrossArch", label(in_bottle))
+        (bottle / "cxbottle.conf").write_text('[Bottle]\n"WineArch" = "win64"\n"Preview" = "1"\n', encoding="utf-8")
+        self.assertEqual("Wine", label(in_bottle))
+        self.assertEqual("Wine", label(prefix(home / "Library/Containers/com.isaacmarovitz.Whisky/Bottles/X")))
+        generic = prefix(home / "prefix")
+        self.assertEqual(("Wine", "Wine"), (label(generic), label(generic, "linux")))
+        self.assertEqual(("macOS", "Linux"), (label(generic, native=True), label(generic, "linux", native=True)))
+        self.assertEqual(("", ""), (label(home / "Games/Game"), label(home / "Games/Game", "linux")))
+        native = support / "Steam/steamapps/common/Brotato"
+        (native / "Brotato.app").mkdir(parents=True)
+        self.assertEqual("macOS", label(native, app_id="1942280"))
+        proton = home / ".local/share/Steam/steamapps/common/Guac"
+        proton.mkdir(parents=True)
+        self.assertEqual("Wine", label(proton, "linux", "275390"))
+
+    def test_notproton_runs_arm64_unless_its_tool_is_rosetta(self) -> None:
+        home = Path(tempfile.mkdtemp()).resolve()
+        steam = home / "Library/Application Support/Steam"
+        game = steam / "steamapps/common/Guac"
+        game.mkdir(parents=True)
+        runners = home / "Library/Application Support/notproton/runners"
+        x86 = runners / "crossover-26.3.0.1/CrossOver"
+        fex = runners / "crossover-27.0.0.2-fex/CrossOver"
+        for tool in (x86 / "lib/wine/x86_64-unix/wine", x86 / "bin/wineserver", fex / "lib/wine/x86_64-unix/wine",
+                     fex / "bin/wineserver-x86", fex / "lib/wine/aarch64-unix/wine.app/Contents/MacOS/wine", fex / "bin/wineserver-arm64"):
+            tool.parent.mkdir(parents=True, exist_ok=True)
+            tool.write_text("")
+        self.assertEqual("Wine", runtime_label(str(game), "275390", False, home, "darwin"))
+        data = steam / "steamapps/compatdata/275390"
+        (data / "pfx").mkdir(parents=True)
+        (data / "pfx/user.reg").write_text(USER_REG)
+        (data / "notproton-build").write_text("26.3.0.1\n")
+        self.assertEqual("Wine", runtime_label(str(game), "275390", False, home, "darwin"))
+
+        def map_tool(name: str, flavor: str, build: str, app_id: str = "275390") -> None:
+            (steam / "compatibilitytools.d" / name).mkdir(parents=True, exist_ok=True)
+            (steam / "compatibilitytools.d" / name / "flavor").write_text(flavor + "\n")
+            (steam / "compatibilitytools.d" / name / "build").write_text(build + "\n")
+            (steam / "config").mkdir(exist_ok=True)
+            (steam / "config/config.vdf").write_text(
+                f'"InstallConfigStore"{{"Software"{{"Valve"{{"Steam"{{"CompatToolMapping"{{"{app_id}"{{"name" "{name}"}}}}}}}}}}}}', encoding="utf-8",
+            )
+
+        map_tool("notproton-fex", "fex", "27.0.0.2-fex")
+        self.assertEqual("CrossArch", runtime_label(str(game), "275390", False, home, "darwin"))
+        map_tool("notproton-fex-rosetta", "rosetta", "27.0.0.2-fex", app_id="0")
+        self.assertEqual("Wine", runtime_label(str(game), "275390", False, home, "darwin"))
+        bottle = notproton_bottle(data, home, "Guac")
+        self.assertEqual((str(fex / "lib/wine/x86_64-unix/wine"),), bottle.command)
+        self.assertIn(("WINESERVER", str(fex / "bin/wineserver-x86")), bottle.environment)
 
 USER_REG = (
     "WINE REGISTRY Version 2\n;; All keys relative to REGISTRY\\\\User\\\\S-1-5-21-0-0-0-1000\n\n#arch=win64\n\n"

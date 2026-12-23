@@ -150,7 +150,62 @@ def fake_steam(home: Path, sd: Path, downloads: Path) -> dict[str, Path]:
         "1": {"appid": MINA_SHORTCUT, "AppName": "Mina the Hollower", "Exe": f'"{mina / "MinaTheHollower.exe"}"', "StartDir": f'"{mina}"'},
     }}) + b"\x08")
     paths.update({"star-ocean-the-second-story-r": star_ocean, "mina-the-hollower": mina})
+    fake_launch_config(steam)
     return paths
+
+
+OTHER_LAUNCH_OPTIONS = 'PROTON_LOG=1 %command% -name "x y"'
+
+
+def fake_launch_config(steam: Path) -> Path:
+    """The logged-in account's localconfig.vdf: another game's launch options and Celeste without any."""
+    write(steam / "config/loginusers.vdf", vdf({"users": {"76561197960265729": {"AccountName": "deck", "MostRecent": "1", "timestamp": "1"}}}))
+    return write(steam / "userdata/1/config/localconfig.vdf", vdf({"UserLocalConfigStore": {"Software": {"Valve": {"Steam": {"apps": {
+        "219150": {"LaunchOptions": OTHER_LAUNCH_OPTIONS.replace('"', '\\"')}, "504230": {"LastPlayed": "1797900000"},
+    }}}}}}))
+
+
+def fake_mac_steam(home: Path) -> Path:
+    """macOS Steam with the native Celeste: its mod files go into the app bundle's Resources."""
+    steam = home / "Library/Application Support/Steam"
+    write(steam / "steamapps/libraryfolders.vdf", vdf({"libraryfolders": {"0": {"path": steam.as_posix()}}}))
+    write(steam / "steamapps/appmanifest_504230.acf", vdf({"AppState": {"appid": "504230", "name": "Celeste", "installdir": "Celeste"}}))
+    contents = steam / "steamapps/common/Celeste/Celeste.app/Contents"
+    write(contents / "MacOS/Celeste", b"\xcf\xfa\xed\xfe" + bytes(60))
+    write(contents / "Resources/Celeste.exe", b"MZ")
+    fake_launch_config(steam)
+    return contents / "Resources"
+
+
+def check_native_launch(check, backend, steam: Path, path: str) -> None:
+    """A native build's launch wrapper goes into Steam's launch options (Steam closed) and comes out again."""
+    from utils.steam_vdf import read_vdf
+
+    config = steam / "userdata/1/config/localconfig.vdf"
+
+    def apps() -> dict:
+        return read_vdf(config)["UserLocalConfigStore"]["Software"]["Valve"]["Steam"]["apps"]
+
+    applied = backend.call("set_mod_applied", "celeste", path, True)
+    plan = backend.launch("prepare", "504230", "celeste", [], path)
+    backend.launch("apply", "504230", "celeste", [], path, False)
+    written = apps()["504230"].get("LaunchOptions", "")
+    again = backend.launch("prepare", "504230", "celeste", [], path)
+    expected = f"/bin/bash -c '[ -f \"$0\" ] && exec bash \"$0\" \"$@\"; exec \"$@\"' \"{path}/aar_run.sh\" %command%"
+    check.case(
+        "native build: Steam's launch option is set while Steam is closed",
+        applied["applied"] and not plan["steamRunning"] and written == expected and again["proposedOptions"] == written
+        and apps()["219150"]["LaunchOptions"] == OTHER_LAUNCH_OPTIONS and apps()["504230"].get("LastPlayed") == "1797900000",
+        (applied, plan, written), ("Steam launch options apply: celeste",),
+    )
+    removal = backend.launch("remove", "504230", "celeste", None, path)
+    backend.call("set_mod_applied", "celeste", path, False, None, False)
+    check.case(
+        "native build: remove takes out only the launch option it added",
+        removal["hadRecord"] and removal["changed"] and apps()["504230"].get("LaunchOptions") == ""
+        and apps()["219150"]["LaunchOptions"] == OTHER_LAUNCH_OPTIONS and not (Path(path) / "aar_run.sh").exists(),
+        removal, ("Steam launch options remove: celeste",),
+    )
 
 
 def fake_folders(root: Path) -> None:
@@ -249,6 +304,11 @@ def run_fake(check: Check, backend, work: Path, pack: Path | None) -> None:
         check.case("a game inside a Wine prefix is matched to that prefix", found is not None and found.prefix == lutris_games.parent.parent, found)
         info = backend.launch("info", "custom", "sanabi", game_path=lutris["game_path"])
         check.case("its Wine settings answer (plain Wine is not installed here)", "bottle" in info, info)
+        resources = fake_mac_steam(home)
+        celeste = next((g for g in scan()["supported_games"] if g["mod_id"] == "celeste" and Path(g["game_path"]).resolve() == resources.resolve()), {})
+        check.case("macOS: the native Celeste installs into its app bundle", celeste.get("launch_wrapper") == f"{celeste.get('game_path')}/aar_run.sh", celeste)
+        if celeste:
+            check_native_launch(check, backend, home / "Library/Application Support/Steam", celeste["game_path"])
         return
 
     check.case("Steam's config with a value over several lines reads", not any("compatibility tool" in w for w in report["warnings"]), report["warnings"])
@@ -279,6 +339,8 @@ def run_fake(check: Check, backend, work: Path, pack: Path | None) -> None:
         call("set_mod_applied", mod_id, path, False, None, False)
         restored = registry.read_text() == USER_REG and sorted(p.name for p in Path(path).iterdir()) == before
         check.case(f"{names[mod_id]}: override written to its prefix and removed", applied["applied"] and written and restored, (applied, written, restored), (f"Wine overrides apply: {mod_id}", f"Wine overrides remove: {mod_id}"))
+    if "celeste" in by_id:
+        check_native_launch(check, backend, home / ".local/share/Steam", by_id["celeste"]["game_path"])
     lutris = next((g for g in mine if Path(g["game_path"]).parent == lutris_games), None)
     info = backend.launch("info", "custom", "sanabi", game_path=lutris["game_path"]) if lutris else {}
     check.case("a game inside a Lutris-style prefix uses that prefix", (info.get("bottle") or {}).get("tool") == "Wine", info)

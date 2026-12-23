@@ -18,6 +18,8 @@ export function errorText(error: unknown): string {
   return text || t("Unexpected error. Details are in Settings > View log.");
 }
 
+export class LaunchCancelled extends Error {}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`;

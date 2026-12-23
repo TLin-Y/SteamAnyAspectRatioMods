@@ -1,14 +1,16 @@
-// Opening the panel or the Games tab scans and fetches the catalog by itself; the manual buttons are an opt-in.
+// Opening the panel or the Games tab scans and fetches the catalog by itself; the manual buttons are an opt-in on the Deck.
 import { useSyncExternalStore } from "react";
+import { DESKTOP_ACTIONS } from "./platform";
 
 const KEY = "AnyAspectRatio.manualRefresh";
 const listeners = new Set<() => void>();
 
 function stored(): boolean {
   try {
-    return localStorage.getItem(KEY) === "1";
+    const value = localStorage.getItem(KEY);
+    return value === null ? DESKTOP_ACTIONS !== null : value === "1";
   } catch {
-    return false;
+    return DESKTOP_ACTIONS !== null;
   }
 }
 

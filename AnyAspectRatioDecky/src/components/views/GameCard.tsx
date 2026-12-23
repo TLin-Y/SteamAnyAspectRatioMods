@@ -158,13 +158,13 @@ export function GameCard({
               </DialogButton>
             </>
           )}
-          {DESKTOP_ACTIONS && game.wine_dll_overrides.length > 0 && (
+          {DESKTOP_ACTIONS?.showArgs && (game.launch_wrapper || game.wine_dll_overrides.length > 0) && (
             <DialogButton
               style={DESKTOP_BUTTON_STYLE}
-              onClick={() => DESKTOP_ACTIONS?.showWineOverrides(game)}
+              onClick={() => DESKTOP_ACTIONS?.showArgs?.(game)}
               disabled={!game.game_path}
             >
-              {t("Wine")}
+              {t("Args")}
             </DialogButton>
           )}
         </div>

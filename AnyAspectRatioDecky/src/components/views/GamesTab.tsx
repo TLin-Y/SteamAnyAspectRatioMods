@@ -44,6 +44,8 @@ import { applyBlocked, gameName, type SupportedGameReport, type SupportedGame, t
 import { withSteamNames } from "../../services/steamNames";
 import { t } from "../../i18n";
 import {
+  confirmModRemoval,
+  type LaunchPlan,
   planLaunchOptions,
   removeModLaunchOptions,
   requiredLaunchOption,
@@ -263,11 +265,14 @@ function GamesTab({ dataRevision, hiddenRevision = 0, scanRequest = 0, offlineMo
       return refresh();
     };
     const filesStep = applied ? t("Copying mod files") : t("Removing mod files");
-    step(applied && hasOverrides ? t("Reading launch options") : filesStep);
+    step(hasOverrides ? t("Reading launch options") : filesStep);
     setErrorMessage("");
     try {
       if (applied && game.offline_only && !await confirmOfflineMod(gameName(game))) return;
-      const launch = applied && hasOverrides ? await planLaunchOptions(game) : { plan: null, notice: "" };
+      const launch: LaunchPlan = applied && hasOverrides ? await planLaunchOptions(game) : { plan: null, notice: "" };
+      if (launch.cancelled) return;
+      const removal = !applied && hasOverrides ? await confirmModRemoval(game) : { quitSteam: false };
+      if (!removal) return;
 
       let outcome: Awaited<ReturnType<typeof setModFiles>>;
       try {
@@ -305,7 +310,7 @@ function GamesTab({ dataRevision, hiddenRevision = 0, scanRequest = 0, offlineMo
 
       if (!applied) {
         if (hasOverrides) step(t("Removing launch options"));
-        const refreshError = hasOverrides ? await removeModLaunchOptions(game, refreshStatus) : await refreshStatus();
+        const refreshError = hasOverrides ? await removeModLaunchOptions(game, refreshStatus, removal.quitSteam) : await refreshStatus();
         if (refreshError && hasOverrides) setErrorMessage(t("Status refresh failed: {error}", { error: refreshError }));
         else if (refreshError) {
           notifyError(t("Status refresh failed"), t("Operation completed, but refreshing status failed: {error}", { error: refreshError }));
