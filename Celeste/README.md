@@ -10,10 +10,13 @@ The game fills any screen shape with no black bars and keeps its sharp pixel art
 
 ## Install
 
-1. Extract the archive into the game folder containing `Celeste.exe`.
-2. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
-3. On SteamOS / Proton, set the Steam launch option to:
+1. Extract the archive into the game folder containing `Celeste.exe`. The mod works with the Windows version and with the native Linux and macOS versions of the game.
+   - macOS: that folder is inside the app. Right-click `Celeste.app` > Show Package Contents, then open `Contents/Resources`.
+2. Windows version on SteamOS / Proton: set the Steam launch option to
    `WINEDLLOVERRIDES="winmm=n,b" %command%`
+3. Native Linux or macOS version: set the Steam launch option to
+   `/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/aar_run.sh" %command%`
+   with `<game folder>` replaced by the full path of the folder from step 1. If you remove the mod files, the game still starts, without the mod.
 4. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winmm=n,b`.
 
 ## Custom Aspect Ratio
@@ -29,7 +32,13 @@ Width = 1280
 Height = 800
 ```
 
+The mod also fixes the missing lighting under Proton 11 (invisible platforms in Chapter 5). This fix stays on with `Enabled = false`.
+
 ## Known Issues
 
 - At the edges of some rooms you can see a little past the room, where the game repeats the edge tiles.
 - The loading screen at game start keeps its 16:9 look for a few seconds.
+
+## Thanks
+
+Thanks to [minh-dat](https://github.com/minh-dat) for finding the Proton 11 lighting bug and for the [native Linux port](https://github.com/minh-dat/celeste-arfix-linux) of this fix.

@@ -23,6 +23,10 @@ Special thanks to:
 - [Nozomi Miyamori](https://github.com/nm004/ngs2-nm-plugin), for the Ninja Gaiden Sigma 2 NM Plugin.
 - [Fiend Busa](https://www.nexusmods.com/ninjagaidenmastercollection/mods/37), for the Ninja Gaiden Sigma 2 Black Mod.
 
+Thanks to the contributors who found and fixed problems in my mods:
+
+- [minh-dat](https://github.com/minh-dat), for finding the Celeste lighting bug under Proton 11 and the [native Linux port](https://github.com/minh-dat/celeste-arfix-linux) of the Celeste fix.
+
 Thank you as well to every contributor and author credited in the individual
 mod READMEs and licenses. Please visit the original projects for their work,
 documentation, and support. The [game list](../README.md#game-mods) links to

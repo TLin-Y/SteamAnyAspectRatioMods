@@ -50,6 +50,7 @@ namespace CelesteARFix
             };
             for (int i = 0; i < 600 && result == -1; i++)
             {
+                if (Engine.Instance == null) { Thread.Sleep(500); continue; }
                 var scene = Engine.Scene;
                 var loader = scene as GameLoader;
                 if (scene != null && (loader == null || loaded == null || (bool)loaded.GetValue(loader)))
@@ -84,6 +85,74 @@ namespace CelesteARFix
         public static bool Bool(string s, string k, bool d) { var v = Str(s, k); return v == null ? d : v.Equals("true", StringComparison.OrdinalIgnoreCase) || v == "1"; }
     }
 
+    public static class BlendFix
+    {
+        public static void Install()
+        {
+            var gameMax = LightingRenderer.GradientBlendState.ColorBlendFunction;
+            if (!UsesMinMax(gameMax)) { Entry.Log("blend check: lighting blend not recognised, blend states stay stock"); return; }
+            var measured = MeasureBlend(gameMax);
+            if (measured == null) return;
+            bool swapped = measured.Value.R < 150;
+            Entry.Log("blend check: the game's Max gave " + measured.Value.R + "," + measured.Value.G + (swapped ? " (Min and Max swapped by the graphics layer, fixing)" : " (ok)"));
+            if (!swapped) return;
+            foreach (var field in typeof(LightingRenderer).Assembly.GetTypes().SelectMany(t => t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)))
+            {
+                if (field.FieldType != typeof(BlendState) || field.DeclaringType.IsGenericTypeDefinition) continue;
+                var state = field.GetValue(null) as BlendState;
+                if (state == null || !(UsesMinMax(state.ColorBlendFunction) || UsesMinMax(state.AlphaBlendFunction))) continue;
+                state.ColorBlendFunction = Swap(state.ColorBlendFunction);
+                state.AlphaBlendFunction = Swap(state.AlphaBlendFunction);
+                Entry.Log("blend fixed: " + field.DeclaringType.Name + "." + field.Name);
+            }
+        }
+
+        static bool UsesMinMax(BlendFunction f)
+        {
+            return f == BlendFunction.Min || f == BlendFunction.Max;
+        }
+
+        static BlendFunction Swap(BlendFunction f)
+        {
+            return f == BlendFunction.Min ? BlendFunction.Max : f == BlendFunction.Max ? BlendFunction.Min : f;
+        }
+
+        static Color? MeasureBlend(BlendFunction function)
+        {
+            var device = Engine.Graphics.GraphicsDevice;
+            var previous = device.GetRenderTargets();
+            var test = new BlendState
+            {
+                ColorSourceBlend = Blend.One,
+                ColorDestinationBlend = Blend.One,
+                ColorBlendFunction = function,
+                AlphaSourceBlend = Blend.One,
+                AlphaDestinationBlend = Blend.One,
+                AlphaBlendFunction = function
+            };
+            using (var target = new RenderTarget2D(device, 1, 1))
+            using (var white = new Texture2D(device, 1, 1))
+            using (var batch = new SpriteBatch(device))
+            {
+                white.SetData(new[] { Color.White });
+                device.SetRenderTarget(target);
+                device.Clear(new Color(100, 100, 100, 100));
+                batch.Begin(SpriteSortMode.Immediate, test, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
+                batch.Draw(white, Vector2.Zero, new Color(200, 50, 200, 50));
+                batch.End();
+                device.SetRenderTargets(previous);
+                var result = new Color[1];
+                target.GetData(result);
+                if (result[0].R == 100 && result[0].G == 100)
+                {
+                    Entry.Log("blend check: test draw had no effect, blend states stay stock");
+                    return null;
+                }
+                return result[0];
+            }
+        }
+    }
+
     public static class Fix
     {
         public static int CanvasW = 320, CanvasH = 180;
@@ -98,6 +167,8 @@ namespace CelesteARFix
 
         public static int Install()
         {
+            try { BlendFix.Install(); }
+            catch (Exception e) { Entry.Log("blend check failed, blend states stay stock: " + e); }
             Ini.Load(Path.Combine(Entry.Dir, "Celeste_ARFix.ini"));
             if (!Ini.Bool("AspectRatio", "Enabled", true))
             {
@@ -277,7 +348,8 @@ namespace CelesteARFix
 
         static void Consts(MethodBase m, bool buffers)
         {
-            if (m == null || m.GetMethodBody() == null) return;
+            var body = m == null ? null : m.GetMethodBody();
+            if (body == null || (!buffers && !HasConstTarget(body.GetILAsByteArray()))) return;
             sizeOnly = buffers;
             harmony.Patch(m, transpiler: Hook("ConstTranspiler"));
             if (buffers && bufferSites == 14) harmony.Patch(m, postfix: Hook("BuffersCreated"));
@@ -592,6 +664,7 @@ namespace CelesteARFix
 
         static void ScreenRects()
         {
+            var rectCall = BitConverter.GetBytes(AccessTools.Method(typeof(Draw), "Rect", new[] { typeof(float), typeof(float), typeof(float), typeof(float), typeof(Color) }).MetadataToken);
             foreach (var t in typeof(Level).Assembly.GetTypes().Where(t => t.Namespace != "Celeste.Editor"))
                 foreach (var m in t.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                 {
@@ -600,18 +673,58 @@ namespace CelesteARFix
                     try { body = m.GetMethodBody(); } catch { continue; }
                     if (body == null) continue;
                     var il = body.GetILAsByteArray();
-                    bool cover = coverRectWidths.Any(w => HasFloat(il, w));
-                    bool canvas = canvasRectSizes.Any(sz => HasFloat(il, sz[0]) && HasFloat(il, sz[1]));
-                    if (cover) harmony.Patch(m, transpiler: Hook("CoverRectTranspiler"));
-                    if (canvas) harmony.Patch(m, transpiler: Hook("CanvasRectTranspiler"));
+                    bool cover = HasCoverRect(il);
+                    bool canvas = HasCanvasSize(il) && HasCall(il, rectCall);
+                    if (!cover && !canvas) continue;
+                    var processor = harmony.CreateProcessor(m);
+                    if (cover) processor.AddTranspiler(Hook("CoverRectTranspiler"));
+                    if (canvas) processor.AddTranspiler(Hook("CanvasRectTranspiler"));
+                    processor.Patch();
                 }
         }
 
-        static bool HasFloat(byte[] il, float v)
+        static bool HasCoverRect(byte[] il)
         {
-            var b = BitConverter.GetBytes(v);
+            for (int i = 0; i + 19 < il.Length; i++)
+            {
+                if (il[i] != 0x22 || il[i + 5] != 0x22 || il[i + 10] != 0x22 || il[i + 15] != 0x22) continue;
+                float x = BitConverter.ToSingle(il, i + 1), y = BitConverter.ToSingle(il, i + 6), w = BitConverter.ToSingle(il, i + 11), h = BitConverter.ToSingle(il, i + 16);
+                if (x == y && coverRectWidths.Contains(w) && w - 1920f == -2f * x && h - 1080f == -2f * y) return true;
+            }
+            return false;
+        }
+
+        static bool HasCanvasSize(byte[] il)
+        {
+            for (int i = 0; i + 9 < il.Length; i++)
+            {
+                if (il[i] != 0x22 || il[i + 5] != 0x22) continue;
+                float w = BitConverter.ToSingle(il, i + 1), h = BitConverter.ToSingle(il, i + 6);
+                if (canvasRectSizes.Any(sz => sz[0] == w && sz[1] == h)) return true;
+            }
+            return false;
+        }
+
+        static bool HasCall(byte[] il, byte[] token)
+        {
             for (int i = 0; i + 4 < il.Length; i++)
-                if (il[i] == 0x22 && il[i + 1] == b[0] && il[i + 2] == b[1] && il[i + 3] == b[2] && il[i + 4] == b[3]) return true;
+                if ((il[i] == 0x28 || il[i] == 0x6F) && il[i + 1] == token[0] && il[i + 2] == token[1] && il[i + 3] == token[2] && il[i + 4] == token[3]) return true;
+            return false;
+        }
+
+        static bool HasConstTarget(byte[] il)
+        {
+            for (int i = 0; i + 1 < il.Length; i++)
+            {
+                if (il[i] == 0x1F && intConsts.ContainsKey((sbyte)il[i + 1])) return true;
+                if (i + 4 >= il.Length) continue;
+                if (il[i] == 0x20 && intConsts.ContainsKey(BitConverter.ToInt32(il, i + 1))) return true;
+                if (il[i] == 0x22)
+                {
+                    float f = BitConverter.ToSingle(il, i + 1);
+                    if (f == Math.Floor(f) && Math.Abs(f) < int.MaxValue && floatConsts.ContainsKey((int)f)) return true;
+                }
+            }
             return false;
         }
 

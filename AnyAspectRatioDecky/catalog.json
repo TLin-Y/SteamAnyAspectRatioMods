@@ -165,14 +165,15 @@
       "executable": "Celeste.exe",
       "source": {
         "kind": "archive",
-        "path": "Celeste/Celeste-v1.0.0.zip",
-        "sha256": "3179b1537c5f27da70398527130b4227b300867315712925231b58ce9b78b47c"
+        "path": "Celeste/Celeste-v1.1.0.zip",
+        "sha256": "85c963fb5f7a1d82cc13f5eb05010a187b8165a3fd363e0c6d763838708c37fa"
       },
-      "files": ["winmm.dll", "global.ini", "Celeste_ARFix.asi", "Celeste_ARFix.dll", "0Harmony.dll", "Celeste_ARFix.ini"],
+      "files": ["winmm.dll", "global.ini", "Celeste_ARFix.asi", "Celeste_ARFix.dll", "0Harmony.dll", "Celeste_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib", "AARLoader.dll", "AARLoader.ini"],
       "ini_file": "Celeste_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["winmm=n,b"],
-      "display_tags": ["proton-only"]
+      "linux": {"executable": "Celeste.bin.x86_64", "launch_wrapper": "aar_run.sh"},
+      "macos": {"executable": "Celeste.app/Contents/MacOS/Celeste", "launch_wrapper": "aar_run.sh", "mod_folder": "Celeste.app/Contents/Resources"}
     },
     {
       "id": "code-vein",

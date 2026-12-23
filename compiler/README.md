@@ -30,3 +30,7 @@ The output is written to `build\windows\x64\release\<project_name>.asi`. The inc
 ## Source and license
 
 The shared helper, logging/configuration pattern, and sample source are derived from Lyall's [Sky1stChapterFix](https://codeberg.org/Lyall/Sky1stChapterFix), licensed under the MIT License. See [LICENSE](./LICENSE) for the original copyright and license notice. Generated plugin version metadata identifies AnyAspectRatio as the publisher; the project name and semantic version come from `build_config.json`. These metadata identify this compiler/project and do not replace the required attribution for the derived source.
+
+## Native loader
+
+[native-loader](./native-loader/README.md) loads a managed mod into native Linux and macOS builds of Mono/FNA games (`aar_run.sh`, `aar_preload.so`, `aar_preload.dylib`, `AARLoader.dll`).

@@ -17,3 +17,6 @@ external/
 *.cachefile
 
 compilenote.txt
+*.so
+*.dylib
+native-loader/out/
