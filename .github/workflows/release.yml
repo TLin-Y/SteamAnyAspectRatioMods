@@ -83,9 +83,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 \
             libxcb-shape0 libxcb-randr0 libxcb-render-util0 libxcb-xinerama0 libnss3 libxcomposite1 libxdamage1 \
-            libxrandr2 libxtst6 libatomic1 xvfb
+            libxrandr2 libxtst6 libatomic1 libopus0 xvfb
           sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
       - run: python -m pip install -r AnyAspectRatioDesktop/requirements.txt
+      - name: Every other system library Qt WebEngine links (runner images differ)
+        if: runner.os == 'Linux'
+        run: |
+          qt=$(python -c "import os, PySide6; print(os.path.dirname(PySide6.__file__))")
+          # Qt's own libraries are skipped: plugins for Qt modules the wheel lacks are never loaded.
+          missing=$(find "$qt" -name '*.so*' -type f -exec ldd {} + 2>/dev/null | awk '/not found/ && $1 !~ /^libQt6/ {print $1}' | sort -u)
+          echo "Missing:" $missing
+          if [ -n "$missing" ]; then
+            sudo apt-get install -y apt-file && sudo apt-file update >/dev/null
+            # Only a library directly in a system library folder: substitutes like apulse keep copies in subfolders.
+            packages=$(for lib in $missing; do
+              found=$(apt-file search -x "lib/[^/]+/$lib\$" | cut -d: -f1 | head -1)
+              [ -n "$found" ] && echo "$found" || echo "No package found for $lib" >&2
+            done | sort -u)
+            echo "Installing: $packages"
+            sudo apt-get install -y $packages
+          fi
       - name: Tests
         working-directory: AnyAspectRatioDesktop
         run: python -m unittest discover -s test
