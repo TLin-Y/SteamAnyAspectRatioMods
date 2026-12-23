@@ -1,6 +1,6 @@
 {
   "name": "any-aspect-ratio-decky",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TLin-Y/SteamAnyAspectRatioMods.git"
@@ -12,7 +12,7 @@
   "scripts": {
     "build": "rollup -c",
     "test:backend": "python -m unittest discover -s test -v",
-    "test:frontend": "node --test test/test_settings_ui.cjs test/test_mods_ui.cjs test/test_game_selector.cjs test/test_offline_games.cjs test/test_launch_options.cjs",
+    "test:frontend": "node --test test/test_settings_ui.cjs test/test_mods_ui.cjs test/test_game_selector.cjs test/test_offline_games.cjs test/test_launch_options.cjs test/test_game_filter.cjs test/test_game_folders_ui.cjs test/test_excluded_games_ui.cjs",
     "typecheck": "tsc --noEmit"
   },
   "license": "MIT",

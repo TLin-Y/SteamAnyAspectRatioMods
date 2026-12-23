@@ -8,6 +8,8 @@ Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3
 
 ---
 
+New to mods? The [step-by-step guides](./docs/README.md) explain everything, no experience needed.
+
 Find your games and apply the fixes automatically:
 
 - **Windows / macOS / Linux:** [Desktop app](./AnyAspectRatioDesktop/README.md)

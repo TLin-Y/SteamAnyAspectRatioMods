@@ -24,7 +24,7 @@ The warnings on Windows and macOS appear because the app is not signed with a pa
 Your supported games show up by themselves; turn on **Apply** for a game.
 
 - **macOS:** works with macOS Steam running games through NotProton (Properties > Compatibility > pick a CrossOver version) and with Windows Steam in a CrossOver, CrossOver Preview or Whisky bottle. CrossOver and NotProton load the mod without any extra setting; for Whisky bottles the app sets the Wine DLL override on Apply. Games with a native macOS version (such as Celeste) need the launch option the app shows.
-- **Linux:** the app shows a launch option to paste into the game's Steam properties.
+- **Linux:** start each game once in Steam first, so Proton sets it up; the app then needs nothing more. Games with a native Linux version (such as Celeste) show a launch option to paste into the game's Steam properties.
 - **Games outside Steam:** add their folder under **Settings → Game folders**.
 
 ## How the mods work
