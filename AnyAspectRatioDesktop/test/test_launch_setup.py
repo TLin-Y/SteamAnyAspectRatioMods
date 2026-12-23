@@ -1,7 +1,9 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,12 +16,16 @@ from helper.errors import PluginError
 
 from launch_setup import (
     KEY,
+    GAME_RUNNING,
     NOTPROTON_NOT_SET_UP,
+    PREFIX_NOT_SET_UP,
     STEAM_MANUAL,
     LaunchSetup,
     bottle_for,
     describe,
+    loads_folder_dlls,
     parse_overrides,
+    prefix_missing,
 )
 
 EXE_KEY = r"HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides"
@@ -49,7 +55,7 @@ class FakeSetup(LaunchSetup):
         super().__init__(records, "darwin", Path("/home"))
         self.bottle = bottle
 
-    def _bottle(self, game_path: str) -> FakeBottle:
+    def _bottle(self, game_path: str, record_key: str) -> FakeBottle:
         return self.bottle
 
 
@@ -121,11 +127,37 @@ class LaunchSetupTests(unittest.TestCase):
         setup.remove("1:mod", "/game", "Game.exe")
         self.assertEqual({}, bottle.registry[KEY])
 
+    def test_copies_of_one_game_in_two_bottles_keep_their_own_records(self) -> None:
+        first, second = FakeBottle({"winmm": "builtin"}), FakeBottle()
+        second.prefix, second.name = Path("/bottles/Preview"), "Preview"
+        setup = FakeSetup(self.records, first)
+        setup._bottle = lambda game_path, record_key: {"/one": first, "/two": second}[game_path]
+        setup.apply("1:mod", "/one", "Game.exe", ["winmm=n,b"])
+        setup.apply("1:mod", "/two", "Game.exe", ["winmm=n,b"])
+        self.assertEqual(2, len(setup._load()))
+        self.assertEqual("winmm=n,b", setup.read("1:mod", "/two", ["winmm=n,b"]))
+        self.assertTrue(setup.remove("1:mod", "/two", "Game.exe")["changed"])
+        self.assertEqual(({"winmm": "native,builtin"}, {}), (first.registry[KEY], second.registry[KEY]))
+        self.assertTrue(setup.remove("1:mod", "/one", "Game.exe")["changed"])
+        self.assertEqual(({"winmm": "builtin"}, {}), (first.registry[KEY], setup._load()))
+
+    def test_a_record_saved_before_copies_were_told_apart_still_removes(self) -> None:
+        bottle = FakeBottle()
+        setup = FakeSetup(self.records, bottle)
+        setup.apply("1:mod", "/game", "Game.exe", ["dinput8=n,b"])
+        records = setup._load()
+        (key,) = records
+        setup._save({"1:mod": records[key]})
+        setup.apply("1:mod", "/game", "Game.exe", ["dinput8=n,b"])
+        self.assertEqual(["1:mod"], list(setup._load()))
+        self.assertTrue(setup.remove("1:mod", "/game", "Game.exe")["changed"])
+        self.assertEqual(({}, {}), (bottle.registry[KEY], setup._load()))
+
     def test_linux_without_a_bottle_explains_the_steam_setting(self) -> None:
         setup = LaunchSetup(self.records, "linux", Path(tempfile.mkdtemp()))
         with self.assertRaisesRegex(PluginError, "Launch Options"):
-            setup.read("1:mod", "/games/Game", ["dinput8=n,b"])
-        info = setup.info("1:mod", "/games/Game", ["dinput8=n,b"])
+            setup.read("custom:mod", "/games/Game", ["dinput8=n,b"])
+        info = setup.info("custom:mod", "/games/Game", ["dinput8=n,b"])
         self.assertEqual((None, STEAM_MANUAL), (info["bottle"], info["message"]))
 
     def test_notproton_uses_the_games_own_prefix_and_its_wine(self) -> None:
@@ -143,16 +175,21 @@ class LaunchSetupTests(unittest.TestCase):
         self.assertEqual((None, NOTPROTON_NOT_SET_UP), (info["bottle"], info["message"]))
 
         data = steamapps / "compatdata/275390"
-        data.mkdir(parents=True)
+        (data / "pfx").mkdir(parents=True)
+        (data / "pfx/user.reg").write_text(USER_REG)
         (data / "notproton-build").write_text("26.3.0.1\nCrossOver 26.3\n")
         wine = home / "Library/Application Support/notproton/runners/crossover-26.3.0.1/CrossOver"
         for tool in ("lib/wine/x86_64-unix/wine", "bin/wineserver"):
             (wine / tool).parent.mkdir(parents=True, exist_ok=True)
             (wine / tool).write_text("")
-        bottle = setup._bottle(str(game))
+        bottle = setup._bottle(str(game), "275390:mod")
         self.assertEqual(("NotProton", "Guac", (str(wine / "lib/wine/x86_64-unix/wine"),)), (bottle.tool, bottle.name, bottle.command))
         self.assertIn(("WINEPREFIX", str(data / "pfx")), bottle.environment)
         self.assertIn(("WINESERVER", str(wine / "bin/wineserver")), bottle.environment)
+        shortcut = home / "Games/Guac"
+        shortcut.mkdir(parents=True)
+        (steamapps / "compatdata/275390").rename(steamapps / "compatdata/3000000001")
+        self.assertEqual("NotProton", setup._bottle(str(shortcut), "3000000001:mod").tool)
 
     def test_macos_steam_without_a_bottle_explains_the_steam_setting(self) -> None:
         home = Path(tempfile.mkdtemp())
@@ -193,10 +230,12 @@ class LaunchSetupTests(unittest.TestCase):
         home = Path(tempfile.mkdtemp())
         game = home / "prefix/drive_c/Games/Game"
         game.mkdir(parents=True)
-        bottle = LaunchSetup(self.records, "darwin", home)._bottle(str(game))
-        self.assertEqual(game.parents[2].resolve(), bottle.prefix.resolve())
         with self.assertRaisesRegex(PluginError, "Launch Options"):
-            LaunchSetup(self.records, "linux", home)._bottle(str(game))
+            LaunchSetup(self.records, "darwin", home)._bottle(str(game), "custom:mod")  # Never started: no user.reg.
+        (home / "prefix/user.reg").write_text(USER_REG)
+        for platform in ("darwin", "linux"):
+            bottle = LaunchSetup(self.records, platform, home)._bottle(str(game), "custom:mod")
+            self.assertEqual(game.parents[2].resolve(), bottle.prefix.resolve())
 
 
 class BottleTests(unittest.TestCase):
@@ -213,6 +252,153 @@ class BottleTests(unittest.TestCase):
         self.assertEqual((("WINEPREFIX", str(home / "prefix")),), generic.environment)
         self.assertIsNone(bottle_for(home / ".local/share/Steam", home))
 
+    def test_a_crossover_preview_bottle_is_driven_by_crossover_preview(self) -> None:
+        home = Path(tempfile.mkdtemp())
+        bottles = home / "Library/Application Support/CrossOver/Bottles"
+        (bottles / "Steam").mkdir(parents=True)
+        (bottles / "Steam/cxbottle.conf").write_text('[Bottle]\n"WineArch" = "arm64"\n"Preview" = "1"\n', encoding="utf-8")
+        steam = bottles / "Steam/drive_c/Program Files (x86)/Steam"
+        stable = home / "Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine"
+        stable.parent.mkdir(parents=True)
+        stable.touch()
+        with mock.patch("launch_setup._APPLICATION_FOLDERS", ("Applications",)), \
+                self.assertRaisesRegex(PluginError, "belongs to CrossOver Preview"):
+            bottle_for(steam, home)
+        preview = home / "Applications/CrossOver Preview.app/Contents/SharedSupport/CrossOver/bin/wine"
+        preview.parent.mkdir(parents=True)
+        preview.touch()
+        bottle = bottle_for(steam, home)
+        self.assertEqual(((str(preview), "--bottle", "Steam"), "CrossOver Preview"), (bottle.command, bottle.tool))
+        (bottles / "Steam/cxbottle.conf").write_text('[Bottle]\n"WineArch" = "win64"\n', encoding="utf-8")
+        self.assertEqual(((str(stable), "--bottle", "Steam"), "CrossOver"), (bottle_for(steam, home).command, bottle_for(steam, home).tool))
+
+
+    def test_crossover_and_notproton_load_the_mod_dll_without_an_override(self) -> None:
+        home = Path(tempfile.mkdtemp())
+        support = home / "Library/Application Support"
+        bottle_game = support / "CrossOver/Bottles/Steam/drive_c/Program Files (x86)/Steam/steamapps/common/Game"
+        mac_game = support / "Steam/steamapps/common/Game"
+        whisky = home / "Library/Containers/com.isaacmarovitz.Whisky/Bottles/X/drive_c/Steam/steamapps/common/Game"
+        self.assertTrue(loads_folder_dlls(str(bottle_game), home))
+        self.assertFalse(loads_folder_dlls(str(mac_game), home))
+        (support / "notproton/runners").mkdir(parents=True)
+        self.assertTrue(loads_folder_dlls(str(mac_game), home))
+        self.assertFalse(loads_folder_dlls(str(whisky), home))
+        self.assertFalse(loads_folder_dlls(str(home / "Games/Folder Game"), home))
+
+
+USER_REG = (
+    "WINE REGISTRY Version 2\n;; All keys relative to REGISTRY\\\\User\\\\S-1-5-21-0-0-0-1000\n\n#arch=win64\n\n"
+    "[Software\\\\Wine\\\\AppDefaults\\\\Other.exe\\\\DllOverrides] 1791145017\n#time=1dd543d4e82df34\n\"dxgi\"=\"native\"\n\n"
+    "[Software\\\\Wine\\\\DllOverrides] 1791145017\n#time=1dd543d4e82df34\n\"atl100\"=\"native,builtin\"\n\n"
+    "[Software\\\\Wine\\\\Fonts] 1791145017\n#time=1dd543d4e82df34\n\"LogPixels\"=dword:00000060\n"
+)
+
+
+class ProtonPrefixTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.home = Path(tempfile.mkdtemp())
+        self.records = self.home / "records.json"
+        steamapps = self.home / "SD/SteamLibrary/steamapps"
+        self.game = steamapps / "common/Game"
+        self.game.mkdir(parents=True)
+        (steamapps / "appmanifest_42.acf").write_text('"AppState"\n{\n"appid" "42"\n"name" "Game"\n"installdir" "Game"\n}\n')
+        self.registry = steamapps / "compatdata/42/pfx/user.reg"
+        self.setup = LaunchSetup(self.records, "linux", self.home)
+        running = mock.patch("launch_setup.game_running", return_value=False)
+        self.running = running.start()
+        self.addCleanup(running.stop)
+
+    def make_prefix(self, text: str = USER_REG) -> None:
+        self.registry.parent.mkdir(parents=True)
+        self.registry.write_bytes(text.encode())
+
+    def test_apply_then_remove_restores_the_prefix_exactly(self) -> None:
+        self.make_prefix()
+        self.setup.apply("42:mod", str(self.game), str(self.game / "Game.exe"), ["dinput8=n,b"])
+        text = self.registry.read_text()
+        self.assertIn('"atl100"="native,builtin"\n"dinput8"="native,builtin"\n\n[Software\\\\Wine\\\\Fonts]', text)
+        info = self.setup.info("42:mod", str(self.game), ["dinput8=n,b"])
+        self.assertEqual(({"name": "Game", "tool": "Proton"}, "dinput8=n,b"), (info["bottle"], info["current"]))
+        self.setup.remove("42:mod", str(self.game), str(self.game / "Game.exe"))
+        self.assertEqual(USER_REG, self.registry.read_text())
+
+    def test_a_prefix_without_the_section_gets_one(self) -> None:
+        self.make_prefix("WINE REGISTRY Version 2\n\n#arch=win64\n")
+        self.setup.apply("42:mod", str(self.game), str(self.game / "Game.exe"), ["winmm=n,b"])
+        lines = self.registry.read_text().split("\n")
+        at = next(i for i, line in enumerate(lines) if line.startswith("[Software\\\\Wine\\\\DllOverrides] "))
+        self.assertTrue(lines[at + 1].startswith("#time="))
+        self.assertEqual('"winmm"="native,builtin"', lines[at + 2])
+        self.setup.remove("42:mod", str(self.game), str(self.game / "Game.exe"))
+        self.assertNotIn('"winmm"', self.registry.read_text())
+
+    def test_a_game_never_started_waits_for_its_prefix(self) -> None:
+        self.assertTrue(prefix_missing(str(self.game), "42", self.home))
+        info = self.setup.info("42:mod", str(self.game), ["dinput8=n,b"])
+        self.assertEqual((None, PREFIX_NOT_SET_UP), (info["bottle"], info["message"]))
+        self.make_prefix()
+        self.assertFalse(prefix_missing(str(self.game), "42", self.home))
+        self.assertFalse(prefix_missing(str(self.home / "Games/Folder Game"), "custom", self.home))
+
+    def test_a_game_on_another_drive_uses_the_prefix_in_the_main_steam_folder(self) -> None:
+        self.registry = self.home / ".local/share/Steam/steamapps/compatdata/42/pfx/user.reg"
+        self.make_prefix()
+        self.assertFalse(prefix_missing(str(self.game), "42", self.home))
+        self.setup.apply("42:mod", str(self.game), str(self.game / "Game.exe"), ["dinput8=n,b"])
+        self.assertIn('"dinput8"="native,builtin"', self.registry.read_text())
+
+    def test_a_non_steam_shortcut_uses_the_prefix_of_its_shortcut_id(self) -> None:
+        self.registry = self.home / ".local/share/Steam/steamapps/compatdata/2890550795/pfx/user.reg"
+        self.make_prefix()
+        for shortcut in (self.game.parent / "Shortcut Game", self.home / "Downloads/Shortcut Game"):
+            shortcut.mkdir(parents=True)
+            self.setup.apply("2890550795:mod", str(shortcut), str(shortcut / "Game.exe"), ["winmm=n,b"])
+            self.assertIn('"winmm"="native,builtin"', self.registry.read_text())
+            self.assertTrue(self.setup.remove("2890550795:mod", str(shortcut), str(shortcut / "Game.exe"))["changed"])
+            self.assertEqual(USER_REG, self.registry.read_text())
+        self.assertTrue(prefix_missing(str(self.home / "Downloads/Shortcut Game"), "2890550796", self.home))
+
+    def test_a_prefix_in_another_library_that_steam_lists_is_found(self) -> None:
+        steam = self.home / ".local/share/Steam/steamapps"
+        steam.mkdir(parents=True)
+        other = self.home / "Other Drive"
+        (steam / "libraryfolders.vdf").write_text(f'"libraryfolders" {{ "1" {{ "path" "{other.as_posix()}" }} }}')
+        self.registry = other / "steamapps/compatdata/7/pfx/user.reg"
+        self.make_prefix()
+        self.assertFalse(prefix_missing(str(self.home / "Downloads/Shortcut Game"), "7", self.home))
+
+    def test_a_game_installed_inside_a_wine_prefix_uses_that_prefix(self) -> None:
+        self.registry = self.home / "Games/lutris/pfx/user.reg"
+        self.make_prefix()
+        game = self.registry.parent / "drive_c/Games/Game"
+        game.mkdir(parents=True)
+        self.setup.apply("custom:mod", str(game), str(game / "Game.exe"), ["dinput8=n,b"])
+        self.assertIn('"dinput8"="native,builtin"', self.registry.read_text())
+        self.assertEqual("Wine", self.setup.info("custom:mod", str(game), ["dinput8=n,b"])["bottle"]["tool"])
+        self.setup.remove("custom:mod", str(game), str(game / "Game.exe"))
+        self.assertEqual(USER_REG, self.registry.read_text())
+
+    def test_nothing_is_written_while_the_game_runs(self) -> None:
+        self.make_prefix()
+        self.running.return_value = True
+        with self.assertRaisesRegex(PluginError, GAME_RUNNING):
+            self.setup.apply("42:mod", str(self.game), str(self.game / "Game.exe"), ["dinput8=n,b"])
+        self.assertEqual(USER_REG, self.registry.read_text())
+
+    def test_a_failed_write_keeps_the_prefix_and_leaves_no_temporary_file(self) -> None:
+        self.make_prefix()
+        replace = os.replace
+
+        def fail_on_registry(source, target) -> None:
+            if Path(target).name == "user.reg":
+                raise OSError("disk full")
+            replace(source, target)
+
+        with mock.patch("launch_setup.os.replace", side_effect=fail_on_registry), self.assertRaisesRegex(PluginError, "disk full"):
+            self.setup.apply("42:mod", str(self.game), str(self.game / "Game.exe"), ["dinput8=n,b"])
+        self.assertEqual(USER_REG, self.registry.read_text())
+        self.assertEqual(["user.reg"], sorted(path.name for path in self.registry.parent.iterdir()))
 
 if __name__ == "__main__":
     unittest.main()

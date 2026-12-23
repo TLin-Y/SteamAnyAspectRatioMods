@@ -58,6 +58,15 @@ class ResolutionTests(PluginTest):
         self.assertEqual([], skipped["updated"])
         self.assertIn("select the correct mod", skipped["skipped"][0])
 
+    def test_update_leaves_excluded_games_alone(self) -> None:
+        report = self.installed()
+        report.supported_games = [replace(report.supported_games[0], excluded=True)]
+        self.remind()
+        with self.scanning(report):
+            result = self.call("update_current_resolution")
+        self.assertEqual(([], []), (result["updated"], result["skipped"]))
+        self.assert_files({ORI.ini_file: ORI_INI})
+
     def test_update_reports_only_mods_with_resolution_fields(self) -> None:
         report = self.installed(catalog_mod("sonic-x-shadow-generations"), b"[Display]\nMode = 1\n")
         report.warnings.append("Steam library is unavailable: /run/media/deck/SD")

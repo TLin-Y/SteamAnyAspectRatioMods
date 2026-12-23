@@ -1,10 +1,20 @@
-import { ButtonItem, PanelSectionRow } from "@decky/ui";
+import { ButtonItem, DialogButton, PanelSectionRow } from "@decky/ui";
+import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { APPLIED_BLUE } from "../../services/formatters";
+import { APPLIED_BLUE, HIGHLIGHT_YELLOW } from "../../services/formatters";
 import { isEditableIniLine } from "../../services/modals";
 import { gameName, isFolderGame, type ModLogResult, type SupportedGame } from "../../services/types";
 import { EditableValue } from "./EditableValue";
 import { t } from "../../i18n";
+
+const GUIDE_STYLE = { color: "#8b929a", fontSize: "0.85em", overflowWrap: "anywhere", whiteSpace: "pre-wrap" } as const;
+
+function IniText({ line }: { line: string }) {
+  const text = line.trim();
+  if (!text) return <div style={{ height: "0.5em" }} />;
+  if (text.startsWith("[")) return <strong style={{ color: APPLIED_BLUE, marginTop: "0.5em", overflowWrap: "anywhere" }}>{text}</strong>;
+  return <div style={{ ...GUIDE_STYLE, fontStyle: "italic" }}>{text.replace(/^[;#]\s?/, "")}</div>;
+}
 
 // Tags hold only letters, digits, - and _, so "4x3-to-16x9" stands for "4:3 -> 16:9".
 function tagLabel(tag: string): string {
@@ -27,7 +37,7 @@ export function GameTitle({ game, index, unresolved = false }: {
       )}
       {game.offline_only && ` (${t("Offline")})`}
       {game.source_kind === "local_archive" && ` (${t("Custom")})`}
-      {game.update_available && ` (${t("New")})`}
+      {game.update_available && <span style={{ color: HIGHLIGHT_YELLOW }}>{` (${t("New")})`}</span>}
       {isFolderGame(game) ? ` (${t("Folder")})` : (unresolved || game.matched_by_executable) && " (.exe)"}
     </strong>
   );
@@ -36,11 +46,11 @@ export function GameTitle({ game, index, unresolved = false }: {
 // img.shields.io/badge/<label>-<message>-<color>: "--" is a dash, "__" an underscore, "_" a space.
 const SHIELDS_BADGE = /^https:\/\/img\.shields\.io\/badge\/([^?]+)/;
 
-// The desktop app blocks remote images, so shields.io badges are drawn from their URL text.
+// The desktop app loads remote images only from raw.githubusercontent.com, so shields.io badges are drawn from their URL text.
 function ReadmeImage({ src, alt }: { src?: string; alt?: string }) {
   const parts = SHIELDS_BADGE.exec(src ?? "")?.[1].split(/(?<!-)-(?!-)/).map((part) =>
     decodeURIComponent(part.replace(/--/g, "-").replace(/__?/g, (s) => (s.length === 2 ? "_" : " "))));
-  if (parts?.length !== 3) return <img src={src} alt={alt} />;
+  if (parts?.length !== 3) return <img src={src} alt={alt} style={{ maxWidth: "100%", height: "auto" }} />;
   const [label, message, color] = parts;
   const cell = { padding: "4px 8px" };
   return (
@@ -69,6 +79,7 @@ type Props = {
 };
 
 export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit }: Props) {
+  const [showFiles, setShowFiles] = useState(false);
   return (
     <>
       <PanelSectionRow>
@@ -111,19 +122,29 @@ export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit
         </PanelSectionRow>
       ) : (
         <>
-          {game.mod_files.map((file) => (
-            <PanelSectionRow key={file}><div style={{ overflowWrap: "anywhere" }}>{file}</div></PanelSectionRow>
+          {game.mod_files.length > 0 && (
+            <PanelSectionRow>
+              <DialogButton
+                style={{ width: "auto", minWidth: 0, padding: "4px 10px", fontSize: "0.85em", color: "#8b929a" }}
+                onClick={() => setShowFiles((shown) => !shown)}
+              >
+                {t("Mod files ({count})", { count: game.mod_files.length })}
+              </DialogButton>
+            </PanelSectionRow>
+          )}
+          {showFiles && game.mod_files.map((file) => (
+            <PanelSectionRow key={file}><div style={GUIDE_STYLE}>{file}</div></PanelSectionRow>
           ))}
           {game.ini_file ? (
             <>
               <PanelSectionRow><strong>{t("Configuration: {file}", { file: game.ini_file })}</strong></PanelSectionRow>
-              <PanelSectionRow>
-                <div>
-                  {!ini.loaded ? t("Loading INI configuration...") : !ini.exists ? t("INI file is not installed yet.") :
-                    ini.saving ? t("Saving configuration...") :
-                    t("Select a line to edit it. It is saved when you press OK. Section headers, blank lines, and comments cannot be edited.")}
-                </div>
-              </PanelSectionRow>
+              {(!ini.loaded || !ini.exists || ini.saving) && (
+                <PanelSectionRow>
+                  <div style={GUIDE_STYLE}>
+                    {!ini.loaded ? t("Loading INI configuration...") : !ini.exists ? t("INI file is not installed yet.") : t("Saving configuration...")}
+                  </div>
+                </PanelSectionRow>
+              )}
               {ini.lines.map((line, index) => (
                 <PanelSectionRow key={`${game.mod_id}-ini-line-${index}`}>
                   {isEditableIniLine(line) ? (
@@ -133,9 +154,7 @@ export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit
                       onCommit={(value) => onIniCommit(index, value)}
                     />
                   ) : (
-                    <div style={{ minHeight: "1em", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
-                      {line}
-                    </div>
+                    <IniText line={line} />
                   )}
                 </PanelSectionRow>
               ))}

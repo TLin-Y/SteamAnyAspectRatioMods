@@ -1,10 +1,9 @@
 import asyncio
 import importlib
 import logging
+import platform
 import os
-import re
 import sys
-import threading
 import types
 from pathlib import Path
 
@@ -14,6 +13,8 @@ PLUGIN_NAME = "AnyAspectRatio"
 EXPOSED_METHODS = (
     "add_custom_game_dir",
     "remove_custom_game_dir",
+    "exclude_game",
+    "include_game",
     "clear_local_data",
     "clear_matched_game",
     "get_cached_scan",
@@ -38,24 +39,43 @@ EXPOSED_METHODS = (
     "set_offline_mode",
     "update_current_resolution",
     "update_dependencies",
+    "refresh_catalog",
 )
 
 
 NATIVE_WINDOWS = sys.platform == "win32"
 # build.py names the release files AnyAspectRatio-Desktop-<version>-<suffix>.
-RELEASE_SUFFIX = {"win32": "Windows.exe", "darwin": "macOS.zip"}.get(sys.platform, "Linux.tar.xz")
-RELEASE_ASSET = re.compile(rf"^{PLUGIN_NAME}-Desktop-v?\d+(?:\.\d+)*-{re.escape(RELEASE_SUFFIX)}$")
+RELEASE_SUFFIX = {"win32": "Windows.exe", "darwin": "macOS.zip"}.get(
+    sys.platform, "Linux-arm64.tar.xz" if platform.machine().lower() in ("aarch64", "arm64") else "Linux.tar.xz",
+)
 
 
-def _drop_wine_overrides(method: str, result: object) -> None:
-    """Windows loads the ASI loader DLL from the game folder, so the UI must not plan Steam launch options."""
+def _scanned_games(method: str, result: object) -> list[dict]:
     if method == "get_cached_scan" and isinstance(result, dict):
         result = result.get("report")
     elif method != "scan_supported_games":
-        return
-    if isinstance(result, dict):
-        for game in result.get("supported_games", []):
+        return []
+    return result.get("supported_games", []) if isinstance(result, dict) else []
+
+
+def _drop_wine_overrides(method: str, result: object, drop=lambda game: True) -> None:
+    """Where the ASI loader DLL loads from the game folder anyway, the UI must not plan launch options or overrides."""
+    for game in _scanned_games(method, result):
+        if drop(game):
             game["wine_dll_overrides"] = []
+
+
+def _mark_unstarted(method: str, result: object, home: Path) -> None:
+    """Linux: a Proton game's overrides go into its prefix, which Proton makes on the game's first start.
+    A native build still waiting for Proton already says what to do, so it gets no second message."""
+    from launch_setup import prefix_missing
+
+    for game in _scanned_games(method, result):
+        game["needs_first_start"] = (
+            bool(game.get("wine_dll_overrides")) and not game.get("launch_wrapper") and bool(game.get("game_path"))
+            and game.get("native_build") not in ("linux", "macos")
+            and prefix_missing(game["game_path"], str(game.get("steam_app_id", "")), home)
+        )
 
 
 # The packaged app's unpacked files (PyInstaller); None when run from a checkout.
@@ -128,11 +148,18 @@ class DesktopBackend:
 
     def launch(
         self, action: str, app_id: int | str, mod_id: str | None = None, groups: list[str] | str | None = None,
+        game_path: str | None = None,
     ) -> object:
         """Read, plan, add or remove a game's Wine DLL overrides (the desktop stand-in for Steam launch options)."""
         if NATIVE_WINDOWS:
             raise self._main.PluginError("Windows games load the mod's DLL from their own folder; nothing to set.")
-        game = self._find_game(app_id, mod_id)
+        game = self._find_game(app_id, mod_id, game_path)
+        if game.launch_wrapper:
+            from launch_setup import STEAM_MANUAL
+
+            if action == "info":
+                return {"bottle": None, "message": STEAM_MANUAL, "required": ""}
+            raise self._main.PluginError(STEAM_MANUAL)
         setup = self._launch_setup
         record_key = f"{app_id}:{game.mod_id}"
         with self._main.log.on_error(f"Wine override {action} failed: {game.mod_id}"):
@@ -193,10 +220,11 @@ class DesktopBackend:
 
         return system_info.virtual_desktops()
 
-    def _find_game(self, app_id: int, mod_id: str | None):
+    def _find_game(self, app_id: int, mod_id: str | None, game_path: str | None = None):
         games = [
             game for game in self._main.Plugin._scan().supported_games
             if game.steam_app_id == str(app_id) and game.game_path and (mod_id is None or game.mod_id == mod_id)
+            and (not game_path or game.game_path == game_path)
         ]
         if not games:
             raise self._main.PluginError("The game is no longer installed. Scan again and retry.")
@@ -205,9 +233,24 @@ class DesktopBackend:
     def check_app_update(self) -> dict[str, object]:
         """The Decky updater's check, but for this OS's desktop release file."""
         from installer.plugin_updater import check_for_update, read_installed_version
+        from utils.network import NetworkError, final_url, is_not_found
 
         with self._main.log.on_error("App update check failed"):
-            return check_for_update(self._plugin._update_repository(), read_installed_version(plugin_root()), RELEASE_ASSET)
+            result = check_for_update(
+                self._plugin._update_repository(), read_installed_version(plugin_root()),
+                lambda version: f"{PLUGIN_NAME}-Desktop-{version}-{RELEASE_SUFFIX}",
+            )
+        if result["update_available"]:
+            try:
+                final_url(str(result["download_url"]))
+            except NetworkError as error:
+                if is_not_found(error):
+                    # Uploaded after the release is published, or not built for this system: open the release page.
+                    self._main.log.info("Release %s has no file for this system yet", result["latest_version"])
+                    result["download_url"] = result["release_url"]
+                else:
+                    self._main.log.warning("Could not check the release file: %s", error)
+        return result
 
     def call(self, method: str, *args: object, **kwargs: object) -> object:
         if method == "check_plugin_update":
@@ -217,16 +260,18 @@ class DesktopBackend:
         result = asyncio.run(getattr(self._plugin, method)(*args, **kwargs))
         if NATIVE_WINDOWS:
             _drop_wine_overrides(method, result)
+        elif sys.platform == "darwin":
+            from launch_setup import loads_folder_dlls
+
+            _drop_wine_overrides(method, result, lambda game: bool(game.get("game_path")) and loads_folder_dlls(game["game_path"], Path.home()))
+        else:
+            _mark_unstarted(method, result, Path.home())
         if method == "get_settings" and isinstance(result, dict):
             result["self_update_enabled"] = True  # Shows the update check; installing opens the download.
         return result
 
-    def start_catalog_refresh(self) -> None:
-        store = self._main.get_store()
-        self._main.log.info("Desktop app started")
-        threading.Thread(
-            target=lambda: asyncio.run(self._plugin._refresh_catalog(store)), name="catalog-refresh", daemon=True
-        ).start()
+    def start(self) -> None:
+        self._main.log.info("Desktop app started")  # The page fetches the newest catalog when it opens.
 
     def stop(self) -> None:
         self._main.log.info("Desktop app stopped")

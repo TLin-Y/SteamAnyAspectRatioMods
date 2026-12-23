@@ -1,4 +1,5 @@
 import logging
+import re
 import sys
 import tempfile
 import unittest
@@ -7,7 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend import EXPOSED_METHODS, RELEASE_SUFFIX, DesktopBackend, default_data_dir, plugin_root
+from backend import EXPOSED_METHODS, RELEASE_SUFFIX, DesktopBackend, _drop_wine_overrides, default_data_dir, plugin_root
 
 
 class DesktopBackendTests(unittest.TestCase):
@@ -38,16 +39,40 @@ class DesktopBackendTests(unittest.TestCase):
 
     def test_update_check_offers_this_os_release_file(self) -> None:
         base = "https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases/download/v9.0.0/"
-        names = ["AnyAspectRatio-9.0.0.zip", *(f"AnyAspectRatio-Desktop-9.0.0-{suffix}"
-                 for suffix in ("Windows.exe", "macOS.zip", "Linux.tar.xz"))]
-        release = {"tag_name": "v9.0.0", "assets": [{"name": n, "browser_download_url": base + n} for n in names]}
-        with mock.patch("installer.plugin_updater.latest_release",
-                        return_value=("TLin-Y/SteamAnyAspectRatioMods", release, "v9.0.0")):
+        with (
+            mock.patch("installer.plugin_updater.latest_release", return_value=("TLin-Y/SteamAnyAspectRatioMods", "v9.0.0")),
+            mock.patch("utils.network.final_url", side_effect=lambda url: url) as head,
+        ):
             info = self.backend.call("check_plugin_update")
         self.assertTrue(info["update_available"])
         self.assertEqual("9.0.0", info["latest_version"])
         self.assertEqual(base + f"AnyAspectRatio-Desktop-9.0.0-{RELEASE_SUFFIX}", info["download_url"])
+        head.assert_called_once_with(info["download_url"])
         self.assertTrue(info["installed_version"])
+
+    def test_a_release_without_this_os_file_yet_opens_the_release_page(self) -> None:
+        from urllib.error import HTTPError
+
+        from utils.network import NetworkError
+
+        missing = NetworkError("HTTP 404: Not Found")
+        missing.__cause__ = HTTPError("https://github.com/", 404, "Not Found", None, None)
+        with (
+            mock.patch("installer.plugin_updater.latest_release", return_value=("TLin-Y/SteamAnyAspectRatioMods", "v9.0.0")),
+            mock.patch("utils.network.final_url", side_effect=missing),
+        ):
+            info = self.backend.call("check_plugin_update")
+        self.assertEqual("https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases/tag/v9.0.0", info["download_url"])
+
+    def test_the_linux_x64_and_arm64_files_never_match_each_other(self) -> None:
+        from backend import PLUGIN_NAME
+
+        def matches(suffix: str, name: str) -> bool:
+            return re.match(rf"^{PLUGIN_NAME}-Desktop-v?\d+(?:\.\d+)*-{re.escape(suffix)}$", name) is not None
+
+        self.assertTrue(matches("Linux.tar.xz", "AnyAspectRatio-Desktop-2.5.0-Linux.tar.xz"))
+        self.assertFalse(matches("Linux.tar.xz", "AnyAspectRatio-Desktop-2.5.0-Linux-arm64.tar.xz"))
+        self.assertFalse(matches("Linux-arm64.tar.xz", "AnyAspectRatio-Desktop-2.5.0-Linux.tar.xz"))
 
     def test_data_folder_follows_each_platform_convention(self) -> None:
         home = Path("/home/user")
@@ -90,6 +115,44 @@ class DesktopBackendTests(unittest.TestCase):
                 {"name": "Zeta", "path": str(library / "Zeta"), "supported": True},
             ]},
         ], groups)
+
+    def test_native_builds_with_a_launch_script_are_set_in_steam_by_hand(self) -> None:
+        from types import SimpleNamespace
+
+        from launch_setup import STEAM_MANUAL
+
+        game = SimpleNamespace(mod_id="celeste", launch_wrapper="/g/Celeste.app/Contents/Resources/aar_run.sh")
+        setup = mock.Mock()
+        with (
+            mock.patch("backend.NATIVE_WINDOWS", False),
+            mock.patch.object(self.backend, "_find_game", return_value=game),
+            mock.patch.object(self.backend, "_launch_setup", setup),
+        ):
+            self.assertEqual({"bottle": None, "message": STEAM_MANUAL, "required": ""}, self.backend.launch("info", 504230, "celeste"))
+            for action in ("read", "prepare", "apply", "remove"):
+                with self.subTest(action=action), self.assertRaisesRegex(ValueError, "Launch Options"):
+                    self.backend.launch(action, 504230, "celeste")
+        self.assertEqual([], setup.mock_calls)
+
+    def test_launch_actions_use_the_copy_of_the_game_they_were_given(self) -> None:
+        from types import SimpleNamespace
+
+        copies = [SimpleNamespace(steam_app_id="1", mod_id="mod", game_path=path) for path in ("/one", "/two")]
+        with mock.patch.object(self.backend._main.Plugin, "_scan", return_value=SimpleNamespace(supported_games=copies)):
+            self.assertEqual("/two", self.backend._find_game(1, "mod", "/two").game_path)
+            self.assertEqual("/one", self.backend._find_game(1, "mod").game_path)
+            with self.assertRaisesRegex(ValueError, "no longer installed"):
+                self.backend._find_game(1, "mod", "/three")
+
+    def test_overrides_are_dropped_only_where_the_folder_dll_loads_anyway(self) -> None:
+        report = {"supported_games": [
+            {"game_path": "/bottle/Game", "wine_dll_overrides": ["dinput8=n,b"]},
+            {"game_path": "/whisky/Game", "wine_dll_overrides": ["winmm=n,b"]},
+        ]}
+        _drop_wine_overrides("get_cached_scan", {"report": report}, lambda game: game["game_path"].startswith("/bottle"))
+        self.assertEqual([[], ["winmm=n,b"]], [game["wine_dll_overrides"] for game in report["supported_games"]])
+        _drop_wine_overrides("get_settings", report)
+        self.assertEqual(["winmm=n,b"], report["supported_games"][1]["wine_dll_overrides"])
 
     def test_plugin_root_holds_the_bundled_catalog(self) -> None:
         self.assertTrue((plugin_root() / "catalog.json").is_file())

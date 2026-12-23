@@ -1,3 +1,6 @@
+import { doubleQuoted } from "../services/doubleQuoted";
+import { launchWrapperTokens } from "../services/launchWrapper";
+
 type LaunchToken = {
   raw: string;
   value: string;
@@ -8,6 +11,15 @@ type InjectionRecord = {
   addedGroups: string[];
   createdAssignment: boolean;
   commandTokenAdded: boolean;
+  addedWrapper?: string;
+};
+
+type MergeResult = {
+  options: string;
+  addedGroups: string[];
+  createdAssignment: boolean;
+  commandTokenAdded: boolean;
+  addedWrapper: string;
 };
 
 type LaunchOptionsState = {
@@ -126,7 +138,7 @@ function assignmentPrefixLength(tokens: LaunchToken[]): number {
 }
 
 function encodeOverrideAssignment(value: string): string {
-  return `WINEDLLOVERRIDES="${value.replace(/(["\\$`])/g, "\\$1")}"`;
+  return `WINEDLLOVERRIDES=${doubleQuoted(value)}`;
 }
 
 function overrideToken(value: string): LaunchToken {
@@ -222,6 +234,36 @@ function mergeOverrides(
   };
 }
 
+function wrapperIndex(tokens: LaunchToken[], wrapper: string): number {
+  const expected = launchWrapperTokens(wrapper);
+  return tokens.findIndex((_, index) => expected.every((token, offset) => tokens[index + offset]?.value === token.value));
+}
+
+function dropWrapper(options: string, wrapper: string): string {
+  const tokens = tokenize(options);
+  const index = wrapperIndex(tokens, wrapper);
+  if (index >= 0) tokens.splice(index, launchWrapperTokens(wrapper).length);
+  return serialize(tokens);
+}
+
+function mergeWrapper(options: string, wrapper: string): MergeResult {
+  const tokens = tokenize(options);
+  if (wrapperIndex(tokens, wrapper) >= 0) {
+    return { options: serialize(tokens), addedGroups: [], createdAssignment: false, commandTokenAdded: false, addedWrapper: "" };
+  }
+  const prefixLength = assignmentPrefixLength(tokens);
+  const added = launchWrapperTokens(wrapper);
+  tokens.splice(prefixLength, 0, ...added);
+  const commandTokenAdded = !tokens.some((token) => token.value.toLowerCase() === COMMAND_TOKEN);
+  if (commandTokenAdded) tokens.splice(prefixLength + added.length, 0, { raw: COMMAND_TOKEN, value: COMMAND_TOKEN });
+  return { options: serialize(tokens), addedGroups: [], createdAssignment: false, commandTokenAdded, addedWrapper: wrapper };
+}
+
+function merge(options: string, requiredGroups: string[], wrapper: string, previousWrapper: string): MergeResult {
+  const base = previousWrapper && previousWrapper !== wrapper ? dropWrapper(options, previousWrapper) : options;
+  return wrapper ? mergeWrapper(base, wrapper) : { ...mergeOverrides(base, requiredGroups), addedWrapper: "" };
+}
+
 function stateKey(appId: number, modId: string): string {
   return `${appId}:${modId}`;
 }
@@ -255,7 +297,8 @@ function readState(): LaunchOptionsState {
       !("createdAssignment" in record) ||
       typeof record.createdAssignment !== "boolean" ||
       !("commandTokenAdded" in record) ||
-      typeof record.commandTokenAdded !== "boolean"
+      typeof record.commandTokenAdded !== "boolean" ||
+      ("addedWrapper" in record && typeof record.addedWrapper !== "string")
     ) {
       throw new Error("Saved launch-option ownership data is invalid.");
     }
@@ -267,7 +310,7 @@ function writeState(state: LaunchOptionsState): void {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-export async function readCurrentLaunchOptions(appId: number): Promise<string> {
+export async function readCurrentLaunchOptions(appId: number, _gamePath = ""): Promise<string> {
   if (!Number.isSafeInteger(appId) || appId <= 0) {
     throw new Error("The catalogued Steam App ID is invalid.");
   }
@@ -359,10 +402,12 @@ export async function prepareLaunchOptions(
   appId: number,
   modId: string,
   requiredGroups: string[],
+  wrapper = "",
+  _gamePath = "",
 ): Promise<LaunchOptionsPlan> {
-  readState();
+  const previousWrapper = readState().records[stateKey(appId, modId)]?.addedWrapper ?? "";
   const currentOptions = await readCurrentLaunchOptions(appId);
-  const merged = mergeOverrides(currentOptions, requiredGroups);
+  const merged = merge(currentOptions, requiredGroups, wrapper, previousWrapper);
   return {
     appId,
     modId,
@@ -377,15 +422,17 @@ export async function prepareLaunchOptions(
 export async function applyLaunchOptions(
   plan: LaunchOptionsPlan,
   requiredGroups: string[],
+  wrapper = "",
 ): Promise<LaunchOptionsUpdateResult> {
   const currentOptions = await readCurrentLaunchOptions(plan.appId);
-  const merged = mergeOverrides(currentOptions, requiredGroups);
   const state = readState();
   const key = stateKey(plan.appId, plan.modId);
   const existing = state.records[key];
+  const merged = merge(currentOptions, requiredGroups, wrapper, existing?.addedWrapper ?? "");
   const addedGroups = [
     ...new Set([...(existing?.addedGroups ?? []), ...merged.addedGroups]),
   ];
+  const addedWrapper = merged.addedWrapper || (wrapper && existing?.addedWrapper === wrapper ? wrapper : "");
 
   if (merged.options === currentOptions && !existing) {
     return {
@@ -396,7 +443,7 @@ export async function applyLaunchOptions(
   if (merged.options !== currentOptions) {
     await writeLaunchOptions(plan.appId, merged.options, currentOptions);
   }
-  if (addedGroups.length > 0 || existing) {
+  if (addedGroups.length > 0 || addedWrapper || existing) {
     state.records[key] = {
       originalOptions: existing?.originalOptions ?? plan.currentOptions,
       addedGroups,
@@ -404,6 +451,7 @@ export async function applyLaunchOptions(
         (existing?.createdAssignment ?? false) || merged.createdAssignment,
       commandTokenAdded:
         (existing?.commandTokenAdded ?? false) || merged.commandTokenAdded,
+      ...(addedWrapper ? { addedWrapper } : {}),
     };
     try {
       writeState(state);
@@ -447,6 +495,14 @@ function removeOwnedOverrides(
     }
   }
 
+  if (record.addedWrapper) {
+    const index = wrapperIndex(tokens, record.addedWrapper);
+    if (index >= 0) {
+      tokens.splice(index, launchWrapperTokens(record.addedWrapper).length);
+      changed = true;
+    }
+  }
+
   if (record.commandTokenAdded) {
     const currentPrefixLength = assignmentPrefixLength(tokens);
     if (
@@ -473,6 +529,7 @@ function removeOwnedOverrides(
 export async function removeLaunchOptions(
   appId: number,
   modId: string,
+  _gamePath = "",
 ): Promise<LaunchOptionsRemovalResult> {
   const state = readState();
   const key = stateKey(appId, modId);

@@ -25,8 +25,10 @@ import { errorText, formatCatalogUpdate } from "../../services/formatters";
 import { PluginUpdateSection } from "./PluginUpdateSection";
 import { EditableValue } from "./EditableValue";
 import { GameFoldersSection } from "./GameFoldersSection";
+import { ExcludedGamesSection } from "./ExcludedGamesSection";
 import { DESKTOP_ACTIONS, type ResolutionChoice } from "../../services/platform";
 import { useRemembered } from "../../services/remembered";
+import { setManualRefreshShown, useManualRefresh } from "../../services/manualRefresh";
 import type { PluginSettingsInfo, PluginSettingsValues } from "../../services/types";
 import { LANGUAGES, setLanguage, t } from "../../i18n";
 
@@ -42,7 +44,7 @@ function modCount(count: number): string {
   return count === 1 ? t("{count} mod", { count }) : t("{count} mods", { count });
 }
 
-export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
+export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged: () => void; onHiddenChanged: () => void }) {
   const [info, setInfo] = useState<PluginSettingsInfo | null>(null);
   const [values, setValues] = useState<SettingsFormValues>({
     catalog_repository_url: "",
@@ -56,6 +58,7 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
   const [status, setStatus] = useState("");
   const [resolutionStatus, setResolutionStatus] = useState("");
   const [showMore, setShowMore] = useRemembered("settings.showMore", false);
+  const manualRefresh = useManualRefresh();
   const [resolutionChoices, setResolutionChoices] = useState<ResolutionChoice[]>([]);
 
   const repositoryLabel = (
@@ -362,6 +365,15 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
         }}
         onError={showError}
       />
+      <ExcludedGamesSection
+        games={info?.settings.excluded_games ?? []}
+        disabled={busy || !info}
+        onChanged={async () => {
+          await load();
+          onHiddenChanged();
+        }}
+        onError={showError}
+      />
       {info?.self_update_enabled && (
         <PluginUpdateSection
           busy={busy}
@@ -386,6 +398,15 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
       </PanelSection>
       {showMore && (
         <>
+          <PanelSection>
+            <PanelSectionRow>
+              <ToggleField
+                label={t("Show manual scan and update buttons")}
+                checked={manualRefresh}
+                onChange={setManualRefreshShown}
+              />
+            </PanelSectionRow>
+          </PanelSection>
           <PanelSection title={t("Mod source (GitHub)")}>
             {field(t("Repository"), "catalog_repository_url")}
             {field(t("Branch, tag, or commit"), "catalog_ref")}
@@ -400,7 +421,7 @@ export function SettingsTab({ onDataChanged }: { onDataChanged: () => void }) {
                           ? new Date(info.catalog.fetched_at).toLocaleString()
                           : t("earlier"),
                       })
-                    : t("Using the catalog bundled with the plugin ({count} mods). Update it from the Mods tab.", {
+                    : t("Using the catalog bundled with the plugin ({count} mods).", {
                         count: info.catalog.mod_count,
                       })
                   : t("Loading settings...")}

@@ -67,7 +67,7 @@ class BcdFolderTests(unittest.TestCase):
         config.write_text(original, encoding="utf-8")
 
         class Setup(LaunchSetup):
-            def _bottle(self, game_path: str) -> madeira.ConfigBottle:
+            def _bottle(self, game_path: str, record_key: str) -> madeira.ConfigBottle:
                 return madeira.ConfigBottle(config, "BCD")
 
         setup = Setup(self.root / "records.json")
@@ -126,7 +126,7 @@ class ControllerFixTests(unittest.TestCase):
         config.write_text("env.MADEIRA_JIT_SHORTCUT = 1\n", encoding="utf-8")
         self.assertEqual([(documents, "bcd", "BCD")], [(i.documents, i.prefix, i.name) for i in madeira.installs(home)])
 
-        with patch.dict(os.environ, {"HOME": str(home)}):
+        with patch.dict(os.environ, {"HOME": str(home), "USERPROFILE": str(home)}):
             import ios_backend
 
             backend = ios_backend.IosBackend(home / "data")

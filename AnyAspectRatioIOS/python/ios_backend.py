@@ -40,7 +40,7 @@ class IosBackend(backend.DesktopBackend):
         platform_hooks.resolution_mismatch = lambda path: madeira.resolution_mismatch(madeira.find_game(Path(path)), aspect)
 
         class MadeiraLaunchSetup(LaunchSetup):
-            def _bottle(self, game_path: str) -> madeira.ConfigBottle:
+            def _bottle(self, game_path: str, record_key: str) -> madeira.ConfigBottle:
                 game = madeira.find_game(Path(game_path))
                 if game is None:
                     raise PluginError(NOT_MADEIRA)

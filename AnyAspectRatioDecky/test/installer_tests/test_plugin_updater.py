@@ -7,17 +7,12 @@ from support.fakes import serving
 from support.sandbox import PLUGIN_ROOT, SandboxTest
 
 from helper import PLUGIN_NAME
+from helper.errors import PluginError
 from installer import plugin_updater
+from utils.network import NetworkError
 
 REPO = "https://github.com/TLin-Y/SteamAnyAspectRatioMods"
 DOWNLOAD = f"{REPO}/releases/download/v1.5.0/AnyAspectRatio-1.5.0.zip"
-PLUGIN_ZIP = {"name": "AnyAspectRatio-1.5.0.zip", "browser_download_url": DOWNLOAD}
-OFFLINE_PACK = {"name": "AnyAspectRatio-Offline-1.5.0.zip", "browser_download_url": DOWNLOAD + "x"}
-
-
-def release(tag: str = "v1.5.0", assets: list[dict] | None = None) -> bytes:
-    assets = [OFFLINE_PACK, PLUGIN_ZIP] if assets is None else assets
-    return json.dumps({"tag_name": tag, "assets": assets, "html_url": REPO}).encode()
 
 
 def manifest(name: str = PLUGIN_NAME, **fields: str) -> str:
@@ -38,18 +33,30 @@ class PluginUpdaterTests(SandboxTest):
         self.assertGreater(plugin_updater.parse_version("1.10"), plugin_updater.parse_version("1.9.9"))
         self.assertIsNone(plugin_updater.parse_version("nightly"))
 
-    def test_only_a_newer_plugin_zip_from_the_same_repository_is_offered(self) -> None:
-        other_repository = {**PLUGIN_ZIP, "browser_download_url": "https://github.com/evil/repo/releases/download/v1/x.zip"}
-        cases = (
-            (release(), True, DOWNLOAD),
-            (release("v1.4.0"), False, DOWNLOAD),
-            (release(assets=[other_repository]), True, ""),
+    def test_the_latest_release_comes_from_the_releases_page_redirect_not_the_api(self) -> None:
+        with mock.patch.object(plugin_updater, "final_url", return_value=f"{REPO}/releases/tag/v1.5.0") as lookup:
+            info = plugin_updater.check_for_update(REPO, "1.4.0")
+        lookup.assert_called_once_with(f"{REPO}/releases/latest")
+        self.assertEqual(
+            {"installed_version": "1.4.0", "latest_version": "1.5.0", "update_available": True,
+             "download_url": DOWNLOAD, "release_url": f"{REPO}/releases/tag/v1.5.0"},
+            info,
         )
-        for response, available, download_url in cases:
-            with self.subTest(response=response), mock.patch.object(plugin_updater, "read_url_limited",
-                                                                    return_value=response):
-                info = plugin_updater.check_for_update(REPO, "1.4.0")
-                self.assertEqual((available, download_url), (info["update_available"], info["download_url"]))
+        with mock.patch.object(plugin_updater, "final_url", return_value=f"{REPO}/releases/tag/v1.4.0"):
+            self.assertFalse(plugin_updater.check_for_update(REPO, "1.4.0")["update_available"])
+        with mock.patch.object(plugin_updater, "final_url", return_value=f"{REPO}/releases/tag/v9.0.0"):
+            desktop = plugin_updater.check_for_update(REPO, "", lambda version: f"App-{version}-Linux.tar.xz")
+        self.assertEqual((True, f"{REPO}/releases/download/v9.0.0/App-9.0.0-Linux.tar.xz"),
+                         (desktop["update_available"], desktop["download_url"]))
+
+    def test_a_repository_without_a_versioned_release_or_a_failed_lookup_says_why(self) -> None:
+        for page, error in ((f"{REPO}/releases", "no published release"), (f"{REPO}/releases/tag/nightly", "not a version")):
+            with self.subTest(page=page), mock.patch.object(plugin_updater, "final_url", return_value=page), \
+                    self.assertRaisesRegex(PluginError, error):
+                plugin_updater.check_for_update(REPO, "1.4.0")
+        with mock.patch.object(plugin_updater, "final_url", side_effect=NetworkError("github.com HTTP 429.")), \
+                self.assertRaisesRegex(NetworkError, "HTTP 429"):
+            plugin_updater.check_for_update(REPO, "1.4.0")
 
     def test_update_overlays_the_plugin_folder_and_keeps_other_files(self) -> None:
         plugin_dir = self.folder("plugin")

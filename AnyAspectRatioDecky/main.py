@@ -1,5 +1,8 @@
 import asyncio
+import re
 import sys
+import threading
+import time
 from collections.abc import Sequence
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -22,7 +25,7 @@ from installer.backups import MissingModBackupError
 from installer.mod_ini import read_mod_ini, update_existing_ini_resolution, write_mod_ini
 from installer.mod_logs import existing_mod_logs, read_mod_log
 from installer.plugin_updater import check_for_update, install_update, read_installed_version
-from installer.remove import remove_mod_files
+from installer.remove import modified_ini_settings, remove_mod_files
 from logger.plugin_logger import log
 from scanner.author_downloads import applied_download, downloads_folder, import_download, keep_download
 from scanner.local_archives import scan_local_archives
@@ -34,8 +37,10 @@ from scanner.mod_catalog import (
     summarize_credits,
 )
 from scanner.supported_game_scanner import (
+    CUSTOM_APP_ID,
     SupportedGame,
     SupportedGameScanReport,
+    exclusion_key,
     scan_supported_games as scan_supported_games_report,
 )
 from store.dependencies import (
@@ -48,12 +53,13 @@ from store.offline_pack import install_pack, pack_operation
 from store.plugin_store import (
     DEFAULT_CATALOG_PATH,
     MAX_CUSTOM_GAME_DIRS,
+    MAX_EXCLUDED_GAMES,
     PluginStore,
     Settings,
     validate_custom_game_dir,
     validate_settings,
 )
-from utils.network import NetworkError, is_not_found, set_offline_mode
+from utils.network import DOWNLOAD_TIMEOUT_SECONDS, NetworkError, is_not_found, set_offline_mode
 from utils.retry import retry_once
 
 log.bind(decky.logger)
@@ -197,6 +203,8 @@ def _refresh_games(
     hashes: dict[str, dict[str, str]] | None,
     choices: dict[str, dict[str, str]],
     warnings: list[str],
+    excluded: frozenset[str] = frozenset(),
+    included: frozenset[str] = frozenset(),
 ) -> list[SupportedGame]:
     """Recompute what changes without a rescan: update flags, mod logs and saved game choices.
 
@@ -211,12 +219,47 @@ def _refresh_games(
             continue
         mod = mods.get(game.mod_id)
         changes: dict[str, object] = {"match_locked": True} if locked else {}
+        key = exclusion_key(game.steam_app_id, game.game_path)
+        changes["excluded"] = key in excluded or (
+            game.offline_only and key not in included and game.file_status == "not_detected"
+        )
         if mod is not None and hashes is not None:
             changes["update_available"] = _update_available(game, mod, hashes)
         files = mod.files if mod is not None else game.mod_files
         changes["log_files"] = _find_mod_logs(files, game.mod_name, game.game_path, warnings)
         refreshed.append(replace(game, **changes))
     return refreshed
+
+
+CATALOG_REFRESH_INTERVAL = 10.0
+# Offline mode connects nowhere: a ReadMe from an offline pack shows remote images as their text (badges are drawn locally).
+_REMOTE_IMAGE = re.compile(r"!\[([^\]]*)\]\((?!https://img\.shields\.io/)https?://[^)]*\)")
+# Held while the catalog is fetched. A lock, not a task: the desktop app calls from several threads and event loops.
+_catalog_lock = threading.Lock()
+
+
+def _wait_for_catalog() -> None:
+    if _catalog_lock.acquire(timeout=2 * DOWNLOAD_TIMEOUT_SECONDS):
+        _catalog_lock.release()
+    else:
+        log.warning("Catalog refresh still running; continuing with the current catalog")
+
+
+def _excluded_keys(settings: Settings) -> frozenset[str]:
+    return frozenset(key for key, _ in settings.excluded_games)
+
+
+def _included_keys(settings: Settings) -> frozenset[str]:
+    return frozenset(settings.included_games)
+
+
+def _with_included(settings: Settings, *keys: str) -> Settings:
+    included = tuple(dict.fromkeys((*keys, *settings.included_games)))[:MAX_EXCLUDED_GAMES]
+    return settings if included == settings.included_games else replace(settings, included_games=included)
+
+
+def _excluded_list(settings: Settings) -> dict[str, object]:
+    return {"excluded_games": [list(item) for item in settings.excluded_games]}
 
 
 class Plugin:
@@ -241,7 +284,7 @@ class Plugin:
         choices = {} if include_all_matches else store.load_matched_games()
         report.supported_games = [
             _with_resolution_mismatch(game)
-            for game in _refresh_games(games, report.mods, hashes, choices, report.warnings)
+            for game in _refresh_games(games, report.mods, hashes, choices, report.warnings, _excluded_keys(settings), _included_keys(settings))
         ]
         if source.warning:
             log.warning("Cached catalog is unusable; using the bundled catalog")
@@ -293,9 +336,10 @@ class Plugin:
             warnings = list(report["warnings"])
         except (KeyError, TypeError, ValueError):
             return None  # Written by another plugin version: treat as no cached scan.
-        mods = {mod.mod_id: mod for mod in load_active_catalog(store, store.load_settings()).mods}
+        settings = store.load_settings()
+        mods = {mod.mod_id: mod for mod in load_active_catalog(store, settings).mods}
         hashes = _load_applied_hashes(store, warnings)
-        games = _refresh_games(games, mods, hashes, store.load_matched_games(), warnings)
+        games = _refresh_games(games, mods, hashes, store.load_matched_games(), warnings, _excluded_keys(settings), _included_keys(settings))
         report["supported_games"] = [game.to_dict() for game in games]
         report["warnings"] = warnings
         return cached
@@ -351,7 +395,7 @@ class Plugin:
         try:
             await asyncio.to_thread(_fetch_online_catalog, store)
         except (OSError, ValueError) as error:
-            log.warning("Catalog refresh failed")
+            log.warning("Catalog refresh failed: %s", error)
             return f"Could not refresh the online catalog: {error}"
         return None
 
@@ -439,6 +483,8 @@ class Plugin:
                 offline_mode=previous.offline_mode,
                 custom_game_dirs=previous.custom_game_dirs,
                 language=previous.language,
+                excluded_games=previous.excluded_games,
+                included_games=previous.included_games,
                 ini_resolution_update_pending=(
                     previous.ini_resolution_update_pending
                     or (requested.ini_resolution_width, requested.ini_resolution_height)
@@ -482,6 +528,38 @@ class Plugin:
             store.clear_last_scan()
             log.info("Game folder removed (%d configured)", len(remaining))
         return {"custom_game_dirs": list(remaining)}
+
+    async def exclude_game(self, steam_app_id: str, game_path: str, name: str) -> dict[str, object]:
+        store = get_store()
+        with log.on_error("Excluding a game failed"):
+            if not all(isinstance(value, str) for value in (steam_app_id, game_path, name)) or not steam_app_id:
+                raise PluginError("The game to exclude is not valid")
+            key = exclusion_key(steam_app_id, game_path)
+            settings = store.load_settings()
+            if key in settings.included_games:
+                settings = replace(settings, included_games=tuple(item for item in settings.included_games if item != key))
+                store.save_settings(settings)
+            if key not in _excluded_keys(settings):
+                if len(settings.excluded_games) >= MAX_EXCLUDED_GAMES:
+                    raise PluginError(f"At most {MAX_EXCLUDED_GAMES} games can be excluded")
+                settings = replace(settings, excluded_games=(*settings.excluded_games, (key, name.strip()[:200] or game_path or steam_app_id)))
+                store.save_settings(settings)
+        log.info("Game excluded (%d excluded)", len(settings.excluded_games))
+        return _excluded_list(settings)
+
+    async def include_game(self, key: str) -> dict[str, object]:
+        store = get_store()
+        with log.on_error("Including a game failed"):
+            if not isinstance(key, str) or not key or len(key) > 4096:
+                raise PluginError("The game to include is not valid")
+            settings = store.load_settings()
+            remaining = tuple(item for item in settings.excluded_games if item[0] != key)
+            changed = _with_included(replace(settings, excluded_games=remaining), key)
+            if changed != settings:
+                settings = changed
+                store.save_settings(settings)
+                log.info("Game included again (%d excluded)", len(remaining))
+        return _excluded_list(settings)
 
     async def get_offline_mode(self) -> bool:
         return get_store().load_settings().offline_mode
@@ -531,6 +609,7 @@ class Plugin:
         return {**result, "local_archive_count": len(archives), "warnings": warnings}
 
     async def scan_supported_games(self) -> dict[str, object]:
+        await self._catalog_settled()
         log.info("Scan started")
         with log.on_error("Scan failed"):
             # In a thread, so the page can read the log for progress meanwhile.
@@ -561,7 +640,7 @@ class Plugin:
         skipped: list[str] = []
         for game in report.supported_games:
             mod = report.mods[game.mod_id]
-            if not game.game_path or game.manual:
+            if not game.game_path or game.manual or game.excluded:
                 continue
             if not mod.ini_resolution:
                 continue
@@ -648,6 +727,7 @@ class Plugin:
         Conflicting files are returned for confirmation first; the UI calls again with
         replace_existing_files (apply) or preserve_modified_ini (remove) set.
         """
+        await self._catalog_settled()
         phase = "apply" if applied else "remove"
         log.info("Mod %s started: %s", phase, mod_id)
         ini_warnings: list[str] = []
@@ -692,11 +772,25 @@ class Plugin:
                     return {"applied": True, "conflicting_files": [], "warning": str(error)}
                 awaiting = bool(conflicts) and preserve_modified_ini is None
             _record_outcome(store, mod, path, applied, conflicts, awaiting)
+            if mod.offline_only and not awaiting:
+                settings = store.load_settings()
+                chosen = _with_included(settings, exclusion_key(mod.steam_app_id, path), exclusion_key(CUSTOM_APP_ID, path))
+                if chosen != settings:
+                    store.save_settings(chosen)
 
-        log.info("Mod %s completed: %s", phase, mod_id)
+        if awaiting:
+            log.info("Mod %s waits for confirmation (%d files differ): %s", phase, len(conflicts), mod_id)
+        else:
+            log.info("Mod %s completed: %s", phase, mod_id)
         result: dict[str, object] = {"applied": applied, "conflicting_files": conflicts}
+        if not applied and mod.ini_file in conflicts:
+            result["ini_changes"] = modified_ini_settings(mod, path, resolution)
         if ini_warnings:
             log.warning("Skipped INI resolution adjustment: %s", mod_id)
+        if not conflicts and platform_hooks.game_running(mod.steam_app_id, Path(path)):
+            log.info("Mod %s done while the game runs: %s", phase, mod_id)
+            ini_warnings.append("The game is running: restart it for the change to take effect.")
+        if ini_warnings:
             result["ini_adjustment_warning"] = " ".join(ini_warnings)
         return result
 
@@ -736,6 +830,8 @@ class Plugin:
         except NetworkError as error:
             # Shown in place of the README, so the dialog still opens while offline.
             return {"title": mod.name, "content": f"**Could not load the ReadMe.**\n\n{error}"}
+        if get_store().load_settings().offline_mode:
+            content = _REMOTE_IMAGE.sub(r"\1", content)
         return {"title": mod.name, "content": content}
 
     async def save_mod_ini(
@@ -776,38 +872,61 @@ class Plugin:
             )
             if not info["update_available"]:
                 raise PluginError("The plugin is already up to date.")
-            if not info["download_url"]:
-                raise PluginError(
-                    f"Release {info['latest_version']} has no {PLUGIN_NAME}-<version>.zip file attached"
+            try:
+                result = await asyncio.to_thread(
+                    install_update,
+                    repository,
+                    str(info["download_url"]),
+                    Path(plugin_dir),
+                    _user_downloads_folder(),
                 )
-            result = await asyncio.to_thread(
-                install_update,
-                repository,
-                str(info["download_url"]),
-                Path(plugin_dir),
-                _user_downloads_folder(),
-            )
+            except NetworkError as error:
+                if not is_not_found(error):
+                    raise
+                raise PluginError(
+                    f"Release {info['latest_version']} has no {PLUGIN_NAME}-{info['latest_version']}.zip file attached"
+                ) from error
         log.info("Plugin update completed")
         return result
 
     async def _main(self) -> None:
         store = get_store()
         log.info("Plugin started")
-        self._startup_refresh = asyncio.create_task(self._refresh_catalog(store))
+        self._catalog_refresh = asyncio.create_task(self._refresh_catalog(store))
 
-    @staticmethod
-    async def _refresh_catalog(store: PluginStore) -> None:
-        """Fetch the newest catalog in the background; the bundled or cached one stays in use on failure."""
-        log.info("Startup catalog refresh started")
+    async def _refresh_catalog(self, store: PluginStore) -> bool | None:
+        """Fetch the newest catalog; the bundled or cached one stays in use on failure. None when not fetched."""
+        if not _catalog_lock.acquire(blocking=False):
+            await self._catalog_settled()
+            return None
+        log.info("Catalog refresh started")
         try:
             changed = await asyncio.to_thread(_fetch_online_catalog, store)
-        except Exception:
-            log.warning("Startup catalog refresh failed")
-            return
-        log.info("Startup catalog refresh completed (changed: %s)", changed)
+        except Exception as error:
+            log.warning("Catalog refresh failed: %s", error)
+            return None
+        finally:
+            self._catalog_refreshed_at = time.monotonic()
+            _catalog_lock.release()
+        log.info("Catalog refresh completed (changed: %s)", changed)
+        return changed
+
+    async def _catalog_settled(self) -> None:
+        """A running catalog refresh may replace the catalog and clear the archive cache: let it finish first."""
+        if _catalog_lock.locked():
+            await asyncio.to_thread(_wait_for_catalog)
+
+    async def refresh_catalog(self) -> dict[str, object]:
+        """Called when the panel opens: the newest catalog, unless offline or fetched in the last few seconds."""
+        store = get_store()
+        recent = time.monotonic() - getattr(self, "_catalog_refreshed_at", -CATALOG_REFRESH_INTERVAL) < CATALOG_REFRESH_INTERVAL
+        if store.load_settings().offline_mode or recent:
+            return {"refreshed": False, "changed": False}
+        changed = await self._refresh_catalog(store)
+        return {"refreshed": changed is not None, "changed": bool(changed)}
 
     async def _unload(self) -> None:
-        if task := getattr(self, "_startup_refresh", None):
+        if task := getattr(self, "_catalog_refresh", None):
             task.cancel()
         log.info("Plugin stopped")
 

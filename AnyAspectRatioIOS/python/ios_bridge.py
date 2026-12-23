@@ -15,7 +15,7 @@ def _instance():
 
             logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
             _backend = ios_backend.IosBackend()
-            _backend.start_catalog_refresh()
+            _backend.start()
         return _backend
 
 

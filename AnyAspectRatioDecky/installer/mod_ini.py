@@ -7,6 +7,7 @@ from scanner.mod_catalog import PIXELS_STRING_KINDS, IniResolutionPair, IniValue
 from utils import files, folders, ini, sizes, text_files
 
 MAX_INI_SIZE_BYTES = 256 * sizes.KIB
+MAX_CHANGED_SETTINGS = 20
 
 
 def _ini_path(mod: ModDefinition, game_path: str) -> Path:
@@ -79,15 +80,35 @@ def adjust_staged(
             warnings.append(f"Could not adjust {mod.ini_file}; the original INI was kept.")
 
 
+def _original(mod: ModDefinition, ini_resolution: tuple[int, int] | None) -> bytes:
+    """The mod's INI as the plugin would install it now."""
+    original = staging.read_source_file(mod, mod.ini_file, MAX_INI_SIZE_BYTES, "Mod INI source")
+    if ini_resolution is not None:
+        original = rewrite_ini_resolution(original, *ini_resolution, mod.ini_resolution)
+    return original
+
+
 def is_modified(mod: ModDefinition, ini_path: Path, ini_resolution: tuple[int, int] | None) -> bool:
     try:
-        original = staging.read_source_file(mod, mod.ini_file, MAX_INI_SIZE_BYTES, "Mod INI source")
-        if ini_resolution is not None:
-            original = rewrite_ini_resolution(original, *ini_resolution, mod.ini_resolution)
-        return files.read_limited(ini_path, MAX_INI_SIZE_BYTES, "Mod INI file") != original
+        return files.read_limited(ini_path, MAX_INI_SIZE_BYTES, "Mod INI file") != _original(mod, ini_resolution)
     except (OSError, ValueError, KeyError):
         # Original unavailable (offline, bad cache): keep the user's INI safe by asking.
         return True
+
+
+def changed_settings(mod: ModDefinition, ini_path: Path, ini_resolution: tuple[int, int] | None) -> list[str]:
+    """Setting lines of the installed INI that the original does not have; empty when it cannot tell."""
+    try:
+        original = _original(mod, ini_resolution).decode(text_files.TEXT_ENCODING, errors="replace")
+        installed = files.read_limited(ini_path, MAX_INI_SIZE_BYTES, "Mod INI file").decode(text_files.TEXT_ENCODING, errors="replace")
+    except (OSError, ValueError, KeyError):
+        return []
+    shipped = {line.strip() for line in original.splitlines()}
+    changed = [
+        line.strip() for line in installed.splitlines()
+        if line.strip() and line.strip()[0] not in ";#[" and line.strip() not in shipped
+    ]
+    return changed[:MAX_CHANGED_SETTINGS]
 
 
 def read_mod_ini(mod: ModDefinition, game_path: str) -> tuple[str, bool]:

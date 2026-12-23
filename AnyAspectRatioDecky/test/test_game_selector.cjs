@@ -23,7 +23,7 @@ function renderGames(report, options = {}) {
     useState(initial) {
       const index = hook++;
       const currentStates = states;
-      if (!(index in currentStates)) currentStates[index] = initial;
+      if (!(index in currentStates)) currentStates[index] = typeof initial === "function" ? initial() : initial;
       return [currentStates[index], (value) => {
         currentStates[index] = typeof value === "function" ? value(currentStates[index]) : value;
       }];
@@ -100,6 +100,7 @@ function renderGames(report, options = {}) {
     vm.runInNewContext(code, {
       module, exports: module.exports,
       window: { setTimeout, clearTimeout, setInterval, clearInterval },
+      localStorage: { getItem: () => (options.manualRefresh === false ? null : "1"), setItem: () => {} },
       require(name) {
         if (name === "react") return react;
         if (name === "react/jsx-runtime") return { jsx: element, jsxs: element, Fragment: "Fragment" };
@@ -124,10 +125,10 @@ function renderGames(report, options = {}) {
     return module.exports;
   };
   const GamesTab = load(path.join(src, "components", "views", "GamesTab.tsx")).default;
-  const render = (dataRevision = 0) => {
+  const render = (dataRevision = 0, hiddenRevision = 0, scanRequest = 0, offlineMode = false) => {
     states = gameStates;
     hook = 0;
-    return expand(GamesTab({ dataRevision }));
+    return expand(GamesTab({ dataRevision, hiddenRevision, scanRequest, offlineMode }));
   };
   render.modal = () => {
     states = modalStates;
@@ -154,6 +155,8 @@ function expand(node) {
   const children = node.props?.children;
   return children === undefined ? node : { ...node, props: { ...node.props, children: expand(children) } };
 }
+
+const filterText = (button) => [].concat(button.props.children).find((child) => child?.type === "span")?.props.children;
 
 function findElements(node, type) {
   if (!node || typeof node !== "object") return [];
@@ -207,7 +210,9 @@ test("Apply confirms exactly one matching game before installing it", async () =
     assert.deepEqual(Array.from(apply.args), [games[index].mod_id, "/games/DOA5", true, null, null]);
     tree = render();
     assert.ok(JSON.stringify(findElements(tree, "strong")).includes("(.exe)"));
-    assert.equal(findElements(tree, "DialogButton").filter((button) => button.props.children !== "Filter games by name").length, 2);
+    assert.equal(findElements(tree, "DialogButton").filter((button) =>
+      filterText(button) === undefined && button.props["aria-label"] === undefined
+      && !String(button.props.children).startsWith("Excluded games")).length, 2);
     const status = findElements(tree, "div").find((node) =>
       typeof node.props.children === "string" && node.props.children.startsWith("Selected fix: "),
     );
@@ -226,7 +231,7 @@ test("Apply confirms exactly one matching game before installing it", async () =
 });
 
 test("modified INI confirmation retains selection until removal completes", async () => {
-  for (const keep of [true, false]) {
+  for (const [keep, inis] of [[true, ["fix.ini"]], [false, ["Game/fix.ini", "HD/Game/fix.ini"]]]) {
     let finishRemoval;
     const game = {
       mod_id: "doa5", mod_name: "DOA5", app_name: "DOA5", steam_app_id: "1",
@@ -239,7 +244,7 @@ test("modified INI confirmation retains selection until removal completes", asyn
       catalogued_mods: 1, supported_games: [game], warnings: [],
     }, {
       remove: async (_id, _path, _applied, _replace, preserve) =>
-        preserve === null ? { conflicting_files: ["fix.ini"] }
+        preserve === null ? { conflicting_files: inis }
           : new Promise((resolve) => { finishRemoval = () => resolve({ conflicting_files: [] }); }),
     });
     findElements(render(), "ToggleField")[0].props.onChange(true);
@@ -250,6 +255,7 @@ test("modified INI confirmation retains selection until removal completes", asyn
     await new Promise((resolve) => setImmediate(resolve));
     assert.ok(JSON.stringify(render()).includes("Selected fix: "));
     const modal = render.modal();
+    assert.ok(inis.every((ini) => modal.props.strDescription.includes(ini)));
     (keep ? modal.props.onOK : modal.props.onCancel)();
     await new Promise((resolve) => setImmediate(resolve));
     assert.ok(JSON.stringify(render()).includes("Selected fix: "));
@@ -486,23 +492,148 @@ test("INI edits save each committed line and never overlap", async () => {
   assert.ok(JSON.stringify(render()).includes("Configuration saved."));
 });
 
-test("catalog or settings changes never rescan; they ask for a manual scan", async () => {
+test("a catalog or settings change alone neither rescans nor asks for a scan; the panel requests it", async () => {
   const tick = () => new Promise((resolve) => setImmediate(resolve));
   const report = { steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 0, supported_games: [], warnings: [] };
   const render = renderGames(report, { runEffects: true });
-  const hint = (tree) => JSON.stringify(tree).includes("Press Scan to refresh");
   const scans = () => render.calls.filter((call) => call.name === "scan_supported_games").length;
 
-  assert.equal(hint(render(0)), false);
+  render(0);
   render(1);
   await tick();
   assert.equal(scans(), 0);
-  assert.equal(hint(render(1)), true);
+  assert.equal(JSON.stringify(render(1)).includes("Press Scan"), false);
 
   const scan = findElements(render(1), "ButtonItem").find((button) => JSON.stringify(button.props.children).includes("Scan for"));
   await scan.props.onClick();
   assert.equal(scans(), 1);
-  assert.equal(hint(render(1)), false);
+  render.unmount();
+});
+
+test("a requested scan keeps the list on screen and shows its progress", async () => {
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+  const game = {
+    mod_id: "mod0", mod_name: "Dead Cells Fix", app_name: "Dead Cells", steam_app_id: "100", game_path: "/games/0",
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
+    files_present: [], files_missing: [],
+  };
+  let finish;
+  const report = { steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 1, supported_games: [game], warnings: [] };
+  const render = renderGames(report, {
+    runEffects: true,
+    handlers: { scan_supported_games: () => new Promise((resolve) => { finish = () => resolve(report); }) },
+  });
+  render(0, 0, 0);
+  await tick();
+  assert.equal(render.calls.filter((call) => call.name === "scan_supported_games").length, 0);
+  render(0, 0, 1);
+  await tick();
+  let tree = render(0, 0, 1);
+  assert.ok(JSON.stringify(tree).includes("Dead Cells"));
+  assert.equal(findElements(tree, "div").filter((node) => node.props.role === "status"
+    && JSON.stringify(node.props.children).includes("Scanning Steam libraries...")).length, 1);
+  finish();
+  await tick();
+  tree = render(0, 0, 1);
+  assert.equal(JSON.stringify(tree).includes("Scanning Steam libraries..."), false);
+  render.unmount();
+});
+
+test("an automatic scan waits while a mod is being applied", async () => {
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+  const game = {
+    mod_id: "mod0", mod_name: "Dead Cells Fix", app_name: "Dead Cells", steam_app_id: "100", game_path: "/games/0",
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
+    files_present: [], files_missing: [],
+  };
+  let finish;
+  const report = { steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 1, supported_games: [game], warnings: [] };
+  const render = renderGames(report, {
+    runEffects: true,
+    apply: () => new Promise((resolve) => { finish = () => resolve({ conflicting_files: [] }); }),
+  });
+  const scans = () => render.calls.filter((call) => call.name === "scan_supported_games").length;
+  findElements(render(), "ToggleField")[0].props.onChange(true);
+  await tick();
+  assert.ok(finish);
+  render(0, 0, 1);
+  await tick();
+  assert.equal(scans(), 0);
+  finish();
+  await tick();
+  const afterApply = scans();
+  render(0, 0, 2);
+  await tick();
+  assert.equal(scans(), afterApply + 1);
+  render.unmount();
+});
+
+test("removing a mod names the INI settings the user changed", async () => {
+  const game = {
+    mod_id: "fix", mod_name: "Fix", app_name: "Fix Game", steam_app_id: "1", game_path: "/games/Fix",
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: ["fix.ini"],
+    file_status: "complete", files_present: ["fix.ini"], files_missing: [], ini_file: "fix.ini",
+  };
+  const render = renderGames({
+    steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 1, supported_games: [game], warnings: [],
+  }, { remove: async (...args) => args[4] === null
+    ? { conflicting_files: ["fix.ini"], ini_changes: ["Width = 1920"] }
+    : { conflicting_files: [] } });
+  findElements(render(), "ToggleField")[0].props.onChange(false);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  const modal = render.modal();
+  assert.equal(modal.props.strTitle, "Keep modified configuration?");
+  assert.ok(JSON.stringify(modal).includes("Width = 1920"));
+});
+
+test("the Edit view keeps the mod files behind a button and sets comments apart from settings", async () => {
+  const game = {
+    mod_id: "wo3", mod_name: "WO3 Fix", app_name: "WO3", steam_app_id: "1", game_path: "/games/WO3",
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: ["dinput8.dll", "fix.ini"],
+    file_status: "complete", files_present: ["dinput8.dll", "fix.ini"], files_missing: [], ini_file: "fix.ini", log_files: [],
+  };
+  const render = renderGames({
+    steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 1, supported_games: [game], warnings: [],
+  }, { handlers: { get_mod_ini: async () => ({ ini_file: "fix.ini", content: "[Fix]\n; Guide text\nWidth = 1280", exists: true }) } });
+  findElements(render(), "DialogButton").find((button) => button.props.children === "Edit").props.onClick();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  let tree = render();
+  assert.equal(JSON.stringify(tree).includes("dinput8.dll"), false);
+  assert.ok(JSON.stringify(tree).includes("Guide text"));
+  assert.equal(JSON.stringify(tree).includes("; Guide text"), false);
+  findElements(tree, "DialogButton").find((button) => button.props.children === "Mod files (2)").props.onClick();
+  tree = render();
+  assert.ok(JSON.stringify(tree).includes("dinput8.dll"));
+});
+
+test("games are listed newest installed first, or by name", () => {
+  const games = [["Hades", 1], ["Celeste", 3], ["Alice", 2]].map(([name, found]) => ({
+    mod_id: name, mod_name: `${name} Fix`, app_name: name, steam_app_id: name, game_path: `/games/${name}`,
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
+    files_present: [], files_missing: [], installed_at: found,
+  }));
+  const render = renderGames({ steam_scan: { apps_scanned: 3, libraries_scanned: 1 }, catalogued_mods: 3, supported_games: games, warnings: [] });
+  const titles = (tree) => findElements(tree, "strong").map((node) => node.props.children.slice(0, 2).join(""));
+  let tree = render();
+  assert.deepEqual(titles(tree), ["1. Celeste", "2. Alice", "3. Hades"]);
+  const sort = () => findElements(render(), "DialogButton").find((button) => ["Newest first", "By name"].includes(button.props["aria-label"]));
+  assert.equal(sort().props.children, "🕒");
+  sort().props.onClick();
+  assert.equal(sort().props.children, "A-Z");
+  tree = render();
+  assert.deepEqual(titles(tree), ["1. Alice", "2. Celeste", "3. Hades"]);
+});
+
+test("the Scan button waits for the manual buttons switch; offline the status says the mod list stays", async () => {
+  const report = { steam_scan: { apps_scanned: 0, libraries_scanned: 1 }, catalogued_mods: 0, supported_games: [], warnings: [] };
+  assert.ok(JSON.stringify(renderGames(report)()).includes("Scan for supported games"));
+  const render = renderGames(report, { manualRefresh: false, runEffects: true });
+  assert.equal(JSON.stringify(render(0, 0, 0, true)).includes("Scan for supported games"), false);
+  render(0, 0, 1, true);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  const status = JSON.stringify(render(0, 0, 1, true));
+  assert.ok(status.includes("Found 0 supported games. Scanned "), status);
+  assert.ok(status.includes("the mod list does not update in offline mode."));
   render.unmount();
 });
 
@@ -610,6 +741,14 @@ test("Update all applies every outdated mod and confirms each conflict by game",
   assert.equal(scan.props.disabled, true);
   assert.ok(findElements(render(), "ToggleField").every((toggle) => toggle.props.disabled));
   render.modal().props.onOK();
+  // The panel reloaded while P5R's dialog was open, so WO3's INI note comes as a dialog, and Update all waits for it.
+  for (let i = 0; i < 50 && render.modal().props.strTitle !== "WO3"; i++) await tick();
+  assert.deepEqual([render.modal().props.strTitle, render.modal().props.strDescription], ["WO3", "Could not adjust fix.ini"]);
+  let finished = false;
+  running.then(() => { finished = true; });
+  await tick();
+  assert.equal(finished, false);
+  render.closeModal();
   await running;
 
   const applies = render.calls.filter((call) => call.name === "set_mod_applied").map((call) => Array.from(call.args));
@@ -619,8 +758,6 @@ test("Update all applies every outdated mod and confirms each conflict by game",
     ["wo3", "/games/WO3", true, null, null],
   ]);
   assert.equal(render.calls.filter((call) => call.name === "scan_supported_games").length, 1);
-  // The panel reloaded while P5R's dialog was open, so WO3's INI note comes as a dialog.
-  assert.deepEqual([render.modal().props.strTitle, render.modal().props.strDescription], ["WO3", "Could not adjust fix.ini"]);
 });
 
 test("Apply all switches each card on in turn, with every dialog its card would show", async () => {
@@ -644,6 +781,7 @@ test("Apply all switches each card on in turn, with every dialog its card would 
     game("Offline", { offline_only: true }),
     game("Partial", { file_status: "partial", files_present: ["fix.asi"], files_missing: ["fix.ini"] }),
   ];
+  games.forEach((entry, index) => { entry.installed_at = 1000 - index; });
   const render = renderGames({ steam_scan: { apps_scanned: 9, libraries_scanned: 1 }, catalogued_mods: 9, supported_games: games, warnings: [] });
   const applies = () => render.calls.filter((call) => call.name === "set_mod_applied").map((call) => call.args[0]);
   const button = () => findElements(render(), "ButtonItem").find((item) => JSON.stringify(item.props.children).includes(" mods"));
@@ -680,8 +818,7 @@ test("the name filter keeps matching games with their list numbers and can be cl
     steam_scan: { apps_scanned: 3, libraries_scanned: 1 }, catalogued_mods: 3, supported_games: games, warnings: [],
   });
   const titles = (tree) => findElements(tree, "strong").map((node) => node.props.children.slice(0, 2).join(""));
-  const filterButton = (tree) => findElements(tree, "DialogButton")
-    .find((button) => String(button.props.children).startsWith("Filter"));
+  const filterButton = (tree) => findElements(tree, "DialogButton").find((button) => filterText(button) !== undefined);
   let tree = render();
   assert.deepEqual(titles(tree), ["1. Dead Cells", "2. Persona 4 Golden", "3. Persona 5 Royal"]);
 
@@ -691,13 +828,187 @@ test("the name filter keeps matching games with their list numbers and can be cl
   await new Promise((resolve) => setImmediate(resolve));
   tree = render();
   assert.deepEqual(titles(tree), ["3. Persona 5 Royal"]);
-  assert.equal(filterButton(tree).props.children, "Filter: PERSONA 5");
+  assert.equal(filterText(filterButton(tree)), "PERSONA 5");
   assert.ok(JSON.stringify(tree).includes("Showing 1 of 3 games."));
 
   findElements(tree, "DialogButton").find((button) => button.props.children === "Clear").props.onClick();
   tree = render();
   assert.equal(titles(tree).length, 3);
-  assert.equal(filterButton(tree).props.children, "Filter games by name");
+  assert.equal(filterText(filterButton(tree)), "Filter games by name");
+});
+
+test("excluded games stay out of the list and of Apply all", async () => {
+  const games = ["Dead Cells", "Hades", "SANABI"].map((name, index) => ({
+    mod_id: `mod${index}`, mod_name: `${name} Fix`, app_name: name, steam_app_id: String(100 + index),
+    game_path: `/games/${index}`, manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: [],
+    file_status: "not_detected", files_present: [], files_missing: [], excluded: index === 1,
+  }));
+  const render = renderGames({
+    steam_scan: { apps_scanned: 3, libraries_scanned: 1 }, catalogued_mods: 3, supported_games: games, warnings: [],
+  });
+  const titles = (tree) => findElements(tree, "strong").map((node) => node.props.children.slice(0, 2).join(""));
+  const tree = render();
+  assert.deepEqual(titles(tree), ["1. Dead Cells", "2. SANABI"]);
+  assert.ok(JSON.stringify(tree).includes("Apply all mods (2)"));
+});
+
+test("the excluded games list saves each switch at once and lists excluded games first", async () => {
+  const games = ["Dead Cells", "Hades", "SANABI"].map((name, index) => ({
+    mod_id: `mod${index}`, mod_name: `${name} Fix`, app_name: name, steam_app_id: String(100 + index),
+    game_path: `/games/${index}`, manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: [],
+    file_status: "not_detected", files_present: [], files_missing: [], excluded: index === 1,
+  }));
+  const report = { steam_scan: { apps_scanned: 3, libraries_scanned: 1 }, catalogued_mods: 3, supported_games: games, warnings: [] };
+  const after = { ...report, supported_games: games.map((game, index) => ({ ...game, excluded: index === 0 })) };
+  const render = renderGames(report, {
+    handlers: {
+      exclude_game: async () => ({ excluded_games: [] }),
+      include_game: async () => ({ excluded_games: [] }),
+      get_cached_scan: async () => ({ report: after, scanned_at: "2026-12-22T00:00:00Z" }),
+    },
+  });
+  const titles = (tree) => findElements(tree, "strong").map((node) => node.props.children.slice(0, 2).join(""));
+  let tree = render();
+  const button = findElements(tree, "DialogButton").find((item) => item.props.children === "Excluded games: 1");
+  button.props.onClick();
+  const toggles = () => findElements(render.modal(), "ToggleField");
+  assert.equal(render.modal().props.strOKButtonText, "Close");
+  assert.deepEqual(toggles().map((toggle) => [toggle.props.label, toggle.props.checked]),
+    [["Hades", true], ["Dead Cells", false], ["SANABI", false]]);
+  toggles()[1].props.onChange(true);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.deepEqual(render.calls.find((call) => call.name === "exclude_game").args, ["100", "/games/0", "Dead Cells"]);
+  toggles()[0].props.onChange(false);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.deepEqual(render.calls.find((call) => call.name === "include_game").args, ["steam:101"]);
+  assert.deepEqual(toggles().map((toggle) => [toggle.props.label, toggle.props.checked]),
+    [["Hades", false], ["Dead Cells", true], ["SANABI", false]]);
+  tree = render();
+  assert.deepEqual(titles(tree), ["1. Hades", "2. SANABI"]);
+  assert.ok(findElements(tree, "DialogButton").some((item) => item.props.children === "Excluded games: 1"));
+});
+
+test("the excluded games list shows the folder of games that share a name", () => {
+  const games = [["Hades", "100", "/steam/Hades"], ["Hades", "custom", "/games/Hades"], ["SANABI", "102", "/steam/SANABI"]]
+    .map(([name, app, path], index) => ({
+      mod_id: `mod${index}`, mod_name: `${name} Fix`, app_name: name, steam_app_id: app, game_path: path, manual: false,
+      source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
+      files_present: [], files_missing: [], excluded: index === 2,
+    }));
+  const report = { steam_scan: { apps_scanned: 3, libraries_scanned: 1 }, catalogued_mods: 3, supported_games: games, warnings: [] };
+  const render = renderGames(report);
+  findElements(render(), "DialogButton").find((item) => item.props.children === "Excluded games: 1").props.onClick();
+  assert.deepEqual(findElements(render.modal(), "ToggleField").map((toggle) => [toggle.props.label, toggle.props.description]),
+    [["SANABI", undefined], ["Hades", "/steam/Hades"], ["Hades", "/games/Hades"]]);
+});
+
+test("showing a hidden game again reloads the list without asking for a scan", async () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const game = {
+    mod_id: "mod0", mod_name: "Dead Cells Fix", app_name: "Dead Cells", steam_app_id: "100", game_path: "/games/0",
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
+    files_present: [], files_missing: [], excluded: true,
+  };
+  const report = { steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 1, supported_games: [game], warnings: [] };
+  const shown = { ...report, supported_games: [{ ...game, excluded: false }] };
+  const render = renderGames(report, {
+    runEffects: true,
+    handlers: { get_cached_scan: async () => ({ report: shown, scanned_at: "2026-12-22T00:00:00Z" }) },
+  });
+  const titles = (tree) => findElements(tree, "strong").map((node) => node.props.children.slice(0, 2).join(""));
+  assert.deepEqual(titles(render(0, 0)), []);
+  await tick();
+  assert.deepEqual(titles(render(0, 0)), []);
+  render(0, 1);
+  await tick();
+  const tree = render(0, 1);
+  assert.deepEqual(titles(tree), ["1. Dead Cells"]);
+  assert.equal(JSON.stringify(tree).includes("Press Scan to refresh"), false);
+  assert.equal(render.calls.filter((call) => call.name === "scan_supported_games").length, 0);
+  render.unmount();
+});
+
+test("two installs of one game are two cards, each showing its folder", () => {
+  const copy = (path) => ({
+    mod_id: "mhr", mod_name: "MH Rise Fix", app_name: "MONSTER HUNTER RISE", steam_app_id: "1446780", game_path: path,
+    manual: false, source_kind: "archive", wine_dll_overrides: [], mod_files: [], file_status: "not_detected",
+    files_present: [], files_missing: [],
+  });
+  const single = { ...copy("/games/Hades"), mod_id: "hades", app_name: "Hades", steam_app_id: "1145360" };
+  const render = renderGames({
+    steam_scan: { apps_scanned: 3, libraries_scanned: 2 }, catalogued_mods: 2, warnings: [],
+    supported_games: [copy("/Bottles/Steam/MonsterHunterRise"), copy("/Bottles/Preview/MonsterHunterRise"), single],
+  });
+  const text = JSON.stringify(render());
+  assert.ok(text.includes("/Bottles/Steam/MonsterHunterRise") && text.includes("/Bottles/Preview/MonsterHunterRise"));
+  assert.equal(text.includes("/games/Hades"), false);
+  assert.ok(text.includes("Apply all mods (3)"));
+});
+
+test("Apply all offers an open choice as one plain item and stays on the list after a manual pick", async () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const base = {
+    source_kind: "archive", wine_dll_overrides: [], mod_files: ["fix.asi"], manual: false,
+    file_status: "not_detected", files_present: [], files_missing: ["fix.asi"],
+  };
+  const candidate = (name, group, extra = {}) => ({
+    ...base, mod_id: name.toLowerCase(), mod_name: `${name} Fix`, app_name: group, steam_app_id: group,
+    game_path: `/games/${group}`, ambiguity_group: group, ...extra,
+  });
+  const games = [
+    candidate("Updated", "First", { file_status: "complete", files_present: ["fix.asi"], files_missing: [], update_available: true }),
+    candidate("NoZip", "First", { download_page: "https://example.com" }),
+    candidate("NoZip2", "Second", { download_page: "https://example.com" }),
+    candidate("Manual", "Second", { manual: true }),
+  ];
+  const render = renderGames({ steam_scan: { apps_scanned: 2, libraries_scanned: 1 }, catalogued_mods: 4, supported_games: games, warnings: [] });
+  const modalTitled = async (title) => {
+    for (let i = 0; i < 50 && !JSON.stringify(render.modal().props.strTitle).includes(title); i++) await tick();
+    return render.modal();
+  };
+  const button = findElements(render(), "ButtonItem").find((item) => JSON.stringify(item.props.children).includes(" mods"));
+  assert.ok(JSON.stringify(button.props.children).includes("Apply all mods (2)"));
+  const running = button.props.onClick();
+  const list = await modalTitled("Apply mods to these games (2)?");
+  assert.equal(list.props.strDescription, "First\nSecond");
+  list.props.onCancel();
+  await running;
+
+  const second = renderGames({ steam_scan: { apps_scanned: 1, libraries_scanned: 1 }, catalogued_mods: 2, supported_games: games.slice(2), warnings: [] });
+  const secondButton = findElements(second(), "ButtonItem").find((item) => JSON.stringify(item.props.children).includes(" mods"));
+  const secondRun = secondButton.props.onClick();
+  for (let i = 0; i < 50 && !JSON.stringify(second.modal().props.strTitle).includes("Apply mods"); i++) await tick();
+  second.modal().props.onOK();
+  for (let i = 0; i < 50 && !JSON.stringify(second.modal().props.strTitle).includes("Select the game for"); i++) await tick();
+  findElements(second.modal(), "DialogCheckbox")[1].props.onChange(true);
+  second.modal().props.onOK();
+  await secondRun;
+  assert.equal(second.calls.some((call) => call.name === "get_mod_readme"), false);
+  assert.equal(second.calls.some((call) => call.name === "set_mod_applied"), false);
+});
+
+test("Apply all shows each folder game's launch-option note one at a time", async () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const games = ["One", "Two"].map((name) => ({
+    mod_id: name.toLowerCase(), mod_name: `${name} Fix`, app_name: name, steam_app_id: "custom", game_path: `/games/${name}`,
+    manual: false, source_kind: "archive", wine_dll_overrides: ["dinput8=n,b"], mod_files: ["fix.asi"],
+    file_status: "not_detected", files_present: [], files_missing: ["fix.asi"],
+  }));
+  const render = renderGames({ steam_scan: { apps_scanned: 0, libraries_scanned: 0 }, catalogued_mods: 2, supported_games: games, warnings: [] });
+  const applies = () => render.calls.filter((call) => call.name === "set_mod_applied").map((call) => call.args[0]);
+  const button = findElements(render(), "ButtonItem").find((item) => JSON.stringify(item.props.children).includes(" mods"));
+  const running = button.props.onClick();
+  for (let i = 0; i < 50 && !JSON.stringify(render.modal().props.strTitle).includes("Apply mods"); i++) await tick();
+  render.modal().props.onOK();
+  for (let i = 0; i < 50 && applies().length < 1; i++) await tick();
+  for (let i = 0; i < 20; i++) await tick();
+  assert.deepEqual(applies(), ["one"]);
+  render.closeModal();
+  for (let i = 0; i < 50 && applies().length < 2; i++) await tick();
+  assert.deepEqual(applies(), ["one", "two"]);
+  for (let i = 0; i < 20; i++) await tick();
+  render.closeModal();
+  await running;
 });
 
 test("games from a game folder never touch Steam launch options", async () => {
@@ -715,9 +1026,10 @@ test("games from a game folder never touch Steam launch options", async () => {
   findElements(tree, "ToggleField")[0].props.onChange(true);
   await new Promise((resolve) => setTimeout(resolve, 10));
   let modal = render.modal();
-  assert.equal(modal.props.strTitle, "Launch options not updated");
+  assert.equal(modal.props.strTitle, "Set this launch option");
   assert.match(modal.props.strDescription, /not in Steam/);
-  assert.match(modal.props.strDescription, /WINEDLLOVERRIDES="dinput8=n,b" %command%/);
+  assert.doesNotMatch(modal.props.strDescription, /WINEDLLOVERRIDES/);
+  assert.ok(JSON.stringify(modal).includes('WINEDLLOVERRIDES=\\"dinput8=n,b\\" %command%'));
   assert.deepEqual(render.calls.find((call) => call.name === "set_mod_applied").args.slice(0, 3),
     ["folder-mod", "/games/Folder Game", true]);
 

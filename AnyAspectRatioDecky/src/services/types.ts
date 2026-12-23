@@ -35,6 +35,10 @@ export type SupportedGameReport = {
     download_file?: string;
     resolution_mismatch?: { emulator?: string; resolution?: string };
     native_build?: "" | "linux" | "macos" | "unsure";
+    launch_wrapper?: string;
+    needs_first_start?: boolean;
+    installed_at?: number;
+    excluded?: boolean;
   }[];
   warnings: string[];
 };
@@ -53,6 +57,8 @@ export type PluginSettingsInfo = {
     ini_resolution_height: number;
     ini_resolution_update_pending: boolean;
     custom_game_dirs: string[];
+    /** [key, game name] of each game hidden from the Games list. */
+    excluded_games?: [string, string][];
     /** "" follows the Steam / system language. */
     language: string;
   };
@@ -104,7 +110,10 @@ export const isFolderGame = (game: SupportedGame) => game.steam_app_id === "cust
 
 /** Only the native Linux/macOS build is installed, which cannot load this Windows fix. */
 export const needsWindowsBuild = (game: SupportedGame) =>
-  game.native_build === "linux" || game.native_build === "macos";
+  (game.native_build === "linux" || game.native_build === "macos") && !game.launch_wrapper;
+
+/** Apply waits for something the user does outside this app first. */
+export const applyBlocked = (game: SupportedGame) => needsWindowsBuild(game) || !!game.needs_first_start;
 
 export const gameName = (game: SupportedGame) => game.steam_name || game.app_name;
 

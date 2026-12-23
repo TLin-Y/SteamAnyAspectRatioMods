@@ -30,7 +30,7 @@ def parse_vdf(text: str) -> dict[str, object]:
         match token.groups():
             case (str() as quoted, None, None):
                 try:
-                    tokens.append(json.loads(f'"{quoted}"'))
+                    tokens.append(json.loads(f'"{quoted}"', strict=False))
                 except json.JSONDecodeError as error:
                     raise VdfParseError("Invalid escape in quoted VDF value") from error
             case (None, str() as symbol, None) | (None, None, str() as symbol):

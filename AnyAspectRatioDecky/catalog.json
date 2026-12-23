@@ -327,6 +327,7 @@
     },
     {
       "id": "virtua-fighter-5-revo-world-stage",
+      "offline_only": true,
       "name": "Virtua Fighter 5 R.E.V.O. World Stage - Custom Aspect Ratio",
       "steam_app_id": "3112260",
       "install_dir": "VFREVO",

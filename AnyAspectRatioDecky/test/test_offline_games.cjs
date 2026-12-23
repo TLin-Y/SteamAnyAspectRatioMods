@@ -214,6 +214,6 @@ test("Author downloads offer the author's page and stay off until the zip is fou
   const found = card({ download_file: "C:\\Users\\me\\Downloads\\mod v2.zip" });
   assert.ok(!nodes(found, "ToggleField")[0].props.disabled);
   assert.deepEqual(buttons(found), ["Edit", "ReadMe"]);
-  assert.ok(text(found).includes("Zip: mod v2.zip|"), text(found));
-  assert.ok(text(card({ download_file: "/x/mod.zip" })).includes("Zip: mod.zip|"));
+  assert.ok(text(found).includes("Zip: mod v2.zip"), text(found));
+  assert.ok(text(card({ download_file: "/x/mod.zip" })).includes("Zip: mod.zip"));
 });

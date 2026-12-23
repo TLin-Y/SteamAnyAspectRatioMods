@@ -200,6 +200,11 @@ html, body {
   font: inherit;
 }
 .aar-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.aar-filter .aar-input {
+  padding-left: 34px;
+  background: rgba(0, 0, 0, 0.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Cline x1='10.5' y1='10.5' x2='15' y2='15' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 11px center;
+}
+.aar-filter .aar-input::placeholder { color: var(--text); opacity: 1; }
 
 .aar-backdrop {
   position: fixed;

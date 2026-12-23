@@ -112,7 +112,7 @@ def main() -> None:
         return self_test(Path(sys.argv[2]))
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     backend = DesktopBackend()
-    backend.start_catalog_refresh()
+    backend.start()
     api = Api(backend)
     api._window = webview.create_window(
         PLUGIN_NAME,

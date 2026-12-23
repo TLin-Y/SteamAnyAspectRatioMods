@@ -1,21 +1,21 @@
 import json
 import re
 import subprocess
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from helper import PLUGIN_NAME
 from helper.errors import PluginError
 from store.mod_sources import repository_path
 from utils import files, folders, sizes, text_files, zips
-from utils.network import download, read_url_limited
+from utils.network import download, final_url
 
 MAX_RELEASE_METADATA_BYTES = 2 * sizes.MIB
 MAX_PLUGIN_ZIP_BYTES = 64 * sizes.MIB
 MAX_PLUGIN_UNPACKED_BYTES = 128 * sizes.MIB
 RESTART_TIMEOUT_SECONDS = 15
 _VERSION_PATTERN = re.compile(r"^v?(\d+(?:\.\d+)*)$")
-_ASSET_PATTERN = re.compile(rf"^{PLUGIN_NAME}-v?(\d+(?:\.\d+)*)\.zip$")
 
 
 def read_installed_version(plugin_dir: Path) -> str:
@@ -37,51 +37,41 @@ def parse_version(value: str) -> tuple[int, ...] | None:
     return tuple(parts)
 
 
-def latest_release(repository_url: str) -> tuple[str, dict[str, object], str]:
-    repository = repository_path(repository_url)
-    api_url = f"https://api.github.com/repos/{repository}/releases/latest"
-    try:
-        release = json.loads(
-            read_url_limited(api_url, MAX_RELEASE_METADATA_BYTES, "Release information")
-        )
-    except ValueError as error:
-        raise PluginError("The repository returned unreadable release information") from error
-    if not isinstance(release, dict):
-        raise PluginError("The repository returned unreadable release information")
+def latest_release(repository_url: str) -> tuple[str, str]:
+    """The repository and the tag of its latest release.
 
-    latest_text = str(release.get("tag_name") or "")
-    latest = parse_version(latest_text)
-    if latest is None:
-        raise PluginError(f"Latest release tag '{latest_text}' is not a version number")
-    return repository, release, latest_text
+    github.com/<repo>/releases/latest redirects to that release's page; unlike GitHub's API it has no
+    60-requests-an-hour limit shared by every device on the network.
+    """
+    repository = repository_path(repository_url)
+    page = unquote(urlparse(final_url(f"https://github.com/{repository}/releases/latest")).path)
+    prefix = f"/{repository}/releases/tag/"
+    if not page.lower().startswith(prefix.lower()):
+        raise PluginError("The repository has no published release yet")
+    tag = page[len(prefix):].strip("/")
+    if parse_version(tag) is None:
+        raise PluginError(f"Latest release tag '{tag}' is not a version number")
+    return repository, tag
+
+
+def plugin_asset(version: str) -> str:
+    return f"{PLUGIN_NAME}-{version}.zip"
 
 
 def check_for_update(
-    repository_url: str, installed_version: str, asset_pattern: re.Pattern[str] = _ASSET_PATTERN,
+    repository_url: str, installed_version: str, asset: Callable[[str], str] = plugin_asset,
 ) -> dict[str, object]:
     """Look up the latest release of the repository and report whether it is newer."""
-    repository, release, latest_text = latest_release(repository_url)
-    latest = parse_version(latest_text)  # never None: latest_release rejects other tags
-
-    download_prefix = f"https://github.com/{repository}/releases/download/"
-    download_url = ""
-    for asset in release.get("assets") or []:
-        if not isinstance(asset, dict):
-            continue
-        url = str(asset.get("browser_download_url") or "")
-        name = str(asset.get("name") or "")
-        if asset_pattern.match(name) and url.startswith(download_prefix):
-            download_url = url
-            break
-
+    repository, tag = latest_release(repository_url)
+    version = tag.lstrip("vV")
     installed = parse_version(installed_version)
     return {
         "installed_version": installed_version,
-        "latest_version": latest_text.lstrip("v"),
+        "latest_version": version,
         # An unknown installed version is treated as outdated so a broken install can be repaired.
-        "update_available": installed is None or latest > installed,
-        "download_url": download_url,
-        "release_url": str(release.get("html_url") or ""),
+        "update_available": installed is None or parse_version(tag) > installed,
+        "download_url": f"https://github.com/{repository}/releases/download/{tag}/{asset(version)}",
+        "release_url": f"https://github.com/{repository}/releases/tag/{tag}",
     }
 
 

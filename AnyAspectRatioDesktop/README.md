@@ -14,13 +14,16 @@ Download the file for your system from the [latest release](https://github.com/T
 
 | System | File | How to start |
 |---|---|---|
-| Windows 10/11 | `...-Windows.exe` | Run it. If SmartScreen warns, choose **More info > Run anyway**. |
-| macOS (Apple silicon) | `...-macOS.zip` | Unzip and move **AnyAspectRatio** to Applications. The first time, open **System Settings > Privacy & Security** and click **Open Anyway**. |
-| Linux | `...-Linux.tar.xz` | Extract it and run `AnyAspectRatio/AnyAspectRatio`. |
+| Windows 10/11 | `...-Windows.exe` | Run it. If SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**. |
+| macOS (Apple silicon) | `...-macOS.zip` | Unzip and move **AnyAspectRatio** to Applications, then open it. If macOS says it cannot check the app, click **Done**, open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**, then confirm. This is needed once. |
+| Linux (x86_64) | `...-Linux.tar.xz` | Extract it and run `AnyAspectRatio/AnyAspectRatio`. |
+| Linux (arm64) | `...-Linux-arm64.tar.xz` | Extract it and run `AnyAspectRatio/AnyAspectRatio`. Needs a 2024 or newer distribution (glibc 2.39, for example Ubuntu 24.04). |
 
-Then press **Scan for supported games** and turn on **Apply** for a game.
+The warnings on Windows and macOS appear because the app is not signed with a paid certificate; the app itself does not change your system settings.
 
-- **macOS:** works with macOS Steam running games through NotProton (Properties > Compatibility > pick a CrossOver version) and with Windows Steam in a CrossOver or Whisky bottle. The app sets the Wine DLL override on Apply. CrossOver Preview (CrossArch, not Wine) needs no override.
+Your supported games show up by themselves; turn on **Apply** for a game.
+
+- **macOS:** works with macOS Steam running games through NotProton (Properties > Compatibility > pick a CrossOver version) and with Windows Steam in a CrossOver, CrossOver Preview or Whisky bottle. CrossOver and NotProton load the mod without any extra setting; for Whisky bottles the app sets the Wine DLL override on Apply. Games with a native macOS version (such as Celeste) need the launch option the app shows.
 - **Linux:** the app shows a launch option to paste into the game's Steam properties.
 - **Games outside Steam:** add their folder under **Settings → Game folders**.
 
@@ -29,7 +32,7 @@ Then press **Scan for supported games** and turn on **Apply** for a game.
 Each mod is a small DLL that patches the game engine. Depending on the game, it adds a custom resolution, fixes the aspect ratio and adjusts the FOV, so you see the same view as at 16:9 with more of the scene around it.
 
 - The app only finds your games and copies the mod files into them. An applied mod stays in the game folder and works without the app.
-- To get new mods and mod updates, open the Mods tab and press **Update catalog & mods**.
+- New mods and mod updates arrive by themselves whenever you open the app.
 
 Adjust your system resolution and in-game resolution so the mod works properly:
 

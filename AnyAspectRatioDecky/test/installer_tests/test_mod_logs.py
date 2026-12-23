@@ -18,6 +18,11 @@ class ModLogTests(GameTest):
         self.write({"nested/Fix.log": b"invalid \xff text"})
         self.assertEqual(("invalid � text", False), read_mod_log(fix, str(self.game), "nested/Fix.log"))
 
+    def test_a_dll_with_its_own_ini_has_a_log_too(self) -> None:
+        fix = mod(archive_source(), "Loader.dll", "Loader.ini", "plain.dll", "other.ini")
+        self.write({"Loader.log": "loader", "plain.log": "unrelated", "other.log": "unrelated"})
+        self.assertEqual(["Loader.log"], existing_mod_logs(fix.files, str(self.game)))
+
     def test_symlinked_log_is_rejected(self) -> None:
         fix = mod(archive_source(), "fix.asi")
         with symlinked("fix.log"):

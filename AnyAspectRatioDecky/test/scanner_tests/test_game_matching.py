@@ -198,12 +198,70 @@ class SteamGameMatchTests(MatchingTest):
         (self.game / "tool.sh").write_bytes(b"#!/bin/sh\n")
         self.assertEqual("", self.native_build("linux", shogun)[0])
 
+    def test_linux_steam_says_which_build_runs_when_both_are_in_the_folder(self) -> None:
+        old_celeste = replace(catalog_mod("celeste"), linux=None, macos=None, display_tags=("proton-only",))
+        self.touch(old_celeste.executable)
+        (self.game / "Celeste.bin.x86_64").write_bytes(b"\x7fELF\x02")
+        native = lambda forced: self.match(old_celeste, apps=[self.steam_app(old_celeste, proton_forced=forced)]).supported_games[0]
+        with patch("sys.platform", "linux"):
+            self.assertEqual(("linux", True), (native(False).native_build, native(False).needs_windows_build))
+            self.assertEqual(("", False), (native(True).native_build, native(True).needs_windows_build))
+            self.assertEqual("unsure", native(None).native_build)
+
     def test_native_launcher_script_or_app_bundle_is_a_native_build(self) -> None:
         (self.game / "Game.app").mkdir()
         self.assertEqual("macos", self.native_build("darwin")[0])
         self.assertEqual("", self.native_build("linux")[0])
         (self.game / "game.sh").write_bytes(b"#!/bin/bash\n")
         self.assertEqual("linux", self.native_build("linux")[0])
+
+    def test_native_linux_build_gets_the_mod_launch_script(self) -> None:
+        celeste = catalog_mod("celeste")
+
+        def scan(platform: str) -> tuple[str, bool]:
+            with patch("sys.platform", platform):
+                (game,) = self.match(celeste, apps=[self.steam_app(celeste)]).supported_games
+            return game.launch_wrapper, game.needs_windows_build
+
+        self.touch(celeste.executable)
+        self.assertEqual(("", False), scan("linux"))
+        (self.game / "Celeste.bin.x86_64").write_bytes(b"\x7fELF\x02")
+        self.assertEqual(((self.game / "aar_run.sh").as_posix(), False), scan("linux"))
+        self.assertEqual(("", False), scan("win32"))
+        (self.game / celeste.executable).unlink()
+        self.assertEqual(((self.game / "aar_run.sh").as_posix(), False), scan("linux"))
+
+    def test_a_copy_of_the_game_installed_after_apply_makes_the_mod_partial(self) -> None:
+        fix = replace(MOD, source=replace(MOD.source, destination="Game"), files=("Game/fix.asi", "Game/fix.ini"),
+                      mirror_destinations=("HD/Game",))
+        for name in fix.files:
+            self.touch(name)
+        self.assertEqual(("complete", []), (self.only_game(fix).file_status, self.only_game(fix).files_missing))
+        (self.game / "HD/Game").mkdir(parents=True)
+        game = self.only_game(fix)
+        self.assertEqual(("partial", ["HD/Game/fix.asi", "HD/Game/fix.ini"]), (game.file_status, game.files_missing))
+        for name in ("HD/Game/fix.asi", "HD/Game/fix.ini"):
+            self.touch(name)
+        self.assertEqual("complete", self.only_game(fix).file_status)
+
+    def test_native_macos_build_takes_the_mod_into_the_app_bundle(self) -> None:
+        celeste = catalog_mod("celeste")
+        resources = self.game / "Celeste.app" / "Contents" / "Resources"
+        resources.mkdir(parents=True)
+        (resources / celeste.executable).write_bytes(b"MZ")
+        (resources.parent / "MacOS").mkdir()
+        (resources.parent / "MacOS" / "Celeste").write_bytes(b"\xcf\xfa\xed\xfe")
+        (resources / "Celeste_ARFix.ini").write_text("[Resolution]\nWidth = 1280\nHeight = 800\n", encoding="utf-8")
+        with patch("sys.platform", "darwin"):
+            (game,) = self.match(celeste, apps=[self.steam_app(celeste)]).supported_games
+        self.assertEqual(str(resources), game.game_path)
+        self.assertEqual((resources / "aar_run.sh").as_posix(), game.launch_wrapper)
+        self.assertEqual(str(resources / celeste.executable), game.executable_path)
+        self.assertEqual(str(resources / "Celeste_ARFix.ini"), game.ini_path)
+        self.assertEqual((True, "", False), (game.executable_found, game.native_build, game.needs_windows_build))
+        with patch("sys.platform", "linux"):
+            (game,) = self.match(celeste, apps=[self.steam_app(celeste)]).supported_games
+        self.assertEqual((str(self.game), ""), (game.game_path, game.launch_wrapper))
 
     def test_missing_executable_or_destination_is_warned_about(self) -> None:
         moved = replace(MOD, executable="new/game.exe", source=replace(MOD.source, destination="old/Binaries"))

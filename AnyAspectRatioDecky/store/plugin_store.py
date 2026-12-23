@@ -24,6 +24,9 @@ class Settings:
     # Folders outside Steam: each one, and each folder directly inside it, is checked for catalogued games.
     custom_game_dirs: tuple[str, ...] = ()
     language: str = ""
+    excluded_games: tuple[tuple[str, str], ...] = ()
+    # Games the user included again; offline-only games are excluded until then.
+    included_games: tuple[str, ...] = ()
 
     def source_key(self) -> tuple[str, str, str]:
         return (self.catalog_repository_url, self.catalog_ref, self.catalog_path)
@@ -66,6 +69,7 @@ def validate_settings(settings: Settings) -> Settings:
 
 
 MAX_CUSTOM_GAME_DIRS = 32
+MAX_EXCLUDED_GAMES = 500
 
 
 def _existing_folder(folder: str, label: str) -> str:
@@ -120,6 +124,8 @@ class PluginStore:
             return Settings()
         field_types = {item.name: item.default for item in fields(Settings)}
         folders_value = document.pop("custom_game_dirs", None)
+        excluded_value = document.pop("excluded_games", None)
+        included_value = document.pop("included_games", None)
         values = {
             key: value
             for key, value in document.items()
@@ -127,6 +133,13 @@ class PluginStore:
         }
         if isinstance(folders_value, list) and all(isinstance(folder, str) for folder in folders_value):
             values["custom_game_dirs"] = tuple(folders_value)
+        if isinstance(excluded_value, list) and all(
+            isinstance(item, list) and len(item) == 2 and all(isinstance(part, str) for part in item)
+            for item in excluded_value
+        ):
+            values["excluded_games"] = tuple((key, name) for key, name in excluded_value)
+        if isinstance(included_value, list) and all(isinstance(key, str) for key in included_value):
+            values["included_games"] = tuple(included_value)
         for key in ("ini_resolution_width", "ini_resolution_height"):
             if key in values and not Validator.Settings.resolution(values[key]):
                 del values[key]

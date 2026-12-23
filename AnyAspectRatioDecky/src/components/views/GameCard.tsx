@@ -2,7 +2,7 @@ import { ButtonItem, DialogButton, Navigation, PanelSection, PanelSectionRow, To
 import { HIGHLIGHT_YELLOW, MOD_LOG_BUTTON_STYLE } from "../../services/formatters";
 import { openAuthorPage } from "../../services/modals";
 import { DESKTOP_ACTIONS } from "../../services/platform";
-import { needsWindowsBuild, type SupportedGame } from "../../services/types";
+import { applyBlocked, needsWindowsBuild, type SupportedGame } from "../../services/types";
 import { GameTitle } from "./GameDetails";
 import { t } from "../../i18n";
 
@@ -21,6 +21,8 @@ type Props = {
   /** The step this game's mod change is on, while it runs. */
   progress: string | null;
   readmeLoading: boolean;
+  /** Another card has the same game (a second install): show where this one is. */
+  showFolder: boolean;
   onSelect: () => void;
   onApply: (game: SupportedGame, applied: boolean) => void;
   onClear: (game: SupportedGame) => void;
@@ -31,7 +33,7 @@ type Props = {
 };
 
 export function GameCard({
-  first, game, index, groupId, toggleRevision, updating, progress, readmeLoading,
+  first, game, index, groupId, toggleRevision, updating, progress, readmeLoading, showFolder,
   onSelect, onApply, onClear, onEdit, onReadme, onLog, onChooseDownload,
 }: Props) {
   if (!game) {
@@ -60,7 +62,7 @@ export function GameCard({
       key={`${game.steam_app_id}-${toggleRevision}`}
       label={game.file_status === "partial" ? `${t("Apply")} *` : t("Apply")}
       checked={game.file_status === "complete"}
-      disabled={updating || !game.game_path || needsZip || (needsWindowsBuild(game) && game.file_status !== "complete")}
+      disabled={updating || !game.game_path || needsZip || (applyBlocked(game) && game.file_status !== "complete")}
       onChange={(checked) => onApply(game, checked)}
     />
   );
@@ -73,6 +75,11 @@ export function GameCard({
   return (
     <PanelSection>
       <PanelSectionRow><GameTitle game={game} index={index} /></PanelSectionRow>
+      {showFolder && game.game_path && (
+        <PanelSectionRow>
+          <div style={{ opacity: 0.7, fontSize: "0.85em", overflowWrap: "anywhere" }}>{game.game_path}</div>
+        </PanelSectionRow>
+      )}
       {game.resolution_mismatch?.emulator && (
         <PanelSectionRow>
           <div role="alert" style={{ color: "#ff4d4d", fontWeight: "bold", overflowWrap: "anywhere" }}>
@@ -83,12 +90,19 @@ export function GameCard({
           </div>
         </PanelSectionRow>
       )}
-      {game.native_build && (
+      {game.needs_first_start && (
+        <PanelSectionRow>
+          <div role="alert" style={{ color: HIGHLIGHT_YELLOW, overflowWrap: "anywhere" }}>
+            {t("Start this game once in Steam, then open the Games tab again.")}
+          </div>
+        </PanelSectionRow>
+      )}
+      {game.native_build && !game.launch_wrapper && (
         <PanelSectionRow>
           <div role="alert" style={{ color: HIGHLIGHT_YELLOW, overflowWrap: "anywhere" }}>
             {needsWindowsBuild(game)
-              ? t("Native {system} build detected — this fix requires the Windows build via Proton/Wine. After switching in Steam, press Scan.", { system: game.native_build === "macos" ? "macOS" : "Linux" })
-              : t("Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After switching in Steam, press Scan.")}
+              ? t("Native {system} build detected — this fix requires the Windows build via Proton/Wine. After choosing Proton in the game's Steam Properties > Compatibility, open the Games tab again.", { system: game.native_build === "macos" ? "macOS" : "Linux" })
+              : t("Could not tell which build of this game runs. This fix only works with the Windows build via Proton/Wine. After choosing Proton in the game's Steam Properties > Compatibility, open the Games tab again.")}
           </div>
         </PanelSectionRow>
       )}
@@ -190,20 +204,18 @@ export function GameCard({
               </ButtonItem>
             </PanelSectionRow>
           )}
-          <PanelSectionRow>
-            <div role="status" style={progress ? { color: HIGHLIGHT_YELLOW } : undefined}>
-              {progress
-                ? `${progress}...`
-                : game.file_status === "complete"
-                ? t("Applied {count} mod files", { count: game.files_present.length })
-                : game.file_status === "partial"
-                  ? t("* Incomplete — {present}/{total} mod files present", {
+          {(progress || game.file_status === "partial") && (
+            <PanelSectionRow>
+              <div role="status" style={progress ? { color: HIGHLIGHT_YELLOW } : undefined}>
+                {progress
+                  ? `${progress}...`
+                  : t("* Incomplete — {present}/{total} mod files present", {
                     present: game.files_present.length,
                     total: game.files_present.length + game.files_missing.length,
-                  })
-                  : t("Not applied — no mod files present")}
-            </div>
-          </PanelSectionRow>
+                  })}
+              </div>
+            </PanelSectionRow>
+          )}
         </>
       )}
     </PanelSection>

@@ -3,7 +3,8 @@
 `install_dir` must equal Steam's `installdir`; `executable` or one of `executable_alternatives` must
 be a Steam Windows launch entry. A mod loaded through a Wine DLL override needs the `proton-only`
 display tag when Steam also has a native Linux or macOS build, because SteamOS/macOS Steam runs that
-build instead of the Windows exe. Mods that correctly target another exe (Steam starts a launcher) are listed in steam_catalog_exceptions.json with Steam's launch list at review time; the exception
+build instead of the Windows exe. A mod with a `linux` or `macos` block supports that native build instead, so it must not
+carry the tag. Mods that correctly target another exe (Steam starts a launcher) are listed in steam_catalog_exceptions.json with Steam's launch list at review time; the exception
 lapses when that list changes.
 
 Usage: python scripts/verify_catalog_steam.py
@@ -22,6 +23,7 @@ sys.path.insert(0, str(SCRIPTS))
 import steam_pics  # noqa: E402
 
 PROTON_ONLY_TAG = "proton-only"
+NATIVE_BLOCKS = {"linux": "Linux", "macos": "macOS"}
 
 
 def normalize(path: str) -> str:
@@ -51,6 +53,14 @@ def native_launches(appinfo: dict) -> list[str]:
 
 def proton_tag_problem(mod: dict, appinfo: dict) -> str | None:
     tagged = PROTON_ONLY_TAG in mod.get("display_tags", [])
+    blocks = [system for system in NATIVE_BLOCKS if mod.get(system)]
+    if blocks:
+        if tagged:
+            return f"the mod has a {blocks[0]} block for the native build; remove display tag {PROTON_ONLY_TAG!r}"
+        for system in blocks:
+            if not any(system in oslist and not exe.lower().endswith(".exe") for oslist, exe in _launches(appinfo)):
+                return f"the mod has a {system} block but Steam offers no native {NATIVE_BLOCKS[system]} build"
+        return None
     native = native_launches(appinfo) if mod.get("wine_dll_overrides") else []
     if native and not tagged:
         return (f"Steam has a native Linux/macOS build {native} that runs instead of the Windows exe; "

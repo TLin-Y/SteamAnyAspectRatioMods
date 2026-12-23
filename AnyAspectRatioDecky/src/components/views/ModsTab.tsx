@@ -12,6 +12,8 @@ import { openFilePicker } from "@decky/api";
 import type { FileSelectionType } from "@decky/api";
 import { getCredits, importOfflinePack, clearLocalData, updateDependencies, DEFAULT_PICKER_DIRECTORY } from "../../services/callables";
 import { showErrorModal } from "../../services/modals";
+import { GuideView, guides, type Guide } from "./GuideView";
+import { useManualRefresh } from "../../services/manualRefresh";
 import { CleanupModal } from "../modals/CleanupModal";
 import { APPLIED_BLUE, errorText, formatBytes, formatCatalogUpdate } from "../../services/formatters";
 import type { CreditsInfo } from "../../services/types";
@@ -57,13 +59,19 @@ const siteName = (url: string) => {
   return site.charAt(0).toUpperCase() + site.slice(1);
 };
 
+const AppliedCount = ({ applied, total }: { applied: number; total: number }) => {
+  const [before, after] = t("{applied} of {total} mods applied", { applied: "\u0000", total }).split("\u0000");
+  return (
+    <span>
+      {before}<span style={applied ? APPLIED_STYLE : undefined}>{applied}</span>{after}
+    </span>
+  );
+};
+
 const showAuthorMods = (author: Author, applied: number) =>
   showModal(
-    <ConfirmModal
-      strTitle={t("{author} - {applied}/{total} mods", { author: author.name, applied, total: author.mod_count })}
-      strOKButtonText={t("Close")}
-      bAlertDialog
-    >
+    <ConfirmModal strTitle={author.name} strOKButtonText={t("Close")} bAlertDialog>
+      <div style={{ marginBottom: "8px" }}><AppliedCount applied={applied} total={author.mod_count} /></div>
       <div className="aar-scroll-pane" style={{ maxHeight: "60vh", overflowY: "auto" }}>
         {author.mods.map((mod, index) => (
           <div
@@ -104,7 +112,34 @@ async function runAction<T extends { warning?: string | null; [key: string]: unk
   }
 }
 
+const GUIDE_BUTTON_STYLE = { minWidth: 0, flex: 1, padding: "6px 8px" };
+
+function GuidePage({ guide, onOpen, onBack }: { guide: Guide; onOpen: (guide: Guide) => void; onBack: () => void }) {
+  const others = guides().filter((item) => item.id !== guide.id);
+  return (
+    <>
+      <PanelSectionRow>
+        <ButtonItem layout="below" onClick={onBack}>{t("Back")}</ButtonItem>
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <div style={{ display: "flex", gap: "8px", width: "100%" }}>
+          {others.map((item) => (
+            <DialogButton key={item.id} style={GUIDE_BUTTON_STYLE} onClick={() => onOpen(item)}>
+              {item.title}
+            </DialogButton>
+          ))}
+        </div>
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <GuideView guide={guide} />
+      </PanelSectionRow>
+    </>
+  );
+}
+
 export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
+  const manualRefresh = useManualRefresh();
+  const [guide, setGuide] = useState<Guide | null>(null);
   const [credits, setCredits] = useState<CreditsInfo | null>(null);
   const [error, setError] = useState("");
   const { busy, status, completions } = useSyncExternalStore(subscribeActionState, getActionState);
@@ -161,10 +196,21 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
       />,
     );
 
+  if (guide) {
+    return (
+      <PanelSection title={t("Mods")}>
+        <GuidePage guide={guide} onOpen={setGuide} onBack={() => setGuide(null)} />
+      </PanelSection>
+    );
+  }
+
   const pack = credits?.pack;
   return (
     <PanelSection title={t("Mods")}>
       <PanelSectionRow>
+        <ButtonItem layout="below" onClick={() => setGuide(guides()[0])}>{t("How to use")}</ButtonItem>
+      </PanelSectionRow>
+      {manualRefresh && <PanelSectionRow>
         <ButtonItem
           layout="below"
           disabled={busy || !credits || credits.offline_mode}
@@ -178,7 +224,7 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
         >
           {t("Update catalog & mods")}
         </ButtonItem>
-      </PanelSectionRow>
+      </PanelSectionRow>}
       {error && <PanelSectionRow>{error}</PanelSectionRow>}
       {credits && (
         <PanelSectionRow>
@@ -225,22 +271,20 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
             <div style={{ width: "100%", marginBottom: "12px" }}>
               <DialogButton
                 style={{
-                  width: "100%", minWidth: 0, padding: "8px", fontSize: "15px", marginBottom: "4px",
+                  width: "100%", minWidth: 0, padding: "8px", marginBottom: "4px", whiteSpace: "normal",
                   ...(author.external ? { color: EXTERNAL_GRAY } : {}),
                 }}
                 onClick={() => showAuthorMods(author, applied)}
               >
-                <span style={applied ? APPLIED_STYLE : undefined}>{author.name}</span>
-                {" - "}
-                <span style={applied ? APPLIED_STYLE : undefined}>{applied}</span>
-                {t("/{total} mods", { total: author.mod_count })}
+                <div style={{ fontSize: "15px", fontWeight: "bold", overflowWrap: "anywhere" }}>{author.name}</div>
+                <div style={{ fontSize: "12px", opacity: 0.85 }}><AppliedCount applied={applied} total={author.mod_count} /></div>
               </DialogButton>
               <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
                 {links.map((link) => (
                   <DialogButton
                     key={link.url}
                     style={{
-                      flex: 1, minWidth: 0, minHeight: 0, height: "26px", padding: "0 4px", fontSize: "12px",
+                      flex: "1 1 30%", minWidth: "30%", minHeight: 0, height: "26px", padding: "0 4px", fontSize: "12px",
                       background: "transparent", border: "1px solid rgba(255,255,255,0.25)",
                       overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                     }}
@@ -258,7 +302,7 @@ export function ModsTab({ onDataChanged }: { onDataChanged: () => void }) {
                     border: "1px solid rgba(255,255,255,0.25)", borderRadius: "3px",
                   }}
                 >
-                  Special thanks to supporters
+                  {t("Special thanks to supporters")}
                   <div style={{ marginTop: "2px", color: "#dcdedf" }}>{SUPPORTERS.join(" · ")}</div>
                 </div>
               )}

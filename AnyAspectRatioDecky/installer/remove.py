@@ -16,6 +16,11 @@ def _modified_ini(mod: ModDefinition, game_root: Path, ini_resolution: tuple[int
     return None
 
 
+def modified_ini_settings(mod: ModDefinition, game_path: str, ini_resolution: tuple[int, int] | None) -> list[str]:
+    ini_path = _modified_ini(mod, game_folder.root(game_path), ini_resolution)
+    return [] if ini_path is None else mod_ini.changed_settings(mod, ini_path, ini_resolution)
+
+
 def _remove_files(
     mod: ModDefinition, game_root: Path, kept_ini: Path | None, file_backups: dict[Path, Path],
     game_launcher: Launcher | None,

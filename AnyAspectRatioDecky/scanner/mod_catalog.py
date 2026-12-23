@@ -136,6 +136,14 @@ class ModBackup:
     backup: RelativePath
 
 
+@exact_keys
+@dataclass(frozen=True, slots=True)
+class NativeBuild:
+    executable: RelativePath
+    launch_wrapper: RelativePath
+    mod_folder: RelativePathOrEmpty = ""
+
+
 @dataclass(frozen=True, slots=True)
 class ModDefinition:
     mod_id: ModId = json_field("id")
@@ -158,6 +166,8 @@ class ModDefinition:
     backups: tuple[ModBackup, ...] = ()
     # Other copies of the game (e.g. a DLC edition in a subfolder): the files go there too when it exists.
     mirror_destinations: tuple[RelativePath, ...] = ()
+    linux: NativeBuild | None = None
+    macos: NativeBuild | None = None
 
     @property
     def file_backups(self) -> tuple[ModBackup, ...]:
@@ -325,8 +335,10 @@ def _check_mirrors(mod: ModDefinition) -> None:
         or mod.manual
         or mod.file_backups
         or mod.launcher_replacement is not None
+        or mod.linux is not None
+        or mod.macos is not None
     ):
-        raise PluginError("mirror_destinations needs an archive with a destination and no backups or launcher")
+        raise PluginError("mirror_destinations needs an archive with a destination and no backups, launcher or native build")
     if _first_repeat(_folded((destination, *mod.mirror_destinations))):
         raise PluginError("mirror_destinations repeats a destination")
 
@@ -352,39 +364,54 @@ def _check_mod(mod: ModDefinition) -> None:
     _check_backup(mod)
     _check_launcher(mod)
     _check_mirrors(mod)
+    for system, build in (("linux", mod.linux), ("macos", mod.macos)):
+        if build is not None and build.launch_wrapper not in mod.files:
+            raise PluginError(f"{system}.launch_wrapper must be listed in files")
     if repeat := _first_repeat(mod.display_tags):
         raise PluginError(f"display_tags repeats {repeat}")
 
 
 def mod_log_names(files: tuple[str, ...] | list[str]) -> list[str]:
-    """The <name>.log an ASI loader writes beside each .asi plugin."""
+    """The <name>.log written beside each .asi plugin, and beside each .dll that comes with its own .ini."""
+    stems = {str(PurePosixPath(path).with_suffix("")).casefold() for path in files if Validator.Files.has_extension(path, ".ini")}
     return list(dict.fromkeys(
         str(PurePosixPath(path).with_suffix(".log"))
         for path in files
         if Validator.Files.has_extension(path, ".asi")
+        or (Validator.Files.has_extension(path, ".dll") and str(PurePosixPath(path).with_suffix("")).casefold() in stems)
     ))
 
 
 def summarize_credits(
     mods: tuple[ModDefinition, ...], applied_mod_ids: frozenset[str] = frozenset(),
 ) -> list[dict[str, object]]:
-    """Group mods by author: the repository owner first, then most applied, then most mods; applied mods first.
+    """Group mods by author name: the repository owner first, then most applied, then most mods; applied mods first.
 
+    One author credited slightly differently in two entries is listed once, with every link once.
     Authors whose mods are all author downloads (not hosted or tested here) come last.
     """
-    authors: dict[ModCredit, list[ModDefinition]] = {}
+    credits: dict[str, list[ModCredit]] = {}
+    authors: dict[str, list[ModDefinition]] = {}
     for mod in mods:
         for credit in mod.credits:
-            authors.setdefault(credit, []).append(mod)
+            key = credit.name.casefold()
+            if credit not in credits.setdefault(key, []):
+                credits[key].append(credit)
+            if mod not in authors.setdefault(key, []):
+                authors[key].append(mod)
 
     def external(owned: list[ModDefinition]) -> bool:
         return all(mod.source.kind == SourceKind.AUTHOR_DOWNLOAD for mod in owned)
 
+    def support(key: str) -> list[dict[str, str]]:
+        links = {link.url: link.label for credit in credits[key] for link in credit.support}
+        return [{"label": label, "url": url} for url, label in links.items()]
+
     return [
         {
-            "name": credit.name,
-            "url": credit.url,
-            "support": [{"label": link.label, "url": link.url} for link in credit.support],
+            "name": credits[key][0].name,
+            "url": next((credit.url for credit in credits[key] if credit.url), ""),
+            "support": support(key),
             "external": external(owned),
             "mod_count": len(owned),
             "mods": [
@@ -392,13 +419,13 @@ def summarize_credits(
                 for mod in sorted(owned, key=lambda mod: (mod.mod_id not in applied_mod_ids, mod.name.lower()))
             ],
         }
-        for credit, owned in sorted(
+        for key, owned in sorted(
             authors.items(), key=lambda item: (
                 external(item[1]),
-                item[0].name != REPOSITORY_OWNER,
+                credits[item[0]][0].name != REPOSITORY_OWNER,
                 -sum(mod.mod_id in applied_mod_ids for mod in item[1]),
                 -len(item[1]),
-                item[0].name.lower(),
+                item[0],
             )
         )
     ]

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import BinaryIO
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from helper.errors import PluginError
 from utils import files, streams
@@ -90,17 +90,31 @@ class _GuardedResponse:
             raise NetworkError(describe_network_error(error, self._url)) from error
 
 
-def open_url(url: str):
+def _refuse_offline() -> None:
     if _offline_mode:
         raise OfflineModeError(
             "Offline mode is on, so nothing is downloaded. "
             "Import the offline pack on the Mods tab to install mods."
         )
+
+
+def open_url(url: str):
+    _refuse_offline()
     try:
         response = urlopen(url, timeout=DOWNLOAD_TIMEOUT_SECONDS, context=create_ssl_context())
     except OSError as error:
         raise NetworkError(describe_network_error(error, url)) from error
     return _GuardedResponse(response, url)
+
+
+def final_url(url: str) -> str:
+    """Where url leads after its redirects, asked with a HEAD request (nothing is downloaded)."""
+    _refuse_offline()
+    try:
+        with urlopen(Request(url, method="HEAD"), timeout=DOWNLOAD_TIMEOUT_SECONDS, context=create_ssl_context()) as response:
+            return response.geturl()
+    except OSError as error:
+        raise NetworkError(describe_network_error(error, url)) from error
 
 
 def read_url_limited(url: str, max_bytes: int, description: str) -> bytes:

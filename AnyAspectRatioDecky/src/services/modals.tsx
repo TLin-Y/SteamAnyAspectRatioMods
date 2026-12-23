@@ -74,16 +74,27 @@ export const confirmBatchApply = (gameNames: string[]) => confirmAction(
   t("Apply"),
 );
 
-export const confirmModifiedIniRemoval = (gameName: string, iniFile: string) => ask(true, (answer) => (
+export const confirmModifiedIniRemoval = (gameName: string, iniFiles: string[], changes: string[] = []) => ask(true, (answer) => (
   <ConfirmModal
     strTitle={t("Keep modified configuration?")}
-    strDescription={t("{game}'s {file} differs from the mod's original configuration. Keep it when removing the mod files?", { game: gameName, file: iniFile })}
+    strDescription={iniFiles.length > 1
+      ? t("{game}'s {files} differ from the mod's original configuration. Keep them when removing the mod files?", { game: gameName, files: iniFiles.join(", ") })
+      : t("{game}'s {file} differs from the mod's original configuration. Keep it when removing the mod files?", { game: gameName, file: iniFiles[0] })}
     strOKButtonText={t("Keep configuration")}
     strCancelButtonText={t("Delete configuration")}
     onOK={() => answer(true)}
     onCancel={() => answer(false)}
     onEscKeypress={() => answer(true)}
-  />
+  >
+    {changes.length > 0 && (
+      <div style={{ fontSize: "0.85em" }}>
+        <div>{t("Changed settings:")}</div>
+        {changes.map((line) => (
+          <div key={line} style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{line}</div>
+        ))}
+      </div>
+    )}
+  </ConfirmModal>
 ));
 
 /** SteamOS's browser saves downloads silently, so say where the zip goes before opening the page. */
@@ -96,39 +107,48 @@ export function openAuthorPage(url: string) {
     <ConfirmModal
       strTitle={t("Download from the author's page")}
       strDescription={t("The browser shows no message when the download finishes. The zip is saved to your Downloads folder.") + "\n\n" +
-        t("When it is done, come back here and press Scan. If the zip is somewhere else, use Choose zip.")}
+        t("When it is done, open the Games tab again. If the zip is somewhere else, use Choose zip.")}
       strOKButtonText={t("Open page")}
       onOK={() => Navigation.NavigateToExternalWeb(url)}
     />,
   );
 }
 
-export function showErrorModal(title: string, message: string) {
-  showModal(
-    <ConfirmModal
-      bAlertDialog
-      strTitle={title}
-      strDescription={message}
-      strOKButtonText={t("OK")}
-    />,
-  );
+/** Resolves when the dialog is closed, so Apply all can show one game's dialog at a time. */
+export function showErrorModal(title: string, message: string): Promise<void> {
+  return new Promise((resolve) => {
+    showModal(
+      <ConfirmModal
+        bAlertDialog
+        strTitle={title}
+        strDescription={message}
+        strOKButtonText={t("OK")}
+      />,
+      undefined,
+      { fnOnClose: () => resolve() },
+    );
+  });
 }
 
 export function showLaunchOptionsInfo(
   title: string,
   message: string,
   values: LaunchOptionsDisplay[],
-): void {
-  let closeModal = () => {};
-  const modal = showModal(
-    <LaunchOptionsInfoModal
-      title={title}
-      message={message}
-      values={values}
-      closeModal={() => closeModal()}
-    />,
-  );
-  closeModal = modal.Close;
+): Promise<void> {
+  return new Promise((resolve) => {
+    let closeModal = () => {};
+    const modal = showModal(
+      <LaunchOptionsInfoModal
+        title={title}
+        message={message}
+        values={values}
+        closeModal={() => closeModal()}
+      />,
+      undefined,
+      { fnOnClose: () => resolve() },
+    );
+    closeModal = modal.Close;
+  });
 }
 
 export function isEditableIniLine(line: string): boolean {

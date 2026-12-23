@@ -93,6 +93,25 @@ class CheckModTest(unittest.TestCase):
         dll_mod["display_tags"] = ["proton-only"]
         self.assertEqual(verify.check_mod(dll_mod, self.app, {}), [])
 
+    def test_mod_with_linux_block_supports_the_native_build_without_proton_only_tag(self):
+        linux_mod = mod(wine_dll_overrides=["dinput8=n,b"], linux={"executable": "dd2", "launch_wrapper": "aar_run.sh"})
+        self.assertEqual(verify.check_mod(linux_mod, self.app, {}), [])
+        linux_mod["display_tags"] = ["proton-only"]
+        self.assertIn("remove display tag", verify.check_mod(linux_mod, self.app, {})[0])
+        app = steam_pics.parse_keyvalues(APPINFO.replace("dd2.sh", "DD2.exe"))["appinfo"]
+        del linux_mod["display_tags"]
+        self.assertIn("no native Linux build", verify.check_mod(linux_mod, app, {})[0])
+        macos = steam_pics.parse_keyvalues(APPINFO.replace('"dd2.sh"', '"DD2.app"').replace('"linux"', '"macos"'))["appinfo"]
+        self.assertIn("no native Linux build", verify.check_mod(linux_mod, macos, {})[0])
+
+    def test_mod_with_macos_block_needs_a_native_macos_build(self):
+        macos_mod = mod(wine_dll_overrides=["dinput8=n,b"], macos={"executable": "DD2.app/Contents/MacOS/DD2", "launch_wrapper": "aar_run.sh"})
+        macos = steam_pics.parse_keyvalues(APPINFO.replace('"dd2.sh"', '"DD2.app"').replace('"linux"', '"macos"'))["appinfo"]
+        self.assertEqual(verify.check_mod(macos_mod, macos, {}), [])
+        self.assertIn("no native macOS build", verify.check_mod(macos_mod, self.app, {})[0])
+        macos_mod["display_tags"] = ["proton-only"]
+        self.assertIn("macos block", verify.check_mod(macos_mod, macos, {})[0])
+
     def test_proton_only_tag_without_native_linux_dll_mod_is_reported(self):
         tagged = mod(display_tags=["proton-only"])
         self.assertIn("needs no Proton", verify.check_mod(tagged, self.app, {})[0])

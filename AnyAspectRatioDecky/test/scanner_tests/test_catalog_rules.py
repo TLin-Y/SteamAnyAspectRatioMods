@@ -85,6 +85,24 @@ class CatalogRuleTests(CatalogEditTest):
         self.assert_rejected(entry, "launcher_replacement", [{**launcher, **change} for change in changes])
         self.assert_rejected(entry, "offline_only", [False, "true", 1])
 
+    def test_native_builds_name_their_executable_and_a_catalogued_launch_script(self) -> None:
+        mirrored = self.entry("dragon-ball-z-kakarot")
+        entry = self.only("celeste")
+        changes = (
+            {"launch_wrapper": "missing.sh"}, {"launch_wrapper": "../outside.sh"}, {"executable": ""},
+            {"executable": "../Celeste"}, {"executable": 123}, {"extra": "value"},
+            {"mod_folder": "../outside"}, {"mod_folder": 123},
+        )
+        for system in ("linux", "macos"):
+            build = dict(entry[system])
+            self.assert_rejected(entry, system, [{**build, **change} for change in changes] + ["aar_run.sh"])
+        (celeste,) = self.load()
+        self.assertEqual(("aar_run.sh", ""), (celeste.linux.launch_wrapper, celeste.linux.mod_folder))
+        self.assertEqual(("aar_run.sh", "Celeste.app/Contents/Resources"), (celeste.macos.launch_wrapper, celeste.macos.mod_folder))
+        self.document["mods"] = [mirrored]
+        for system in ("linux", "macos"):
+            self.assert_rejected(mirrored, system, [{"executable": "game", "launch_wrapper": mirrored["files"][0]}], "native build")
+
     def test_file_hashes_only_cover_listed_loose_files(self) -> None:
         trials = self.entry("trials-of-mana")["source"]
         archive = next(entry for entry in self.document["mods"] if entry["source"]["kind"] == "archive")["source"]

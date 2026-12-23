@@ -8,8 +8,10 @@ python build.py --skip-web -> reuse web/dist built on another machine (one witho
 """
 
 import json
+import platform
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import sysconfig
@@ -28,8 +30,10 @@ ICON = HERE / "assets" / "icon.png"
 LICENSES = BUILD / "THIRD_PARTY_LICENSES.txt"
 NAME = "AnyAspectRatio"
 LINUX = sys.platform not in ("win32", "darwin")
+# The x64 file keeps its old name, so desktop apps released before arm64 builds still find their update.
+LINUX_NAME = "Linux-arm64" if platform.machine().lower() in ("aarch64", "arm64") else "Linux"
 SEPARATOR = ";" if sys.platform == "win32" else ":"
-UNUSED_QT = ("QtQml", "QtQuick", "QtQuickWidgets", "QtOpenGLWidgets", "QtDataVisualization")
+UNUSED_QT = ("QtQml", "QtQuick", "QtQuickWidgets", "QtOpenGL", "QtOpenGLWidgets", "QtDataVisualization")
 # Linux: every distro has these, and they must match its graphics drivers, fonts and sound; the build machine's
 # older copies would break them. Qt's GTK theme plugin would load the bundled GTK against the desktop's own
 # GTK modules; Qt falls back to the desktop portal (native file dialogs) without it.
@@ -37,6 +41,60 @@ HOST_FILES = (
     "libstdc++.so.6", "libgcc_s.so.1", "libgbm.so.1", "libfontconfig.so.1", "libfreetype.so.6", "libasound.so.2",
     "PySide6/Qt/plugins/platformthemes/libqgtk3.so",
 )
+# Not needed by this app: Chromium's developer tools and its UI translations (it falls back to en-US),
+# and Qt's own translations (the app's text is translated by the page).
+UNUSED_QT_DATA = ("PySide6/Qt/resources/qtwebengine_devtools_resources.pak", "PySide6/Qt/translations/*.qm")
+# Loaded by name at run time (NSS by Chromium), so no binary lists them as needed.
+LOADED_BY_NAME = ("libsoftokn3", "libfreebl", "libnssckbi", "libnssdbm3", "libpython")
+
+
+def elf_needed(path: Path) -> set[str] | None:
+    """The libraries a 64-bit little-endian ELF file links (DT_NEEDED); None for anything else."""
+    data = path.read_bytes()
+    if data[:6] != b"\x7fELF\x02\x01":
+        return None
+    shoff, = struct.unpack_from("<Q", data, 0x28)
+    shentsize, shnum = struct.unpack_from("<HH", data, 0x3A)
+    sections = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + index * shentsize) for index in range(shnum)]
+    needed = set()
+    for _, kind, _, _, offset, size, link, _, _, _ in sections:
+        if kind != 6:  # SHT_DYNAMIC
+            continue
+        strings = sections[link][4]
+        for entry in range(offset, offset + size, 16):
+            tag, value = struct.unpack_from("<qQ", data, entry)
+            if tag == 0:
+                break
+            if tag == 1:  # DT_NEEDED
+                start = strings + value
+                needed.add(data[start:data.index(b"\0", start)].decode())
+    return needed
+
+
+def prune_linux_bundle(internal: Path) -> None:
+    """Drops Qt data the app never uses and system libraries that no remaining binary needs.
+
+    PyInstaller collects the dependencies of every Qt plugin, including ones deleted afterwards (the GTK theme).
+    """
+    for pattern in UNUSED_QT_DATA:
+        for path in internal.glob(pattern):
+            path.unlink()
+    locales = internal / "PySide6/Qt/translations/qtwebengine_locales"
+    for path in locales.glob("*.pak"):
+        if path.name != "en-US.pak":
+            path.unlink()
+    while True:
+        binaries = {path: elf_needed(path) for path in internal.rglob("*") if path.is_file() and not path.is_symlink()}
+        needed = set().union(*(names for names in binaries.values() if names))
+        unused = [
+            path for path, names in binaries.items()
+            if path.parent == internal and names is not None and ".so" in path.name
+            and path.name not in needed and not path.name.startswith(LOADED_BY_NAME)
+        ]
+        if not unused:
+            return
+        for path in unused:
+            path.unlink()
 
 
 def run(*command: str, cwd: Path = HERE) -> None:
@@ -115,6 +173,7 @@ def freeze() -> Path:
                 path.unlink()
             else:
                 print(f"Note: {name} is not in the bundle; check whether PyInstaller's layout changed.")
+        prune_linux_bundle(dist / NAME / "_internal")
     return {"win32": dist / f"{NAME}.exe", "darwin": dist / f"{NAME}.app"}.get(sys.platform, dist / NAME)
 
 
@@ -138,7 +197,7 @@ def release(app: Path, version: str) -> Path:
     out = BUILD / "release"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    stem = f"{NAME}-Desktop-{version}-" + {"win32": "Windows", "darwin": "macOS"}.get(sys.platform, "Linux")
+    stem = f"{NAME}-Desktop-{version}-" + {"win32": "Windows", "darwin": "macOS"}.get(sys.platform, LINUX_NAME)
     if sys.platform == "win32":
         target = out / f"{stem}.exe"
         shutil.copy2(app, target)

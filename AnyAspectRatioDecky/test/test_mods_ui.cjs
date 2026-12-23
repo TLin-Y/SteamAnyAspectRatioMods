@@ -12,6 +12,7 @@ function createHarness(offline = false) {
   let updateCalls = 0;
   let creditCalls = 0;
   let changed = 0;
+  const opened = [];
   let resolveUpdate;
   let rejectUpdate;
   const errors = [];
@@ -51,15 +52,23 @@ function createHarness(offline = false) {
   const components = compile("../src/components/views/ModsTab.tsx", {
     react: hooks,
     "react/jsx-runtime": { jsx: element, jsxs: element },
-    "@decky/ui": Object.fromEntries(
-      ["ButtonItem", "ConfirmModal", "DialogButton", "Navigation", "PanelSection", "PanelSectionRow", "showModal"]
-        .map((name) => [name, name]),
-    ),
+    "@decky/ui": {
+      ...Object.fromEntries(
+        ["ButtonItem", "ConfirmModal", "DialogButton", "PanelSection", "PanelSectionRow", "showModal"]
+          .map((name) => [name, name]),
+      ),
+      Navigation: { NavigateToExternalWeb: (url) => opened.push(url) },
+    },
     "@decky/api": {},
     "../../services/callables": api,
     "../../services/modals": { showErrorModal: (...args) => errors.push(args) },
     "../../services/formatters": formatters,
     "../modals/CleanupModal": { CleanupModal: "CleanupModal" },
+    "./GuideView": {
+      GuideView: "GuideView",
+      guides: () => [{ id: "decky", title: "Steam Deck plugin", blocks: [] }, { id: "manual", title: "Manual install", blocks: [] }],
+    },
+    "../../services/manualRefresh": { useManualRefresh: () => true },
     "../../i18n": i18n,
   });
   const render = () => {
@@ -79,6 +88,7 @@ function createHarness(offline = false) {
     return undefined;
   };
   return {
+    opened,
     render, find, errors, resolveUpdate, rejectUpdate,
     get updateCalls() { return updateCalls; },
     get creditCalls() { return creditCalls; },
@@ -91,19 +101,40 @@ function createHarness(offline = false) {
   };
 }
 
-test("catalog update is first, reports progress and refreshes the UI", async () => {
+test("How to use opens this device's guide in the tab, switches guides, and Back returns", () => {
+  const h = createHarness();
+  const page = () => {
+    const node = h.find(h.render(), (n) => typeof n.type === "function" && n.type.name === "GuidePage");
+    return node && node.type(node.props);
+  };
+  assert.equal(page(), undefined);
+  h.find(h.render(), (n) => n.type === "ButtonItem" && n.props.children === "How to use").props.onClick();
+  let tree = page();
+  assert.equal(h.find(tree, (n) => n.type === "GuideView").props.guide.id, "decky");
+  const switches = (node) => h.find(node, (n) => n.type === "div").props.children;
+  assert.deepEqual(switches(tree).map((button) => button.props.children), ["Manual install"]);
+  switches(tree)[0].props.onClick();
+  tree = page();
+  assert.equal(h.find(tree, (n) => n.type === "GuideView").props.guide.id, "manual");
+  assert.deepEqual(switches(tree).map((button) => button.props.children), ["Steam Deck plugin"]);
+  assert.equal(h.opened.length, 0);
+  h.find(tree, (n) => n.type === "ButtonItem" && n.props.children === "Back").props.onClick();
+  assert.equal(page(), undefined);
+});
+
+test("catalog update comes right after How to use, reports progress and refreshes the UI", async () => {
   const h = createHarness();
   let tree = h.render();
-  let button = tree.props.children[0].props.children;
+  let button = tree.props.children[1].props.children;
   assert.equal(button.props.children, "Update catalog & mods");
   assert.equal(button.props.disabled, true);
   await h.load();
   tree = h.render();
-  button = tree.props.children[0].props.children;
+  button = tree.props.children[1].props.children;
   assert.equal(button.props.disabled, false);
   const operation = button.props.onClick();
   tree = h.render();
-  assert.equal(tree.props.children[0].props.children.props.disabled, true);
+  assert.equal(tree.props.children[1].props.children.props.disabled, true);
   assert.equal(h.find(tree, (n) => n.props?.role === "status").props.children, "Checking the repository for updates...");
   h.resolveUpdate({ catalog_changed: true, mod_count: 100, local_archive_count: 3, warnings: ["Archive warning"] });
   await operation;
@@ -119,19 +150,19 @@ test("catalog update is first, reports progress and refreshes the UI", async () 
 test("offline mode disables catalog update", async () => {
   const h = createHarness(true);
   await h.load();
-  assert.equal(h.render().props.children[0].props.children.props.disabled, true);
+  assert.equal(h.render().props.children[1].props.children.props.disabled, true);
   assert.equal(h.updateCalls, 0);
 });
 
 test("catalog update errors are surfaced without reporting success", async () => {
   const h = createHarness();
   await h.load();
-  const operation = h.render().props.children[0].props.children.props.onClick();
+  const operation = h.render().props.children[1].props.children.props.onClick();
   h.rejectUpdate(new Error("Network unavailable"));
   await operation;
   assert.deepEqual(h.errors, [["Update failed", "Network unavailable"]]);
   assert.equal(h.changed, 0);
-  assert.equal(h.render().props.children[0].props.children.props.disabled, false);
+  assert.equal(h.render().props.children[1].props.children.props.disabled, false);
 });
 
 test("backup-target replacement confirmation explains the original-file backup", async () => {

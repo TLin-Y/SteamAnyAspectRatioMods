@@ -103,8 +103,10 @@ function createSettingsHarness(updateResult = { updated: ["Game"], unchanged: []
     "./PluginUpdateSection": { PluginUpdateSection: "PluginUpdateSection" },
     "./EditableValue": { EditableValue: "EditableValue" },
     "./GameFoldersSection": { GameFoldersSection: "GameFoldersSection" },
+    "./ExcludedGamesSection": { ExcludedGamesSection: "ExcludedGamesSection" },
     "../../services/platform": { DESKTOP_ACTIONS: null },
     "../../services/remembered": { useRemembered: (_key, initial) => hooks.useState(initial) },
+    "../../services/manualRefresh": { useManualRefresh: () => true, setManualRefreshShown: () => {} },
     "../../i18n": i18n,
   };
   const source = fs.readFileSync(path.join(__dirname, "../src/components/views/SettingsTab.tsx"), "utf8");
@@ -291,4 +293,5 @@ test("source, archive folder and reset stay hidden until More settings is opened
   h.showMore();
   assert.deepEqual(sections(h.render()), [true, true, true]);
   assert.equal(h.text(h.moreToggle().props.children), "Hide more settings");
+  assert.ok(h.find(h.render(), (item) => item.type === "ToggleField" && item.props.label === "Show manual scan and update buttons"));
 });

@@ -30,6 +30,10 @@ export const addCustomGameDir = callable<[string], { custom_game_dirs: string[] 
 
 export const removeCustomGameDir = callable<[string], { custom_game_dirs: string[] }>("remove_custom_game_dir");
 
+export const excludeGame = callable<[string, string, string], { excluded_games: [string, string][] }>("exclude_game");
+
+export const includeGame = callable<[string], { excluded_games: [string, string][] }>("include_game");
+
 export const setOfflineMode = callable<[boolean], { offline_mode: boolean; warning?: string | null }>("set_offline_mode");
 
 export const checkForPluginUpdate = callable<[], PluginUpdateInfo>("check_plugin_update");
@@ -45,6 +49,8 @@ export const installPluginUpdateRequest = callable<
     size_bytes?: number;
   }
 >("install_plugin_update");
+
+export const refreshCatalog = callable<[], { refreshed: boolean; changed: boolean }>("refresh_catalog");
 
 export const updateDependencies = callable<
   [],
@@ -73,6 +79,7 @@ export const setModApplied = callable<
   {
     applied: boolean;
     conflicting_files: string[];
+    ini_changes?: string[];
     ini_adjustment_warning?: string;
     warning?: string;
   }

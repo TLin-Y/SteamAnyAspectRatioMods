@@ -1,12 +1,16 @@
 ﻿import {
   ButtonItem,
+  DialogButton,
   PanelSection,
   PanelSectionRow,
+  showModal,
 } from "@decky/ui";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GameDetails, LogText } from "./GameDetails";
 import { GameCard } from "./GameCard";
 import { GameFilter } from "./GameFilter";
+import { hideableGames, ExcludedGamesPicker } from "./ExcludedGamesPicker";
+import { useManualRefresh } from "../../services/manualRefresh";
 import { useIniEditor } from "./useIniEditor";
 import { gameMatchesFilter } from "../../services/gameFilter";
 
@@ -21,6 +25,8 @@ import {
   getLog,
   importAuthorDownload,
   getDownloadsFolder,
+  excludeGame,
+  includeGame,
   DEFAULT_PICKER_DIRECTORY,
 } from "../../services/callables";
 import { openFilePicker } from "@decky/api";
@@ -34,13 +40,14 @@ import {
 } from "../../services/modals";
 import { errorText, formatBytes, formatRelativeTime, HIGHLIGHT_YELLOW } from "../../services/formatters";
 import { useRemembered } from "../../services/remembered";
-import { gameName, needsWindowsBuild, type SupportedGameReport, type SupportedGame, type ModLogResult } from "../../services/types";
+import { applyBlocked, gameName, type SupportedGameReport, type SupportedGame, type ModLogResult } from "../../services/types";
 import { withSteamNames } from "../../services/steamNames";
 import { t } from "../../i18n";
 import {
   planLaunchOptions,
   removeModLaunchOptions,
   requiredLaunchOption,
+  modFilesChanging,
   setModFiles,
   setPlannedLaunchOptions,
   showRemovalFailure,
@@ -63,15 +70,18 @@ const subscribeUpdateAll = (listener: () => void) => {
   };
 };
 
-function GamesTab({ dataRevision }: { dataRevision: number }) {
+function GamesTab({ dataRevision, hiddenRevision = 0, scanRequest = 0, offlineMode = false }: {
+  dataRevision: number; hiddenRevision?: number; scanRequest?: number; offlineMode?: boolean;
+}) {
+  const manualRefresh = useManualRefresh();
   const [report, setReport] = useState<SupportedGameReport | null>(null);
   const [cachedScanTime, setCachedScanTime] = useState("");
   const [pluginUsageInfo, setPluginUsageInfo] = useState<string>("");
   const [clockTick, setClockTick] = useState(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [scanning, setScanning] = useState(false);
+  const [autoScanning, setAutoScanning] = useState(false);
   const [scanLog, setScanLog] = useState("");
-  const [scanOutdated, setScanOutdated] = useRemembered("games.scanOutdated", false);
   // The step a running mod change is on, shown on that game's card; null when nothing runs.
   const [modProgress, setModProgress] = useState<{ key: string; step: string } | null>(null);
   const updateAll = useSyncExternalStore(subscribeUpdateAll, () => updateAllProgress);
@@ -85,8 +95,9 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
   const [readmeLoading, setReadmeLoading] = useState(false);
   const [modLogs, setModLogs] = useState<ModLogResult[] | null>(null);
   const [filter, setFilter] = useRemembered("games.filter", "");
+  const [sortBy, setSortBy] = useRemembered<"installed" | "name">("games.sort", "installed");
   const detailRequestId = useRef(0);
-  const initialRevision = useRef(dataRevision);
+  const shownHiddenRevision = useRef(hiddenRevision);
   const scanStarted = useRef(false);
   // After a remount the remembered game's details (INI, ReadMe or log) are loaded again.
   const restoringDetails = useRef(selectedGameKey !== null);
@@ -108,6 +119,16 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
   }, []);
 
   useEffect(() => {
+    if (hiddenRevision === shownHiddenRevision.current) return;
+    shownHiddenRevision.current = hiddenRevision;
+    getCachedScan()
+      .then((cached) => {
+        if (cached) setReport(withSteamNames(cached.report));
+      })
+      .catch(() => {});
+  }, [hiddenRevision]);
+
+  useEffect(() => {
     let cancelled = false;
     getDiskUsage()
       .then((bytes) => {
@@ -127,12 +148,6 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
     return () => window.clearInterval(timer);
   }, []);
 
-  // Scans run only on request: a catalog or settings change just says the list may be out of date.
-  useEffect(() => {
-    if (dataRevision === initialRevision.current) return;
-    initialRevision.current = dataRevision;
-    setScanOutdated(true);
-  }, [dataRevision]);
 
   // While scanning, show the plugin log lines written since "Scan started" (slow SD cards and USB drives).
   useEffect(() => {
@@ -155,7 +170,7 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
 
   const notifyError = (title: string, message: string) => {
     setErrorMessage(message);
-    showErrorModal(title, message);
+    return showErrorModal(title, message);
   };
 
   const scanForSupportedGames = async () => {
@@ -167,7 +182,6 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
     try {
       showScan(await scanSupportedGames());
       setCachedScanTime(new Date().toISOString());
-      setScanOutdated(false);
     } catch (error) {
       notifyError(t("Steam scan failed"), t("Supported game scan failed: {error}", { error: errorText(error) }));
     } finally {
@@ -175,12 +189,37 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
     }
   };
 
+  useEffect(() => {
+    if (!scanRequest || updateAllRun || modFilesChanging()) return;
+    let open = true;
+    void (async () => {
+      try {
+        setAutoScanning(true);
+        setScanning(true);
+        scanStarted.current = true;
+        const scan = await scanSupportedGames();
+        if (!open) return;
+        showScan(scan);
+        setCachedScanTime(new Date().toISOString());
+      } catch (error) {
+        console.error("Automatic scan failed:", error);
+      } finally {
+        if (open) {
+          setScanning(false);
+          setAutoScanning(false);
+        }
+      }
+    })();
+    return () => {
+      open = false;
+    };
+  }, [scanRequest]);
+
   /** Rescan to refresh the game list; returns the error text instead of throwing. */
   const refresh = async (): Promise<string | null> => {
     try {
       showScan(await scanSupportedGames());
       setCachedScanTime(new Date().toISOString());
-      setScanOutdated(false);
       return null;
     } catch (error) {
       return errorText(error);
@@ -216,7 +255,7 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
  const changeModApplied = async (game: SupportedGame, applied: boolean, batch = false) => {
     if (!game.game_path) return;
     const target = { ...game, game_path: game.game_path };
-    const hasOverrides = game.wine_dll_overrides.length > 0;
+    const hasOverrides = game.wine_dll_overrides.length > 0 || !!game.launch_wrapper;
     const step = (text: string) => setModProgress({ key: gameKey(game), step: text });
     const refreshStatus = async () => {
       if (batch) return null;
@@ -239,7 +278,7 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
         if (!applied && hasOverrides) {
           await showRemovalFailure(game, error, refreshError);
         } else {
-          notifyError(
+          const closed = notifyError(
             applied ? t("Apply failed") : t("Remove failed"),
             withRefreshError(
               applied
@@ -248,6 +287,7 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
               refreshError,
             ),
           );
+          if (batch) await closed;
         }
         return;
       }
@@ -260,7 +300,7 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
         if (applied) markUpToDate(game);
         else forgetChoice(game);
       }
-      if (outcome.iniWarning && batch) showErrorModal(gameName(game), outcome.iniWarning);
+      if (outcome.iniWarning && batch) await showErrorModal(gameName(game), outcome.iniWarning);
       else if (outcome.iniWarning) setErrorMessage(outcome.iniWarning);
 
       if (!applied) {
@@ -277,13 +317,12 @@ function GamesTab({ dataRevision }: { dataRevision: number }) {
       const refreshError = await refreshStatus();
       if (notice) {
         const setting = requiredLaunchOption(game);
-        showLaunchOptionsInfo(
-          t("Launch options not updated"),
-          withRefreshError(`${notice}
-
-${t("Required setting: {setting}", { setting })}`, refreshError),
+        const closed = showLaunchOptionsInfo(
+          t("Set this launch option"),
+          withRefreshError(notice, refreshError),
           [{ label: t("Required Steam launch option"), value: setting }],
         );
+        if (batch) await closed;
       } else if (refreshError) {
         notifyError(t("Status refresh failed"), t("Operation completed, but refreshing status failed: {error}", { error: refreshError }));
       }
@@ -302,8 +341,11 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
   });
   const gameGroups: SupportedGameReport["supported_games"][] = [];
   const ambiguityGroups = new Map<string, SupportedGameReport["supported_games"]>();
-  for (const game of [...(report?.supported_games ?? [])].sort(
-    (a, b) => Number(!!a.manual) - Number(!!b.manual),
+  const byName = (a: SupportedGame, b: SupportedGame) => gameName(a).localeCompare(gameName(b));
+  for (const game of (report?.supported_games ?? []).filter((game) => !game.excluded).sort(
+    (a, b) => Number(!!a.manual) - Number(!!b.manual)
+      || (sortBy === "installed" ? (b.installed_at ?? 0) - (a.installed_at ?? 0) : 0)
+      || byName(a, b),
   )) {
     if (!game.ambiguity_group) {
       gameGroups.push([game]);
@@ -317,6 +359,9 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
     }
     group.push(game);
   }
+  const copyKey = (game: SupportedGame) => `${game.steam_app_id}:${game.mod_id}`;
+  const copies = new Map<string, number>();
+  for (const [first] of gameGroups) copies.set(copyKey(first), (copies.get(copyKey(first)) ?? 0) + 1);
   // Cards keep their position in the full list as their number, so a filtered card reads the same.
   const shownGroups = gameGroups
     .map((group, position) => ({ group, position }))
@@ -344,16 +389,40 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
     setAmbiguitySelections((current) => ({ ...current, [groupId]: gameKey(chosen) }));
     if (!chosen.manual) {
       await changeModApplied(chosen, true, batch);
-    } else {
+    } else if (!batch) {
+      // In a batch the next game would follow while the ReadMe is open; its card keeps the ReadMe button.
       await openGameReadme(chosen);
     }
   };
 
+  const allGames = report?.supported_games ?? [];
+  const hiddenCount = hideableGames(allGames).filter(([, game]) => game.excluded).length;
+
+  const changeExcluded = async (key: string, game: SupportedGame, excluded: boolean) => {
+    try {
+      if (excluded) await excludeGame(game.steam_app_id, game.game_path ?? "", gameName(game));
+      else await includeGame(key);
+    } catch (error) {
+      notifyError(t("Could not change the excluded games"), errorText(error));
+      return false;
+    }
+    const cached = await getCachedScan().catch(() => null);
+    if (cached) setReport(withSteamNames(cached.report));
+    return true;
+  };
+
+  const editHidden = () => {
+    const modal = showModal(
+      <ExcludedGamesPicker games={allGames} onChange={changeExcluded} closeModal={() => modal.Close()} />,
+    );
+  };
+
   const unresolved = ([first]: SupportedGame[]) => !!first.ambiguity_group && !first.match_locked;
   const needsApply = (game: SupportedGame) => game.file_status !== "complete" && !(game.download_page && !game.download_file);
-  const batchGroups = gameGroups.filter((group) => !!group[0].game_path && !group[0].manual && !needsWindowsBuild(group[0]) &&
-    (!!group[0].update_available || group.every(needsApply)));
-  const newGroups = batchGroups.filter(([first]) => first.file_status !== "complete");
+  // A choice still to make is offered as one item: any of its games may need the mod, and choosing is never an update.
+  const batchGroups = gameGroups.filter((group) => !!group[0].game_path && !group[0].manual && !applyBlocked(group[0]) &&
+    (unresolved(group) ? group.some((game) => needsApply(game) || !!game.update_available) : !!group[0].update_available || group.every(needsApply)));
+  const newGroups = batchGroups.filter((group) => unresolved(group) || group[0].file_status !== "complete");
 
   const applyAllMods = () => {
     if (updateAllRun) return;
@@ -499,7 +568,21 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
 
   return (
     <PanelSection>
-      {!selectedGame && (
+      {!selectedGame && autoScanning && (
+        <PanelSectionRow>
+          <div role="status" style={{ width: "100%" }}>
+            <div style={{ color: HIGHLIGHT_YELLOW, fontSize: "0.85em" }}>{t("Scanning Steam libraries...")}</div>
+            <div style={{ height: "6px", marginTop: "4px", borderRadius: "3px", background: "rgba(255,255,255,0.2)", overflow: "hidden" }}>
+              <div style={{
+                height: "100%", width: "30%", borderRadius: "3px", background: HIGHLIGHT_YELLOW,
+                animation: "aar-auto-check 1.2s ease-in-out infinite",
+              }} />
+            </div>
+            <style>{"@keyframes aar-auto-check { from { transform: translateX(-100%); } to { transform: translateX(340%); } }"}</style>
+          </div>
+        </PanelSectionRow>
+      )}
+      {!selectedGame && manualRefresh && (
         <PanelSectionRow>
           <ButtonItem
             layout="below"
@@ -520,15 +603,33 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
           <div role="status">
             {errorMessage ||
               (report
-                ? t("Found {count} supported games.", { count: gameGroups.length }) +
-                  (cachedScanTime ? " " + t("Last scanned {time}.", { time: formatRelativeTime(cachedScanTime) }) : "")
+                ? (cachedScanTime
+                  ? (offlineMode
+                    ? t("Found {count} supported games. Scanned {time}; the mod list does not update in offline mode.", { count: gameGroups.length, time: "\u0000" })
+                    : t("Found {count} supported games. Mod list updated {time}.", { count: gameGroups.length, time: "\u0000" }))
+                    .split("\u0000")
+                    .flatMap((part, index) => index === 0 ? [part] : [
+                      <span key="time" style={{ color: HIGHLIGHT_YELLOW }}>{formatRelativeTime(cachedScanTime)}</span>, part,
+                    ])
+                  : t("Found {count} supported games.", { count: gameGroups.length }))
                 : t("Steam libraries have not been scanned."))}
           </div>
         </PanelSectionRow>
       )}
-      {!selectedGame && report && scanOutdated && (
+      {!selectedGame && allGames.length > 0 && (
         <PanelSectionRow>
-          <div role="status">{t("The catalog or settings changed. Press Scan to refresh this list.")}</div>
+          <DialogButton
+            style={{ width: "auto", minWidth: 0, padding: "4px 10px", fontSize: "0.85em", color: "#8b929a" }}
+            onClick={editHidden}
+            disabled={scanning || updatingMod}
+          >
+            {t("Excluded games: {count}", { count: hiddenCount })}
+          </DialogButton>
+        </PanelSectionRow>
+      )}
+      {!selectedGame && allGames.some((game) => game.offline_only) && (
+        <PanelSectionRow>
+          <div style={{ fontSize: "0.8em", opacity: 0.8 }}>{t("Offline-only mods are excluded by default.")}</div>
         </PanelSectionRow>
       )}
       {!selectedGame && pluginUsageInfo && (
@@ -564,7 +665,16 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
       )}
       {!selectedGame && gameGroups.length > 0 && (
         <PanelSectionRow>
-          <GameFilter value={filter} onChange={setFilter} />
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", width: "100%" }}>
+            <div style={{ flex: 1, minWidth: 0 }}><GameFilter value={filter} onChange={setFilter} /></div>
+            <DialogButton
+              aria-label={sortBy === "installed" ? t("Newest first") : t("By name")}
+              style={{ width: "auto", minWidth: 0, flex: "0 0 auto", padding: "4px 8px", fontSize: "0.85em" }}
+              onClick={() => setSortBy(sortBy === "installed" ? "name" : "installed")}
+            >
+              {sortBy === "installed" ? "🕒" : "A-Z"}
+            </DialogButton>
+          </div>
         </PanelSectionRow>
       )}
       {!selectedGame && filter.trim() && (
@@ -616,6 +726,7 @@ ${t("Required setting: {setting}", { setting })}`, refreshError),
               updating={updatingMod}
               progress={game && modProgress?.key === gameKey(game) ? modProgress.step : null}
               readmeLoading={readmeLoading}
+              showFolder={(copies.get(copyKey(first)) ?? 0) > 1}
               onSelect={() => void selectGame(group)}
               onApply={(selected, applied) => void changeModApplied(selected, applied)}
               onClear={(selected) => void resetGameChoice(selected)}

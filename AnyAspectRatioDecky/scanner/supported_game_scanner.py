@@ -1,4 +1,5 @@
 import os
+import sys
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
@@ -7,7 +8,7 @@ from installer import launcher
 from logger.plugin_logger import log
 from scanner.author_downloads import find_downloads, scan_download_folders
 from scanner.local_archives import LocalArchive, build_local_mods, scan_local_archives
-from scanner.mod_catalog import ModDefinition, SourceKind, load_mod_catalog
+from scanner.mod_catalog import ModDefinition, NativeBuild, SourceKind, load_mod_catalog, mirrored
 from scanner.native_build import NATIVE_SYSTEMS, detect_native_build
 from scanner.non_steam_shortcuts import scan_non_steam_shortcuts
 from scanner.steam_library_scanner import (
@@ -52,10 +53,14 @@ class SupportedGame:
     download_file: str = ""
     resolution_mismatch: dict[str, str] = field(default_factory=dict)
     native_build: str = ""
+    launch_wrapper: str = ""
+    excluded: bool = False
+    # When the game was installed or last updated (Unix seconds); the list shows the newest first.
+    installed_at: int = 0
 
     @property
     def needs_windows_build(self) -> bool:
-        return self.native_build in NATIVE_SYSTEMS
+        return self.native_build in NATIVE_SYSTEMS and not self.launch_wrapper
 
     def to_dict(self) -> dict[str, object]:
         data = asdict(self)
@@ -94,6 +99,11 @@ class SupportedGameScanReport:
         }
 
 
+def exclusion_key(steam_app_id: str, game_path: str | None) -> str:
+    """What a hidden game is remembered by: its Steam app id, or the folder of a game found outside Steam."""
+    return f"folder:{game_path}" if steam_app_id == CUSTOM_APP_ID else f"steam:{steam_app_id}"
+
+
 def _executable_paths(mod: ModDefinition) -> tuple[str, ...]:
     return ((mod.executable,) if mod.executable else ()) + mod.executable_alternatives
 
@@ -113,8 +123,20 @@ def _find_executable(
     )
 
 
+def _modified_time(path: Path | None) -> int:
+    try:
+        return int(path.stat().st_mtime) if path is not None else 0
+    except OSError:
+        return 0
+
+
+def _installed_at(executable: Path | None, app: InstalledApp, game_path: Path | None) -> int:
+    """The exe's time (a mod never changes it), else Steam's, else the folder's (a mod's files change that one)."""
+    return _modified_time(executable) or app.last_updated or _modified_time(game_path)
+
+
 def _build_game(
-    mod: ModDefinition, app: InstalledApp, file_cache: dict[Path, bool]
+    mod: ModDefinition, app: InstalledApp, file_cache: dict[Path, bool], launch_wrapper: str = ""
 ) -> SupportedGame:
     game_path = Path(app.game_path) if app.game_path is not None else None
     found_executable = (
@@ -136,6 +158,15 @@ def _build_game(
     ]
     present_set = set(present_files)
     missing_files = [path for path in mod.files if path not in present_set]
+    if present_files and game_path is not None:
+        # A copy of the game installed after Apply (DBZK's HD edition) still needs the files.
+        missing_files += [
+            path
+            for destination in mod.mirror_destinations
+            if (game_path / destination).is_dir()
+            for path in mirrored(mod, destination).files
+            if not _is_file(game_path / path, file_cache)
+        ]
     launcher_backup_present = False
     if mod.launcher_replacement is not None:
         replacement = mod.launcher_replacement
@@ -185,11 +216,28 @@ def _build_game(
         backup_files=[item.target for item in mod.file_backups],
         download_page=mod.source.page,
         native_build=(
-            detect_native_build(game_path, executable_found, PROTON_ONLY_TAG in mod.display_tags)
+            detect_native_build(game_path, executable_found, PROTON_ONLY_TAG in mod.display_tags, app.proton_forced)
             if game_path is not None and mod.wine_dll_overrides and _executable_paths(mod)
             else ""
         ),
+        launch_wrapper=launch_wrapper,
+        installed_at=_installed_at(found_executable, app, game_path),
     )
+
+
+def _native_build(mod: ModDefinition) -> NativeBuild | None:
+    if sys.platform.startswith("linux"):
+        return mod.linux
+    return mod.macos if sys.platform == "darwin" else None
+
+
+def _for_native_build(mod: ModDefinition, app: InstalledApp, file_cache: dict[Path, bool]) -> tuple[InstalledApp, str]:
+    build = _native_build(mod)
+    if build is None or app.game_path is None or not _is_file(Path(app.game_path) / build.executable, file_cache):
+        return app, ""
+    if build.mod_folder:
+        app = replace(app, game_path=str(Path(app.game_path) / build.mod_folder))
+    return app, (Path(app.game_path) / build.launch_wrapper).as_posix()
 
 
 @dataclass
@@ -279,7 +327,7 @@ def _shortcut_roots(
 def _layout_warnings(
     mod: ModDefinition, app: InstalledApp, game: SupportedGame, directory_cache: dict[Path, bool],
 ) -> list[str]:
-    if app.game_path is None or game.needs_windows_build:
+    if app.game_path is None or game.needs_windows_build or game.launch_wrapper:
         return []
     
     warnings = []
@@ -315,7 +363,8 @@ class _GameMatcher:
     known: set[tuple[str | None, str]] = field(default_factory=set)
 
     def add_game(self, mod: ModDefinition, app: InstalledApp, by_executable: bool, ambiguity_group: str | None) -> None:
-        game = _build_game(mod, app, self.file_cache)
+        app, launch_wrapper = _for_native_build(mod, app, self.file_cache)
+        game = _build_game(mod, app, self.file_cache, launch_wrapper)
         if by_executable or ambiguity_group is not None:
             game = replace(game, matched_by_executable=by_executable, ambiguity_group=ambiguity_group)
         self.games.append(game)

@@ -22,7 +22,7 @@ export function WineOverridesModal({ game, closeModal }: { game: SupportedGame; 
   const [status, setStatus] = useState(() => t("Reading the Wine settings..."));
 
   useEffect(() => {
-    launchAction<WineInfo>("info", [game.steam_app_id, game.mod_id])
+    launchAction<WineInfo>("info", [game.steam_app_id, game.mod_id, null, game.game_path])
       .then((loaded) => {
         setInfo(loaded);
         setValue(loaded.current ?? "");
@@ -32,7 +32,7 @@ export function WineOverridesModal({ game, closeModal }: { game: SupportedGame; 
   }, []);
 
   const save = () => {
-    launchAction("set", [game.steam_app_id, game.mod_id, value])
+    launchAction("set", [game.steam_app_id, game.mod_id, value, game.game_path])
       .catch((error) => showErrorModal(t("Could not save the Wine overrides"), errorText(error)));
   };
 
@@ -55,11 +55,13 @@ export function WineOverridesModal({ game, closeModal }: { game: SupportedGame; 
   return (
     <ConfirmModal
       strTitle={t("Wine DLL overrides: {game}", { game: game.app_name })}
-      strDescription={info?.bottle
-        ? t("Set in the {tool} bottle \"{bottle}\" for this game only. The mod needs {required}.", {
-          tool: info.bottle.tool, bottle: info.bottle.name, required: info.required,
-        })
-        : undefined}
+      strDescription={info?.bottle?.tool === "Proton"
+        ? t("Set in this game's Proton prefix. The mod needs {required}.", { required: info.required })
+        : info?.bottle
+          ? t("Set in the {tool} bottle \"{bottle}\" for this game only. The mod needs {required}.", {
+            tool: info.bottle.tool, bottle: info.bottle.name, required: info.required,
+          })
+          : undefined}
       strOKButtonText={t("Save")}
       strCancelButtonText={t("Cancel")}
       bOKDisabled={!info}

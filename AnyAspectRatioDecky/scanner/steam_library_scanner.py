@@ -1,6 +1,7 @@
 import os
+import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 from helper.validator import Validator
@@ -25,6 +26,9 @@ class InstalledApp:
     library_path: str
     game_path: str | None
     shortcut_executable: str | None = None
+    last_updated: int = 0
+    # Steam games: whether a compatibility tool is set for this app in Steam; None when unknown.
+    proton_forced: bool | None = None
 
 
 @dataclass
@@ -115,19 +119,19 @@ def _directory_size(path: str | None) -> int:
     return folders.stats(Path(path), ignore_errors=True)[1]
 
 
-def _keep_largest_installs(apps: list[InstalledApp]) -> list[InstalledApp]:
-    """A game moved between libraries can leave a stale copy behind; keep the largest folder per app."""
-    by_app_id: dict[str, list[InstalledApp]] = {}
+def _keep_largest_installs(apps: list[InstalledApp], steam_of: dict[str, int]) -> list[InstalledApp]:
+    """A game moved between libraries of one Steam can leave a stale copy behind; keep its largest folder.
+
+    Copies in different Steam installations (two Wine bottles, Flatpak and native Steam) are all kept.
+    """
+    groups: dict[tuple[int, str], list[InstalledApp]] = {}
     for app in apps:
-        by_app_id.setdefault(app.app_id, []).append(app)
-    winners: dict[str, InstalledApp] = {}
-    for app_id, group in by_app_id.items():
-        winners[app_id] = (
-            group[0]
-            if len(group) == 1
-            else max(group, key=lambda app: _directory_size(app.game_path))
-        )
-    return [app for app in apps if winners[app.app_id] is app]
+        groups.setdefault((steam_of[app.library_path], app.app_id), []).append(app)
+    winners = {
+        id(group[0] if len(group) == 1 else max(group, key=lambda app: _directory_size(app.game_path)))
+        for group in groups.values()
+    }
+    return [app for app in apps if id(app) in winners]
 
 
 def _read_manifest(
@@ -169,20 +173,47 @@ def _read_manifest(
     game_path = str(candidate_path) if candidate_path.is_dir() else None
     if game_path is None:
         warnings.append(f"Installed game directory is unavailable: {candidate_path}")
+    updated = app_state.get("LastUpdated")
     return InstalledApp(
         app_id=app_id, name=name, install_dir=install_dir, library_path=str(library), game_path=game_path,
+        last_updated=int(updated) if isinstance(updated, str) and updated.isdigit() else 0,
     )
+
+
+# Only Linux Steam picks between a native build and Proton per game.
+_READS_COMPAT_TOOLS = sys.platform.startswith("linux")
+
+
+def _proton_forced_apps(steam_root: Path) -> frozenset[str] | None:
+    """App ids with a compatibility tool chosen in Steam (Properties > Compatibility). A game with a native build
+    runs that build unless it has one; Steam's default tool (app "0") only covers games without one.
+    None when unknown: not Linux, or Steam's config can't be read."""
+    if not _READS_COMPAT_TOOLS:
+        return None
+    try:
+        node: object = read_vdf(steam_root / "config" / "config.vdf")
+    except (OSError, UnicodeError, VdfParseError) as error:
+        log.warning("Could not read Steam's compatibility tool choices: %s", error)
+        return None
+    for key in ("InstallConfigStore", "Software", "Valve", "Steam", "CompatToolMapping"):
+        node = next((value for name, value in node.items() if name.casefold() == key.casefold()), None) if isinstance(node, dict) else None
+    if not isinstance(node, dict):
+        return frozenset()
+    return frozenset(app for app, entry in node.items() if app != "0" and isinstance(entry, dict) and entry.get("name"))
 
 
 def scan_steam_libraries(steam_roots: Sequence[Path]) -> SteamScanReport:
     libraries: list[Path] = []
     warnings: list[str] = []
     seen_libraries: set[str] = set()
-    for steam_root in steam_roots:
+    steam_of: dict[str, int] = {}
+    for index, steam_root in enumerate(steam_roots):
         found, root_warnings = _library_roots(steam_root)
         warnings.extend(root_warnings)
         for library in found:
             _add_unique_path(libraries, seen_libraries, library)
+            steam_of.setdefault(str(library), index)
+    forced_by_root = [_proton_forced_apps(steam_root) for steam_root in steam_roots]
 
     apps: list[InstalledApp] = []
     for library in libraries:
@@ -203,12 +234,13 @@ def scan_steam_libraries(steam_roots: Sequence[Path]) -> SteamScanReport:
             continue
 
         log.info("Reading Steam library %s (%d games)", library, len(manifests))
+        forced = forced_by_root[steam_of[str(library)]]
         for manifest_path in manifests:
             app = _read_manifest(manifest_path, library, common_dir, warnings)
             if app is not None:
-                apps.append(app)
+                apps.append(replace(app, proton_forced=None if forced is None else app.app_id in forced))
 
-    apps = _keep_largest_installs(apps)
+    apps = _keep_largest_installs(apps, steam_of)
     return SteamScanReport(
         libraries_scanned=len(libraries),
         apps_scanned=len(apps),

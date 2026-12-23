@@ -2,6 +2,8 @@ from support.builders import RAW, archive_source, loose_mod, mod
 from support.fakes import failing, fetched, serving, symlinked, unlink_fails
 from support.sandbox import GameTest
 
+from installer.remove import modified_ini_settings
+
 FIX = {"fix.dll": "source/fix.dll", "fix.ini": "source/fix.ini"}
 
 
@@ -23,6 +25,14 @@ class RemoveTests(GameTest):
                     self.assertEqual([], self.remove(fix, preserve_modified_ini=keep))
                 self.assertEqual({f"{RAW}/source/fix.ini"}, set(fetched(network)))
                 self.assert_files({"fix.dll": None, "fix.ini": ini})
+
+    def test_the_settings_the_user_changed_are_named(self) -> None:
+        fix = loose_mod(FIX, ini_file="fix.ini")
+        self.write({"fix.dll": "mod", "fix.ini": "[Fix]\r\n; comment\r\nWidth = 1920\r\nHeight = 800\r\nNew = 1\r\n"})
+        with serving(b"[Fix]\n; comment\nWidth = 1280\nHeight = 800\n"):
+            self.assertEqual(["Width = 1920", "New = 1"], modified_ini_settings(fix, str(self.game), None))
+        with failing(OSError("offline")):
+            self.assertEqual([], modified_ini_settings(fix, str(self.game), None))
 
     def test_unreachable_source_counts_as_a_modified_ini(self) -> None:
         fix = loose_mod(FIX, ini_file="fix.ini")

@@ -1,11 +1,14 @@
+import os
 from pathlib import Path
+from unittest.mock import patch
 
 from support.builders import shortcuts_vdf
 from support.sandbox import SandboxTest
 
-from scanner import steam_layout
+from scanner import steam_layout, steam_library_scanner
 from scanner.non_steam_shortcuts import parse_shortcuts
-from scanner.steam_library_scanner import SteamScanReport, find_steam_roots, scan_steam_libraries
+from scanner.steam_library_scanner import InstalledApp, SteamScanReport, find_steam_roots, scan_steam_libraries
+from scanner.supported_game_scanner import _installed_at
 
 
 def manifest(app_id: str, install_dir: str, name: str = "Game") -> str:
@@ -85,6 +88,35 @@ class SteamLibraryTests(SandboxTest):
         self.assertEqual((2, ["100", "200"]), (report.libraries_scanned, [app.app_id for app in report.apps]))
         self.assertEqual(("Nested/Game B", str(sd_card.resolve())), (report.apps[1].install_dir, report.apps[1].library_path))
 
+    def test_steam_says_when_a_game_was_installed_or_updated(self) -> None:
+        root = self.library("Steam", {"100": "Game A"})
+        self.write({"steamapps/appmanifest_100.acf": '"AppState" { "appid" "100" "name" "A" "installdir" "Game A" "LastUpdated" "1700000000" }'}, root)
+        self.write({"steamapps/appmanifest_101.acf": '"AppState" { "appid" "101" "name" "B" "installdir" "Game A" "LastUpdated" "soon" }'}, root)
+        self.assertEqual([1700000000, 0], [app.last_updated for app in self.scan(root).apps])
+
+    def test_the_install_time_is_the_exes_then_steams_then_the_folders(self) -> None:
+        game = self.folder("game")
+        exe = game / "game.exe"
+        exe.write_bytes(b"")
+        os.utime(exe, (1_600_000_000, 1_600_000_000))
+        os.utime(game, (1_800_000_000, 1_800_000_000))
+        app = InstalledApp("1", "Game", "game", str(game.parent), str(game), last_updated=1_700_000_000)
+        self.assertEqual(1_600_000_000, _installed_at(exe, app, game))
+        self.assertEqual(1_700_000_000, _installed_at(None, app, game))
+        self.assertEqual(1_700_000_000, _installed_at(game / "missing.exe", app, game))
+        self.assertEqual(1_800_000_000, _installed_at(None, InstalledApp("1", "Game", "game", "", str(game)), game))
+        self.assertEqual(0, _installed_at(None, InstalledApp("1", "Game", "game", "", None), None))
+
+    def test_a_compatibility_tool_chosen_in_steam_is_known_per_game(self) -> None:
+        root = self.library("Steam", {"100": "Game A", "200": "Game B"})
+        self.write({"config/config.vdf": '"InstallConfigStore" { "Software" { "valve" { "Steam" { "CompatToolMapping" {'
+                    ' "0" { "name" "proton_10" } "100" { "name" "proton_10" "config" "" } "300" { "name" "" } } } } } }'}, root)
+        with patch.object(steam_library_scanner, "_READS_COMPAT_TOOLS", True):
+            self.assertEqual({"100": True, "200": False}, {app.app_id: app.proton_forced for app in self.scan(root).apps})
+            self.write({"config/config.vdf": '"broken" {'}, root)
+            self.assertEqual({None}, {app.proton_forced for app in self.scan(root).apps})
+        self.assertEqual({None}, {app.proton_forced for app in self.scan(root).apps})
+
     def test_problems_are_warned_about_without_hiding_other_games(self) -> None:
         steam = self.library("Steam", {"100": "Good"})
         self.write({"steamapps/appmanifest_200.acf": '"broken" {'}, steam)
@@ -102,15 +134,26 @@ class SteamLibraryTests(SandboxTest):
         self.assertTrue(any("unavailable" in warning for warning in report.warnings))
 
     def test_a_moved_game_keeps_its_largest_copy(self) -> None:
-        first = self.library("Steam", {"100": "Game"})
         second = self.library("sd/SteamLibrary", {"100": "Game"})
+        first = self.library("Steam", {"100": "Game"}, second)
         self.write({"steamapps/common/Game/leftover.txt": "x"}, first)
         self.write({"steamapps/common/Game/game.bin": "x" * 1000}, second)
         moved = str((second / "steamapps/common/Game").resolve())
         for order in ((first, second), (second, first)):
             with self.subTest(first=order[0].name):
-                report = self.scan(*order)
+                self.write({"steamapps/libraryfolders.vdf": library_config(*order)}, first)
+                report = self.scan(first)
                 self.assertEqual((1, moved), (report.apps_scanned, report.apps[0].game_path))
+
+    def test_copies_in_two_steam_installations_are_both_kept(self) -> None:
+        bottle = self.library("Bottles/Steam/drive_c/Steam", {"100": "Game"})
+        preview = self.library("Bottles/Preview/drive_c/Steam", {"100": "Game"})
+        self.write({"steamapps/common/Game/game.bin": "x" * 1000}, bottle)
+        report = self.scan(bottle, preview)
+        self.assertEqual(
+            sorted(str((root / "steamapps/common/Game").resolve()) for root in (bottle, preview)),
+            sorted(app.game_path for app in report.apps),
+        )
 
     def test_manifests_cannot_point_outside_the_library(self) -> None:
         unsafe = {"101": "..\\\\Outside", "102": "Game\\\\..\\\\..\\\\Outside", "103": "C:\\\\Games\\\\X", "104": "../Outside"}
