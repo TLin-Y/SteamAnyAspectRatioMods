@@ -30,7 +30,3 @@ HUDFix = 1
 ```
 
 `HUDFix = 1` moves the life bars to the top edge and the meters to the bottom edge on screens narrower than 16:9, and keeps the meters under the life bars on screens wider than 16:9. `0` keeps the game's own HUD layout. Restart the game after changing it.
-
-## Known issue
-
-On screens narrower than 16:10 (for example 4:3), the names on the menu cards (such as Practice and Tutorial) are missing. 16:10 and wider screens are not affected.

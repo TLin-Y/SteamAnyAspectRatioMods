@@ -288,7 +288,7 @@ namespace CenteredHud
         return true;
     }
 }
-namespace EdgeHud
+namespace MovieViewport
 {
     struct Viewport
     {
@@ -323,6 +323,8 @@ namespace EdgeHud
     };
     constexpr std::size_t maxNameLength = 96;
     constexpr std::size_t namePath[] = { 0x18, 0x188, 0x80 };
+    constexpr std::string_view cardTextureMovie = "ui_s_MainMenuWorld";
+    constexpr float wideAspect = 16.0f / 9.0f;
 
     SafetyHookInline hook;
 
@@ -391,9 +393,28 @@ namespace EdgeHud
         return fitted;
     }
 
+    Viewport FilledAsWide(const Viewport& view)
+    {
+        Viewport filled = view;
+        if (view.width <= 0 || view.height <= 0)
+            return filled;
+        const float stretch = wideAspect / (static_cast<float>(view.width) / view.height);
+        if (stretch <= 1.0f)
+            return filled;
+        filled.scale = view.scale / stretch;
+        filled.aspect = view.aspect * stretch;
+        return filled;
+    }
+
     void OnSetViewport(void* movie, const Viewport* view)
     {
-        const Edge edge = EdgeOf(MovieName(movie));
+        const std::string name = MovieName(movie);
+        if (name == cardTextureMovie)
+        {
+            const Viewport filled = FilledAsWide(*view);
+            return hook.call<void>(movie, &filled);
+        }
+        const Edge edge = Settings::hudFix ? EdgeOf(name) : Edge::none;
         if (edge == Edge::none)
             return hook.call<void>(movie, view);
         const Viewport fitted = AtEdge(*view, edge);
@@ -402,8 +423,6 @@ namespace EdgeHud
 
     bool Install()
     {
-        if (!Settings::hudFix)
-            return true;
         std::uint8_t* const function = Game::FindOne(compareViewport, "Scaleform SetViewport");
         if (!function)
             return false;
@@ -457,7 +476,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     const bool rect = ScreenRect::Install();
     const bool wide = WideScreen::Install();
     CenteredHud::Install();
-    EdgeHud::Install();
+    MovieViewport::Install();
     if (!floor || !rect || !wide)
         MessageBoxA(nullptr, "Unsupported game version. See the log.", sFixName.c_str(), MB_OK | MB_ICONERROR);
     return TRUE;

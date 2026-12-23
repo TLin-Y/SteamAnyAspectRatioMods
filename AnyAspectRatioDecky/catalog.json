@@ -951,8 +951,8 @@
       "executable_alternatives": ["Binaries/Retail/MK11_DX12.exe"],
       "source": {
         "kind": "archive",
-        "path": "Mortal Kombat 11/Mortal-Kombat-11-v1.1.0.zip",
-        "sha256": "df543e249d1e870f03873bfb85677f4ef5db95d9580eba984d1a0ae822faaaa0",
+        "path": "Mortal Kombat 11/Mortal-Kombat-11-v1.1.1.zip",
+        "sha256": "0d147805373552e2adbb02c4a4c57d46338f371b5b87cb16d6aed2dd498a6f37",
         "destination": "Binaries/Retail"
       },
       "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/MK11_ARFix.asi", "Binaries/Retail/MK11_ARFix.ini"],
