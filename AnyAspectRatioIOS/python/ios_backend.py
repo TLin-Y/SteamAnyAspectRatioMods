@@ -1,4 +1,4 @@
-"""The desktop backend on iOS: the plugin finds Steam in other LiveContainer guests, and BCD gets the overrides."""
+"""The desktop backend on iOS: the plugin finds Steam in other LiveContainer guests, and the Madeira-based app gets the overrides."""
 import dataclasses
 import json
 import logging
@@ -19,7 +19,7 @@ import madeira  # noqa: E402
 
 backend.RELEASE_ASSET = re.compile(rf"^{backend.PLUGIN_NAME}-iOS-v?\d+(?:\.\d+)*\.ipa$")
 NOT_MADEIRA = (
-    "This app can set DLL overrides only for games in Madeira-based apps (Madeira, BCD, ...). "
+    "This app can set DLL overrides only for games in Madeira-based apps. "
     "Set them in your game app's own settings for this game."
 )
 

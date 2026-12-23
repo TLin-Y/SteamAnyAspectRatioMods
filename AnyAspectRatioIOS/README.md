@@ -1,6 +1,6 @@
 # AnyAspectRatio for iOS
 
-Play your Windows games in full screen at your screen's shape (4:3 on most iPads) on iPhone and iPad, in Madeira-based game apps such as [Madeira](https://github.com/willfaust/Madeira) and [BCD](https://github.com/thebcd69/bcd-games).
+Play your Windows games in full screen at your screen's shape (4:3 on most iPads) on iPhone and iPad, in Madeira-based game apps such as [Madeira](https://github.com/willfaust/Madeira).
 
 This app finds the Steam games installed in those apps and applies their aspect-ratio fixes. It is the [AnyAspectRatio Decky plugin](../AnyAspectRatioDecky/README.md) as an iOS app.
 
@@ -10,13 +10,13 @@ This app finds the Steam games installed in those apps and applies their aspect-
 
 ## Install
 
-You need [SideStore](https://sidestore.io) and [LiveContainer](https://github.com/LiveContainer/LiveContainer), with your game app (Madeira, BCD, ...) installed **inside LiveContainer**.
+You need [SideStore](https://sidestore.io) and [LiveContainer](https://github.com/LiveContainer/LiveContainer), with your game app (Madeira, ...) installed **inside LiveContainer**.
 
 1. Download `AnyAspectRatio-iOS-....ipa` from the [latest release](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases/latest).
 2. In LiveContainer, tap **+** and pick the file.
 3. Open **AnyAspectRatio**, press **Scan for supported games** and turn on **Apply** for a game.
 
-The app also sets the game's DLL setting in your game app (the same as **Game's own copy first** in BCD). **Remove** takes the fix and that setting away again.
+The app also sets the game's DLL setting in your game app. **Remove** takes the fix and that setting away again.
 
 ## How the mods work
 
@@ -32,7 +32,7 @@ Adjust your game app's resolution and the in-game resolution so the mod works pr
 ## Good to know
 
 - **Resolution:** a fix uses the resolution your game app gives the game, in your screen's shape. If a game is set to another shape (16:9, say), its card shows a red note: pick a resolution under **This screen's shape** in your game app's settings for that game.
-- **Controllers in BCD:** SDL games such as Hades see no controller in BCD ([BCD issue #100](https://github.com/thebcd69/bcd-games/issues/100)). Turn on **Settings → Fix controllers in SDL games**: it adds one line to your game app's settings for all games; turn it off to remove it.
+- **Controllers:** if an SDL game such as Hades sees no controller, turn on **Settings → Fix controllers in SDL games**: it adds one line to your game app's settings for all games; turn it off to remove it.
 - Fixes are made for the Steam version of each game. A game update may need a new fix. Whether a game runs at all depends on your game app.
 - Fixes by **Lyall** are shipped as-is and not all tested by me. If one misbehaves, press **Remove** and tell me which game.
 - Anti-cheat or online games: use fixes at your own risk.

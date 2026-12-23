@@ -1,4 +1,4 @@
-"""Madeira (github.com/willfaust/Madeira) and its forks (BCD, ...), Wine game apps for iOS, seen from a sibling
+"""Madeira (github.com/willfaust/Madeira) and its forks, Wine game apps for iOS, seen from a sibling
 LiveContainer guest.
 
 A Steam game lives in the app's prefix (Documents/wine/drive_c/...). The app keeps per-game settings in
@@ -48,7 +48,7 @@ def screen_aspect(environment=os.environ) -> float:
 
 
 def shape(aspect: float, pixels: int) -> tuple[int, int]:
-    """The screen's shape at about this pixel count, both sides multiples of 8 (BCD's ResolutionChoices.shape)."""
+    """The screen's shape at about this pixel count, both sides multiples of 8."""
     height = _rounded(math.sqrt(pixels / aspect) / 8) * 8
     return _rounded(height * aspect / 8) * 8, height
 
@@ -143,7 +143,7 @@ def find_game(game_path: Path) -> Game | None:
 
 
 def game_resolution(game: Game | None, default: tuple[int, int], aspect: float) -> tuple[int, int]:
-    """The screen's shape, at most BCD's pixel count for the game (its own size when that already fills the screen)."""
+    """The screen's shape, at most the game app's pixel count for the game (its own size when that already fills the screen)."""
     if game is None:
         return shape(aspect, default[0] * default[1])
     size = game.resolution or shape(aspect, DEFAULT_PIXELS)

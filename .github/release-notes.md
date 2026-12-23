@@ -13,7 +13,7 @@ On **SteamOS, Windows, macOS, Linux, iOS and Android (DroidDeck)**. No file copy
 
 - **Steam Deck / SteamOS / DroidDeck (Decky plugin):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioDecky/README.md)
 - **Windows / macOS / Linux (desktop app):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioDesktop/README.md)
-- **iOS: iPhone / iPad (Madeira, BCD, in LiveContainer):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioIOS/README.md)
+- **iOS: iPhone / iPad (Madeira, in LiveContainer):** [guide](https://github.com/TLin-Y/SteamAnyAspectRatioMods/blob/main/AnyAspectRatioIOS/README.md)
 
 ## What's new in v2.5.0
 
@@ -41,7 +41,7 @@ Apollo Justice: Ace Attorney Trilogy, Cuphead, Dark Souls III, DAVE THE DIVER, H
 ## What's new in v2.4.0
 
 - **31 languages:** 20 more in Steam's order
-- **iOS app:** iPhone / iPad, for Steam games in Madeira or BCD inside LiveContainer.
+- **iOS app:** iPhone / iPad, for Steam games in Madeira inside LiveContainer.
 
 ### Games added since 2.3.0
 

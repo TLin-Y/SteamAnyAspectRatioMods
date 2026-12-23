@@ -13,7 +13,7 @@ New to mods? The [step-by-step guides](./docs/README.md) explain everything, no 
 Find your games and apply the fixes automatically:
 
 - **Windows / macOS / Linux:** [Desktop app](./AnyAspectRatioDesktop/README.md)
-- **iPhone / iPad:** [iOS app](./AnyAspectRatioIOS/README.md) (for Madeira, BCD)
+- **iPhone / iPad:** [iOS app](./AnyAspectRatioIOS/README.md) (for Madeira)
 - **SteamOS / DroidDeck:** [Decky plugin](./AnyAspectRatioDecky/README.md)
 
 ![AnyAspectRatio Decky plugin on Steam Deck](resources/games-tab.jpg?v=4556e8ed)

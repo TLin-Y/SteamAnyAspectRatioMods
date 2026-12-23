@@ -19,7 +19,7 @@ _MACOS_BOTTLES = (
     "Library/Containers/com.isaacmarovitz.Whisky/Bottles",
 )
 _BOTTLE_STEAM_DIRS = ("drive_c/Program Files (x86)/Steam", "drive_c/Program Files/Steam")
-# Wine game apps on iOS (BCD, ...) keep their prefixes in Documents.
+# Wine game apps on iOS keep their prefixes in Documents.
 _GUEST_PREFIXES = ("Documents/*", "Documents/*/*")
 _WINDOWS_DRIVE_PATH = re.compile(r"^([A-Za-z]):[\\/]*(.*)$")
 
