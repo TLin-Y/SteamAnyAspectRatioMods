@@ -2061,6 +2061,22 @@
       "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
+      "id": "stranger-of-paradise-final-fantasy-origin",
+      "name": "STRANGER OF PARADISE FINAL FANTASY ORIGIN - Any Aspect Ratio",
+      "steam_app_id": "1358700",
+      "install_dir": "STRANGER OF PARADISE FINAL FANTASY ORIGIN",
+      "executable": "SOPFFO.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Stranger of Paradise Final Fantasy Origin/Stranger-of-Paradise-Final-Fantasy-Origin-v1.0.0.zip",
+        "sha256": "21f86979aa70777f42d794d27aa95f2f68cbba43297e48f4576d9d3932c8f80a"
+      },
+      "files": ["dinput8.dll", "SOPFFO_ARFix.asi", "SOPFFO_ARFix.ini"],
+      "ini_file": "SOPFFO_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "toy-story-3-complete-edition",
       "name": "Toy Story 3 Complete Edition - Custom Aspect Ratio",
       "steam_app_id": "4049180",
