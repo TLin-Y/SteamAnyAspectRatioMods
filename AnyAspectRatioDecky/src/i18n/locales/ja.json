@@ -31,7 +31,6 @@
   "Get": "入手",
   "Choose zip": "zipを選択",
   "ReadMe": "説明",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "手動インストール — 説明を参照",
   "Not hosted here. Get the zip from the author's page, then Scan.": "ここでは配布していません。作者のページからzipを入手してからスキャンしてください。",
   "Zip: {file}": "zip：{file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "ゲームに黄色いメッセージが出たら",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**ネイティブLinux版を検出：** Steamでゲームの **プロパティ > 互換性** を開いてProtonのバージョンを選び、**ゲーム** タブをもう一度開きます。",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "**ゲーム** タブでゲームの **適用** をオンにし、ゲームを起動して解像度を画面に合わせます。",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux：** **適用** をオンにする前に、各ゲームをSteamで一度起動します。ネイティブLinux版のあるゲームには起動オプションが表示されるので、Steamのゲームの **プロパティ > 一般 > 起動オプション** にコピーします。",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux：** **適用** をオンにする前に、各ゲームをSteamで一度起動します。",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac：** CrossOver、CrossOver Preview、Whisky、またはNotProtonを使うSteamのゲームはどれも動作します。",
   "Games outside Steam": "Steam以外のゲーム",
   "Add their folder under **Settings > Game folders**.": "**設定 > ゲームフォルダ** でそのフォルダを追加します。",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "チェックマークで保存し、ゲームを起動して解像度を同じサイズにします。",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "あとで形を変えるには、MODの `.ini` ファイルの `Width` と `Height` を編集します。",
   "Delete the mod files and the environment variable.": "MODのファイルと環境変数を削除します。",
-  "Back": "戻る"
+  "Back": "戻る",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**ネイティブLinux版とMac版のゲーム：** アプリがSteamに起動オプションを追加します。それにはSteamを閉じる必要があるため、アプリが先に確認します。",
+  "Close Steam?": "Steamを閉じますか？",
+  "Close Steam": "Steamを閉じる",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Steamは閉じている間だけ新しい起動オプションを受け付けるため、このModの適用にはSteamを閉じる必要があります。Steamを閉じて続行しますか？",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Steamは閉じている間だけ新しい起動オプションを受け付けるため、このModの削除にはSteamを閉じる必要があります。Steamを閉じて続行しますか？",
+  "Args": "引数",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Modを適用するとこのSteam起動オプションが設定されます。Modが読み込まれない場合は、Steamのゲームのプロパティ > 一般 > 起動オプションを確認してください。"
 }

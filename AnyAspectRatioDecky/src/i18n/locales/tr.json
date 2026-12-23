@@ -31,7 +31,6 @@
   "Get": "Al",
   "Choose zip": "Zip seç",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Elle kurulum — ReadMe'ye bak",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Burada barındırılmıyor. Zip dosyasını yazarın sayfasından al, ardından Tara.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Bir oyunda sarı mesaj",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Yerel Linux sürümü algılandı:** Steam'de oyunun **Özellikler > Uyumluluk** bölümünü açın, bir Proton sürümü seçin, sonra **Oyunlar** sekmesini yeniden açın.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "**Oyunlar** sekmesinde bir oyun için **Uygula**'yı açın, sonra oyunu başlatın ve çözünürlüğünü ekranınızınkine ayarlayın.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** **Uygula**'yı açmadan önce her oyunu Steam'de bir kez başlatın. Yerel Linux sürümü olan oyunlar, oyunun Steam'deki **Özellikler > Genel > Başlatma Seçenekleri** alanına kopyalanacak bir başlatma seçeneği gösterir.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** **Uygula**'yı açmadan önce her oyunu Steam'de bir kez başlatın.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** CrossOver, CrossOver Preview, Whisky veya NotProton ile Steam'deki oyunların hepsi çalışır.",
   "Games outside Steam": "Steam dışındaki oyunlar",
   "Add their folder under **Settings > Game folders**.": "Klasörlerini **Ayarlar > Oyun klasörleri** bölümünden ekleyin.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Onay işaretiyle kaydedin, oyunu başlatın ve çözünürlüğünü aynı boyuta ayarlayın.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Şekli daha sonra değiştirmek için modun `.ini` dosyasındaki `Width` ve `Height` değerlerini düzenleyin.",
   "Delete the mod files and the environment variable.": "Mod dosyalarını ve ortam değişkenini silin.",
-  "Back": "Geri"
+  "Back": "Geri",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Yerel Linux ve Mac oyunları:** uygulama, başlatma seçeneklerini Steam'e ekler. Bunun için Steam'in kapalı olması gerekir, bu yüzden uygulama önce sorar.",
+  "Close Steam?": "Steam kapatılsın mı?",
+  "Close Steam": "Steam'i kapat",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Bu modu uygulamak için Steam'in kapalı olması gerekir, çünkü Steam yeni başlatma seçeneklerini yalnızca kapalıyken kabul eder. Steam kapatılıp devam edilsin mi?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Bu modu kaldırmak için Steam'in kapalı olması gerekir, çünkü Steam yeni başlatma seçeneklerini yalnızca kapalıyken kabul eder. Steam kapatılıp devam edilsin mi?",
+  "Args": "Argümanlar",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Modu uygulamak bu Steam başlatma seçeneğini ayarlar. Mod yüklenmezse oyunun Steam'deki Özellikler > Genel > Başlatma Seçenekleri bölümünden kontrol edin."
 }

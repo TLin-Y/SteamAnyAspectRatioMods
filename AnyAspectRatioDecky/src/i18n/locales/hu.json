@@ -31,7 +31,6 @@
   "Get": "Letöltés",
   "Choose zip": "Zip kiválasztása",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Kézi telepítés — lásd a ReadMe-t",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Nem itt található. Töltsd le a zipet a szerző oldaláról, majd keress újra.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Sárga üzenet egy játéknál",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Natív Linux-verzió észlelve:** a Steamben nyisd meg a játék **Tulajdonságok > Kompatibilitás** részét, válassz egy Proton-verziót, majd nyisd meg újra a **Játékok** lapot.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Kapcsold be az **Alkalmaz** kapcsolót egy játéknál a **Játékok** lapon, majd indítsd el a játékot, és állítsd a felbontását a képernyődére.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** minden játékot indíts el egyszer a Steamben, mielőtt bekapcsolod az **Alkalmaz** kapcsolót. A natív Linux-verzióval rendelkező játékok egy indítási opciót mutatnak, amelyet a játék Steames **Tulajdonságok > Általános > Indítási opciók** mezőjébe kell másolni.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** minden játékot indíts el egyszer a Steamben, mielőtt bekapcsolod az **Alkalmaz** kapcsolót.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** a CrossOverben, CrossOver Preview-ban, Whiskyben vagy NotProtonnal futó Steamben lévő játékok mind működnek.",
   "Games outside Steam": "Steamen kívüli játékok",
   "Add their folder under **Settings > Game folders**.": "Add hozzá a mappájukat a **Beállítások > Játékmappák** alatt.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Mentsd a pipával, indítsd el a játékot, és állítsd a felbontását ugyanerre a méretre.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Ha később módosítanád az arányt, írd át a `Width` és `Height` értékét a mod `.ini` fájljában.",
   "Delete the mod files and the environment variable.": "Töröld a mod fájljait és a környezeti változót.",
-  "Back": "Vissza"
+  "Back": "Vissza",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Natív Linux- és Mac-játékok:** az alkalmazás hozzáadja az indítási opciójukat a Steamben. Ehhez a Steamnek bezárva kell lennie, ezért az alkalmazás előbb rákérdez.",
+  "Close Steam?": "Bezárod a Steamet?",
+  "Close Steam": "Steam bezárása",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "A mod alkalmazásához be kell zárni a Steamet, mert a Steam csak bezárt állapotban fogad el új indítási opciókat. Bezárod a Steamet és folytatod?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "A mod eltávolításához be kell zárni a Steamet, mert a Steam csak bezárt állapotban fogad el új indítási opciókat. Bezárod a Steamet és folytatod?",
+  "Args": "Argumentumok",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "A mod alkalmazása beállítja ezt a Steam indítási opciót. Ha a mod nem töltődik be, ellenőrizd a játék Steames Tulajdonságok > Általános > Indítási opciók részében."
 }

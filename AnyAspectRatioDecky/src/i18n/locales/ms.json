@@ -31,7 +31,6 @@
   "Get": "Dapatkan",
   "Choose zip": "Pilih zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Pemasangan manual — lihat ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Tidak dihoskan di sini. Dapatkan zip dari halaman pencipta, kemudian Imbas.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Mesej kuning pada permainan",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Versi Linux asli dikesan:** dalam Steam, buka **Sifat > Keserasian** permainan, pilih versi Proton, kemudian buka tab **Permainan** semula.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Hidupkan **Guna** untuk permainan pada tab **Permainan**, kemudian mulakan permainan dan tetapkan resolusinya kepada resolusi skrin anda.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** mulakan setiap permainan sekali dalam Steam sebelum menghidupkan **Guna**. Permainan dengan versi Linux asli menunjukkan pilihan pelancaran untuk disalin ke **Sifat > Umum > Pilihan Pelancaran** permainan dalam Steam.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** mulakan setiap permainan sekali dalam Steam sebelum menghidupkan **Guna**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** permainan dalam CrossOver, CrossOver Preview, Whisky atau Steam dengan NotProton semuanya berfungsi.",
   "Games outside Steam": "Permainan di luar Steam",
   "Add their folder under **Settings > Game folders**.": "Tambah folder mereka di bawah **Tetapan > Folder permainan**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Simpan dengan tanda semak, mulakan permainan dan tetapkan resolusinya kepada saiz yang sama.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Untuk menukar bentuk kemudian, sunting `Width` dan `Height` dalam fail `.ini` mod.",
   "Delete the mod files and the environment variable.": "Padam fail mod dan pemboleh ubah persekitaran.",
-  "Back": "Kembali"
+  "Back": "Kembali",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Permainan Linux dan Mac asli:** aplikasi menambah pilihan pelancarannya dalam Steam. Steam mesti ditutup untuk itu, jadi aplikasi bertanya dahulu.",
+  "Close Steam?": "Tutup Steam?",
+  "Close Steam": "Tutup Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Menggunakan mod ini memerlukan Steam ditutup, kerana Steam hanya menerima pilihan pelancaran baharu semasa ia ditutup. Tutup Steam dan teruskan?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Membuang mod ini memerlukan Steam ditutup, kerana Steam hanya menerima pilihan pelancaran baharu semasa ia ditutup. Tutup Steam dan teruskan?",
+  "Args": "Argumen",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Menggunakan mod akan menetapkan pilihan pelancaran Steam ini. Jika mod tidak dimuatkan, semak dalam Sifat > Umum > Pilihan Pelancaran permainan dalam Steam."
 }

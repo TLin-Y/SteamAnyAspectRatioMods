@@ -31,7 +31,6 @@
   "Get": "احصل عليه",
   "Choose zip": "اختيار zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "تثبيت يدوي — راجع ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "غير مستضاف هنا. احصل على ملف zip من صفحة المؤلف، ثم افحص.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "رسالة صفراء على لعبة",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**تم اكتشاف إصدار Linux أصلي:** في Steam، افتح **الخصائص > التوافق** للعبة، واختر إصدارًا من Proton، ثم افتح تبويب **الألعاب** مجددًا.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "شغّل **تطبيق** للعبة في تبويب **الألعاب**، ثم شغّل اللعبة واضبط دقتها على دقة شاشتك.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** شغّل كل لعبة مرة واحدة في Steam قبل تشغيل **تطبيق**. الألعاب التي لها إصدار Linux أصلي تعرض خيار تشغيل لنسخه إلى **الخصائص > عام > خيارات التشغيل** للعبة في Steam.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** شغّل كل لعبة مرة واحدة في Steam قبل تشغيل **تطبيق**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** تعمل الألعاب في CrossOver وCrossOver Preview وWhisky أو Steam مع NotProton.",
   "Games outside Steam": "ألعاب خارج Steam",
   "Add their folder under **Settings > Game folders**.": "أضف مجلدها في **الإعدادات > مجلدات الألعاب**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "احفظ بعلامة الصح، وشغّل اللعبة واضبط دقتها على الحجم نفسه.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "لتغيير الشكل لاحقًا، عدّل `Width` و`Height` في ملف `.ini` الخاص بالتعديل.",
   "Delete the mod files and the environment variable.": "احذف ملفات التعديل ومتغير البيئة.",
-  "Back": "رجوع"
+  "Back": "رجوع",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**ألعاب Linux وMac الأصلية:** يضيف التطبيق خيار التشغيل الخاص بها في Steam. يتطلب ذلك إغلاق Steam، لذا يسأل التطبيق أولًا.",
+  "Close Steam?": "هل تريد إغلاق Steam؟",
+  "Close Steam": "إغلاق Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "يتطلب تطبيق هذا التعديل إغلاق Steam، لأن Steam لا يقبل خيارات تشغيل جديدة إلا وهو مغلق. هل تريد إغلاق Steam والمتابعة؟",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "تتطلب إزالة هذا التعديل إغلاق Steam، لأن Steam لا يقبل خيارات تشغيل جديدة إلا وهو مغلق. هل تريد إغلاق Steam والمتابعة؟",
+  "Args": "الوسائط",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "يضبط تطبيق التعديل خيار التشغيل هذا في Steam. إذا لم يُحمَّل التعديل، فتحقق منه في الخصائص > عام > خيارات التشغيل للعبة في Steam."
 }

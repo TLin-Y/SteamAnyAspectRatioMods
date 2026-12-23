@@ -31,7 +31,6 @@
   "Get": "받기",
   "Choose zip": "zip 선택",
   "ReadMe": "설명",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "수동 설치 — 설명을 참고하세요",
   "Not hosted here. Get the zip from the author's page, then Scan.": "여기서 호스팅하지 않습니다. 제작자 페이지에서 zip을 받은 뒤 스캔하세요.",
   "Zip: {file}": "zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "게임에 노란 메시지가 보이면",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**네이티브 Linux 버전 감지됨:** Steam에서 게임의 **속성 > 호환성**을 열고 Proton 버전을 고른 뒤 **게임** 탭을 다시 여세요.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "**게임** 탭에서 게임의 **적용**을 켜고, 게임을 실행해 해상도를 화면에 맞추세요.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** **적용**을 켜기 전에 각 게임을 Steam에서 한 번 실행하세요. 네이티브 Linux 버전이 있는 게임은 실행 옵션을 보여 주며, 이를 Steam의 게임 **속성 > 일반 > 실행 옵션**에 복사하세요.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** **적용**을 켜기 전에 각 게임을 Steam에서 한 번 실행하세요.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** CrossOver, CrossOver Preview, Whisky 또는 NotProton을 쓰는 Steam의 게임 모두 작동합니다.",
   "Games outside Steam": "Steam 밖의 게임",
   "Add their folder under **Settings > Game folders**.": "**설정 > 게임 폴더**에서 해당 폴더를 추가하세요.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "체크 표시로 저장하고, 게임을 실행해 해상도를 같은 크기로 맞추세요.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "나중에 비율을 바꾸려면 모드 `.ini` 파일의 `Width`와 `Height`를 수정하세요.",
   "Delete the mod files and the environment variable.": "모드 파일과 환경 변수를 지우세요.",
-  "Back": "뒤로"
+  "Back": "뒤로",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**네이티브 Linux 및 Mac 게임:** 앱이 Steam에 실행 옵션을 추가합니다. 이를 위해 Steam을 닫아야 하므로 앱이 먼저 묻습니다.",
+  "Close Steam?": "Steam을 닫을까요?",
+  "Close Steam": "Steam 닫기",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Steam은 닫혀 있을 때만 새 실행 옵션을 받아들이므로 이 모드를 적용하려면 Steam을 닫아야 합니다. Steam을 닫고 계속할까요?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Steam은 닫혀 있을 때만 새 실행 옵션을 받아들이므로 이 모드를 제거하려면 Steam을 닫아야 합니다. Steam을 닫고 계속할까요?",
+  "Args": "인수",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "모드를 적용하면 이 Steam 실행 옵션이 설정됩니다. 모드가 로드되지 않으면 Steam의 게임 속성 > 일반 > 실행 옵션에서 확인하세요."
 }

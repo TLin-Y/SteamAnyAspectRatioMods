@@ -31,7 +31,6 @@
   "Get": "Lấy",
   "Choose zip": "Chọn zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Cài đặt thủ công — xem ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Không lưu trữ ở đây. Tải zip từ trang của tác giả rồi quét.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Thông báo màu vàng ở một trò chơi",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Phát hiện bản Linux gốc:** trong Steam, mở **Thuộc tính > Tương thích** của trò chơi, chọn một phiên bản Proton, rồi mở lại thẻ **Trò chơi**.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Bật **Áp dụng** cho một trò chơi trên thẻ **Trò chơi**, rồi mở trò chơi và đặt độ phân giải bằng độ phân giải màn hình của bạn.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** mở mỗi trò chơi một lần trong Steam trước khi bật **Áp dụng**. Trò chơi có bản Linux gốc sẽ hiện một tùy chọn khởi chạy để chép vào **Thuộc tính > Chung > Tùy chọn khởi chạy** của trò chơi trong Steam.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** mở mỗi trò chơi một lần trong Steam trước khi bật **Áp dụng**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** trò chơi trong CrossOver, CrossOver Preview, Whisky hoặc Steam với NotProton đều chạy được.",
   "Games outside Steam": "Trò chơi ngoài Steam",
   "Add their folder under **Settings > Game folders**.": "Thêm thư mục của chúng trong **Cài đặt > Thư mục trò chơi**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Lưu bằng dấu tích, mở trò chơi và đặt độ phân giải cùng kích thước.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Để đổi hình dạng sau này, sửa `Width` và `Height` trong tệp `.ini` của mod.",
   "Delete the mod files and the environment variable.": "Xóa các tệp mod và biến môi trường.",
-  "Back": "Quay lại"
+  "Back": "Quay lại",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Trò chơi Linux và Mac gốc:** ứng dụng thêm tùy chọn khởi chạy của chúng vào Steam. Việc này cần đóng Steam, nên ứng dụng hỏi trước.",
+  "Close Steam?": "Đóng Steam?",
+  "Close Steam": "Đóng Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Áp dụng mod này cần đóng Steam, vì Steam chỉ nhận tùy chọn khởi chạy mới khi đang đóng. Đóng Steam và tiếp tục?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Gỡ mod này cần đóng Steam, vì Steam chỉ nhận tùy chọn khởi chạy mới khi đang đóng. Đóng Steam và tiếp tục?",
+  "Args": "Tham số",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Áp dụng mod sẽ đặt tùy chọn khởi chạy Steam này. Nếu mod không tải, hãy kiểm tra trong Thuộc tính > Chung > Tùy chọn khởi chạy của trò chơi trong Steam."
 }

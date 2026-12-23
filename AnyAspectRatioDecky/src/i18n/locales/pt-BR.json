@@ -31,7 +31,6 @@
   "Get": "Obter",
   "Choose zip": "Escolher zip",
   "ReadMe": "Leia-me",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Instalação manual — veja o Leia-me",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Não hospedado aqui. Baixe o zip na página do autor e depois faça a busca.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Uma mensagem amarela em um jogo",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Versão nativa de Linux detectada:** na Steam, abra **Propriedades > Compatibilidade** do jogo, escolha uma versão do Proton e abra a aba **Jogos** de novo.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Ative **Aplicar** em um jogo na aba **Jogos**, depois inicie o jogo e ajuste a resolução para a da sua tela.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** inicie cada jogo uma vez na Steam antes de ativar **Aplicar**. Jogos com versão nativa de Linux mostram uma opção de inicialização para copiar em **Propriedades > Geral > Opções de inicialização** do jogo na Steam.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** inicie cada jogo uma vez na Steam antes de ativar **Aplicar**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** jogos no CrossOver, CrossOver Preview, Whisky ou Steam com NotProton funcionam.",
   "Games outside Steam": "Jogos fora da Steam",
   "Add their folder under **Settings > Game folders**.": "Adicione a pasta deles em **Configurações > Pastas de jogos**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Salve com o visto, inicie o jogo e ajuste a resolução para o mesmo tamanho.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Para mudar o formato depois, edite `Width` e `Height` no arquivo `.ini` do mod.",
   "Delete the mod files and the environment variable.": "Apague os arquivos do mod e a variável de ambiente.",
-  "Back": "Voltar"
+  "Back": "Voltar",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Jogos nativos de Linux e Mac:** o app adiciona a opção de inicialização deles na Steam. Para isso a Steam precisa estar fechada, então o app pergunta antes.",
+  "Close Steam?": "Fechar a Steam?",
+  "Close Steam": "Fechar a Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Aplicar este mod exige a Steam fechada, porque a Steam só aceita novas opções de inicialização enquanto está fechada. Fechar a Steam e continuar?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Remover este mod exige a Steam fechada, porque a Steam só aceita novas opções de inicialização enquanto está fechada. Fechar a Steam e continuar?",
+  "Args": "Argumentos",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Aplicar o mod define esta opção de inicialização da Steam. Se o mod não carregar, verifique em Propriedades > Geral > Opções de inicialização do jogo na Steam."
 }

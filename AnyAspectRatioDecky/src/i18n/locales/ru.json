@@ -31,7 +31,6 @@
   "Get": "Получить",
   "Choose zip": "Выбрать zip",
   "ReadMe": "Описание",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Ручная установка — см. описание",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Не размещено здесь. Скачайте zip со страницы автора, затем выполните сканирование.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Жёлтое сообщение у игры",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Обнаружена нативная версия для Linux:** в Steam откройте **Свойства > Совместимость** игры, выберите версию Proton, затем снова откройте вкладку **Игры**.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Включите **Применить** у игры на вкладке **Игры**, затем запустите игру и выставьте разрешение вашего экрана.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** запустите каждую игру один раз в Steam, прежде чем включать **Применить**. Для игр с нативной версией для Linux показывается параметр запуска, который нужно скопировать в **Свойства > Общие > Параметры запуска** игры в Steam.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** запустите каждую игру один раз в Steam, прежде чем включать **Применить**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** работают игры в CrossOver, CrossOver Preview, Whisky или Steam с NotProton.",
   "Games outside Steam": "Игры не из Steam",
   "Add their folder under **Settings > Game folders**.": "Добавьте их папку в **Настройки > Папки игр**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Сохраните галочкой, запустите игру и выставьте такое же разрешение.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Чтобы позже изменить форму, измените `Width` и `Height` в файле `.ini` мода.",
   "Delete the mod files and the environment variable.": "Удалите файлы мода и переменную окружения.",
-  "Back": "Назад"
+  "Back": "Назад",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Нативные игры для Linux и Mac:** приложение добавляет их параметр запуска в Steam. Для этого Steam должен быть закрыт, поэтому приложение сначала спрашивает.",
+  "Close Steam?": "Закрыть Steam?",
+  "Close Steam": "Закрыть Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Для применения этого мода Steam нужно закрыть: он принимает новые параметры запуска, только пока закрыт. Закрыть Steam и продолжить?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Для удаления этого мода Steam нужно закрыть: он принимает новые параметры запуска, только пока закрыт. Закрыть Steam и продолжить?",
+  "Args": "Аргументы",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "При применении мода задаётся этот параметр запуска Steam. Если мод не загружается, проверьте его в Свойства > Общие > Параметры запуска игры в Steam."
 }

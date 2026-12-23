@@ -31,7 +31,6 @@
   "Get": "Hämta",
   "Choose zip": "Välj zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Manuell installation — se ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Finns inte här. Hämta zip-filen från skaparens sida och skanna sedan.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Ett gult meddelande vid ett spel",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Inbyggd Linux-version hittades:** öppna spelets **Egenskaper > Kompatibilitet** i Steam, välj en Proton-version och öppna sedan fliken **Spel** igen.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Slå på **Tillämpa** för ett spel på fliken **Spel**, starta sedan spelet och ställ in upplösningen på din skärms.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** starta varje spel en gång i Steam innan du slår på **Tillämpa**. Spel med en inbyggd Linux-version visar ett startalternativ att kopiera till spelets **Egenskaper > Allmänt > Startalternativ** i Steam.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** starta varje spel en gång i Steam innan du slår på **Tillämpa**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** spel i CrossOver, CrossOver Preview, Whisky eller Steam med NotProton fungerar.",
   "Games outside Steam": "Spel utanför Steam",
   "Add their folder under **Settings > Game folders**.": "Lägg till deras mapp under **Inställningar > Spelmappar**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Spara med bocken, starta spelet och ställ in upplösningen på samma storlek.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "För att ändra formen senare ändrar du `Width` och `Height` i moddens `.ini`-fil.",
   "Delete the mod files and the environment variable.": "Radera moddens filer och miljövariabeln.",
-  "Back": "Tillbaka"
+  "Back": "Tillbaka",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Inbyggda Linux- och Mac-spel:** appen lägger till deras startalternativ i Steam. Steam måste vara stängt för det, så appen frågar först.",
+  "Close Steam?": "Stänga Steam?",
+  "Close Steam": "Stäng Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "För att tillämpa den här moden måste Steam vara stängt, eftersom Steam bara tar emot nya startalternativ medan det är stängt. Stäng Steam och fortsätt?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "För att ta bort den här moden måste Steam vara stängt, eftersom Steam bara tar emot nya startalternativ medan det är stängt. Stäng Steam och fortsätt?",
+  "Args": "Argument",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "När moden tillämpas anges det här startalternativet i Steam. Om moden inte laddas, kontrollera det under spelets Egenskaper > Allmänt > Startalternativ i Steam."
 }

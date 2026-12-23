@@ -31,7 +31,6 @@
   "Get": "获取",
   "Choose zip": "选择压缩包",
   "ReadMe": "说明",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "需手动安装——请查看说明",
   "Not hosted here. Get the zip from the author's page, then Scan.": "此处未托管。请从作者页面获取压缩包，然后扫描。",
   "Zip: {file}": "压缩包：{file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "游戏上的黄色提示",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**检测到原生 Linux 版本：** 在 Steam 中打开游戏的 **属性 > 兼容性**，选择一个 Proton 版本，然后重新打开 **游戏** 标签页。",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "在 **游戏** 标签页中为游戏打开 **应用**，然后启动游戏，把分辨率设为屏幕的分辨率。",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux：** 打开 **应用** 前，先在 Steam 中启动每个游戏一次。有原生 Linux 版本的游戏会显示一个启动选项，复制到 Steam 中该游戏的 **属性 > 通用 > 启动选项**。",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux：** 打开 **应用** 前，先在 Steam 中启动每个游戏一次。",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac：** CrossOver、CrossOver Preview、Whisky 或使用 NotProton 的 Steam 中的游戏都可以。",
   "Games outside Steam": "Steam 以外的游戏",
   "Add their folder under **Settings > Game folders**.": "在 **设置 > 游戏文件夹** 中添加它们的文件夹。",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "点对勾保存，启动游戏，把分辨率设为相同尺寸。",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "以后要更改比例，编辑模组 `.ini` 文件中的 `Width` 和 `Height`。",
   "Delete the mod files and the environment variable.": "删除模组文件和该环境变量。",
-  "Back": "返回"
+  "Back": "返回",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**原生 Linux 和 Mac 游戏：** 应用会在 Steam 中添加它们的启动选项。这需要关闭 Steam，所以应用会先询问是否关闭。",
+  "Close Steam?": "关闭 Steam？",
+  "Close Steam": "关闭 Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "应用此模组需要关闭 Steam，因为 Steam 只在关闭时接受新的启动选项。关闭 Steam 并继续吗？",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "移除此模组需要关闭 Steam，因为 Steam 只在关闭时接受新的启动选项。关闭 Steam 并继续吗？",
+  "Args": "参数",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "应用模组时会设置这个 Steam 启动选项。如果模组没有加载，请在 Steam 中该游戏的属性 > 通用 > 启动选项里检查。"
 }

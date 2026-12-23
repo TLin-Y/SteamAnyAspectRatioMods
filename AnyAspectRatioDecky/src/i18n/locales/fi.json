@@ -31,7 +31,6 @@
   "Get": "Hae",
   "Choose zip": "Valitse zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Manuaalinen asennus — katso ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Ei saatavilla täältä. Hae zip tekijän sivulta ja etsi sitten.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Keltainen viesti pelin kohdalla",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Natiivi Linux-versio havaittu:** avaa Steamissa pelin **Ominaisuudet > Yhteensopivuus**, valitse Proton-versio ja avaa sitten **Pelit**-välilehti uudelleen.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Kytke **Käytä** päälle pelille **Pelit**-välilehdellä, käynnistä sitten peli ja aseta sen resoluutioksi näyttösi resoluutio.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** käynnistä jokainen peli kerran Steamissa ennen kuin kytket **Käytä** päälle. Peleille, joilla on natiivi Linux-versio, näytetään käynnistysvalinta, jonka kopioit pelin Steam-kohtaan **Ominaisuudet > Yleiset > Käynnistysvalinnat**.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** käynnistä jokainen peli kerran Steamissa ennen kuin kytket **Käytä** päälle.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** pelit toimivat CrossOverissa, CrossOver Previewssä, Whiskyssä tai Steamissa NotProtonin kanssa.",
   "Games outside Steam": "Steamin ulkopuoliset pelit",
   "Add their folder under **Settings > Game folders**.": "Lisää niiden kansio kohdassa **Asetukset > Pelikansiot**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Tallenna valintamerkillä, käynnistä peli ja aseta sen resoluutio samaan kokoon.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Jos haluat muuttaa muotoa myöhemmin, muokkaa `Width`- ja `Height`-arvoja modin `.ini`-tiedostossa.",
   "Delete the mod files and the environment variable.": "Poista modin tiedostot ja ympäristömuuttuja.",
-  "Back": "Takaisin"
+  "Back": "Takaisin",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Natiivit Linux- ja Mac-pelit:** sovellus lisää niiden käynnistysvalinnan Steamiin. Steamin täytyy olla sitä varten suljettuna, joten sovellus kysyy ensin.",
+  "Close Steam?": "Suljetaanko Steam?",
+  "Close Steam": "Sulje Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Tämän modin käyttöönotto vaatii Steamin sulkemisen, koska Steam ottaa uudet käynnistysvalinnat vastaan vain ollessaan suljettuna. Suljetaanko Steam ja jatketaan?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Tämän modin poistaminen vaatii Steamin sulkemisen, koska Steam ottaa uudet käynnistysvalinnat vastaan vain ollessaan suljettuna. Suljetaanko Steam ja jatketaan?",
+  "Args": "Argumentit",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Modin käyttöönotto asettaa tämän Steamin käynnistysvalinnan. Jos modi ei lataudu, tarkista se pelin Steam-kohdasta Ominaisuudet > Yleiset > Käynnistysvalinnat."
 }

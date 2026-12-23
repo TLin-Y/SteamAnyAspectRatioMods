@@ -31,7 +31,6 @@
   "Get": "Λήψη",
   "Choose zip": "Επιλογή zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Χειροκίνητη εγκατάσταση — δες το ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Δεν φιλοξενείται εδώ. Κατέβασε το zip από τη σελίδα του δημιουργού και μετά κάνε σάρωση.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Ένα κίτρινο μήνυμα σε παιχνίδι",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Εντοπίστηκε εγγενής έκδοση Linux:** στο Steam, ανοίξτε τις **Ιδιότητες > Συμβατότητα** του παιχνιδιού, επιλέξτε μια έκδοση Proton και ανοίξτε ξανά την καρτέλα **Παιχνίδια**.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Ενεργοποιήστε την **Εφαρμογή** σε ένα παιχνίδι στην καρτέλα **Παιχνίδια**, ξεκινήστε το παιχνίδι και ορίστε την ανάλυσή του σε αυτή της οθόνης σας.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** ξεκινήστε κάθε παιχνίδι μία φορά στο Steam πριν ενεργοποιήσετε την **Εφαρμογή**. Τα παιχνίδια με εγγενή έκδοση Linux δείχνουν μια επιλογή εκκίνησης για αντιγραφή στις **Ιδιότητες > Γενικά > Επιλογές εκκίνησης** του παιχνιδιού στο Steam.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** ξεκινήστε κάθε παιχνίδι μία φορά στο Steam πριν ενεργοποιήσετε την **Εφαρμογή**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** λειτουργούν παιχνίδια σε CrossOver, CrossOver Preview, Whisky ή Steam με NotProton.",
   "Games outside Steam": "Παιχνίδια εκτός Steam",
   "Add their folder under **Settings > Game folders**.": "Προσθέστε τον φάκελό τους στις **Ρυθμίσεις > Φάκελοι παιχνιδιών**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Αποθηκεύστε με το σημάδι ελέγχου, ξεκινήστε το παιχνίδι και ορίστε την ανάλυσή του στο ίδιο μέγεθος.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Για να αλλάξετε το σχήμα αργότερα, επεξεργαστείτε τα `Width` και `Height` στο αρχείο `.ini` του mod.",
   "Delete the mod files and the environment variable.": "Διαγράψτε τα αρχεία του mod και τη μεταβλητή περιβάλλοντος.",
-  "Back": "Πίσω"
+  "Back": "Πίσω",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Εγγενή παιχνίδια Linux και Mac:** η εφαρμογή προσθέτει την επιλογή εκκίνησής τους στο Steam. Για αυτό το Steam πρέπει να είναι κλειστό, οπότε η εφαρμογή ρωτά πρώτα.",
+  "Close Steam?": "Κλείσιμο του Steam;",
+  "Close Steam": "Κλείσιμο Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Η εφαρμογή αυτού του mod απαιτεί κλειστό Steam, επειδή το Steam δέχεται νέες επιλογές εκκίνησης μόνο όταν είναι κλειστό. Κλείσιμο του Steam και συνέχεια;",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Η αφαίρεση αυτού του mod απαιτεί κλειστό Steam, επειδή το Steam δέχεται νέες επιλογές εκκίνησης μόνο όταν είναι κλειστό. Κλείσιμο του Steam και συνέχεια;",
+  "Args": "Ορίσματα",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Η εφαρμογή του mod ορίζει αυτή την επιλογή εκκίνησης του Steam. Αν το mod δεν φορτώνει, ελέγξτε την στις Ιδιότητες > Γενικά > Επιλογές εκκίνησης του παιχνιδιού στο Steam."
 }

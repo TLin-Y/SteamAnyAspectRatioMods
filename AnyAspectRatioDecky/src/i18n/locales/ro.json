@@ -31,7 +31,6 @@
   "Get": "Obține",
   "Choose zip": "Alege zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Instalare manuală — vezi ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Nu este găzduit aici. Ia arhiva zip de pe pagina autorului, apoi scanează.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Un mesaj galben la un joc",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Versiune nativă de Linux detectată:** în Steam, deschide **Proprietăți > Compatibilitate** ale jocului, alege o versiune Proton, apoi deschide din nou fila **Jocuri**.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Pornește **Aplică** la un joc din fila **Jocuri**, apoi pornește jocul și setează rezoluția ecranului tău.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** pornește fiecare joc o dată în Steam înainte de a porni **Aplică**. Jocurile cu versiune nativă de Linux arată o opțiune de lansare de copiat în **Proprietăți > General > Opțiuni de lansare** ale jocului în Steam.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** pornește fiecare joc o dată în Steam înainte de a porni **Aplică**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** funcționează jocurile din CrossOver, CrossOver Preview, Whisky sau Steam cu NotProton.",
   "Games outside Steam": "Jocuri din afara Steam",
   "Add their folder under **Settings > Game folders**.": "Adaugă folderul lor în **Setări > Foldere de jocuri**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Salvează cu bifa, pornește jocul și setează rezoluția la aceeași dimensiune.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Pentru a schimba forma mai târziu, editează `Width` și `Height` în fișierul `.ini` al modului.",
   "Delete the mod files and the environment variable.": "Șterge fișierele modului și variabila de mediu.",
-  "Back": "Înapoi"
+  "Back": "Înapoi",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Jocuri native pentru Linux și Mac:** aplicația adaugă opțiunea lor de lansare în Steam. Pentru asta Steam trebuie să fie închis, așa că aplicația întreabă mai întâi.",
+  "Close Steam?": "Închizi Steam?",
+  "Close Steam": "Închide Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Aplicarea acestui mod necesită Steam închis, deoarece Steam acceptă opțiuni de lansare noi doar când este închis. Închizi Steam și continui?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Eliminarea acestui mod necesită Steam închis, deoarece Steam acceptă opțiuni de lansare noi doar când este închis. Închizi Steam și continui?",
+  "Args": "Argumente",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Aplicarea modului setează această opțiune de lansare Steam. Dacă modul nu se încarcă, verific-o în Proprietăți > General > Opțiuni de lansare ale jocului în Steam."
 }

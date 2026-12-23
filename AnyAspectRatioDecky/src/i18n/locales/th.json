@@ -31,7 +31,6 @@
   "Get": "รับ",
   "Choose zip": "เลือก zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "ติดตั้งด้วยตนเอง — ดู ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "ไม่ได้โฮสต์ไว้ที่นี่ ดาวน์โหลด zip จากหน้าของผู้สร้าง แล้วกดสแกน",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "ข้อความสีเหลืองที่เกม",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**พบเวอร์ชัน Linux แบบเนทีฟ:** ใน Steam เปิด **คุณสมบัติ > ความเข้ากันได้** ของเกม เลือกเวอร์ชัน Proton แล้วเปิดแท็บ **เกม** อีกครั้ง",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "เปิด **ใช้** ให้เกมในแท็บ **เกม** จากนั้นเปิดเกมแล้วตั้งความละเอียดให้ตรงกับหน้าจอของคุณ",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** เปิดแต่ละเกมใน Steam หนึ่งครั้งก่อนเปิด **ใช้** เกมที่มีเวอร์ชัน Linux แบบเนทีฟจะแสดงตัวเลือกการเปิดให้คัดลอกไปที่ **คุณสมบัติ > ทั่วไป > ตัวเลือกการเปิด** ของเกมใน Steam",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** เปิดแต่ละเกมใน Steam หนึ่งครั้งก่อนเปิด **ใช้**",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** เกมใน CrossOver, CrossOver Preview, Whisky หรือ Steam ที่ใช้ NotProton ใช้ได้ทั้งหมด",
   "Games outside Steam": "เกมนอก Steam",
   "Add their folder under **Settings > Game folders**.": "เพิ่มโฟลเดอร์ของเกมใน **การตั้งค่า > โฟลเดอร์เกม**",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "บันทึกด้วยเครื่องหมายถูก เปิดเกม แล้วตั้งความละเอียดเป็นขนาดเดียวกัน",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "หากต้องการเปลี่ยนรูปทรงภายหลัง ให้แก้ `Width` และ `Height` ในไฟล์ `.ini` ของม็อด",
   "Delete the mod files and the environment variable.": "ลบไฟล์ม็อดและตัวแปรสภาพแวดล้อม",
-  "Back": "กลับ"
+  "Back": "กลับ",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**เกม Linux และ Mac แบบเนทีฟ:** แอปจะเพิ่มตัวเลือกการเปิดของเกมใน Steam ซึ่งต้องปิด Steam ก่อน แอปจึงถามก่อนปิด",
+  "Close Steam?": "ปิด Steam ไหม?",
+  "Close Steam": "ปิด Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "การใช้ม็อดนี้ต้องปิด Steam เพราะ Steam รับตัวเลือกการเปิดใหม่ได้เฉพาะตอนที่ปิดอยู่ ปิด Steam แล้วดำเนินการต่อไหม?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "การนำม็อดนี้ออกต้องปิด Steam เพราะ Steam รับตัวเลือกการเปิดใหม่ได้เฉพาะตอนที่ปิดอยู่ ปิด Steam แล้วดำเนินการต่อไหม?",
+  "Args": "อาร์กิวเมนต์",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "การใช้ม็อดจะตั้งค่าตัวเลือกการเปิดนี้ใน Steam หากม็อดไม่โหลด ให้ตรวจสอบที่ คุณสมบัติ > ทั่วไป > ตัวเลือกการเปิด ของเกมใน Steam"
 }

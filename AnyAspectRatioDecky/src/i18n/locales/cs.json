@@ -31,7 +31,6 @@
   "Get": "Získat",
   "Choose zip": "Vybrat zip",
   "ReadMe": "ReadMe",
-  "Wine": "Wine",
   "Manual install — see the ReadMe": "Ruční instalace — viz ReadMe",
   "Not hosted here. Get the zip from the author's page, then Scan.": "Není hostováno zde. Stáhněte zip ze stránky autora a pak spusťte prohledání.",
   "Zip: {file}": "Zip: {file}",
@@ -326,7 +325,7 @@
   "A yellow message on a game": "Žlutá zpráva u hry",
   "**Native Linux build detected:** in Steam, open the game's **Properties > Compatibility**, choose a Proton version, then open the **Games** tab again.": "**Zjištěna nativní verze pro Linux:** ve Steamu otevřete **Vlastnosti > Kompatibilita** hry, vyberte verzi Protonu a pak znovu otevřete kartu **Hry**.",
   "Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's.": "Zapněte **Použít** u hry na kartě **Hry**, pak hru spusťte a nastavte rozlišení podle své obrazovky.",
-  "**Linux:** start each game once in Steam before turning on **Apply**. Games with a native Linux version show a launch option to copy into the game's Steam **Properties > General > Launch Options**.": "**Linux:** každou hru jednou spusťte ve Steamu, než zapnete **Použít**. Hry s nativní verzí pro Linux zobrazí možnost spuštění, kterou zkopírujete do **Vlastnosti > Obecné > Možnosti spuštění** hry ve Steamu.",
+  "**Linux:** start each game once in Steam before turning on **Apply**.": "**Linux:** každou hru jednou spusťte ve Steamu, než zapnete **Použít**.",
   "**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work.": "**Mac:** fungují hry v CrossOver, CrossOver Preview, Whisky nebo ve Steamu s NotProton.",
   "Games outside Steam": "Hry mimo Steam",
   "Add their folder under **Settings > Game folders**.": "Přidejte jejich složku v **Nastavení > Složky her**.",
@@ -354,5 +353,12 @@
   "Save with the check mark, start the game and set its resolution to the same size.": "Uložte zatržítkem, spusťte hru a nastavte stejné rozlišení.",
   "To change the shape later, edit `Width` and `Height` in the mod's `.ini` file.": "Chcete-li tvar později změnit, upravte `Width` a `Height` v souboru `.ini` modu.",
   "Delete the mod files and the environment variable.": "Smažte soubory modu a proměnnou prostředí.",
-  "Back": "Zpět"
+  "Back": "Zpět",
+  "**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first.": "**Nativní hry pro Linux a Mac:** aplikace přidá jejich možnost spuštění do Steamu. Steam k tomu musí být zavřený, takže se aplikace nejdřív zeptá.",
+  "Close Steam?": "Zavřít Steam?",
+  "Close Steam": "Zavřít Steam",
+  "Applying this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Použití tohoto modu vyžaduje zavřený Steam, protože Steam přijímá nové možnosti spuštění jen tehdy, když je zavřený. Zavřít Steam a pokračovat?",
+  "Removing this mod needs Steam closed, because Steam takes new launch options only while it is closed. Close Steam and go ahead?": "Odebrání tohoto modu vyžaduje zavřený Steam, protože Steam přijímá nové možnosti spuštění jen tehdy, když je zavřený. Zavřít Steam a pokračovat?",
+  "Args": "Argumenty",
+  "Applying the mod sets this Steam launch option. If the mod does not load, check it in the game's Steam Properties > General > Launch Options.": "Použití modu nastaví tuto možnost spuštění ve Steamu. Pokud se mod nenačte, zkontrolujte ji ve Vlastnosti > Obecné > Možnosti spuštění hry ve Steamu."
 }
