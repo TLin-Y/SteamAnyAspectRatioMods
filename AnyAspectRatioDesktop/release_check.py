@@ -27,7 +27,7 @@ from pathlib import Path
 
 LINUX = sys.platform.startswith("linux")
 PACK_MODS = (
-    "sanabi", "hades", "undertale", "hotline-miami", "dark-souls-iii", "celeste", "dead-cells",
+    "sanabi", "hades", "undertale", "hotline-miami", "dark-souls-iii", "celeste", "dead-cells", "cuphead",
     "star-ocean-the-second-story-r", "mina-the-hollower",
 )
 STAR_OCEAN_SHORTCUT, MINA_SHORTCUT = 2890550795, 2759998140
@@ -128,7 +128,8 @@ def fake_steam(home: Path, sd: Path, downloads: Path) -> dict[str, Path]:
         "sanabi": (sd, "1562700", "SANABI", {"SNB.exe": b"MZ"}),
         "hotline-miami": (sd, "219150", "hotline_miami", {"HotlineMiami.exe": b"MZ"}),
         "hades": (steam, "1145360", "Hades", {"x64/Hades.exe": b"MZ"}),
-        "dead-cells": (sd, "588650", "Dead Cells", {"deadcells": elf}),
+        "dead-cells": (sd, "588650", "Dead Cells", {"deadcells": elf, "deadcells.sh": b"#!/bin/bash\n"}),
+        "cuphead": (sd, "268910", "Cuphead", {"Cuphead.x86_64": elf}),
         "celeste": (sd, "504230", "Celeste", {"Celeste.exe": b"MZ", "Celeste.bin.x86_64": elf}),
     }
     paths = {}
@@ -315,8 +316,8 @@ def run_fake(check: Check, backend, work: Path, pack: Path | None) -> None:
     check.case("a listed library that is gone warns", any("gone-sd" in w for w in report["warnings"]), report["warnings"])
     by_id = {g["mod_id"]: g for g in mine if Path(g["game_path"]) == steam_games.get(g["mod_id"])}
     check.case("every Steam game and shortcut is found", set(by_id) == set(steam_games), sorted(set(steam_games) - set(by_id)))
-    check.case("a native-only build needs the Windows build", by_id.get("dead-cells", {}).get("native_build") == "linux" and not by_id["dead-cells"].get("launch_wrapper"))
-    check.case("a native build with a launch wrapper is supported", bool(by_id.get("celeste", {}).get("launch_wrapper")))
+    check.case("a native-only build needs the Windows build", by_id.get("cuphead", {}).get("native_build") == "linux" and not by_id["cuphead"].get("launch_wrapper"))
+    check.case("a native build with a launch wrapper is supported", all(by_id.get(m, {}).get("launch_wrapper") for m in ("celeste", "dead-cells")))
     check.case("a game never started asks to start it once", by_id.get("hades", {}).get("needs_first_start") is True, by_id.get("hades"))
     others = [mod_id for mod_id, g in by_id.items() if mod_id != "hades" and g.get("needs_first_start")]
     check.case("no other game asks to start once", not others, others)

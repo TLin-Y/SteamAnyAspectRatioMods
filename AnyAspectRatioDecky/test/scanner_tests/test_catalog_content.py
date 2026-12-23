@@ -80,7 +80,7 @@ PINNED = {
     },
     "dead-cells": {
         "steam_app_id": "588650", "install_dir": "Dead Cells", "executable": "deadcells.exe",
-        "wine_dll_overrides": ("dinput8=n,b",), "display_tags": ("proton-only",),
+        "wine_dll_overrides": ("dinput8=n,b",), "display_tags": (),
     },
     "devil-may-cry-5": {
         "steam_app_id": "601150", "install_dir": "Devil May Cry 5", "executable": "DevilMayCry5.exe",

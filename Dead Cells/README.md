@@ -10,26 +10,28 @@
 
 ## 1. Install
 
-Extract the ZIP into the game folder, beside `deadcells.exe`.
+Extract the ZIP into the game folder, beside `deadcells.exe` (Windows version) or `deadcells` (native Linux and macOS versions).
 
-## 2. Optional: SteamOS / Proton / Winlator / macOS
+## 2. Launch option
 
-On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
-
-Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
+- Windows version on SteamOS / Proton / Winlator / macOS (CrossOver): `WINEDLLOVERRIDES="dinput8=n,b" %command%`
+- Native Linux or macOS version: `/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/aar_run.sh" %command%`
+  with `<game folder>` replaced by the full path of the folder from step 1. If you remove the mod files, the game still starts, without the mod.
+- ARM handhelds (Retroid Pocket Nova): the native Linux version does not start there, with or without the mod. Select a Proton version in Properties > Compatibility and use the Windows version.
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Window]` in `deadcells_ARFix.ini`. The default is
+Windows version: edit `Width` and `Height` in `[Window]` in `deadcells_ARFix.ini`. The default is
 1280x800 (16:10). The game runs in a borderless window of that size.
 `Width = 0` and `Height = 0` use the full monitor resolution.
+The native Linux and macOS versions use the screen size and ignore `[Window]`.
 
 The game fills any window shape with no black bars: wider screens show more to
 the sides, taller ones (16:10, 4:3) show more above and below. The HUD stays in
 the screen corners.
 
 While `[Window] Enabled = true`, the mod controls the window and the in-game
-Window Mode option has no effect. Set it to `false` to use the game's own
+Window Mode option has no effect (Windows version). Set it to `false` to use the game's own
 windowed/fullscreen modes; the picture still fills the screen.
 
 ## 4. Custom FOV
@@ -37,4 +39,4 @@ windowed/fullscreen modes; the picture still fills the screen.
 Edit `FOV` in `[View]` in `deadcells_ARFix.ini`. `1.0` is the game's normal
 view, `1.1` shows 110% of it, `2.0` shows 200%. The HUD scales with the view.
 
-Works with the default DirectX version (`deadcells.exe`), not the OpenGL legacy option.
+Windows: works with the default DirectX version (`deadcells.exe`), not the OpenGL legacy option.

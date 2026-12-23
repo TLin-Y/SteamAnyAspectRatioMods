@@ -165,8 +165,8 @@
       "executable": "Celeste.exe",
       "source": {
         "kind": "archive",
-        "path": "Celeste/Celeste-v1.1.0.zip",
-        "sha256": "85c963fb5f7a1d82cc13f5eb05010a187b8165a3fd363e0c6d763838708c37fa"
+        "path": "Celeste/Celeste-v1.1.1.zip",
+        "sha256": "47da82e7a41fe1a611ce70f5d5e639b8468d2a50de014d0deee901af89d5e604"
       },
       "files": ["winmm.dll", "global.ini", "Celeste_ARFix.asi", "Celeste_ARFix.dll", "0Harmony.dll", "Celeste_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib", "AARLoader.dll", "AARLoader.ini"],
       "ini_file": "Celeste_ARFix.ini",
@@ -1463,14 +1463,15 @@
       "executable": "deadcells.exe",
       "source": {
         "kind": "archive",
-        "path": "Dead Cells/Dead-Cells-v1.1.0.zip",
-        "sha256": "06e2dd41f96e88d4c577f7b5779999060296b8200594f3667fc66a8cb3d7013d"
+        "path": "Dead Cells/Dead-Cells-v1.2.0.zip",
+        "sha256": "21f6146d88158ab6585261b8a0a454bd70fb97300dfe5473fe997c2ef4fbf18c"
       },
-      "display_tags": ["proton-only"],
-      "files": ["dinput8.dll", "deadcells_ARFix.asi", "deadcells_ARFix.ini"],
+      "files": ["dinput8.dll", "deadcells_ARFix.asi", "deadcells_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "deadcells_ARFix.ini",
       "ini_resolution": [{"section": "Window", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "wine_dll_overrides": ["dinput8=n,b"],
+      "linux": {"executable": "deadcells", "launch_wrapper": "aar_run.sh"},
+      "macos": {"executable": "deadcells", "launch_wrapper": "aar_run.sh"}
     },
     {
       "id": "denshattack",
