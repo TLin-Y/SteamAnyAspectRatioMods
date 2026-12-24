@@ -426,6 +426,24 @@
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
+      "id": "dark-souls-ii-scholar-of-the-first-sin",
+      "offline_only": true,
+      "name": "DARK SOULS II: Scholar of the First Sin - Custom Aspect Ratio",
+      "steam_app_id": "335300",
+      "install_dir": "Dark Souls II Scholar of the First Sin",
+      "executable": "Game/DarkSoulsII.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Dark Souls II Scholar of the First Sin/Dark-Souls-II-Scholar-of-the-First-Sin-v1.0.0.zip",
+        "sha256": "7b66466b5202776c16428a45ecb84179f18053ec8cbdecb548ea276695d4874e",
+        "destination": "Game"
+      },
+      "files": ["Game/dinput8.dll", "Game/DS2_ARFix.asi", "Game/DS2_ARFix.ini"],
+      "ini_file": "Game/DS2_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "dark-souls-iii",
       "offline_only": true,
       "name": "Dark Souls III - Custom Aspect Ratio",
