@@ -23,7 +23,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 128, 127, 1, 0, 132
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 128, 127, 1, 0, 133
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -252,6 +252,7 @@ PINNED = {
     },
     "dark-souls-ii-scholar-of-the-first-sin": {"offline_only": True, "launcher_replacement": None, "manual": False},
     "dark-souls-iii": {"offline_only": True, "launcher_replacement": None, "manual": False},
+    "dark-souls-remastered-fov-crop-fix": {"offline_only": True, "launcher_replacement": None, "manual": False},
     "beastofreincarnationfix": {
         "install_dir": "BeastOfReincarnation", "source.destination": f"BeastOfReincarnation/{WIN64}",
         "files": _in(f"BeastOfReincarnation/{WIN64}", "BeastOfReincarnationFix.asi", "BeastOfReincarnationFix.ini",

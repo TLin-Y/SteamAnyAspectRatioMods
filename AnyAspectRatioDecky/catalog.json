@@ -463,18 +463,19 @@
     },
     {
       "id": "dark-souls-remastered-fov-crop-fix",
-      "name": "DARK SOULS: REMASTERED - FOV Crop Fix",
+      "offline_only": true,
+      "name": "DARK SOULS: REMASTERED - Custom Aspect Ratio",
       "steam_app_id": "570940",
       "install_dir": "DARK SOULS REMASTERED",
       "executable": "DarkSoulsRemastered.exe",
       "source": {
         "kind": "archive",
-        "path": "DARK SOULS REMASTERED FOV/Dark-Souls-Remastered-FOV-v1.0.0.zip",
-        "sha256": "d4905e730e28d6d089a8f0de67cab1f03896dc6da364c37835e5d93a6cd384d5"
+        "path": "DARK SOULS REMASTERED FOV/Dark-Souls-Remastered-FOV-v2.0.0.zip",
+        "sha256": "542b75c4604b30242e3b426f19e881ba3355ceb890395b85214839a1bda61bbf"
       },
       "files": ["dinput8.dll", "DSR_FovFix.asi", "DSR_FovFix.ini"],
       "ini_file": "DSR_FovFix.ini",
-      "display_tags": ["fov-crop-fix"],
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {

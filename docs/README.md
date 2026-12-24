@@ -18,4 +18,4 @@ The plugin and the app are installed once first: see the install steps for the [
 - **One mod per game.** Each game has its own mod. Find yours in the [game list](../README.md#game-mods).
 - **Made for the Steam version.** Each mod is made and tested for the Steam version of its game. Other stores (Epic, GOG, Game Pass) may not work.
 - **Nothing is changed for good.** A mod is just a few files added to the game's folder. Delete them (or turn **Apply** off in the app) and the game is exactly as before.
-- **Online games:** ACE COMBAT 8: WINGS OF THEVE, DARK SOULS II: Scholar of the First Sin, Dark Souls III, ELDEN RING and Virtua Fighter 5 R.E.V.O. World Stage can ban you for playing online with a mod. Use their mods only offline.
+- **Online games:** ACE COMBAT 8: WINGS OF THEVE, DARK SOULS: REMASTERED, DARK SOULS II: Scholar of the First Sin, Dark Souls III, ELDEN RING and Virtua Fighter 5 R.E.V.O. World Stage can ban you for playing online with a mod. Use their mods only offline.

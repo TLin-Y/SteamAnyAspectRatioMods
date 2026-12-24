@@ -2,44 +2,32 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
 
-This fix compensates for the game's fixed 16:9 vertical FOV, which crops the
-image on 16:10, 3:2, and 4:3 displays. It adjusts FOV; it does not change the
-game's render resolution.
+![DARK SOULS: REMASTERED at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/DARK%20SOULS%20REMASTERED%20FOV/demo.jpg)
 
-## 1. Install
+Runs the game at any resolution and aspect ratio, with the field of view set automatically.
 
-Extract the mod files into the folder containing `DarkSoulsRemastered.exe`.
+**Offline only: while the mod is installed, the game always starts offline and cannot log in to the online service. Remove the mod files before playing online.**
 
-## 2. SteamOS / Winlator
+1. Install
 
-For Steam Deck / SteamOS, open the game's **Properties → General → Launch
-Options** and use:
+Extract the mod files into your DARK SOULS REMASTERED folder (where DarkSoulsRemastered.exe is located). If you used my older version, overwrite its files.
 
-```text
-WINEDLLOVERRIDES="dinput8=n,b" %command%
-```
+2. For SteamOS / Winlator (Wine Users)
 
-For Winlator / Wine, set the `WINEDLLOVERRIDES` environment variable to
-`dinput8=n,b`.
+For Steam Deck / SteamOS, open the game's Properties, then General > Launch Options, and use:
+`WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
-## 3. FOV crop fix
+For Winlator / Wine, add the following environment variable to the game or container settings:
+Name: WINEDLLOVERRIDES
+Value: dinput8=n,b
 
-`DSR_FovFix.ini` sets the vertical FOV compensation multiplier. The default
-`1.10` is for 16:10 displays such as Steam Deck (1280x800). Other suggested
-values:
+3. Custom Aspect Ratio
 
-| Aspect ratio | Multiplier |
-| --- | ---: |
-| 16:9 | 1.00 |
-| 16:10 | 1.10 |
-| 3:2 | 1.16 |
-| 4:3 | 1.29 |
+Open DSR_FovFix.ini and set `Width` and `Height` under `[Resolution]` (default 1280x800, 16:10). Set both to 0 to use your screen resolution. This always overrides the in-game resolution setting.
 
-Edit `FovMultiplier` under `[Camera]` to choose a value. The mod clamps values
-to the range `0.1`–`3.0`.
+4. Options in DSR_FovFix.ini
 
-## 4. Ultrawide (21:9 and wider)
-
-This mod does not move the HUD or menus for ultrawide screens. For that, use
-the ultrawide HUD mod on Nexus Mods:
-https://www.nexusmods.com/darksoulsremastered/mods/1135
+- `Borderless = true`: the game always runs as a borderless window at your resolution. Set it to false to use the game's own window or fullscreen mode.
+- `[View] FOV`: field of view multiplier (1.0 = default, 1.1 = 110%). You can change it while the game is running.
+- `[HUD] UltrawideEdges = false`: on ultrawide screens the HUD stays in the center. Set it to true to use the screen edges. On 4:3 and 16:10 the HUD is always at the edges.
+- `[Intro] Skip = true`: skips the logos at startup.
