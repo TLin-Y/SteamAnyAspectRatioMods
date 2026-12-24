@@ -237,14 +237,10 @@
       ],
       "source": {
         "kind": "archive",
-        "path": "Hotline Miami/Hotline-Miami-v1.0.0.zip",
-        "sha256": "6023714066085a6a4017f48d258f57652a3471d5f68356f078eaff70f242dc9d"
+        "path": "Hotline Miami/Hotline-Miami-v1.1.0.zip",
+        "sha256": "d04bdd6a77c0327d89dda06ab6d588419a3f57f46f0c39c2539e40bbc4dfec6e"
       },
-      "files": [
-        "dinput8.dll",
-        "HotlineMiami_ARFix.asi",
-        "HotlineMiami_ARFix.ini"
-      ],
+      "files": ["dinput8.dll", "HotlineMiami_ARFix.asi", "HotlineMiami_ARFix.ini", "aar_run.sh", "aar_preload.so"],
       "ini_file": "HotlineMiami_ARFix.ini",
       "ini_resolution": [
         {
@@ -257,9 +253,7 @@
       "wine_dll_overrides": [
         "dinput8=n,b"
       ],
-      "display_tags": [
-        "proton-only"
-      ]
+      "linux": {"executable": "hotline_launcher", "launch_wrapper": "aar_run.sh"}
     },
     {
       "id": "hotline-miami-2",
@@ -269,10 +263,10 @@
       "executable": "HotlineMiami2.exe",
       "source": {
         "kind": "archive",
-        "path": "Hotline Miami 2/Hotline-Miami-2-v1.0.0.zip",
-        "sha256": "bb6763e8108a64b4fe8639f1f59d190d73ddea30f00ed954da5e48cb53c8fff0"
+        "path": "Hotline Miami 2/Hotline-Miami-2-v1.1.0.zip",
+        "sha256": "850fd7e787e88c51bf98432b9093977c4c964cc7212d01ea370bf856846a13ad"
       },
-      "files": ["winmm.dll", "HotlineMiami2_ARFix.asi", "HotlineMiami2_ARFix.ini"],
+      "files": ["winmm.dll", "HotlineMiami2_ARFix.asi", "HotlineMiami2_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "HotlineMiami2_ARFix.ini",
       "ini_resolution": [
         {
@@ -285,9 +279,8 @@
       "wine_dll_overrides": [
         "winmm=n,b"
       ],
-      "display_tags": [
-        "proton-only"
-      ]
+      "linux": {"executable": "HotlineMiami2", "launch_wrapper": "aar_run.sh"},
+      "macos": {"executable": "HotlineMiami2.app/Contents/MacOS/HotlineMiami2", "launch_wrapper": "aar_run.sh"}
     },
     {
       "id": "tekken-7",

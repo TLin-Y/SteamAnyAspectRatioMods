@@ -4,23 +4,26 @@
 
 ![Hotline Miami 2 at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Hotline%20Miami%202/demo.jpg)
 
-The mod needs the Windows version of the game. On macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override; with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version.
+The mod works with the Windows version and the native Linux and macOS versions of the game.
 
 The game fills any screen shape with no black bars. Wider screens show more to the sides, 16:10 and 4:3 show more above and below, at the normal pixel size. The crosshair reaches the whole screen. On 4:3 and 16:10 the HUD and dialogue sit at the screen edges; on wider screens they stay in the middle 16:9 area. Menus keep their 16:9 layout.
 
 ## 1. Install
 
-Extract the ZIP into the game folder, beside `HotlineMiami2.exe`.
+Extract the ZIP into the game folder: beside `HotlineMiami2.exe` (Windows version), `HotlineMiami2` (native Linux version) or `HotlineMiami2.app` (native macOS version).
 
-## 2. SteamOS / Winlator
+## 2. Launch option
 
-Launch option: `WINEDLLOVERRIDES="winmm=n,b" %command%`
+- Windows version on SteamOS / Proton / macOS (CrossOver): `WINEDLLOVERRIDES="winmm=n,b" %command%`
+  On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winmm=n,b`.
+- Native Linux or macOS version: `/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/aar_run.sh" %command%`
+  with `<game folder>` replaced by the full path of the folder from step 1. If you remove the mod files, the game still starts, without the mod.
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `HotlineMiami2_ARFix.ini`. The default is 1280x800 (16:10).
+Windows version: edit `Width` and `Height` in `[Resolution]` in `HotlineMiami2_ARFix.ini`. The default is 1280x800 (16:10). The game runs in a borderless window of that size. The resolution and fullscreen setting in the game options are ignored. Set both values to `0` to use the game options instead.
 
-The game runs in a borderless window of that size. The resolution and fullscreen setting in the game options are ignored. Set both values to `0` to use the game options instead.
+The native Linux and macOS versions use the game's own window or fullscreen size and ignore `[Resolution]`.
 
 ## 4. Field of View
 
