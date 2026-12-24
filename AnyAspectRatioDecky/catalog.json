@@ -872,6 +872,25 @@
       "wine_dll_overrides": ["dxgi=n,b"]
     },
     {
+      "id": "mass-effect-legendary-edition",
+      "name": "Mass Effect Legendary Edition - Custom Aspect Ratio",
+      "steam_app_id": "1328670",
+      "install_dir": "Mass Effect Legendary Edition",
+      "executable": "Game/ME1/Binaries/Win64/MassEffect1.exe",
+      "executable_alternatives": ["Game/ME2/Binaries/Win64/MassEffect2.exe", "Game/ME3/Binaries/Win64/MassEffect3.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Mass Effect Legendary Edition/Mass-Effect-Legendary-Edition-v1.0.0.zip",
+        "sha256": "ee06016408c1fc942ed263570099dcdd1e874375dca3a2fae04c7bafa0b00b6a",
+        "destination": "Game/ME1/Binaries/Win64"
+      },
+      "files": ["Game/ME1/Binaries/Win64/dxgi.dll", "Game/ME1/Binaries/Win64/MassEffectLE_ARFix.asi", "Game/ME1/Binaries/Win64/MassEffectLE_ARFix.ini"],
+      "ini_file": "Game/ME1/Binaries/Win64/MassEffectLE_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "mirror_destinations": ["Game/ME2/Binaries/Win64", "Game/ME3/Binaries/Win64", "Game/Launcher"],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
       "id": "monster-hunter-rise",
       "name": "Monster Hunter Rise - Custom Aspect Ratio",
       "steam_app_id": "1446780",

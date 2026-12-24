@@ -27,6 +27,10 @@
     "steam_launch": ["FFXiiiLauncher.exe"],
     "reason": "Steam starts the launcher; the fix targets white_data/prog/win/bin/ffxiiiimg.exe."
   },
+  "mass-effect-legendary-edition": {
+    "steam_launch": ["steam2ea://launchgame/1328670?platform=steam&theme=met"],
+    "reason": "Steam hands off to the EA app and the LE launcher; the fix sits beside Game/ME1-3/Binaries/Win64/MassEffect1-3.exe."
+  },
   "palworld": {
     "steam_launch": ["Palworld.exe"],
     "reason": "Unreal bootstrap exe; the mod targets the Win64 Shipping exe."
