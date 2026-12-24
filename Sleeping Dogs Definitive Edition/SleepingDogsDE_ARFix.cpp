@@ -204,6 +204,21 @@ namespace
         }
     }
 
+    namespace DisplayAspect
+    {
+        constexpr const char* AspectGetter = "48 83 EC 28 E8 ?? ?? ?? ?? 80 78 0A 00 74 ?? F3 0F 10 05 ?? ?? ?? ?? 48 83 C4 28 C3 "
+                                             "80 3D ?? ?? ?? ?? 00 74 ?? F3 0F 10 05 ?? ?? ?? ?? 48 83 C4 28 C3 F3 0F 10 05";
+        constexpr int FullscreenBranch = 35;
+
+        void Install()
+        {
+            auto getter = Code::FindOnce("Fullscreen aspect", AspectGetter);
+            if (!getter) return;
+            Memory::PatchBytes(getter + FullscreenBranch, "\xEB", 1);
+            spdlog::info("Fullscreen uses the display aspect");
+        }
+    }
+
     namespace Letterbox
     {
         constexpr const char* AspectGetter = "48 83 EC 28 E8 ?? ?? ?? ?? 80 78 0A 00 74 ?? F3 0F 10 05 ?? ?? ?? ?? 48 83 C4 28 C3";
@@ -503,6 +518,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
         spdlog::info("Sleeping Dogs: Definitive Edition AR Fix {}", sFixVersion);
         ReadConfig(false);
         EnableDpiAwareness();
+        DisplayAspect::Install();
         if (settings.enabled) {
             Movies::Install();
             Letterbox::Install();

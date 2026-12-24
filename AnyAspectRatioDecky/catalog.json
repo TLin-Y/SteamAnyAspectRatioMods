@@ -2048,8 +2048,8 @@
       "executable": "sdhdship.exe",
       "source": {
         "kind": "archive",
-        "path": "Sleeping Dogs Definitive Edition/Sleeping-Dogs-Definitive-Edition-v1.0.0.zip",
-        "sha256": "e04c9409a74d0fa45dcf3c26fe59f27760d0ade069a9ac99304cf21324ce57d2"
+        "path": "Sleeping Dogs Definitive Edition/Sleeping-Dogs-Definitive-Edition-v1.0.1.zip",
+        "sha256": "c7bed948c91a66602adb1fef6107a32b2b09dda0c2fa04ce0070ab7208b38cdd"
       },
       "files": ["winhttp.dll", "SleepingDogsDE_ARFix.asi", "SleepingDogsDE_ARFix.ini"],
       "ini_file": "SleepingDogsDE_ARFix.ini",
