@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-229-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-230-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -53,6 +53,7 @@ Our thanks to the creators of the external mods are in [external/THANKS.md](./ex
 - **Compiler dependencies** — [inipp](https://github.com/mcmtroffaes/inipp), [SafetyHook](https://github.com/cursey/safetyhook), [spdlog](https://github.com/gabime/spdlog), [Zydis](https://github.com/zyantific/zydis), and [Zycore](https://github.com/zyantific/zycore) (used by Zydis). The compiler setup pins specific upstream revisions.
 - **TEODORMAX** — [FFXIII2UW](https://www.nexusmods.com/finalfantasyxiii2/mods/42) for Final Fantasy XIII-2 and [UltrawideFix](https://www.nexusmods.com/lightningreturnsfinalfantasy13/mods/35) for Lightning Returns.
 - **Twig** — [Undertale Widescreen Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=2953302517) and [PvZWidescreenSteam](https://github.com/Twig6943/PvZWidescreenSteam) for Plants vs. Zombies, based on [PvZWidescreen](https://github.com/HenryJk/PvZWidescreen) by **HenryJk**.
+- **SchuhBaum** — [SBCameraScroll](https://github.com/SchuhBaum/SBCameraScroll) (MIT): the scrolling camera and merged room pictures in the Rain World fix are built on it.
 - **TechieW** — [EldenRingMods](https://github.com/techiew/EldenRingMods) (MIT), packaged as the [Elden Ring Ultrawide Fix](https://www.nexusmods.com/eldenring/mods/7870), for offline play.
 - **p1xel8ted** — [UltrawideFixes](https://github.com/p1xel8ted/UltrawideFixes) for Hollow Knight and Hollow Knight: Silksong.
 - **PhantomGamers** — [SUWSF](https://github.com/PhantomGamers/SUWSF), used by the Daemon X Machina patches.
@@ -233,6 +234,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | PRAGMATA | TLin-Y | [3357650](https://store.steampowered.com/app/3357650) | [v1.1.0](./PRAGMATA/PRAGMATA-v1.1.0.zip) | 2026-12-15 | [README](./PRAGMATA/README.md) |
 | Prince of Persia: The Lost Crown | Lyall | [2751000](https://store.steampowered.com/app/2751000) | [v0.8.6](./external/Lyall/PoPTLCFix/PoPTLCFix_0.8.6.zip) | 2025-06-06 | [PoPTLCFix](https://codeberg.org/Lyall/PoPTLCFix) |
 | RAIDOU Remastered: The Mystery of the Soulless Army | Lyall | [2288350](https://store.steampowered.com/app/2288350) | [v0.0.4](./external/Lyall/RaidouFix/RaidouFix_0.0.4.zip) | 2025-06-25 | [RaidouFix](https://codeberg.org/Lyall/RaidouFix) |
+| Rain World | TLin-Y | [312520](https://store.steampowered.com/app/312520) | [v1.0.0](./Rain%20World/Rain-World-v1.0.0.zip) | 2026-12-24 | [README](./Rain%20World/README.md) |
 | Rayman Legends | TLin-Y | [242550](https://store.steampowered.com/app/242550) | [v2.0.0](./Rayman%20Legends/Rayman-Legends-v2.0.0.zip) | 2026-11-27 | [README](./Rayman%20Legends/README.md) |
 | Rayman Legends Retold | TLin-Y | [4084710](https://store.steampowered.com/app/4084710) | [v1.0.1](./Rayman%20Legends%20Retold/Rayman-Legends-Retold-v1.0.1.zip) | 2026-12-04 | [README](./Rayman%20Legends%20Retold/README.md) |
 | Resident Evil 0 | TLin-Y | [339340](https://store.steampowered.com/app/339340) | [v1.0.1](./Resident%20Evil%200/Resident-Evil-0-v1.0.1.zip) | 2026-12-10 | [README](./Resident%20Evil%200/README.md) |

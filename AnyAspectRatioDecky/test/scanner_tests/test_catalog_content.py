@@ -23,13 +23,14 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 128, 127, 1, 0, 133
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 129, 128, 1, 0, 134
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
     "brotato": {"LICENSE"},
     "celeste": {"LICENSE-Harmony.txt"},
     "final-fantasy-xiii": {"FF13Fix_Licences/FF13Fix_LICENSE.txt", "FF13Fix_Licences/MinHook_LICENSE.txt"},
+    "rain-world": {"LICENSE-SBCameraScroll.txt"},
     "warriors-orochi-3-ultimate": {"LICENSE-WO3UFix.txt"},
 }
 NO_LOADER_LICENSE = {"ai-the-somnium-files", "alabaster-dawn", "brotato", "emperor-rise-of-the-middle-kingdom", "phoenix-wright-ace-attorney-trilogy"}

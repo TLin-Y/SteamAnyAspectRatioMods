@@ -1623,6 +1623,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "rain-world",
+      "name": "Rain World - Any Aspect Ratio",
+      "steam_app_id": "312520",
+      "install_dir": "Rain World",
+      "executable": "RainWorld.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Rain World/Rain-World-v1.0.0.zip",
+        "sha256": "89534eb58b1e27c32e16a45c00e1676654a2c33bcbe005fb37a8be1536326a38"
+      },
+      "files": ["winmm.dll", "RainWorld_ARFix.asi", "RainWorld_ARFix.ini"],
+      "ini_file": "RainWorld_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winmm=n,b", "winhttp=n,b"]
+    },
+    {
       "id": "sanabi",
       "name": "SANABI - Custom Aspect Ratio",
       "steam_app_id": "1562700",
