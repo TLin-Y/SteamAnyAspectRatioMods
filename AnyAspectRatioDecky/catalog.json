@@ -165,8 +165,8 @@
       "executable": "Celeste.exe",
       "source": {
         "kind": "archive",
-        "path": "Celeste/Celeste-v1.1.1.zip",
-        "sha256": "47da82e7a41fe1a611ce70f5d5e639b8468d2a50de014d0deee901af89d5e604"
+        "path": "Celeste/Celeste-v1.1.2.zip",
+        "sha256": "bf0ccaea24c2e0a0e147062cb104cb3df687f71ad4d6c842aca8cb701b39fd24"
       },
       "files": ["winmm.dll", "global.ini", "Celeste_ARFix.asi", "Celeste_ARFix.dll", "0Harmony.dll", "Celeste_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib", "AARLoader.dll", "AARLoader.ini"],
       "ini_file": "Celeste_ARFix.ini",
@@ -1223,13 +1223,13 @@
       "executable_alternatives": ["x64Vk/Hades.exe", "x86/Hades.exe"],
       "source": {
         "kind": "archive",
-        "path": "Hades/Hades-v1.2.0.zip",
-        "sha256": "f933506d032d1e0f9fddf7d7ea94d9627fce3a9aa5c75ead8c144b8fa856c509"
+        "path": "Hades/Hades-v1.3.0.zip",
+        "sha256": "8c5cbb36e36233781ee7794b842a2fb3ff163f4ae22b8619e6a3b351987597da"
       },
-      "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini", "x86/winmm.dll", "x86/Hades_ARFix.asi", "x86/Hades_ARFix.ini"],
+      "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini", "x86/winmm.dll", "x86/Hades_ARFix.asi", "x86/Hades_ARFix.ini", "x64Vk/aar_run.sh", "x64Vk/aar_preload.dylib"],
       "ini_file": "x64Vk/Hades_ARFix.ini",
       "wine_dll_overrides": ["winmm=n,b"],
-      "display_tags": ["proton-only"]
+      "macos": {"executable": "Game.macOS.app/Contents/MacOS/Game.macOS", "launch_wrapper": "x64Vk/aar_run.sh"}
     },
     {
       "id": "ori-and-the-will-of-the-wisps",
@@ -1463,8 +1463,8 @@
       "executable": "deadcells.exe",
       "source": {
         "kind": "archive",
-        "path": "Dead Cells/Dead-Cells-v1.2.0.zip",
-        "sha256": "21f6146d88158ab6585261b8a0a454bd70fb97300dfe5473fe997c2ef4fbf18c"
+        "path": "Dead Cells/Dead-Cells-v1.2.1.zip",
+        "sha256": "38912beff7f2d71111235ee33250181e6ecaa6e4fe9bbdfc2a6eaa5d55ca318f"
       },
       "files": ["dinput8.dll", "deadcells_ARFix.asi", "deadcells_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "deadcells_ARFix.ini",

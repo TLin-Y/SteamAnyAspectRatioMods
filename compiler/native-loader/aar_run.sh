@@ -1,6 +1,7 @@
 #!/bin/bash
 dir="$(cd "$(dirname "$0")" && pwd)"
 if [ "$(uname)" = Darwin ]; then
+    export SDL_VIDEO_MAC_FULLSCREEN_SPACES="${SDL_VIDEO_MAC_FULLSCREEN_SPACES:-0}"
     steam="${DYLD_INSERT_LIBRARIES:-$STEAM_DYLD_INSERT_LIBRARIES}"
     DYLD_INSERT_LIBRARIES="$dir/aar_preload.dylib${steam:+:$steam}" exec "$@"
 fi

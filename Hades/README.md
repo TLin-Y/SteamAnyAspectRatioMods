@@ -2,7 +2,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
 
-The mod needs the Windows version of the game. On macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override; with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
+The mod works with the Windows version (DirectX, Vulkan, 32-bit) and with the native macOS version of the game. Windows version on macOS: with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets the Wine DLL override on Apply; CrossOver Preview (CrossArch) needs none.
 
 ![Hades at 4:3, 16:10 and 32:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Hades/demo.jpg)
 
@@ -11,6 +11,14 @@ Runs the game at any aspect ratio without black bars or stretching. Wider screen
 ## Install
 
 Extract the zip into the Hades game folder (the folder with `Content`, `x64`, `x64Vk` and `x86`). It places the files beside `x64/Hades.exe` (DirectX), `x64Vk/Hades.exe` (Vulkan, used on Steam Deck) and `x86/Hades.exe` (32-bit).
+
+Native macOS version: the zip also places `aar_run.sh` and `aar_preload.dylib` in `x64Vk`. Set the Steam launch option to
+
+```text
+/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/x64Vk/aar_run.sh" %command%
+```
+
+with `<game folder>` replaced by the full path of the Hades folder. If you remove the mod files, the game still starts, without the mod. In full screen the game then uses the whole display, the area beside the camera notch included.
 
 ## SteamOS / Winlator
 
@@ -24,7 +32,7 @@ WINEDLLOVERRIDES="winmm=n,b" %command%
 
 The game uses the resolution set in the game (Options > Display).
 
-Edit `Hades_ARFix.ini` (in `x64`, `x64Vk` or `x86`, whichever you play) to choose the area the HUD is placed in:
+Edit `Hades_ARFix.ini` (in `x64`, `x64Vk` or `x86`, whichever you play; `x64Vk` on macOS) to choose the area the HUD is placed in:
 
 ```ini
 [HUD]
