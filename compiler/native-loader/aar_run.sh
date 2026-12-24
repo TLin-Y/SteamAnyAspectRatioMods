@@ -3,6 +3,10 @@ dir="$(cd "$(dirname "$0")" && pwd)"
 if [ "$(uname)" = Darwin ]; then
     export SDL_VIDEO_MAC_FULLSCREEN_SPACES="${SDL_VIDEO_MAC_FULLSCREEN_SPACES:-0}"
     steam="${DYLD_INSERT_LIBRARIES:-$STEAM_DYLD_INSERT_LIBRARIES}"
+    app="${!#}"
+    if [ -d "$app" ] && [ "${app%.app}" != "$app" ]; then
+        set -- "${@:1:$#-1}" "$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
+    fi
     DYLD_INSERT_LIBRARIES="$dir/aar_preload.dylib${steam:+:$steam}" exec "$@"
 fi
 args=("$@")

@@ -1631,14 +1631,15 @@
       "executable": "MinaTheHollower.exe",
       "source": {
         "kind": "archive",
-        "path": "Mina the Hollower/Mina-the-Hollower-v1.0.2.zip",
-        "sha256": "78a1e766cfb3ab748d8609d42987d611c3718a761da87f9d684cbcf0f5e339b7"
+        "path": "Mina the Hollower/Mina-the-Hollower-v1.1.0.zip",
+        "sha256": "53b9bd5bf5871346d26a07d737f5702f83c2dd859292a3ba4d7a48d62ff548d1"
       },
-      "display_tags": ["proton-only"],
-      "files": ["dxgi.dll", "MinaTheHollower_ARFix.asi", "MinaTheHollower_ARFix.ini"],
+      "files": ["dxgi.dll", "MinaTheHollower_ARFix.asi", "MinaTheHollower_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "MinaTheHollower_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["dxgi=n,b"]
+      "wine_dll_overrides": ["dxgi=n,b"],
+      "linux": {"executable": "MinaTheHollower", "launch_wrapper": "aar_run.sh"},
+      "macos": {"executable": "Mina the Hollower.app/Contents/MacOS/MinaTheHollower", "launch_wrapper": "aar_run.sh"}
     },
     {
       "id": "shogun-showdown",

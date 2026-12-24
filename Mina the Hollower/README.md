@@ -12,15 +12,18 @@ The game fills any screen shape with no black bars and keeps its sharp pixel art
 
 ## Install
 
-1. Extract the archive into the game folder containing `MinaTheHollower.exe`.
-2. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
-3. On SteamOS / Proton, set the Steam launch option to:
-   `WINEDLLOVERRIDES="dxgi=n,b" %command%`
-4. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `dxgi=n,b`.
+1. Extract the archive into the game folder: beside `MinaTheHollower.exe` (Windows version), `MinaTheHollower` (native Linux version) or `Mina the Hollower.app` (native macOS version).
+2. Set the Steam launch option:
+   - Windows version on SteamOS / Proton / macOS (CrossOver): `WINEDLLOVERRIDES="dxgi=n,b" %command%`
+   - Native Linux or macOS version: `/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/aar_run.sh" %command%`
+     with `<game folder>` replaced by the full path of the folder from step 1. If you remove the mod files, the game still starts, without the mod.
+3. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `dxgi=n,b`.
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` in `MinaTheHollower_ARFix.ini`. The game runs in a borderless window of that size. The default is 1280x800 (16:10, Steam Deck). A size larger than the screen is shrunk to fit. Set both to `0` to use the display mode chosen in the game options.
+Windows version: edit `Width` and `Height` in `MinaTheHollower_ARFix.ini`. The game runs in a borderless window of that size. The default is 1280x800 (16:10, Steam Deck). A size larger than the screen is shrunk to fit. Set both to `0` to use the display mode chosen in the game options.
+
+The native Linux and macOS versions use the game's own window or fullscreen size and ignore `[Resolution]`. On a MacBook, fullscreen also covers the area beside the camera notch.
 
 ## Field of View
 
