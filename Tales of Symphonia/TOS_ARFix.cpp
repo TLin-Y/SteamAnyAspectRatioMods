@@ -11,6 +11,7 @@
 #include <ranges>
 #include <span>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <limits>
 #include <unordered_map>
@@ -27,6 +28,7 @@ namespace
     HMODULE exeModule = GetModuleHandleW(nullptr);
     auto* exeBase = reinterpret_cast<std::uint8_t*>(exeModule);
     std::filesystem::path fixFolder;
+    std::atomic<ULONGLONG> lastMovieQuad = 0;
 
     enum HudLayout { Edges = 0, Centered = 1, EdgesUnlessWide = 2 };
 
@@ -159,6 +161,8 @@ namespace
             int monitorWidth = monitor.right - monitor.left, monitorHeight = monitor.bottom - monitor.top;
             double scale = std::min({1.0, double(monitorWidth) / settings.width, double(monitorHeight) / settings.height});
             int width = int(std::lround(settings.width * scale)), height = int(std::lround(settings.height * scale));
+            constexpr int ScreenSizeSlack = 4;
+            if (monitorWidth - width <= ScreenSizeSlack && monitorHeight - height <= ScreenSizeSlack) return monitor;
             int x = monitor.left + (monitorWidth - width) / 2, y = monitor.top + (monitorHeight - height) / 2;
             return {x, y, x + width, y + height};
         }
@@ -431,7 +435,10 @@ namespace
             constexpr int PointsOffset = 0x34;
             std::span<Point, 4> points(reinterpret_cast<Point*>(ctx.ecx + PointsOffset), 4);
             for (auto& point : points) { point.x += shiftX; point.y += shiftUp; }
-            if (Code::Stack<std::uint8_t*>(ctx, 0) == movieDraw) return;
+            if (Code::Stack<std::uint8_t*>(ctx, 0) == movieDraw) {
+                lastMovieQuad = GetTickCount64();
+                return;
+            }
             auto [left, right] = std::ranges::minmax(points | std::views::transform(&Point::x));
             auto [bottom, top] = std::ranges::minmax(points | std::views::transform(&Point::y));
             bool rectangle = std::ranges::all_of(points, [&](auto& point) {
@@ -1027,7 +1034,9 @@ namespace
             int ticks = std::max(1, *presentTicks);
             LONGLONG period = frequency * ticks / (TicksPerSecond * Speed());
             double shown = double(settings.fps) * ticks / (TicksPerSecond * Speed());
-            int frames = std::clamp(int(std::lround(shown)), 1, MostFramesPerList);
+            constexpr ULONGLONG MovieHoldMs = 200;
+            bool moviePlaying = GetTickCount64() - lastMovieQuad < MovieHoldMs;
+            int frames = moviePlaying ? 1 : std::clamp(int(std::lround(shown)), 1, MostFramesPerList);
             owedFrames = shown < 1 ? owedFrames + shown : 1;
             showFinal = owedFrames >= 0.999;
             if (showFinal) owedFrames -= 1;
