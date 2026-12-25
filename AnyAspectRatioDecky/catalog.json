@@ -158,6 +158,22 @@
       "wine_dll_overrides": ["d3d9=n,b"]
     },
     {
+      "id": "castlevania-belmonts-curse",
+      "name": "Castlevania: Belmont's Curse - Any Aspect Ratio",
+      "steam_app_id": "4231820",
+      "install_dir": "Castlevania Belmont's Curse",
+      "executable": "Castlevania Belmont's Curse.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Castlevania Belmont's Curse/Castlevania-Belmonts-Curse-v1.0.0.zip",
+        "sha256": "4fc53d255fdb33d6fafa98d2ee6c983d28e0c050a5127bb42429e1551c35321c"
+      },
+      "files": ["winhttp.dll", "BelmontsCurse_ARFix.asi", "BelmontsCurse_ARFix.ini"],
+      "ini_file": "BelmontsCurse_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "celeste",
       "name": "Celeste - Any Aspect Ratio",
       "steam_app_id": "504230",
