@@ -2639,8 +2639,9 @@
       "executable": "ff7remake.exe",
       "source": {
         "kind": "archive",
-        "path": "external/Lyall/FF7RemakeFix/FF7RemakeFix_0.0.2.zip",
-        "sha256": "9a11e6ee833e98484a5cd8588cf20727f24e283efd512b34fad82c525d096402"
+        "path": "external/Lyall/FF7RemakeFix/FF7RemakeFix_0.0.3.zip",
+        "sha256": "736537af6cd5c610c7ba8d23ba82dbc410536d5236d75cad7fdeb0bae5ac445f",
+        "destination": "End/Binaries/Win64"
       },
       "files": [
         "End/Binaries/Win64/FF7RemakeFix.asi",
