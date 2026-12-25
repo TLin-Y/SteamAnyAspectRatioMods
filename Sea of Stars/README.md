@@ -6,11 +6,12 @@
 
 Runs the game at any aspect ratio without black bars, keeping the pixel art sharp, with an optional zoom-out.
 On ultrawide screens the HUD stays in the centre 16:9 area.
+Works with the Steam and Epic Games versions.
 
 ## Install
 
-Extract `SeaOfStars_ARFix.asi`, `SeaOfStars_ARFix.ini`, and `winhttp.dll` into `Sea of Stars`
-(beside `SeaOfStars.exe`).
+Extract `SeaOfStars_ARFix.asi`, `SeaOfStars_ARFix.ini`, and `winhttp.dll` into the game folder
+(`Sea of Stars` on Steam, `SeaofStarsSunsetEdition` on Epic), beside `SeaOfStars.exe`.
 
 ## SteamOS / Winlator
 

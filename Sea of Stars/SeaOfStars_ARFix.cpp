@@ -10,6 +10,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <safetyhook.hpp>
 #include <spdlog/spdlog.h>
@@ -128,6 +129,8 @@ namespace Il2Cpp
             std::size_t (*getFieldOffset)(void* field);
             void* (*resolveInternalCall)(const char* name);
             Class (*getObjectClass)(const void* object);
+            int (*getStringLength)(const void* string);
+            const wchar_t* (*getStringCharacters)(const void* string);
         };
         Exports exports{};
 
@@ -150,7 +153,9 @@ namespace Il2Cpp
                    LoadExport(exports.getField, "il2cpp_class_get_field_from_name") &&
                    LoadExport(exports.getFieldOffset, "il2cpp_field_get_offset") &&
                    LoadExport(exports.resolveInternalCall, "il2cpp_resolve_icall") &&
-                   LoadExport(exports.getObjectClass, "il2cpp_object_get_class");
+                   LoadExport(exports.getObjectClass, "il2cpp_object_get_class") &&
+                   LoadExport(exports.getStringLength, "il2cpp_string_length") &&
+                   LoadExport(exports.getStringCharacters, "il2cpp_string_chars");
         }
 
         bool IsInstanceOf(const void* object, Class type)
@@ -187,6 +192,13 @@ namespace Il2Cpp
         {
             const MethodInfo method = type ? exports.getMethod(type, name, parameterCount) : nullptr;
             return method ? *static_cast<void**>(method) : nullptr;
+        }
+
+        std::wstring_view Text(const void* string)
+        {
+            return string ? std::wstring_view(exports.getStringCharacters(string),
+                                              static_cast<std::size_t>(exports.getStringLength(string)))
+                          : std::wstring_view();
         }
 
         std::optional<std::size_t> FindFieldOffset(Class type, const char* name)
@@ -258,6 +270,8 @@ namespace Unity
         };
         RectTransformCalls rectTransform{};
 
+        const void* (*getName)(UnityObject object) = nullptr;
+
         bool ResolveRectTransformCalls()
         {
             using Il2Cpp::FindInternalCall;
@@ -279,7 +293,7 @@ namespace Unity
                    FindInternalCall(screen.getFullScreenMode, "UnityEngine.Screen::get_fullScreenMode") &&
                    FindInternalCall(screen.setResolution, "UnityEngine.Screen::SetResolution") &&
                    FindInternalCall(screen.setFullScreen, "UnityEngine.Screen::set_fullScreen") &&
-                   ResolveRectTransformCalls();
+                   FindInternalCall(getName, "UnityEngine.Object::GetName") && ResolveRectTransformCalls();
         }
     }
 }
@@ -722,12 +736,18 @@ namespace PixelPerfect
     }
 }
 
-namespace CutsceneBars
+namespace UiLayout
 {
     namespace
     {
-        SafetyHookInline playInHook;
-        Il2Cpp::Class barsClass = nullptr;
+        constexpr Unity::Vector2 gameLayout{ 640.0f, 360.0f };
+        constexpr std::wstring_view plainColorSprite = L"ui-white-square";
+
+        SafetyHookInline worldToViewportHook;
+        SafetyHookInline viewportToWorldHook;
+        SafetyHookInline graphicRectHook;
+        Il2Cpp::Class imageClass = nullptr;
+        std::size_t spriteField = 0;
 
         Unity::Vector2 VisibleSize(Unity::Vector2 layout, Size screen)
         {
@@ -736,6 +756,101 @@ namespace CutsceneBars
                 return { layout.y * screen.Aspect(), layout.y };
             return { layout.x, layout.x / screen.Aspect() };
         }
+
+        Unity::Vector2 VisibleLayouts()
+        {
+            const Size screen = Resolution::Current();
+            if (!screen.IsValid())
+                return { 1.0f, 1.0f };
+            const Unity::Vector2 visible = VisibleSize(gameLayout, screen);
+            return { visible.x / gameLayout.x, visible.y / gameLayout.y };
+        }
+
+        float ScaleFromCenter(float position, float scale)
+        {
+            return 0.5f + (position - 0.5f) * scale;
+        }
+
+        Unity::Vector3* OnWorldToViewport(Unity::Vector3* result, UnityObject manager, const Unity::Vector3* world,
+                                          MethodInfo method)
+        {
+            worldToViewportHook.call<Unity::Vector3*>(result, manager, world, method);
+            const Unity::Vector2 layouts = VisibleLayouts();
+            result->x = ScaleFromCenter(result->x, layouts.x);
+            result->y = ScaleFromCenter(result->y, layouts.y);
+            return result;
+        }
+
+        Unity::Vector3* OnViewportToWorld(Unity::Vector3* result, UnityObject manager, const Unity::Vector3* viewport,
+                                          float distance, MethodInfo method)
+        {
+            const Unity::Vector2 layouts = VisibleLayouts();
+            const Unity::Vector3 cameraViewport{ ScaleFromCenter(viewport->x, 1.0f / layouts.x),
+                                                 ScaleFromCenter(viewport->y, 1.0f / layouts.y), viewport->z };
+            return viewportToWorldHook.call<Unity::Vector3*>(result, manager, &cameraViewport, distance, method);
+        }
+
+        bool CoversGameLayout(const Unity::Rect& rect)
+        {
+            constexpr float tolerance = 1.0f;
+            return rect.width > gameLayout.x - tolerance && rect.height > gameLayout.y - tolerance;
+        }
+
+        bool IsPlainColor(UnityObject graphic)
+        {
+            if (!Il2Cpp::IsInstanceOf(graphic, imageClass))
+                return false;
+            const UnityObject sprite = FieldAt<UnityObject>(graphic, spriteField);
+            return !sprite || Il2Cpp::Text(Unity::getName(sprite)) == plainColorSprite;
+        }
+
+        Unity::Rect* OnGraphicRect(Unity::Rect* result, UnityObject graphic, MethodInfo method)
+        {
+            graphicRectHook.call<Unity::Rect*>(result, graphic, method);
+            if (!CoversGameLayout(*result) || !IsPlainColor(graphic))
+                return result;
+            const Unity::Vector2 layouts = VisibleLayouts();
+            const float sideMargin = gameLayout.x * (layouts.x - 1.0f) / 2.0f;
+            const float topMargin = gameLayout.y * (layouts.y - 1.0f) / 2.0f;
+            *result = { result->x - sideMargin, result->y - topMargin, result->width + 2.0f * sideMargin,
+                        result->height + 2.0f * topMargin };
+            return result;
+        }
+
+        bool FindImageFields()
+        {
+            imageClass = Il2Cpp::FindClass("UnityEngine.UI", "Image");
+            const auto sprite = Il2Cpp::FindFieldOffset(imageClass, "m_Sprite");
+            if (!sprite)
+            {
+                SPDLOG_ERROR("Image fields not found.");
+                return false;
+            }
+            spriteField = *sprite;
+            return true;
+        }
+
+        bool Install()
+        {
+            const auto manager = Il2Cpp::FindClass("", "UIManager");
+            const auto graphic = Il2Cpp::FindClass("UnityEngine.UI", "Graphic");
+            return FindImageFields() &&
+                   InstallHook(worldToViewportHook, Il2Cpp::FindMethodCode(manager, "WorldToViewport", 1),
+                               OnWorldToViewport, "UIManager.WorldToViewport") &&
+                   InstallHook(viewportToWorldHook, Il2Cpp::FindMethodCode(manager, "ViewportToWorld", 2),
+                               OnViewportToWorld, "UIManager.ViewportToWorld") &&
+                   InstallHook(graphicRectHook, Il2Cpp::FindMethodCode(graphic, "GetPixelAdjustedRect", 0),
+                               OnGraphicRect, "Graphic.GetPixelAdjustedRect");
+        }
+    }
+}
+
+namespace CutsceneBars
+{
+    namespace
+    {
+        SafetyHookInline playInHook;
+        Il2Cpp::Class barsClass = nullptr;
 
         void StretchToScreen(UnityObject view)
         {
@@ -750,7 +865,7 @@ namespace CutsceneBars
             const Unity::Vector2 layout{ rect.width - sizeDelta.x, rect.height - sizeDelta.y };
             if (layout.x <= 0.0f || layout.y <= 0.0f)
                 return;
-            const Unity::Vector2 visible = VisibleSize(layout, screen);
+            const Unity::Vector2 visible = UiLayout::VisibleSize(layout, screen);
             const Unity::Vector2 stretched{ visible.x - layout.x, visible.y - layout.y };
             Unity::rectTransform.setSizeDelta(transform, &stretched);
         }
@@ -804,7 +919,8 @@ namespace Startup
 
         bool InstallGameHooks()
         {
-            return CameraSize::Install() && PixelPerfect::Install() && CutsceneBars::Install();
+            return CameraSize::Install() && PixelPerfect::Install() && UiLayout::Install() &&
+                   CutsceneBars::Install();
         }
 
         int OriginalScreenWidth()
