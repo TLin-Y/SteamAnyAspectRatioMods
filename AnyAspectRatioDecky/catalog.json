@@ -926,6 +926,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "monster-hunter-stories-3",
+      "name": "Monster Hunter Stories 3: Twisted Reflection - Custom Aspect Ratio",
+      "steam_app_id": "2852190",
+      "install_dir": "MONSTER_HUNTER_STORIES_3_TWISTED_REFLECTION",
+      "executable": "MONSTER_HUNTER_STORIES_3_TWISTED_REFLECTION.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Monster Hunter Stories 3/Monster-Hunter-Stories-3-v1.0.0.zip",
+        "sha256": "3774b1060b8bd491db677294434661d55c4992c0fae38ff44e7af989904ca23b"
+      },
+      "files": ["winhttp.dll", "MHStories3_ARFix.asi", "MHStories3_ARFix.ini", "MHStories3_Compat.asi"],
+      "ini_file": "MHStories3_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "monster-hunter-world",
       "name": "Monster Hunter: World - Custom Aspect Ratio",
       "steam_app_id": "582010",

@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-231-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-232-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -198,6 +198,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Metaphor: ReFantazio | Lyall | [2679460](https://store.steampowered.com/app/2679460) | [v0.8.5](./external/Lyall/MetaphorFix/MetaphorFix_0.8.5.zip) | 2025-06-04 | [MetaphorFix](https://codeberg.org/Lyall/MetaphorFix) |
 | Mina the Hollower | TLin-Y | [1875580](https://store.steampowered.com/app/1875580) | [v1.1.0](./Mina%20the%20Hollower/Mina-the-Hollower-v1.1.0.zip) | 2026-12-23 | [README](./Mina%20the%20Hollower/README.md) |
 | Monster Hunter Rise | TLin-Y | [1446780](https://store.steampowered.com/app/1446780) | [v1.3.2](./Monster%20Hunter%20Rise/Monster-Hunter-Rise-v1.3.2.zip) | 2026-12-15 | [README](./Monster%20Hunter%20Rise/README.md) |
+| Monster Hunter Stories 3: Twisted Reflection | TLin-Y | [2852190](https://store.steampowered.com/app/2852190) | [v1.0.0](./Monster%20Hunter%20Stories%203/Monster-Hunter-Stories-3-v1.0.0.zip) | 2026-12-24 | [README](./Monster%20Hunter%20Stories%203/README.md) |
 | Monster Hunter Wilds | TLin-Y | [2246340](https://store.steampowered.com/app/2246340) | [v1.0.0](./Monster%20Hunter%20Wilds/Monster-Hunter-Wilds-v1.0.0.zip) | 2026-12-18 | [README](./Monster%20Hunter%20Wilds/README.md) |
 | Monster Hunter: World | TLin-Y | [582010](https://store.steampowered.com/app/582010) | [v1.2.0](./Monster%20Hunter%20World/Monster-Hunter-World-v1.2.0.zip) | 2026-12-14 | [README](./Monster%20Hunter%20World/README.md) |
 | Mortal Kombat 1 | TLin-Y | [1971870](https://store.steampowered.com/app/1971870) | [v1.0.0](./Mortal%20Kombat%201/Mortal-Kombat-1-v1.0.0.zip) | 2026-12-07 | [README](./Mortal%20Kombat%201/README.md) |
