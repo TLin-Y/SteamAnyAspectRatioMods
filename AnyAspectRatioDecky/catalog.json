@@ -2042,6 +2042,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "tales-of-zestiria",
+      "name": "Tales of Zestiria - Any Aspect Ratio",
+      "steam_app_id": "351970",
+      "install_dir": "Tales of Zestiria",
+      "executable": "Tales of Zestiria.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Tales of Zestiria/Tales-of-Zestiria-v1.0.0.zip",
+        "sha256": "a80a8caf773e4fccc1bb5e747ed91ecf7acb151dd758acbfc3ca7968566ca04e"
+      },
+      "files": ["winmm.dll", "TOZ_ARFix.asi", "TOZ_ARFix.ini"],
+      "ini_file": "TOZ_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winmm=n,b"]
+    },
+    {
       "id": "the-adventures-of-elliot-the-millennium-tales",
       "name": "The Adventures of Elliot: The Millennium Tales - Custom Aspect Ratio",
       "steam_app_id": "3483510",
