@@ -28,17 +28,4 @@ Edit `Width` and `Height` in `[Resolution]` in `RuneFactoryAzuma_ARFix.ini`. The
 
 The character preview on the Party page keeps its 16:9 picture.
 
-## 5. What it fixes
-
-| Problem | With the mod |
-|---|---|
-| Black bars on any screen that is not 16:9 | The picture fills the screen |
-| The room or building around you disappears when the Camp menu opens on 4:3 and 16:10 | It stays visible |
-| Menus on ultrawide are spread from edge to edge with a cut-off background | Menus stay in the centre and the background fills the screen |
-| The world map is stretched on ultrawide and its icons are in the wrong place | The map keeps its shape and the icons line up |
-| The blur behind messages ends in the middle of the screen | The blur covers the whole screen |
-| The night sky behind the end-of-day report does not fill the screen | The sky fills the screen |
-
-![What the mod fixes](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Rune%20Factory%20Guardians%20of%20Azuma/fixes.jpg)
-
 The bundled dxgi.dll is from Ultimate ASI Loader. Its MIT license is included in the ZIP and in the repository root.

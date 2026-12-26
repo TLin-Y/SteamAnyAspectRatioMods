@@ -1712,7 +1712,7 @@
       "source": {
         "kind": "archive",
         "path": "Rune Factory Guardians of Azuma/Rune-Factory-Guardians-of-Azuma-v1.0.1.zip",
-        "sha256": "4b7701ef3571898d77bbf74bfde3c3e3c0ce252d9019e42b44b9815c71678654",
+        "sha256": "9d8ea04eba4c71f3c55fb95be6e8e39ce38d3ab943cecb9c78c85f8a93097840",
         "destination": "Game/Binaries/Win64"
       },
       "files": ["Game/Binaries/Win64/dxgi.dll", "Game/Binaries/Win64/RuneFactoryAzuma_ARFix.asi", "Game/Binaries/Win64/RuneFactoryAzuma_ARFix.ini"],
