@@ -133,6 +133,7 @@ namespace Settings
             float overlayWidth = 30.0f;
             float narrowOverlayWidth = 30.0f;
             bool isOverlayAtScreenEdge = true;
+            bool isMapAligned = true;
             float overlayOpacity = 80.0f;
             float coveringOverlayOpacity = 20.0f;
             float overlayBackgroundOpacity = 0.0f;
@@ -174,6 +175,19 @@ namespace Settings
         std::atomic<bool> isWideSupported = false;
         std::atomic<int> mapDisplay = 1;
         std::atomic<int> mapSize = 0;
+        std::atomic<bool> isMapDrawn = false;
+
+        struct Area
+        {
+            float left = 0.0f;
+            float top = 0.0f;
+            float right = 1.0f;
+            float bottom = 1.0f;
+
+            bool operator==(const Area&) const = default;
+        };
+
+        std::atomic<Area> exploredMap;
 
         int ParseFunctionKey(const std::string& text)
         {
@@ -243,6 +257,7 @@ namespace Settings
             inipp::get_value(ini.sections["Layout"], "OverlayWidth", loaded.overlayWidth);
             inipp::get_value(ini.sections["Layout"], "OverlayWidth4x3", loaded.narrowOverlayWidth);
             inipp::get_value(ini.sections["Layout"], "OverlayAtScreenEdge", loaded.isOverlayAtScreenEdge);
+            inipp::get_value(ini.sections["Layout"], "AlignMap", loaded.isMapAligned);
             inipp::get_value(ini.sections["Layout"], "OverlayOpacity", loaded.overlayOpacity);
             inipp::get_value(ini.sections["Layout"], "OverlayOpacityOverCharacter", loaded.coveringOverlayOpacity);
             inipp::get_value(ini.sections["Layout"], "OverlayBackgroundOpacity", loaded.overlayBackgroundOpacity);
@@ -411,13 +426,74 @@ namespace Layout
             }
         }
 
-        constexpr std::array<float, 3> mapScales{ 1.0f, 1.5f, 2.0f };
+        constexpr int mapSizes = 2;
 
-        bool DoPanelsCollide(float height, const Screen& map, const Screen& status)
+        float MapScale(float wideness)
+        {
+            constexpr std::array<float, mapSizes> scales{ 2.0f, 2.5f };
+            constexpr std::array<float, mapSizes> drawnMapScales{ 1.0f, 1.5f };
+            constexpr float widescreenShare = screenAspect * 9.0f / 16.0f;
+            const int size = Settings::mapSize;
+            return (Settings::isMapDrawn ? drawnMapScales : scales)[size] * std::lerp(1.0f, widescreenShare, wideness);
+        }
+
+        std::pair<float, float> AtLeast(float smallest, float start, float end)
+        {
+            const float size = std::max(smallest, end - start);
+            const float first = std::clamp((start + end - size) / 2.0f, 0.0f, 1.0f - size);
+            return { first, first + size };
+        }
+
+        Settings::Area ExploredMap(const Settings::Values& settings)
+        {
+            if (!settings.isMapAligned || settings.overlayBackgroundOpacity != 0.0f)
+                return {};
+            constexpr float smallestShare = 0.4f;
+            const Settings::Area explored = Settings::exploredMap;
+            const auto [left, right] = AtLeast(smallestShare, explored.left, explored.right);
+            const auto [top, bottom] = AtLeast(smallestShare, explored.top, explored.bottom);
+            return { left, top, right, bottom };
+        }
+
+        Screen AlignedMap(float areaWidth, float height, float wantedWidth, const Settings::Values& settings)
+        {
+            using Settings::Corner;
+            constexpr float edgeGapShare = 0.015f;
+            const Settings::Area area = ExploredMap(settings);
+            if (area == Settings::Area{} || settings.mapCorner == Corner::None)
+                return InCorner(areaWidth, height, std::min(wantedWidth, areaWidth), settings.mapCorner);
+            const float mapHeight = wantedWidth / screenAspect;
+            const float gap = height * edgeGapShare;
+            const bool isLeft = settings.mapCorner == Corner::TopLeft || settings.mapCorner == Corner::BottomLeft;
+            const bool isTop = settings.mapCorner == Corner::TopLeft || settings.mapCorner == Corner::TopRight;
+            const float x = areaWidth / 2.0f - gap;
+            const float y = height / 2.0f - gap;
+            return { isLeft ? -x - (area.left - 0.5f) * wantedWidth : x - (area.right - 0.5f) * wantedWidth,
+                     isTop ? -y - (area.top - 0.5f) * mapHeight : y - (area.bottom - 0.5f) * mapHeight, wantedWidth };
+        }
+
+        struct Box
+        {
+            float centerX;
+            float centerY;
+            float width;
+            float height;
+        };
+
+        Box VisibleBox(const Screen& screen, int display, const Settings::Values& settings)
+        {
+            const Settings::Area area = display == Settings::mapDisplay ? ExploredMap(settings) : Settings::Area{};
+            const float height = screen.width / screenAspect;
+            return { screen.centerX + ((area.left + area.right) / 2.0f - 0.5f) * screen.width,
+                     screen.centerY + ((area.top + area.bottom) / 2.0f - 0.5f) * height,
+                     (area.right - area.left) * screen.width, (area.bottom - area.top) * height };
+        }
+
+        bool DoOverlap(const Box& first, const Box& second)
         {
             constexpr float tolerance = 1.0f;
-            const bool isSameSide = map.centerX * status.centerX > 0.0f;
-            return isSameSide && (map.width + status.width) / screenAspect > height + tolerance;
+            return std::abs(first.centerX - second.centerX) + tolerance < (first.width + second.width) / 2.0f &&
+                   std::abs(first.centerY - second.centerY) + tolerance < (first.height + second.height) / 2.0f;
         }
 
         Screens WithOverlay(float width, float height, const Settings::Values& settings)
@@ -433,11 +509,11 @@ namespace Layout
             const ShownScreens shown = OverlayScreens(width, height, settings);
             const int mapDisplay = Settings::mapDisplay;
             if (shown.map)
-                screens[mapDisplay] = InCorner(areaWidth, height, std::min(sideWidth * mapScales[Settings::mapSize], width),
-                                               settings.mapCorner);
+                screens[mapDisplay] = AlignedMap(areaWidth, height, sideWidth * MapScale(wideness), settings);
             if (shown.status)
                 screens[3 - mapDisplay] = InCorner(areaWidth, height, sideWidth, settings.statusCorner);
-            if (Settings::mapSize != 0 && DoPanelsCollide(height, screens[mapDisplay], screens[3 - mapDisplay]))
+            if (Settings::mapSize != 0 && DoOverlap(VisibleBox(screens[mapDisplay], mapDisplay, settings),
+                                                    VisibleBox(screens[3 - mapDisplay], 3 - mapDisplay, settings)))
                 screens[3 - mapDisplay] = {};
             return screens;
         }
@@ -493,7 +569,7 @@ namespace Layout
         {
             if (Compute(bounds, settings)[Settings::mapDisplay].width <= 0.0f)
                 return;
-            Settings::mapSize = (Settings::mapSize + 1) % static_cast<int>(mapScales.size());
+            Settings::mapSize = (Settings::mapSize + 1) % mapSizes;
             ++Settings::revision;
         }
 
@@ -1921,6 +1997,8 @@ namespace WideView
             std::uint8_t statusPage;
             const char* wantedPage;
             RoomCode rooms;
+            std::optional<std::uint8_t> drawnMapPage;
+            std::optional<std::int8_t> drawnMapWorld;
         };
 
         using Context = SafetyHookContext;
@@ -2028,7 +2106,9 @@ namespace WideView
                 "48 8D 0D ? ? ? ? 48 63 D2 48 8B 04 C1 49 63 C8 48 8B 04 D0", "0F B6 05 ? ? ? ? 48 8B 04 C1 48 0F BE 0D",
                 nullptr,
                 "A0 00 00 00 89 43 E4 0F B6 46 08 88 43 FC C6 43 FD 00 0F B6 46 09 66 89 43 0E 8B 45 08 48 8D 2D ? ? ? ?", 0x30,
-                7 } },
+                7 },
+              8,
+              1 },
         } };
 
         const GameProfile* profile = nullptr;
@@ -2104,6 +2184,8 @@ namespace WideView
         bool isMapFrameHidden = false;
         bool isMapFrame = false;
         float overlayBackgroundDepth = 0.0f;
+        const float* overlayMatrices = nullptr;
+        bool isMeasuringMap = false;
         int overlayDisplay = 0;
         SafetyHookMid clearColorHook;
         SafetyHookMid pointerHook;
@@ -2185,12 +2267,21 @@ namespace WideView
             *reinterpret_cast<std::uint32_t*>(picture + pictureColorOffset) = (color & ~alphaMask) | alpha;
         }
 
+        bool IsMapShown()
+        {
+            return shownPage && (*shownPage == profile->mapPage || profile->drawnMapPage == *shownPage);
+        }
+
         void FollowShownPage()
         {
-            if (!shownPage || (*shownPage != profile->mapPage && *shownPage != profile->statusPage))
+            if (!shownPage || (!IsMapShown() && *shownPage != profile->statusPage))
                 return;
-            const int display = *shownPage == profile->mapPage ? 1 : 2;
+            const int display = IsMapShown() ? 1 : 2;
             if (Settings::mapDisplay.exchange(display) != display)
+                ++Settings::revision;
+            const std::int8_t* const world = Neighbours::game.world;
+            const bool isDrawn = IsMapShown() ? profile->drawnMapPage == *shownPage : world && profile->drawnMapWorld == *world;
+            if (Settings::isMapDrawn.exchange(isDrawn) != isDrawn)
                 ++Settings::revision;
         }
 
@@ -2220,14 +2311,14 @@ namespace WideView
             const Point offset = look;
             const float x = (character.x + room.x - offset.x - stockWidth / 2.0f) * scale;
             const float y = (character.y + room.y - offset.y + headToCenter - stockHeight / 2.0f) * scale;
-            const float panelHeight = panel.width / screenAspect;
-            return std::abs(x - panel.centerX) < panel.width / 2.0f + halfWidth * scale &&
-                   std::abs(y - panel.centerY) < panelHeight / 2.0f + halfHeight * scale;
+            const Layout::Box box = Layout::VisibleBox(panel, display, settings);
+            return std::abs(x - box.centerX) < box.width / 2.0f + halfWidth * scale &&
+                   std::abs(y - box.centerY) < box.height / 2.0f + halfHeight * scale;
         }
 
         bool IsPageUseful()
         {
-            return !shownPage || *shownPage == profile->mapPage || *shownPage == profile->statusPage;
+            return !shownPage || IsMapShown() || *shownPage == profile->statusPage;
         }
 
         float OverlayOpacity(int display, const Settings::Values& settings)
@@ -2251,6 +2342,124 @@ namespace WideView
             return opacity * visibilities[display] * std::min(1.0f + ScreenBrightness(), 1.0f);
         }
 
+        class MapMeasurement
+        {
+        public:
+            void BeforeDraw(ID3D11Device* device, ID3D11DeviceContext* context, float depth)
+            {
+                constexpr float deepestMarkerDepth = 0.2f;
+                if (!target)
+                    context->OMGetRenderTargets(1, &target, nullptr);
+                if (depth >= deepestMarkerDepth)
+                    areRoomsDrawn = true;
+                else if (areRoomsDrawn)
+                    Copy(device, context);
+            }
+
+            void Finish(ID3D11Device* device, ID3D11DeviceContext* context)
+            {
+                Copy(device, context);
+                if (isCopied && !isCopiedNow)
+                    Read(context);
+                target.Reset();
+                areRoomsDrawn = false;
+                isCopiedNow = false;
+            }
+
+        private:
+            void Copy(ID3D11Device* device, ID3D11DeviceContext* context)
+            {
+                constexpr ULONGLONG intervalMilliseconds = 100;
+                const ULONGLONG now = GetTickCount64();
+                if (isCopied || !target || now - lastTime < intervalMilliseconds)
+                    return;
+                lastTime = now;
+                Microsoft::WRL::ComPtr<ID3D11Resource> resource;
+                target->GetResource(&resource);
+                Microsoft::WRL::ComPtr<ID3D11Texture2D> texture;
+                D3D11_TEXTURE2D_DESC description;
+                if (FAILED(resource.As(&texture)))
+                    return;
+                texture->GetDesc(&description);
+                if (!copy || static_cast<int>(description.Width) != size.width ||
+                    static_cast<int>(description.Height) != size.height)
+                {
+                    const bool isReadable = description.SampleDesc.Count == 1 && IsFourBytes(description.Format);
+                    const CD3D11_TEXTURE2D_DESC wanted(description.Format, description.Width, description.Height, 1, 1, 0,
+                                                 D3D11_USAGE_STAGING, D3D11_CPU_ACCESS_READ);
+                    if (!isReadable || FAILED(device->CreateTexture2D(&wanted, nullptr, copy.ReleaseAndGetAddressOf())))
+                        return;
+                    size = { static_cast<int>(description.Width), static_cast<int>(description.Height) };
+                }
+                context->CopySubresourceRegion(copy.Get(), 0, 0, 0, 0, texture.Get(), 0, nullptr);
+                isCopied = true;
+                isCopiedNow = true;
+            }
+
+            static bool IsFourBytes(DXGI_FORMAT format)
+            {
+                return format == DXGI_FORMAT_R8G8B8A8_UNORM || format == DXGI_FORMAT_R8G8B8A8_TYPELESS ||
+                       format == DXGI_FORMAT_B8G8R8A8_UNORM || format == DXGI_FORMAT_B8G8R8A8_TYPELESS ||
+                       format == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB || format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
+            }
+
+            void Read(ID3D11DeviceContext* context)
+            {
+                constexpr int alphaShift = 24;
+                D3D11_MAPPED_SUBRESOURCE pixels;
+                if (FAILED(context->Map(copy.Get(), 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &pixels)))
+                    return;
+                const int step = std::max(1, size.height / static_cast<int>(stockHeight));
+                int left = size.width;
+                int top = size.height;
+                int right = 0;
+                int bottom = 0;
+                for (int y = 0; y < size.height; y += step)
+                {
+                    const auto* const row = reinterpret_cast<const std::uint32_t*>(static_cast<const std::uint8_t*>(pixels.pData) +
+                                                                                   static_cast<std::size_t>(y) * pixels.RowPitch);
+                    for (int x = 0; x < size.width; x += step)
+                    {
+                        if (row[x] >> alphaShift == 0)
+                            continue;
+                        left = std::min(left, x);
+                        top = std::min(top, y);
+                        right = std::max(right, x + step);
+                        bottom = std::max(bottom, y + step);
+                    }
+                }
+                context->Unmap(copy.Get(), 0);
+                isCopied = false;
+                const auto width = static_cast<float>(size.width);
+                const auto height = static_cast<float>(size.height);
+                const Settings::Area area{ left / width, top / height, right / width, bottom / height };
+                if (right != 0 && Settings::exploredMap.exchange(area) != area)
+                    ++Settings::revision;
+            }
+
+            Microsoft::WRL::ComPtr<ID3D11RenderTargetView> target;
+            Microsoft::WRL::ComPtr<ID3D11Texture2D> copy;
+            Size size{};
+            bool isCopied = false;
+            ULONGLONG lastTime = 0;
+            bool isCopiedNow = false;
+            bool areRoomsDrawn = false;
+        };
+
+        MapMeasurement mapMeasurement;
+
+        ID3D11Device* GraphicsDevice()
+        {
+            constexpr int deviceOffset = 0x1B0;
+            return graphicsDevice ? *reinterpret_cast<ID3D11Device**>(graphicsDevice + deviceOffset) : nullptr;
+        }
+
+        ID3D11DeviceContext* GraphicsContext()
+        {
+            constexpr int contextOffset = 0x1B8;
+            return graphicsDevice ? *reinterpret_cast<ID3D11DeviceContext**>(graphicsDevice + contextOffset) : nullptr;
+        }
+
         void OnDrawScreen(std::uint8_t* task)
         {
             constexpr int displayOffset = 0x34;
@@ -2264,6 +2473,7 @@ namespace WideView
             isMapFrame = false;
             isOverlayBackground = false;
             overlayBackgroundDepth = 0.0f;
+            overlayMatrices = nullptr;
             overlayDisplay = display;
             if (display != 0)
                 ApplyOverlayOpacity(*reinterpret_cast<std::uint8_t**>(task + screenOffset),
@@ -2286,7 +2496,12 @@ namespace WideView
                 waterSheetFramesLeft = std::max(0, waterSheetFramesLeft - 1);
                 screenEdges = { 0.0, 0.0, viewWidth * renderScale, stockHeight * renderScale };
             }
+            isMeasuringMap = isDrawingOverlay && settings.isMapAligned && settings.overlayBackgroundOpacity == 0.0f &&
+                             display == Settings::mapDisplay && shownPage && IsPageUseful() && IsPlaying() && GraphicsDevice() && GraphicsContext();
             drawScreenHook.unsafe_call<void>(task);
+            if (isMeasuringMap)
+                mapMeasurement.Finish(GraphicsDevice(), GraphicsContext());
+            isMeasuringMap = false;
             isDrawingMain = false;
             isDrawingOverlay = false;
         }
@@ -2364,10 +2579,9 @@ namespace WideView
             float bottom;
         };
 
-        std::optional<Extent> ScreenExtent(const Mesh& mesh, const float* matrices)
+        std::optional<Extent> MeshExtent(const Mesh& mesh, const float* matrices, float pixelsPerUnit, float centerX, float centerY)
         {
             constexpr int floatsPerVertex = 11;
-            constexpr float pixelsPerUnit = 4096.0f;
             const auto floatCount = mesh.verticesEnd - mesh.vertices;
             if (!mesh.vertices || floatCount <= 0 || floatCount % floatsPerVertex != 0)
                 return std::nullopt;
@@ -2375,11 +2589,23 @@ namespace WideView
             Extent extent{ farAway, farAway, -farAway, -farAway };
             for (std::ptrdiff_t i = 0; i < floatCount; i += floatsPerVertex)
             {
-                const float x = (mesh.vertices[i] * matrices[0] + matrices[3]) * pixelsPerUnit + stockWidth / 2.0f;
-                const float y = (mesh.vertices[i + 1] * matrices[5] + matrices[7]) * pixelsPerUnit + stockHeight / 2.0f;
+                const float x = (mesh.vertices[i] * matrices[0] + matrices[3]) * pixelsPerUnit + centerX;
+                const float y = (mesh.vertices[i + 1] * matrices[5] + matrices[7]) * pixelsPerUnit + centerY;
                 extent = { std::min(extent.left, x), std::min(extent.top, y), std::max(extent.right, x), std::max(extent.bottom, y) };
             }
             return extent;
+        }
+
+        std::optional<Extent> ScreenExtent(const Mesh& mesh, const float* matrices)
+        {
+            constexpr float pixelsPerUnit = 4096.0f;
+            return MeshExtent(mesh, matrices, pixelsPerUnit, stockWidth / 2.0f, stockHeight / 2.0f);
+        }
+
+        bool CoversPage(const Mesh& mesh, const float* matrices)
+        {
+            const auto extent = MeshExtent(mesh, matrices, 1.0f, 0.0f, 0.0f);
+            return extent && extent->left <= 0.0f && extent->top <= 0.0f && extent->right >= stockWidth && extent->bottom >= stockHeight;
         }
 
         bool CoversStockWidth(const Extent& extent)
@@ -2419,12 +2645,8 @@ namespace WideView
 
         std::optional<Neighbours::View> CurrentView()
         {
-            constexpr int deviceOffset = 0x1B0;
-            constexpr int contextOffset = 0x1B8;
-            if (!graphicsDevice)
-                return std::nullopt;
-            auto* const device = *reinterpret_cast<ID3D11Device**>(graphicsDevice + deviceOffset);
-            auto* const context = *reinterpret_cast<ID3D11DeviceContext**>(graphicsDevice + contextOffset);
+            auto* const device = GraphicsDevice();
+            auto* const context = GraphicsContext();
             if (!device || !context)
                 return std::nullopt;
             const float roomLeft = IsPlaying() ? RoomLeft() : 0.0f;
@@ -2461,6 +2683,7 @@ namespace WideView
             if (command == setMatrices && arguments[0])
             {
                 const auto* const matrices = static_cast<const float*>(arguments[0]);
+                overlayMatrices = matrices;
                 const float depth = matrices[11];
                 if (overlayBackgroundDepth == 0.0f)
                     overlayBackgroundDepth = depth;
@@ -2469,7 +2692,13 @@ namespace WideView
                                       depth == overlayBackgroundDepth;
                 isMapFrame = !IsStageProjection(matrices) && std::abs(depth - mapFrameDepth) < tolerance;
             }
-            if (command == draw && ((isBackgroundHidden && isOverlayBackground) || (isMapFrameHidden && isMapFrame)))
+            if (command == draw && isMeasuringMap && overlayMatrices)
+                mapMeasurement.BeforeDraw(GraphicsDevice(), GraphicsContext(), overlayMatrices[11]);
+            constexpr float deepestTableDepth = 0.05f;
+            const bool isDrawnMapTable = command == draw && overlayMatrices && ShowsMap(overlayDisplay) && IsPageUseful() &&
+                                         overlayMatrices[11] < deepestTableDepth &&
+                                         CoversPage(*static_cast<const Mesh*>(arguments[0]), overlayMatrices);
+            if (command == draw && ((isBackgroundHidden && (isOverlayBackground || isDrawnMapTable)) || (isMapFrameHidden && isMapFrame)))
                 return 0;
             return graphicsCommandHook.unsafe_call<long long>(command, arguments);
         }

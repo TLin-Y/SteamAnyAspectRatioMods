@@ -29,7 +29,7 @@ Edit `Width` and `Height` in `DominusCollection_ARFix.ini`. The default is 1280x
 | Button | What it does |
 |---|---|
 | Right stick | Look around the room |
-| Right stick click | Change the map size |
+| Right stick click | Make the map larger, click again for normal |
 | SELECT | Switch between status, map, both and nothing |
 | R2 | Touch screen. The right stick then moves the touch cursor for a moment. |
 | F9 | Show or hide the map and status |
@@ -61,6 +61,7 @@ Change these in `DominusCollection_ARFix.ini`:
 | Always show the status, also on 4:3 and 16:10 | `ShowStatus = Always` |
 | Start without the map and status | `ShowOverlay = false` |
 | Make the map and status bigger or smaller | `OverlayWidth`, `OverlayWidth4x3` |
+| Keep the map in the middle of its panel, as in the original | `AlignMap = false` |
 | Make them more or less see-through | `OverlayOpacity` |
 | Look further with the right stick | `LookDistance = 100` |
 | Use the right stick and SELECT as in the original | `LookAround = false`, `ClickResizesMap = false`, `SelectCyclesOverlay = false` |
