@@ -30,7 +30,7 @@ class GameChoiceTests(PluginTest):
         return self.call("get_cached_scan")["report"]["supported_games"]
 
     def test_every_game_sharing_the_executable_is_offered_as_one_choice(self) -> None:
-        self.assertEqual({"doa5lrfix", "sotdfix", "p5strikersfix"}, {entry.mod_id for entry in SHARED_EXE})
+        self.assertEqual({"castlevania-dominus-collection", "doa5lrfix", "sotdfix", "p5strikersfix"}, {entry.mod_id for entry in SHARED_EXE})
         report = self.report(*SHARED_EXE, shortcuts=self.shortcuts)
         self.assertEqual({entry.mod_id for entry in SHARED_EXE}, {game.mod_id for game in report.supported_games})
         self.assertEqual(1, len({game.ambiguity_group for game in report.supported_games}))
@@ -44,7 +44,7 @@ class GameChoiceTests(PluginTest):
     def test_a_choice_is_saved_hides_the_others_and_is_cleared_with_the_mod(self) -> None:
         with self.choices():
             initial = self.call("scan_supported_games")
-            self.assertEqual(3, len(initial["supported_games"]))
+            self.assertEqual(len(SHARED_EXE), len(initial["supported_games"]))
             choice = next(game for game in initial["supported_games"] if game["mod_id"] == DOA5.mod_id)
             group, chosen = choice["ambiguity_group"], (choice["ambiguity_group"], choice["mod_id"], choice["game_path"])
             with self.assertRaisesRegex(ValueError, "no longer available"):
