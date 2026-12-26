@@ -4,7 +4,7 @@
 
 ![Noita at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Noita/demo.jpg)
 
-The game fills the whole screen with no black bars, from 4:3 up to ultrawide and triple-monitor setups. 16:10 and 4:3 show more above and below, wider screens show more to the sides, at the normal pixel size. The HUD sits at the screen edges, and light and darkness stay in the right place.
+The game fills the whole screen with no black bars, from 4:3 up to ultrawide and triple-monitor setups. 16:10 and 4:3 show more above and below, wider screens show more to the sides, at the normal pixel size. The HUD sits at the screen edges, and on ultrawide it stays in the middle so you do not have to look far to the sides. Light and darkness stay in the right place.
 
 This is not a Workshop mod. You do not need to enable anything in the game's Mods menu. Turn off other ultrawide or resolution mods.
 
@@ -22,11 +22,21 @@ For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the va
 
 Edit `Width` and `Height` in `[Resolution]` in `Noita_ARFix.ini` to your screen size. The default is 1280x800 (16:10). Set both to 0 to use the desktop resolution. The resolution in the game options is ignored. The window mode still works.
 
-## 4. Text Size
+## 4. HUD Position
+
+`MaxRatio` in `[HUD]` sets how wide the HUD is on ultrawide screens. It moves the wands, inventory, health bars and messages.
+
+- `16:9`: in the middle, like on a normal screen (default)
+- `21:9`: wider
+- `0`: at the screen edges
+
+Restart the game after a change.
+
+## 5. Text Size
 
 `Size` in `[Text]` makes the text larger: `1.0` = normal, up to `1.5` for small screens like the Steam Deck. The options menu keeps its normal text size. Restart the game after a change.
 
-## 5. What it fixes
+## 6. What it fixes
 
 | Problem | With the mod |
 |---|---|
@@ -35,6 +45,7 @@ Edit `Width` and `Height` in `[Resolution]` in `Noita_ARFix.ini` to your screen 
 | Wide screens show caves you have not explored yet | Unexplored caves stay dark |
 | Tiny menus on large screens | Menus keep their normal size |
 | "Apply & Return" in the options brings the bars back | Your screen size is kept |
+| Wands and health bars far apart on ultrawide | The HUD stays in the middle |
 | Small text on handhelds | `Size` makes it larger |
 
 ![What the mod fixes](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Noita/fixes.jpg)

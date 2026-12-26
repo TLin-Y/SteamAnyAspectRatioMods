@@ -208,7 +208,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Nioh 2 – The Complete Edition | Lyall | [1325200](https://store.steampowered.com/app/1325200) | [v0.0.3](./external/Lyall/Nioh2Fix/Nioh2Fix_0.0.3.zip) | 2026-02-23 | [Nioh2Fix](https://codeberg.org/Lyall/Nioh2Fix) |
 | Nioh 3 | Lyall | [3681010](https://store.steampowered.com/app/3681010) | [v0.0.6](./external/Lyall/Nioh3Fix/Nioh3Fix_0.0.6.zip) | 2026-08-25 | [Nioh3Fix](https://codeberg.org/Lyall/Nioh3Fix) |
 | No Sleep For Kaname Date | Lyall | [2752180](https://store.steampowered.com/app/2752180) | [v0.0.1](./external/Lyall/NoSleepForKanameDateFix/NoSleepForKanameDateFix_0.0.1.zip) | 2026-06-12 | [NoSleepForKanameDateFix](https://codeberg.org/Lyall/NoSleepForKanameDateFix) |
-| Noita | TLin-Y | [881100](https://store.steampowered.com/app/881100) | [v1.0.0](./Noita/Noita-v1.0.0.zip) | 2026-12-26 | [README](./Noita/README.md) |
+| Noita | TLin-Y | [881100](https://store.steampowered.com/app/881100) | [v1.1.0](./Noita/Noita-v1.1.0.zip) | 2026-12-26 | [README](./Noita/README.md) |
 | OCTOPATH TRAVELER | TLin-Y | [921570](https://store.steampowered.com/app/921570) | [v1.0.0](./OCTOPATH%20TRAVELER/OCTOPATH-TRAVELER-v1.0.0.zip) | 2026-12-11 | [README](./OCTOPATH%20TRAVELER/README.md) |
 | OCTOPATH TRAVELER 0 | Lyall | [3014320](https://store.steampowered.com/app/3014320) | [v0.0.4](./external/Lyall/Octopath0Fix/Octopath0Fix_0.0.4.zip) | 2026-03-05 | [Octopath0Fix](https://codeberg.org/Lyall/Octopath0Fix) |
 | OCTOPATH TRAVELER II | Lyall | [1971650](https://store.steampowered.com/app/1971650) | [v0.9.0](./external/Lyall/Octopath2Fix/Octopath2Fix_0.9.0.zip) | 2025-06-08 | [Octopath2Fix](https://codeberg.org/Lyall/Octopath2Fix) |

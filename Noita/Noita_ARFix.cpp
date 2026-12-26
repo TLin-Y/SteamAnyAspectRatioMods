@@ -31,6 +31,7 @@ namespace
         bool enabled = true;
         int width = 1280;
         int height = 800;
+        double hudMaxRatio = StockAspect;
         float textSize = 1.0f;
     } settings;
 
@@ -54,6 +55,15 @@ namespace
         spdlog::info("{} {}", FixName, VERSION_STRING);
     }
 
+    double ParseRatio(const std::string& text)
+    {
+        char* separator = nullptr;
+        const double width = std::strtod(text.c_str(), &separator);
+        const double height = *separator == ':' ? std::strtod(separator + 1, nullptr) : 1.0;
+        const double ratio = width / height;
+        return std::isfinite(ratio) && ratio > 0.0 ? ratio : 0.0;
+    }
+
     void ReadConfig()
     {
         std::ifstream file(FixFolder / (std::string(FixName) + ".ini"));
@@ -64,9 +74,12 @@ namespace
         inipp::get_value(ini.sections["AspectRatio"], "Enabled", settings.enabled);
         inipp::get_value(ini.sections["Resolution"], "Width", settings.width);
         inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
+        std::string hudMaxRatio;
+        if (inipp::get_value(ini.sections["HUD"], "MaxRatio", hudMaxRatio)) settings.hudMaxRatio = ParseRatio(hudMaxRatio);
         inipp::get_value(ini.sections["Text"], "Size", settings.textSize);
         settings.textSize = std::isfinite(settings.textSize) ? std::clamp(settings.textSize, 1.0f, MaxTextSize) : 1.0f;
-        spdlog::info("Enabled {}, Resolution {}x{}, Text size {}", settings.enabled, settings.width, settings.height, settings.textSize);
+        spdlog::info("Enabled {}, Resolution {}x{}, HUD ratio {:.2f}, Text size {}",
+            settings.enabled, settings.width, settings.height, settings.hudMaxRatio, settings.textSize);
     }
 
     void SetDpiAware()
@@ -171,11 +184,29 @@ namespace
                 screenWidth, screenHeight, monitorWidth, monitorHeight, canvasWidth, canvasHeight, width, height);
         }
 
+        int HudWidth()
+        {
+            if (settings.hudMaxRatio <= 0.0) return canvasWidth;
+            return std::clamp(int(std::lround(StockCanvasHeight * settings.hudMaxRatio)), StockCanvasWidth, canvasWidth);
+        }
+
         float VisibleHeight() { return float(width) * screenHeight / screenWidth; }
     }
 
     namespace MagicNumbers
     {
+        template <typename T> T* Find(const char* valueName)
+        {
+            auto name = Code::FindOnce(valueName, Code::Section(".rdata"), Code::Bytes(valueName, std::strlen(valueName) + 1));
+            if (!name) return nullptr;
+
+            auto lookup = Code::WithAddress({ 0xBA }, name);
+            for (int b : Memory::PatternToBytes("8B CF E8 ?? ?? ?? ?? 84 C0 74 ?? 68")) lookup.push_back(b);
+            const auto operand = lookup.size();
+            auto at = Code::FindOnce("Magic number lookup", Code::Section(".text"), lookup);
+            return at ? Code::Read<T*>(at + operand) : nullptr;
+        }
+
         struct Entry
         {
             const char* name;
@@ -188,15 +219,8 @@ namespace
 
         bool Install(Entry& entry, safetyhook::MidHookFn onStore)
         {
-            auto name = Code::FindOnce(entry.name, Code::Section(".rdata"), Code::Bytes(entry.name, std::strlen(entry.name) + 1));
-            if (!name) return false;
-
-            auto lookup = Code::WithAddress({ 0xBA }, name);
-            for (int b : Memory::PatternToBytes("8B CF E8 ?? ?? ?? ?? 84 C0 74 ?? 68")) lookup.push_back(b);
-            const auto operand = lookup.size();
-            auto at = Code::FindOnce("Magic number lookup", Code::Section(".text"), lookup);
-            if (!at) return false;
-            entry.value = Code::Read<int*>(at + operand);
+            entry.value = Find<int>(entry.name);
+            if (!entry.value) return false;
 
             auto store = Code::FindOnce("Magic number store", Code::Section(".text"), Code::WithAddress({ 0xA3 }, entry.value));
             if (!store) return false;
@@ -217,6 +241,80 @@ namespace
         }
     }
 
+    namespace Shared
+    {
+        constexpr size_t RowStepOperand = 2;
+
+        struct Sites
+        {
+            std::uint8_t* rowStep = Code::FindOnce("Tooltip row step", "C7 05 ?? ?? ?? ?? 00 00 00 41 80 BC 01 91 00 00 00 00");
+            float* rowStepValue = rowStep ? Code::Read<float*>(rowStep + RowStepOperand) : nullptr;
+            std::uint8_t* logLine = Code::FindOnce("Message log line", "F3 0F 59 05 ?? ?? ?? ?? F3 0F 11 8D ?? ?? ?? ?? F3 0F 58 D0 F3 0F 11 95");
+        };
+
+        const Sites& ReadBeforeHooking()
+        {
+            static const Sites sites;
+            return sites;
+        }
+    }
+
+    namespace Hud
+    {
+        constexpr size_t GuiGraphics = 0x88;
+        constexpr size_t GraphicsScale = 0x2B0;
+
+        struct Position
+        {
+            const char* name;
+            float direction;
+            float* value = nullptr;
+            float original = 0.0f;
+            float moved = NAN;
+
+            void Move(float margin)
+            {
+                if (*value != moved) original = *value;
+                *value = moved = original + direction * margin;
+            }
+        };
+
+        Position positions[] = {
+            { "UI_BARS_POS_X", 1.0f },
+            { "UI_INVENTORY_BACKGROUND_POSITION_X", 1.0f },
+            { "UI_BARS2_OFFSET_X", -1.0f },
+        };
+        float margin = 0.0f;
+        SafetyHookMid layoutHook;
+        SafetyHookMid logHook;
+
+        void UpdateMargin(std::uintptr_t gui)
+        {
+            const auto graphics = *reinterpret_cast<std::uintptr_t*>(gui + GuiGraphics);
+            const float scale = *reinterpret_cast<float*>(graphics + GraphicsScale);
+            if (!(scale > 0.0f)) return;
+            margin = (View::canvasWidth - View::HudWidth()) / 2.0f / scale;
+            for (auto& position : positions) position.Move(margin);
+        }
+
+        bool Install()
+        {
+            if (View::HudWidth() == View::canvasWidth) return true;
+            const auto& sites = Shared::ReadBeforeHooking();
+            if (!sites.rowStep || !sites.logLine) return false;
+            for (auto& position : positions) {
+                position.value = MagicNumbers::Find<float>(position.name);
+                if (!position.value) return false;
+            }
+            layoutHook = safetyhook::create_mid(sites.rowStep, [](SafetyHookContext& ctx) { UpdateMargin(ctx.esi); });
+            logHook = safetyhook::create_mid(sites.logLine, [](SafetyHookContext& ctx) {
+                ctx.xmm1.f32[0] = ctx.xmm1.f32[0] * View::HudWidth() / View::canvasWidth + margin;
+            });
+            spdlog::info("HUD in the middle {} of {}", View::HudWidth(), View::canvasWidth);
+            return layoutHook && logHook;
+        }
+    }
+
     namespace Text
     {
         constexpr size_t LoadedScale = 10;
@@ -225,7 +323,6 @@ namespace
         constexpr size_t SpellColumnSum = 29;
         constexpr size_t WandColumnSum = 40;
         constexpr size_t ScaledLogLine = 16;
-        constexpr size_t RowStepOperand = 2;
         constexpr size_t RowStepStored = 10;
         constexpr size_t CardOffsetSum = 8;
         constexpr float RowStep = 8.0f;
@@ -296,19 +393,18 @@ namespace
             auto draw = Code::FindOnce("Text draw", "F3 0F 10 45 20 F3 0F 10 55 24 8B 55 14 8B 7D 08 8B 75 28");
             auto smoothDraw = Code::FindOnce("Smooth font draw", "84 C0 75 0F F3 0F 10 05 ?? ?? ?? ?? F3 0F 11 45 84 EB 05 F3 0F 10 45 84");
             auto measure = Code::FindOnce("Text measure", "F3 0F 10 55 AC 0F 28 C2 F3 0F 59 55 B4 F3 0F 59 C1");
-            auto row = Code::FindOnce("Tooltip row step", "C7 05 ?? ?? ?? ?? 00 00 00 41 80 BC 01 91 00 00 00 00");
+            const auto& sites = Shared::ReadBeforeHooking();
             auto cardColumn = FindCardOffset("$inventory_shuffle");
             auto cardRow = FindCardOffset("$inventory_actionspercast");
             auto spellColumn = Code::FindOnce("Spell value column", "F3 0F 10 80 A0 00 00 00 A1 ?? ?? ?? ?? F3 0F 11 85 ?? ?? ?? ?? F3 0F 58 05 ?? ?? ?? ?? 8A 94");
             auto wandColumn = Code::FindOnce("Wand value column", "F3 0F 10 87 A0 00 00 00 69 15 ?? ?? ?? ?? B4 00 00 00 8B 0D ?? ?? ?? ?? F3 0F 11 85 ?? ?? ?? ?? F3 0F 58 05 ?? ?? ?? ?? 0F B6 84 0A");
-            auto logLine = Code::FindOnce("Message log line", "F3 0F 59 05 ?? ?? ?? ?? F3 0F 11 8D ?? ?? ?? ?? F3 0F 58 D0 F3 0F 11 95");
             const auto frames = Code::FindAll(Code::Section(".text"), Memory::PatternToBytes("C7 85 ?? ?? ?? ?? 00 00 C0 42"));
             spdlog::info("Tooltip frames: {}", frames.size());
-            if (frames.size() != FrameCount || !draw || !smoothDraw || !measure || !row || !cardColumn || !cardRow || !spellColumn || !wandColumn || !logLine || !FindFixedLayouts()) return false;
+            if (frames.size() != FrameCount || !draw || !smoothDraw || !measure || !sites.rowStep || !cardColumn || !cardRow || !spellColumn || !wandColumn || !sites.logLine || !FindFixedLayouts()) return false;
 
             for (auto frame : frames) Memory::Write(frame + FrameWidthOperand, FrameWidth * settings.textSize);
-            rowStep = Code::Read<float*>(row + RowStepOperand);
-            rowStepHook = safetyhook::create_mid(row + RowStepStored, [](SafetyHookContext&) { *rowStep = RowStep * settings.textSize; });
+            rowStep = sites.rowStepValue;
+            rowStepHook = safetyhook::create_mid(sites.rowStep + RowStepStored, [](SafetyHookContext&) { *rowStep = RowStep * settings.textSize; });
             cardColumnHook = safetyhook::create_mid(cardColumn + CardOffsetSum, [](SafetyHookContext& ctx) { ctx.xmm0.f32[0] += RowStep * (settings.textSize - 1.0f); });
             cardRowHook = safetyhook::create_mid(cardRow + CardOffsetSum, [](SafetyHookContext& ctx) { ctx.xmm0.f32[0] += RowStep * (settings.textSize - 1.0f); });
             drawHook = safetyhook::create_mid(draw + LoadedScale, [](SafetyHookContext& ctx) { Scale(ctx.xmm2.f32[0], ctx.ebp); });
@@ -316,7 +412,7 @@ namespace
             measureHook = safetyhook::create_mid(measure + LoadedMeasureScale, [](SafetyHookContext& ctx) { Scale(ctx.xmm2.f32[0], ctx.ebp); });
             spellColumnHook = safetyhook::create_mid(spellColumn + SpellColumnSum, [](SafetyHookContext& ctx) { ctx.xmm0.f32[0] *= settings.textSize; });
             wandColumnHook = safetyhook::create_mid(wandColumn + WandColumnSum, [](SafetyHookContext& ctx) { ctx.xmm0.f32[0] *= settings.textSize; });
-            logLineHook = safetyhook::create_mid(logLine + ScaledLogLine, [](SafetyHookContext& ctx) { ctx.xmm0.f32[0] *= settings.textSize; });
+            logLineHook = safetyhook::create_mid(sites.logLine + ScaledLogLine, [](SafetyHookContext& ctx) { ctx.xmm0.f32[0] *= settings.textSize; });
             return drawHook && smoothDrawHook && measureHook && spellColumnHook && wandColumnHook && logLineHook
                 && rowStepHook && cardColumnHook && cardRowHook;
         }
@@ -408,6 +504,7 @@ namespace
         }
         if (!Window::Install()) spdlog::error("Window size fix off");
         if (!Lighting::Install()) spdlog::error("Lighting fix off");
+        if (!Hud::Install()) spdlog::error("HUD position off");
         if (!Text::Install()) spdlog::error("Text size off");
         spdlog::info("Ready");
     }
