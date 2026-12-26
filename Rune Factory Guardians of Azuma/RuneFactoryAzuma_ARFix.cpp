@@ -76,6 +76,7 @@ namespace Settings
     bool enabled = true;
     float fovMultiplier = 1.0f;
     int hudLayout = centeredOnWideScreens;
+    double menuMaxRatio = 0.0;
     Size customResolution;
 
     bool ReadSwitch(const wchar_t* section, const wchar_t* key)
@@ -100,6 +101,16 @@ namespace Settings
         return size.width <= maxDimension && size.height <= maxDimension ? size : Size{};
     }
 
+    double ReadMenuMaxRatio()
+    {
+        wchar_t text[32]{};
+        GetPrivateProfileStringW(L"Menu", L"MaxRatio", L"16:9", text, static_cast<DWORD>(std::size(text)), file.c_str());
+        wchar_t* separator = nullptr;
+        const double width = std::wcstod(text, &separator);
+        const double height = *separator == L':' ? std::wcstod(separator + 1, nullptr) : 1.0;
+        return width > 0.0 && height > 0.0 ? width / height : 0.0;
+    }
+
     FILETIME WriteTime()
     {
         WIN32_FILE_ATTRIBUTE_DATA attributes{};
@@ -114,8 +125,9 @@ namespace Settings
         fovMultiplier = ReadMultiplier();
         customResolution = ReadResolution();
         hudLayout = GetPrivateProfileIntW(L"HUD", L"Layout", centeredOnWideScreens, file.c_str());
-        SPDLOG_INFO("Enabled {}, resolution {}x{} (0 = desktop), FOV multiplier {:.2f}, HUD layout {}.", enabled,
-                    customResolution.width, customResolution.height, fovMultiplier, hudLayout);
+        menuMaxRatio = ReadMenuMaxRatio();
+        SPDLOG_INFO("Enabled {}, resolution {}x{} (0 = desktop), FOV multiplier {:.2f}, HUD layout {}, menu ratio {:.2f}.",
+                    enabled, customResolution.width, customResolution.height, fovMultiplier, hudLayout, menuMaxRatio);
     }
 
     bool ReloadWhenChanged()
@@ -581,12 +593,24 @@ namespace Interface
         Vector alignment;
     };
 
+    struct ViewportSlot
+    {
+        Vector anchorMin;
+        Vector anchorMax;
+        float left;
+        float top;
+        float right;
+        float bottom;
+    };
+
     struct MapZoom
     {
         float minWidth;
         float defaultWidth;
         float maxWidth;
     };
+
+    using NameSet = std::set<std::uint32_t>;
 
     constexpr Vector designSize{ 1920.0, 1080.0 };
     constexpr std::size_t objectClass = 0x10;
@@ -595,6 +619,7 @@ namespace Interface
 
     SafetyHookInline canvasSlotHook;
     SafetyHookInline overlaySlotHook;
+    SafetyHookInline addPageHook;
     SafetyHookInline mapSizeHook;
     SafetyHookInline mapZoomHook;
     std::size_t groundZoomOffset = 0;
@@ -605,6 +630,12 @@ namespace Interface
         const Size screen = Resolution::Wanted();
         const double scale = (std::min)(screen.width / designSize.x, screen.height / designSize.y);
         return { screen.width / scale, screen.height / scale };
+    }
+
+    double MenuMargin()
+    {
+        const double maxWidth = (std::max)(designSize.x, designSize.y * Settings::menuMaxRatio);
+        return Settings::menuMaxRatio > 0.0 ? (std::max)(0.0, (CanvasSize().x - maxWidth) / 2.0) : 0.0;
     }
 
     void StretchFullScreenBox(CanvasLayout& layout)
@@ -630,43 +661,51 @@ namespace Interface
                (Settings::hudLayout == Settings::centeredOnWideScreens && canvas.x > designSize.x);
     }
 
-    std::uint32_t PageOf(void* slot)
+    std::uint32_t NameOf(void* object)
+    {
+        return object ? Field<std::uint32_t>(object, objectName) : 0;
+    }
+
+    std::uint32_t ClassNameOf(void* object)
+    {
+        return object ? NameOf(Field<void*>(object, objectClass)) : 0;
+    }
+
+    void* ParentOf(void* slot)
     {
         constexpr std::size_t slotParent = 0x28;
-        void* const panel = Field<void*>(slot, slotParent);
+        return Field<void*>(slot, slotParent);
+    }
+
+    std::uint32_t PageOf(void* slot)
+    {
+        void* const panel = ParentOf(slot);
         void* const tree = panel ? Field<void*>(panel, objectOuter) : nullptr;
-        void* const widget = tree ? Field<void*>(tree, objectOuter) : nullptr;
-        void* const widgetClass = widget ? Field<void*>(widget, objectClass) : nullptr;
-        return widgetClass ? Field<std::uint32_t>(widgetClass, objectName) : 0;
+        return ClassNameOf(tree ? Field<void*>(tree, objectOuter) : nullptr);
+    }
+
+    void* ContentOf(void* slot)
+    {
+        constexpr std::size_t slotContent = 0x30;
+        return Field<void*>(slot, slotContent);
+    }
+
+    std::uint32_t ContentName(void* slot)
+    {
+        return NameOf(ContentOf(slot));
     }
 
     bool IsOnHud(void* slot)
     {
         static const std::uint32_t hud = Names::Make(L"WBP_InGame_top_C");
-        return PageOf(slot) == hud;
+        static const std::uint32_t actionPrompt = Names::Make(L"WBP_InGame_access_top");
+        return PageOf(slot) == hud && ContentName(slot) != actionPrompt;
     }
 
-    float TowardsCenter(double anchor, double alignment, double margin)
+    double TowardsCenter(double anchor, double alignment, double margin)
     {
         const bool followsWorldPosition = anchor == 0.0 && alignment != 0.0;
-        return followsWorldPosition ? 0.0f : static_cast<float>(margin * (1.0 - 2.0 * anchor));
-    }
-
-    void OnCanvasSlotSync(void* slot)
-    {
-        constexpr std::size_t slotLayout = 0x38;
-        auto& layout = Field<CanvasLayout>(slot, slotLayout);
-        if (!Settings::enabled)
-            return canvasSlotHook.unsafe_call<void>(slot);
-        StretchFullScreenBox(layout);
-        if (!Names::construct || layout.anchorMin != layout.anchorMax || !IsHudCentered() || !IsOnHud(slot))
-            return canvasSlotHook.unsafe_call<void>(slot);
-        const Vector canvas = CanvasSize();
-        const Temporary left(layout.left, layout.left + TowardsCenter(layout.anchorMin.x, layout.alignment.x,
-                                                                      (canvas.x - designSize.x) / 2.0));
-        const Temporary top(layout.top, layout.top + TowardsCenter(layout.anchorMin.y, layout.alignment.y,
-                                                                   (canvas.y - designSize.y) / 2.0));
-        canvasSlotHook.unsafe_call<void>(slot);
+        return followsWorldPosition ? 0.0 : margin * (1.0 - 2.0 * anchor);
     }
 
     struct Alignment
@@ -680,20 +719,6 @@ namespace Interface
     constexpr std::uint8_t fill = 0;
     constexpr std::uint8_t start = 1;
     constexpr std::uint8_t center = 2;
-
-    using NameSet = std::set<std::uint32_t>;
-
-    void* ContentOf(void* slot)
-    {
-        constexpr std::size_t slotContent = 0x30;
-        return Field<void*>(slot, slotContent);
-    }
-
-    std::uint32_t ContentName(void* slot)
-    {
-        void* const content = ContentOf(slot);
-        return content ? Field<std::uint32_t>(content, objectName) : 0;
-    }
 
     Alignment& AlignmentOf(void* boxSlot)
     {
@@ -745,6 +770,105 @@ namespace Interface
         }
     }
 
+    NameSet MakeMenuPages()
+    {
+        NameSet pages;
+        for (const wchar_t* const page :
+             { L"com_subtitle_top", L"menu_calendar_top", L"menu_dressup_top", L"menu_friend_top", L"menu_inventory_top", L"menu_keyhelp_top",
+               L"menu_option_top", L"menu_party_top", L"menu_portal_top", L"menu_profile_top", L"menu_quest_top",
+               L"menu_record_top", L"menu_record_fish_top", L"menu_record_monster_top", L"menu_record_stamp_top",
+               L"menu_record_tutorial_top", L"menu_skill_top", L"menu_status_top", L"menu_title_top", L"menu_village_top",
+               L"menu_villager_top", L"menu_vland_top2", L"menu_vlevel_top", L"menu_vpeople_top", L"menu_work_top",
+               L"title_gender_select_top", L"title_saveload_top", L"village_comparison_top", L"village_craft_top",
+               L"village_craftresult_top", L"village_delivery_top", L"village_itemlist_top", L"village_keyhelp_top",
+               L"village_magatama_top", L"village_monster_house_top", L"village_quest_top", L"village_report_top", L"village_shop_top",
+               L"village_sleepdate_top", L"village_sleeplog_top", L"village_sleepskill_top", L"village_vlevel_top1" })
+            pages.insert(Names::Make((L"WBP_" + std::wstring(page) + L"_C").c_str()));
+        return pages;
+    }
+
+    bool IsMenuPage(std::uint32_t page)
+    {
+        static const NameSet pages = MakeMenuPages();
+        return pages.contains(page);
+    }
+
+    bool IsMenuHill(void* slot)
+    {
+        static const NameSet hills{ Names::Make(L"o_bg"), Names::Make(L"o_bg_00"), Names::Make(L"o_bg_01") };
+        static const std::uint32_t pageRoot = Names::Make(L"o_top");
+        return hills.contains(ContentName(slot)) && NameOf(ParentOf(slot)) == pageRoot && IsMenuPage(PageOf(slot));
+    }
+
+    void OnCanvasSlotSync(void* slot)
+    {
+        constexpr std::size_t slotLayout = 0x38;
+        auto& layout = Field<CanvasLayout>(slot, slotLayout);
+        if (!Settings::enabled)
+            return canvasSlotHook.unsafe_call<void>(slot);
+        StretchFullScreenBox(layout);
+        if (!Names::construct || layout.anchorMin != layout.anchorMax)
+            return canvasSlotHook.unsafe_call<void>(slot);
+        const Vector canvas = CanvasSize();
+        Vector move;
+        if (IsHudCentered() && IsOnHud(slot))
+            move = { TowardsCenter(layout.anchorMin.x, layout.alignment.x, (canvas.x - designSize.x) / 2.0),
+                     TowardsCenter(layout.anchorMin.y, layout.alignment.y, (canvas.y - designSize.y) / 2.0) };
+        else if (layout.anchorMin.y == 1.0 && IsMenuHill(slot))
+            move.x = -MenuMargin() * (1.0 - 2.0 * layout.anchorMin.x);
+        const Temporary left(layout.left, layout.left + static_cast<float>(move.x));
+        const Temporary top(layout.top, layout.top + static_cast<float>(move.y));
+        canvasSlotHook.unsafe_call<void>(slot);
+    }
+
+    struct Padding
+    {
+        float left;
+        float top;
+        float right;
+        float bottom;
+    };
+
+    void MoveInsideOrOutsideMenu(void* slot, Padding& padding)
+    {
+        static const NameSet fullWidthPages{ Names::Make(L"WBP_menu_map_top_C"), Names::Make(L"WBP_com_talk_top_C"),
+                                             Names::Make(L"WBP_event_talk_top_C"), Names::Make(L"WBP_event_mapname_top_C"),
+                                             Names::Make(L"WBP_minigame_fish_top_C") };
+        static const std::uint32_t keyHelpPage = Names::Make(L"WBP_menu_keyhelp_top_C");
+        static const NameSet pageRoots{ Names::Make(L"o_top"), Names::Make(L"Overlay_2") };
+        static const std::uint32_t keyHelpBar = Names::Make(L"t_bg_00");
+        static const std::uint32_t blur = Names::Make(L"BackgroundBlur");
+        constexpr std::uint8_t end = 3;
+        const float margin = static_cast<float>(MenuMargin());
+        if (margin == 0.0f || !pageRoots.contains(NameOf(ParentOf(slot))))
+            return;
+        const std::uint32_t page = PageOf(slot);
+        const Alignment alignment = AlignmentOf(slot);
+        const bool isHill = alignment.vertical == end && IsMenuHill(slot);
+        const bool isKeyHelpBar = page == keyHelpPage && ContentName(slot) == keyHelpBar;
+        const bool isBlur = ClassNameOf(ContentOf(slot)) == blur && IsMenuPage(page);
+        const bool isWide = alignment.horizontal == fill && (isKeyHelpBar || isBlur);
+        const float move = fullWidthPages.contains(page) ? margin : isHill || isWide ? -margin : 0.0f;
+        if (alignment.horizontal == start || isWide)
+            padding.left += move;
+        if (alignment.horizontal == end || isWide)
+            padding.right += move;
+    }
+
+    void CoverScreenWithNightSky(void* slot, Padding& padding)
+    {
+        static const std::uint32_t backgroundPage = Names::Make(L"WBP_com_bg_00_C");
+        static const std::uint32_t nightSky = Names::Make(L"t_image_00");
+        if (ContentName(slot) != nightSky || PageOf(slot) != backgroundPage)
+            return;
+        const Vector canvas = CanvasSize();
+        const double scale = std::max(canvas.x / designSize.x, canvas.y / designSize.y);
+        const float sides = static_cast<float>((canvas.x - designSize.x * scale) / 2.0);
+        const float ends = static_cast<float>((canvas.y - designSize.y * scale) / 2.0);
+        AlignmentOf(slot) = { fill, fill };
+        padding = { sides, ends, sides, ends };
+    }
+
     float SpaceBelowSkillTree(void* slot)
     {
         static const std::uint32_t skillTree = Names::Make(L"sb_tree_clip");
@@ -753,13 +877,27 @@ namespace Interface
 
     void OnBuildOverlaySlot(void* slot, void* overlay)
     {
-        constexpr std::size_t slotPaddingBottom = 0x4C;
+        constexpr std::size_t slotPadding = 0x40;
         if (!Settings::enabled || !Names::construct)
             return overlaySlotHook.unsafe_call<void>(slot, overlay);
         FitBackground(slot);
-        auto& paddingBottom = Field<float>(slot, slotPaddingBottom);
-        const Temporary raised(paddingBottom, paddingBottom + SpaceBelowSkillTree(slot));
+        auto& padding = Field<Padding>(slot, slotPadding);
+        Padding moved = padding;
+        moved.bottom += SpaceBelowSkillTree(slot);
+        MoveInsideOrOutsideMenu(slot, moved);
+        CoverScreenWithNightSky(slot, moved);
+        const Temporary newPadding(padding, moved);
         overlaySlotHook.unsafe_call<void>(slot, overlay);
+    }
+
+    bool OnAddPage(void* viewport, void* page, void* player, ViewportSlot* slot)
+    {
+        if (!Settings::enabled || !Names::construct)
+            return addPageHook.unsafe_call<bool>(viewport, page, player, slot);
+        const float margin = IsMenuPage(ClassNameOf(page)) ? static_cast<float>(MenuMargin()) : 0.0f;
+        const Temporary left(slot->left, slot->left + margin);
+        const Temporary right(slot->right, slot->right + margin);
+        return addPageHook.unsafe_call<bool>(viewport, page, player, slot);
     }
 
     void OnSelectMapZoom(void* map, std::uint8_t area)
@@ -776,6 +914,14 @@ namespace Interface
     {
         const Vector wanted = Settings::enabled && *size == designSize ? CanvasSize() : *size;
         mapSizeHook.unsafe_call<void>(map, &wanted, scaled);
+    }
+
+    std::uint8_t* FindAddPage()
+    {
+        std::set<std::uint8_t*> functions;
+        for (std::uint8_t* const load : Game::TextLoads("48 8D 15 ? ? ? ?", L"The widget '%s' was already added to the screen."))
+            functions.insert(Game::FunctionStart(load));
+        return Game::Only("Page viewport", functions);
     }
 
     std::uint8_t* FindFunction(const char* name, const Game::Pattern& pattern)
@@ -803,7 +949,8 @@ namespace Interface
         }
         const bool canvasSlots = Game::Hook(canvasSlotHook, canvasSlot, OnCanvasSlotSync);
         const bool overlaySlots = Game::Hook(overlaySlotHook, overlaySlot, OnBuildOverlaySlot);
-        if (!canvasSlots || !overlaySlots)
+        const bool addedPages = Game::Hook(addPageHook, FindAddPage(), OnAddPage);
+        if (!canvasSlots || !overlaySlots || !addedPages)
             SPDLOG_ERROR("Menus and HUD keep their 16:9 layout.");
         const bool mapSizes = Game::Hook(mapSizeHook, mapSize, OnSetMapSize);
         const bool mapZooms = Game::Hook(mapZoomHook, selectZoom, OnSelectMapZoom);

@@ -1711,8 +1711,8 @@
       "executable": "Game/Binaries/Win64/Game-Win64-Shipping.exe",
       "source": {
         "kind": "archive",
-        "path": "Rune Factory Guardians of Azuma/Rune-Factory-Guardians-of-Azuma-v1.0.0.zip",
-        "sha256": "046973f4c1baed1b3a800653dc4714bc2c0d2d2d755686a490c17a1cddc921ed",
+        "path": "Rune Factory Guardians of Azuma/Rune-Factory-Guardians-of-Azuma-v1.0.1.zip",
+        "sha256": "4b7701ef3571898d77bbf74bfde3c3e3c0ce252d9019e42b44b9815c71678654",
         "destination": "Game/Binaries/Win64"
       },
       "files": ["Game/Binaries/Win64/dxgi.dll", "Game/Binaries/Win64/RuneFactoryAzuma_ARFix.asi", "Game/Binaries/Win64/RuneFactoryAzuma_ARFix.ini"],
