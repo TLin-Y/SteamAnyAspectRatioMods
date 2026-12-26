@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-234-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-235-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -243,6 +243,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Resident Evil Village | TLin-Y | [1196590](https://store.steampowered.com/app/1196590) | [v1.5.0](./Resident%20Evil%20Village/Resident-Evil-Village-v1.5.0.zip) | 2026-11-22 | [README](./Resident%20Evil%20Village/README.md) |
 | Romancing SaGa 2: Revenge of the Seven | TLin-Y | [2455640](https://store.steampowered.com/app/2455640) | [v1.0.0](./Romancing%20SaGa%202%20Revenge%20of%20the%20Seven/Romancing-SaGa-2-Revenge-of-the-Seven-v1.0.0.zip) | 2026-11-28 | [README](./Romancing%20SaGa%202%20Revenge%20of%20the%20Seven/README.md) |
 | Rise of the Ronin | Lyall | [1340990](https://store.steampowered.com/app/1340990) | [v0.0.4](./external/Lyall/RiseOfTheRoninFix/RiseOfTheRoninFix_0.0.4.zip) | 2025-05-30 | [RiseOfTheRoninFix](https://codeberg.org/Lyall/RiseOfTheRoninFix) |
+| Rune Factory: Guardians of Azuma | TLin-Y | [2864560](https://store.steampowered.com/app/2864560) | [v1.0.0](./Rune%20Factory%20Guardians%20of%20Azuma/Rune-Factory-Guardians-of-Azuma-v1.0.0.zip) | 2026-12-25 | [README](./Rune%20Factory%20Guardians%20of%20Azuma/README.md) |
 | SAMURAI WARRIORS 4 DX | TLin-Y | [2719200](https://store.steampowered.com/app/2719200) | [v1.0.1](./SAMURAI%20WARRIORS%204%20DX/Samurai-Warriors-4-DX-v1.0.1.zip) | 2026-12-11 | [README](./SAMURAI%20WARRIORS%204%20DX/README.md) |
 | SAMURAI WARRIORS 4-II | TLin-Y | [348470](https://store.steampowered.com/app/348470) | [v1.0.0](./SAMURAI%20WARRIORS%204-II/Samurai-Warriors-4-II-v1.0.0.zip) | 2026-11-26 | [README](./SAMURAI%20WARRIORS%204-II/README.md) |
 | SAMURAI WARRIORS 5 | TLin-Y | [1591530](https://store.steampowered.com/app/1591530) | [v1.0.0](./SAMURAI%20WARRIORS%205/Samurai-Warriors-5-v1.0.0.zip) | 2026-11-27 | [README](./SAMURAI%20WARRIORS%205/README.md) |

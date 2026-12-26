@@ -23,7 +23,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 133, 132, 1, 0, 138
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 134, 133, 1, 0, 139
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -157,6 +157,12 @@ PINNED = {
         "source.destination": f"VisionsofMana/{WIN64}",
         "files": _in(f"VisionsofMana/{WIN64}", "dxgi.dll", "VoM_ARFix.asi", "VoM_ARFix.ini"),
         "ini_file": f"VisionsofMana/{WIN64}/VoM_ARFix.ini",
+    },
+    "rune-factory-guardians-of-azuma": {
+        "install_dir": "Rune Factory Guardians of Azuma", "executable": f"Game/{WIN64}/Game-Win64-Shipping.exe",
+        "source.destination": f"Game/{WIN64}",
+        "files": _in(f"Game/{WIN64}", "dxgi.dll", "RuneFactoryAzuma_ARFix.asi", "RuneFactoryAzuma_ARFix.ini"),
+        "ini_file": f"Game/{WIN64}/RuneFactoryAzuma_ARFix.ini", "wine_dll_overrides": ("dxgi=n,b",),
     },
     "trials-of-mana": {
         "install_dir": "Trials of Mana", "executable": f"Trials of Mana/{WIN64}/Trials of Mana-Win64-Shipping.exe",
