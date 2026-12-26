@@ -30,7 +30,7 @@ class GameChoiceTests(PluginTest):
         return self.call("get_cached_scan")["report"]["supported_games"]
 
     def test_every_game_sharing_the_executable_is_offered_as_one_choice(self) -> None:
-        self.assertEqual({"castlevania-dominus-collection", "doa5lrfix", "sotdfix", "p5strikersfix"}, {entry.mod_id for entry in SHARED_EXE})
+        self.assertEqual({"castlevania-advance-collection", "castlevania-dominus-collection", "doa5lrfix", "sotdfix", "p5strikersfix"}, {entry.mod_id for entry in SHARED_EXE})
         report = self.report(*SHARED_EXE, shortcuts=self.shortcuts)
         self.assertEqual({entry.mod_id for entry in SHARED_EXE}, {game.mod_id for game in report.supported_games})
         self.assertEqual(1, len({game.ambiguity_group for game in report.supported_games}))
