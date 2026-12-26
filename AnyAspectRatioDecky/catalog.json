@@ -1093,6 +1093,22 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "noita",
+      "name": "Noita - Custom Aspect Ratio",
+      "steam_app_id": "881100",
+      "install_dir": "Noita",
+      "executable": "noita.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Noita/Noita-v1.0.0.zip",
+        "sha256": "328a55d3348b0d21f729ca86220fd52c32603dd3eae78eea7204ca1aad128acb"
+      },
+      "files": ["winmm.dll", "Noita_ARFix.asi", "Noita_ARFix.ini"],
+      "ini_file": "Noita_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winmm=n,b"]
+    },
+    {
       "id": "octopath-traveler",
       "name": "OCTOPATH TRAVELER - Custom Aspect Ratio",
       "steam_app_id": "921570",
