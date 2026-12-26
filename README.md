@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-237-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-238-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -49,7 +49,7 @@ Our thanks to the creators of the external mods are in [external/THANKS.md](./ex
 - **p1xel8ted** — [UltrawideFixes](https://github.com/p1xel8ted/UltrawideFixes) for Hollow Knight and Hollow Knight: Silksong.
 - **PhantomGamers** — [SUWSF](https://github.com/PhantomGamers/SUWSF), used by the Daemon X Machina patches.
 - **Yuki** — [Daemon X Machina: Titanic Scion Widescreen Fix](https://yuki.pet/daemon-x-machina-titanic-scion-widescreen-fix/).
-- **m.vico** — Keyblade Masters Ultrawide for [Kingdom Hearts I.5+II.5 ReMIX](https://www.nexusmods.com/kingdomheartsfinalmix/mods/230) and [Kingdom Hearts III](https://www.nexusmods.com/kingdomhearts3/mods/2553): [Ko-fi](https://ko-fi.com/mvico42517).
+- **m.vico** — Keyblade Masters Ultrawide for [Kingdom Hearts III](https://www.nexusmods.com/kingdomhearts3/mods/2553): [Ko-fi](https://ko-fi.com/mvico42517).
 - **rebtd7** — [FF13Fix](https://github.com/rebtd7/FF13Fix), based on OneTweakNG by Nucleoprotein.
 - **Nozomi Miyamori** — [NGS2 NM Plugin](https://github.com/nm004/ngs2-nm-plugin) for Ninja Gaiden Sigma 2.
 - **Fiend Busa** — [Black Mod](https://www.nexusmods.com/ninjagaidenmastercollection/mods/37) for Ninja Gaiden Sigma 2.
@@ -171,7 +171,8 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Indiana Jones and the Great Circle | Lyall | [2677660](https://store.steampowered.com/app/2677660) | [v0.0.8](./external/Lyall/GreatCircleFix/GreatCircleFix_0.0.8.zip) | 2025-06-01 | [GreatCircleFix](https://codeberg.org/Lyall/GreatCircleFix) |
 | Injustice 2 | TLin-Y | [627270](https://store.steampowered.com/app/627270) | [v1.1.0](./Injustice%202/Injustice-2-v1.1.0.zip) | 2026-12-12 | [README](./Injustice%202/README.md) |
 | Judgment | Lyall | [2058180](https://store.steampowered.com/app/2058180) | [v0.0.6](./external/Lyall/DragonTweak/DragonTweak_0.0.6.zip) | 2026-01-21 | [DragonTweak](https://codeberg.org/Lyall/DragonTweak) |
-| KINGDOM HEARTS -HD 1.5+2.5 ReMIX- | m.vico | [2552430](https://store.steampowered.com/app/2552430) | [v1.0.1](./external/mvico/Keyblade%20Masters%20Ultrawide%20-%20KH%201.5-2.5/Keyblade%20Masters%20Ultrawide%20KH%201.5-2.5%20230%201.0.1.zip) | 2026-09-10 | [Keyblade Masters Ultrawide](https://www.nexusmods.com/kingdomheartsfinalmix/mods/230) |
+| KINGDOM HEARTS -HD 1.5+2.5 ReMIX- | TLin-Y | [2552430](https://store.steampowered.com/app/2552430) | [v1.0.2](./Kingdom%20Hearts%20HD%201.5-2.5%20ReMIX/Kingdom-Hearts-HD-1.5-2.5-ReMIX-v1.0.2.zip) | 2026-12-26 | [README](./Kingdom%20Hearts%20HD%201.5-2.5%20ReMIX/README.md) |
+| KINGDOM HEARTS HD 2.8 Final Chapter Prologue | TLin-Y | [2552440](https://store.steampowered.com/app/2552440) | [v1.0.1](./Kingdom%20Hearts%20HD%202.8%20Final%20Chapter%20Prologue/Kingdom-Hearts-HD-2.8-v1.0.1.zip) | 2026-12-26 | [README](./Kingdom%20Hearts%20HD%202.8%20Final%20Chapter%20Prologue/README.md) |
 | KINGDOM HEARTS III | m.vico | [2552450](https://store.steampowered.com/app/2552450) | [v1.0.1](./external/mvico/Keyblade%20Masters%20Ultrawide%20-%20KH3/Keyblade%20Masters%20Ultrawide%20KH3%202553%201.0.1.zip) | 2026-06-05 | [Keyblade Masters Ultrawide](https://www.nexusmods.com/kingdomhearts3/mods/2553) |
 | LEGO Batman: Legacy of the Dark Knight | Lyall | [2215200](https://store.steampowered.com/app/2215200) | [v0.0.4](./external/Lyall/LEGOBatmanLotDKFix/LEGOBatmanLotDKFix_0.0.4.zip) | 2026-09-17 | [LEGOBatmanLotDKFix](https://codeberg.org/Lyall/LEGOBatmanLotDKFix) |
 | Life is Strange 2 | TLin-Y | [532210](https://store.steampowered.com/app/532210) | [v1.0.0](./Life%20is%20Strange%202/Life-is-Strange-2-v1.0.0.zip) | 2026-11-24 | [README](./Life%20is%20Strange%202/README.md) |

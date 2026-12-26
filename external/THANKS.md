@@ -16,7 +16,7 @@ Special thanks to:
 - [p1xel8ted](https://github.com/p1xel8ted/UltrawideFixes), for the Hollow Knight and Hollow Knight: Silksong Ultra-Wide mods.
 - [PhantomGamers](https://github.com/PhantomGamers/SUWSF), for SUWSF.
 - [Yuki](https://yuki.pet/daemon-x-machina-titanic-scion-widescreen-fix/), for the Daemon X Machina: Titanic Scion Widescreen Fix.
-- [m.vico](https://www.nexusmods.com/kingdomheartsfinalmix/mods/230), for Keyblade Masters Ultrawide for [Kingdom Hearts I.5+II.5 ReMIX](https://www.nexusmods.com/kingdomheartsfinalmix/mods/230) and [Kingdom Hearts III](https://www.nexusmods.com/kingdomhearts3/mods/2553).
+- [m.vico](https://www.nexusmods.com/kingdomhearts3/mods/2553), for Keyblade Masters Ultrawide for [Kingdom Hearts III](https://www.nexusmods.com/kingdomhearts3/mods/2553).
   If you enjoy their work, consider supporting them on [Ko-fi](https://ko-fi.com/mvico42517).
 - [rebtd7](https://github.com/rebtd7/FF13Fix), for FF13Fix, and Nucleoprotein for OneTweakNG.
   If you enjoy their work, consider supporting them on [Ko-fi](https://ko-fi.com/loreciao).

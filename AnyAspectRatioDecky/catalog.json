@@ -7832,38 +7832,36 @@
       "display_tags": ["stretch"]
     },
     {
-      "id": "kingdom-hearts-hd-1-5-2-5-remix-keyblade-masters-ultrawide",
-      "name": "KINGDOM HEARTS -HD 1.5+2.5 ReMIX- - Keyblade Masters Ultrawide",
+      "id": "kingdom-hearts-hd-1-5-2-5-remix",
+      "name": "KINGDOM HEARTS -HD 1.5+2.5 ReMIX- - Custom Aspect Ratio",
       "steam_app_id": "2552430",
       "install_dir": "KINGDOM HEARTS -HD 1.5+2.5 ReMIX-",
       "executable": "KINGDOM HEARTS HD 1.5+2.5 ReMIX.exe",
       "source": {
         "kind": "archive",
-        "path": "external/mvico/Keyblade Masters Ultrawide - KH 1.5-2.5/Keyblade Masters Ultrawide KH 1.5-2.5 230 1.0.1.zip",
-        "sha256": "efbb1346707457129af2ddb588855125105d605a8e0738d0e9668b50bacb095d"
+        "path": "Kingdom Hearts HD 1.5-2.5 ReMIX/Kingdom-Hearts-HD-1.5-2.5-ReMIX-v1.0.2.zip",
+        "sha256": "cf44ab2578b4f34e3cd1dc85b18b820691b61741850a4ab2fab779c8a9bfb735"
       },
-      "files": [
-        "d3d11.dll",
-        "Keyblade Masters Ultrawide - KH 1.5+2.5.asi",
-        "Keyblade-Masters-UW-KH-1.5+2.5-config.ini"
-      ],
-      "wine_dll_overrides": ["d3d11=n,b"],
-      "credits": [
-        {
-          "name": "m.vico",
-          "support": [
-            {
-              "label": "KH1.5-2.5/3",
-              "url": "https://www.nexusmods.com/kingdomheartsfinalmix/mods/230"
-            },
-            {
-              "label": "Ko-fi",
-              "url": "https://ko-fi.com/mvico42517"
-            }
-          ]
-        }
-      ],
-      "ini_file": "Keyblade-Masters-UW-KH-1.5+2.5-config.ini"
+      "files": ["dinput8.dll", "KH_ARFix.asi", "KH_ARFix.ini"],
+      "ini_file": "KH_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "kingdom-hearts-hd-2-8-final-chapter-prologue",
+      "name": "KINGDOM HEARTS HD 2.8 Final Chapter Prologue - Custom Aspect Ratio",
+      "steam_app_id": "2552440",
+      "install_dir": "KINGDOM HEARTS HD 2.8 Final Chapter Prologue",
+      "executable": "KINGDOM HEARTS HD 2.8 Final Chapter Prologue.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Kingdom Hearts HD 2.8 Final Chapter Prologue/Kingdom-Hearts-HD-2.8-v1.0.1.zip",
+        "sha256": "6a64713e32a3f3bd7b719a699b9dea2de09aefba695446db4e59b4c10bf0e2f9"
+      },
+      "files": ["dinput8.dll", "KH_ARFix.asi", "KH_ARFix.ini", "KINGDOM HEARTS 0.2 Birth by Sleep/Binaries/Win64/dinput8.dll", "KINGDOM HEARTS 0.2 Birth by Sleep/Binaries/Win64/KH3_ARFix.asi"],
+      "ini_file": "KH_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
       "id": "kingdom-hearts-iii-keyblade-masters-ultrawide",
@@ -7888,8 +7886,8 @@
           "name": "m.vico",
           "support": [
             {
-              "label": "KH1.5-2.5/3",
-              "url": "https://www.nexusmods.com/kingdomheartsfinalmix/mods/230"
+              "label": "KH3",
+              "url": "https://www.nexusmods.com/kingdomhearts3/mods/2553"
             },
             {
               "label": "Ko-fi",
