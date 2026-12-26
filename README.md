@@ -18,11 +18,6 @@ Find your games and apply the fixes automatically:
 
 ![AnyAspectRatio Decky plugin on Steam Deck](resources/games-tab.jpg?v=4556e8ed)
 
-To use other mods together with these fixes:
-
-- **Other ASI mods:** one ASI loader loads every `.asi` in the game folder. Keep a single loader DLL (for example `dinput8.dll`) and add the other mods' `.asi` and `.ini` files beside it.
-- **Other proxy DLLs** (ReShade `dxgi.dll`, a mod using `winmm.dll`, ...): list every proxy DLL in the launch option, e.g. `WINEDLLOVERRIDES="dinput8,winmm,dxgi=n,b" %command%`.
-
 ## Support
 
 If these fixes make your games better, you can [support the author on Ko-fi](https://ko-fi.com/lin66961).
@@ -33,13 +28,9 @@ Special thanks to everyone below for supporting these open-source fixes:
 
 ## About this collection
 
-This is a single-developer mod collection, made to fill aspect-ratio gaps and adapt games for devices like the Steam Deck, AYN, Retroid Pocket, and 48:9 triple-monitor setups. Rather than just standard ultrawide fixes, it provides full cross-platform and ARM64 compatibility, covering both ultrawide and narrower aspect ratios (like 32:9, 16:10, 3:2, and 4:3).
+This is a solo project. Each fix is made and tested for the Steam version of one specific game. Other versions (Epic, GOG, Game Pass, ...) are untested and may not be supported. My goal is fully automated fixes: an ASI loader and an ASI mod that work as soon as you extract them, with no extra .exe tools or complex steps.
 
-Each fix is made and tested by hand for the Steam version of one specific game; other versions (Epic, GOG, Game Pass, ...) are untested and may not be supported. None of the fixes is generic. General methods do exist, such as [SUWSF](https://github.com/PhantomGamers/SUWSF), [REFramework](https://github.com/praydog/REFramework), the [Universal UE4 Console Unlocker](https://framedsc.com/GeneralGuides/universal_ue4_consoleunlocker.htm) and the [WSGF](https://www.wsgf.org/phpBB3/viewforum.php?f=95) guides, but they are not always easy to use or compatible with Proton and Wine on x86 and ARM64.
-
-My mods are mostly made from my earlier separate repositories, Cheat Engine patches I made years ago, or new reverse engineering that took anywhere from a few hours to several weeks for that game.
-
-My goal is fully automated fixes: an ASI loader and an ASI mod that work as soon as you extract them, with no extra .exe tools or complex steps. Huge thanks to [Cheat Engine](https://github.com/cheat-engine/cheat-engine/): about 90% of the games here were investigated with it. LLMs are a useful tool for tracking down values in memory dumps and analysing logs, but the main work of finding, writing and testing each fix is done by me.
+Huge thanks to [Cheat Engine](https://github.com/cheat-engine/cheat-engine/): about 90% of the games here were investigated with it. I use LLMs to track down values in memory dumps, analyse logs, and save time by scripting repeated tests and running them on several platforms in parallel. The main work of finding each fix, writing the code draft and testing it is done by me.
 
 ## Credits
 
@@ -47,7 +38,7 @@ This repository includes original fixes as well as work based on and distributed
 
 Our thanks to the creators of the external mods are in [external/THANKS.md](./external/THANKS.md).
 
-- **Lyall** — source code, patterns, and fixes reused or adapted in this repository, including [Sky1stChapterFix](https://codeberg.org/Lyall/Sky1stChapterFix), [NinjaGaidenMCFix](https://codeberg.org/Lyall/NinjaGaidenMCFix), and other [Lyall fixes](https://codeberg.org/Lyall). See the [compiler notes](./compiler/README.md) for the derived-source details and license. His fixes are mirrored here unchanged for the Decky plugin; please support him too: [Patreon](https://www.patreon.com/Wintermance) | [Ko-fi](https://ko-fi.com/W7W01UAI9).
+- **Lyall** — source code, patterns, and fixes reused or adapted in this repository, including [Sky1stChapterFix](https://codeberg.org/Lyall/Sky1stChapterFix), [NinjaGaidenMCFix](https://codeberg.org/Lyall/NinjaGaidenMCFix), and other [Lyall fixes](https://codeberg.org/Lyall). See the [compiler notes](./compiler/README.md) for the derived-source details and license. His fixes are mirrored here unchanged for the Decky plugin. Please support him too: [Patreon](https://www.patreon.com/Wintermance) | [Ko-fi](https://ko-fi.com/W7W01UAI9).
 - **ThirteenAG** — [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader), included by some game mods to load ASI plugins.
 - **Dark Byte (Eric Heijnen)** — [Cheat Engine](https://github.com/cheat-engine/cheat-engine/), the tool used to find the aspect-ratio and FOV values for about 90% of the games here.
 - **Compiler dependencies** — [inipp](https://github.com/mcmtroffaes/inipp), [SafetyHook](https://github.com/cursey/safetyhook), [spdlog](https://github.com/gabime/spdlog), [Zydis](https://github.com/zyantific/zydis), and [Zycore](https://github.com/zyantific/zycore) (used by Zydis). The compiler setup pins specific upstream revisions.
@@ -73,9 +64,9 @@ Monster Hunter Rise running at 48:9 on a triple-monitor setup:
 
 ![Monster Hunter Rise running at 48:9](resources/demo-48x9-mhrise.jpg)
 
-## Building another ASI fix
+## Development
 
-The reusable Windows/x64 ASI compiler is in [compiler](./compiler/README.md). Its build files and dependencies are isolated from the game mods in this repository. The sample implementation is based on the clean source layout of Lyall's [Sky1stChapterFix](https://codeberg.org/Lyall/Sky1stChapterFix); replace `compiler/dllmain.cpp` and set `compiler/build_config.json` for each game. Lyall's license and attribution remain with the derived source, while the generated plugin's version metadata identifies AnyAspectRatio as its publisher.
+My code standard and how to build another ASI fix: [development notes](./docs/development.md).
 
 ## License
 
@@ -321,4 +312,4 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Yakuza: Like a Dragon | Lyall | [1235140](https://store.steampowered.com/app/1235140) | [v0.0.6](./external/Lyall/DragonTweak/DragonTweak_0.0.6.zip) | 2026-01-21 | [DragonTweak](https://codeberg.org/Lyall/DragonTweak) |
 | Ys VIII: Lacrimosa of DANA | TLin-Y | [579180](https://store.steampowered.com/app/579180) | [v1.2.1](./Ys%20VIII%20Lacrimosa%20of%20DANA/Ys-VIII-Lacrimosa-of-DANA-v1.2.1.zip) | 2026-12-11 | [README](./Ys%20VIII%20Lacrimosa%20of%20DANA/README.md) |
 
-Version links open the release archive (or the mod folder when it ships loose files). Fixes by Lyall are redistributed unchanged from [codeberg.org/Lyall](https://codeberg.org/Lyall).
+Version links open the release archive (or the mod folder when it ships loose files).

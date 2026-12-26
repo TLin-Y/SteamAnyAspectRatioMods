@@ -69,6 +69,11 @@ Most mods come with a settings file ending in `.ini` (for example `MHRiseFix.ini
 
 The lines starting with `;` explain each setting. You can leave everything else as it is.
 
+## Use it with other mods (optional)
+
+- **Other ASI mods:** one ASI loader loads every `.asi` in the game folder. Keep a single loader DLL (for example `dinput8.dll`) and add the other mods' `.asi` and `.ini` files beside it.
+- **Other proxy DLLs** (ReShade `dxgi.dll`, a mod using `winmm.dll`, ...): on Steam Deck and Linux, list every proxy DLL in the launch option, for example `WINEDLLOVERRIDES="dinput8,winmm,dxgi=n,b" %command%`.
+
 ## Remove the mod
 
 1. Delete the files you copied in step 3 from the game folder.
