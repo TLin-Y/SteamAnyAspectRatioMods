@@ -28,6 +28,7 @@ namespace
     constexpr wchar_t gameExecutable[] = L"METAL GEAR SOLID.exe";
 
     enum class HudLayout { Centered = 0, Edges = 1, CenteredOnUltrawide = 2 };
+    enum class MovieSize { Original = 0, AboveSubtitles = 1, WholeScreen = 2 };
 
     struct Settings
     {
@@ -39,6 +40,7 @@ namespace
         int width = 1280;
         int height = 800;
         HudLayout layout = HudLayout::CenteredOnUltrawide;
+        MovieSize movieSize = MovieSize::AboveSubtitles;
     };
 
     Settings settings;
@@ -1078,7 +1080,7 @@ function set2emu_screen_parameter(_systemdata, _emu_task, _from_option=false)
 }}
 )";
 
-    constexpr std::string_view narrowMovies = R"(
+    constexpr std::string_view fitMovies = R"(
 ::aar_original_movie_scale <- MovieManage._calc_movie_scale;
 MovieManage._calc_movie_scale <- function()
 {{
@@ -1087,6 +1089,16 @@ MovieManage._calc_movie_scale <- function()
   m_disp_width = original[1] * {0};
   m_movie_y = 120 + (original[2] - 120) * {1};
   m_disp_height = original[3] * {1};
+  local top = {2}.0, room = {3}.0;
+  local wider = 320.0 / m_disp_width, taller = room / m_disp_height;
+  local zoom = wider < taller ? wider : taller;
+  if (zoom > 1.0)
+  {{
+    m_disp_width *= zoom;
+    m_disp_height *= zoom;
+    m_movie_x = (320.0 - m_disp_width) / 2;
+    m_movie_y = top + (room - m_disp_height) / 2;
+  }}
   ::aar_original_movie_scale.call(this);
   m_movie_x = original[0];
   m_disp_width = original[1];
@@ -1094,6 +1106,14 @@ MovieManage._calc_movie_scale <- function()
   m_disp_height = original[3];
 }}
 )";
+
+    std::string FitMovies()
+    {
+        constexpr int firstLine = (Picture::nativeLines - Picture::drawnLines) / 2, firstSubtitleLine = 199;
+        const int lastLine = settings.movieSize == MovieSize::WholeScreen ? firstLine + Picture::drawnLines : firstSubtitleLine;
+        const int room = settings.movieSize == MovieSize::Original ? 0 : lastLine - firstLine;
+        return std::format(fitMovies, Picture::FlatWidth(), Picture::FlatHeight(), firstLine, room);
+    }
 
     constexpr std::string_view skipIntro = R"(
 function check_bypass(can_menu_bypass, can_boot_attr=true) { return true; }
@@ -1106,7 +1126,7 @@ function check_bypass(can_menu_bypass, can_boot_attr=true) { return true; }
         const auto isScript = [name](std::string_view file) { return name.find(file) != std::string_view::npos; };
         if (isScript("systemdata_setting_screen.nut")) return std::string(screenSettings);
         if (isScript("setting_screen_sys.nut")) return std::format(fillScreen, Picture::RenderHeight(), settings.height);
-        if (isScript("script/utils.nut")) return std::format(narrowMovies, Picture::FlatWidth(), Picture::FlatHeight());
+        if (isScript("script/utils.nut")) return FitMovies();
         if (isScript("init_specdepend.nut") && settings.skipIntro) return std::string(skipIntro);
         return {};
     }
@@ -1140,6 +1160,13 @@ namespace
         logFile->flush_on(spdlog::level::info);
     }
 
+    bool IsMgsM2FixInstalled()
+    {
+        const auto gameFolder = Host::PathOf(nullptr).parent_path();
+        const auto isIn = [&](const wchar_t* folder) { return std::filesystem::exists(gameFolder / folder / L"MGSM2Fix64.asi"); };
+        return isIn(L"") || isIn(L"plugins") || isIn(L"scripts") || isIn(L"update");
+    }
+
     bool ReadSettings(HMODULE module)
     {
         inipp::Ini<char> ini;
@@ -1151,6 +1178,9 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Width", settings.width);
         inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
         inipp::get_value(ini.sections["View"], "CutsceneBars", settings.showCutsceneBars);
+        int movieSize = static_cast<int>(settings.movieSize);
+        inipp::get_value(ini.sections["View"], "MovieSize", movieSize);
+        settings.movieSize = movieSize == 0 || movieSize == 2 ? static_cast<MovieSize>(movieSize) : MovieSize::AboveSubtitles;
         inipp::get_value(ini.sections["Intro"], "Skip", settings.skipIntro);
         inipp::get_value(ini.sections["HUD"], "Enabled", settings.adjustHud);
         inipp::get_value(ini.sections["Graphics"], "SmoothMotion", settings.smoothMotion);
@@ -1176,6 +1206,11 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     OpenLog(module);
     if (!ReadSettings(module))
         return TRUE;
+    if (IsMgsM2FixInstalled())
+    {
+        logFile->info("MGSM2Fix found. It changes the same parts of the game, so this mod stays off");
+        return TRUE;
+    }
     if (!Screen::Install() || !Picture::Install() || !Scripts::Install())
         logFile->error("This game version is not supported");
     else if (settings.adjustHud)

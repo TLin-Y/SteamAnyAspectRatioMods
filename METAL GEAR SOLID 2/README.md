@@ -26,13 +26,24 @@ Restart the game after a change.
 
 - FOV: field of view, 0.5 to 2.0. Default 1.0.
 - Skip: `true` skips the company logos.
+- 60fpsFix: `true` removes needless waits in the game's own code, so slower devices reach 60 fps and the CPU works less (default). `false` is the original.
 - MotionBlur: `true` is the original (default). `false` removes the ghosting the game leaves behind when the camera moves, so the picture is sharper.
 - AnisotropicFiltering: sharper ground and walls seen at an angle, 1 to 16. Default 16. `0` keeps the game's own setting.
 - Layout: HUD position. 0 = centred, 1 = screen edges, 2 = edges on 16:10 and 4:3, centred on ultrawide (default).
 
-The game's own launcher stays 16:9. Do not use this together with MGSHDFix, because both change the same parts of the game.
+The game's own launcher stays 16:9.
 
 ![METAL GEAR SOLID 2: what each setting does](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/METAL%20GEAR%20SOLID%202/mgs2.jpg)
+
+## 5. With MGSHDFix
+
+Works with [MGSHDFix](https://github.com/ShizCalev/MGSHDFix/releases) 5.0.4.
+
+1. Install this mod, then MGSHDFix. Replace `wininet.dll`.
+2. Run `plugins\MGSHDFix Config Tool.exe` once. Keep `Lock HUD & Movies to 16:9` off.
+3. SteamOS: `WINEDLLOVERRIDES="wininet,winhttp=n,b" %command%`
+
+ARM64 (Retroid Pocket): MGSHDFix is untested and may crash.
 
 The bundled wininet.dll is from Ultimate ASI Loader. Its MIT license is included in the ZIP and in the repository root.
 

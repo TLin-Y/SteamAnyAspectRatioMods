@@ -3637,12 +3637,13 @@
       "executable_alternatives": ["launcher.exe"],
       "source": {
         "kind": "archive",
-        "path": "METAL GEAR SOLID 2/METAL-GEAR-SOLID-2-v1.0.0.zip",
-        "sha256": "e17dd7338cfbecefdaf2d735381f0d34dc848248749be549973ec86bff6656ec"
+        "path": "METAL GEAR SOLID 2/METAL-GEAR-SOLID-2-v1.0.1.zip",
+        "sha256": "e541fc196fd72e225058bc7e0651812db06e17769450714afe2bd8260b04f14d"
       },
       "files": ["wininet.dll", "MGS2_ARFix.asi", "MGS2_ARFix.ini"],
       "ini_file": "MGS2_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["60fps-fix"],
       "wine_dll_overrides": ["wininet=n,b"]
     },
     {
@@ -3654,12 +3655,13 @@
       "executable_alternatives": ["launcher.exe"],
       "source": {
         "kind": "archive",
-        "path": "METAL GEAR SOLID 3/METAL-GEAR-SOLID-3-v1.0.0.zip",
-        "sha256": "1181752a68d1576c171551c62ac5a50351ef6cb12e07f649ece737372b56c3e5"
+        "path": "METAL GEAR SOLID 3/METAL-GEAR-SOLID-3-v1.0.1.zip",
+        "sha256": "70fe231080d8a76dd1c2fdd3d9bcee32e9afc0f8ee2c4c38871bf42bbcbb8dfe"
       },
       "files": ["wininet.dll", "MGS3_ARFix.asi", "MGS3_ARFix.ini"],
       "ini_file": "MGS3_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["60fps-fix"],
       "wine_dll_overrides": ["wininet=n,b"]
     },
     {
@@ -3672,7 +3674,7 @@
       "source": {
         "kind": "archive",
         "path": "METAL GEAR SOLID 4/METAL-GEAR-SOLID-4-v1.0.0.zip",
-        "sha256": "e41eaea031e9920bf695ca29aa9f12e58707cfe76096e569d0610b7fd4e95053",
+        "sha256": "5c1e967461c09913affe611b13b6b54ba79e5dea157f042da211883d49c3f7f8",
         "destination": "MGS4"
       },
       "files": ["MGS4/winmm.dll", "MGS4/MGS4_ARFix.asi", "MGS4/MGS4_ARFix.ini"],
@@ -3688,8 +3690,8 @@
       "executable": "METAL GEAR SOLID.exe",
       "source": {
         "kind": "archive",
-        "path": "METAL GEAR SOLID/METAL-GEAR-SOLID-v1.0.0.zip",
-        "sha256": "e3debe12b4829f5be3c1f05786daa4102d98589113b390b12af7fda15a80d959"
+        "path": "METAL GEAR SOLID/METAL-GEAR-SOLID-v1.0.1.zip",
+        "sha256": "76132d3543455efa23c64ae2a15076fc0e325123235ff1730ff4512f745830a6"
       },
       "files": ["d3d11.dll", "MGS1_ARFix.asi", "MGS1_ARFix.ini"],
       "ini_file": "MGS1_ARFix.ini",
@@ -3706,7 +3708,7 @@
       "source": {
         "kind": "archive",
         "path": "METAL GEAR SOLID Peace Walker/METAL-GEAR-SOLID-PEACE-WALKER-v1.0.0.zip",
-        "sha256": "1c7a031fa12c2f2cbc7c1d2ea8eae6d7b45c9d031fe36188e1e44062ecb17cc7",
+        "sha256": "5c11e26174e173f2f41c22b92094527a7db4be625831128a3d336bfc0b959dbd",
         "destination": "mgspw"
       },
       "files": ["mgspw/winmm.dll", "mgspw/MGSPW_ARFix.asi", "mgspw/MGSPW_ARFix.ini"],

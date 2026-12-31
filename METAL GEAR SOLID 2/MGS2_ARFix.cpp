@@ -5,7 +5,10 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <limits>
+#include <map>
 #include <memory>
 #include <span>
 #include <string>
@@ -13,6 +16,7 @@
 #include <vector>
 
 #include <d3d11.h>
+#include <intrin.h>
 #include <inipp/inipp.h>
 #include <safetyhook.hpp>
 #include <spdlog/spdlog.h>
@@ -30,6 +34,7 @@ namespace
         bool removeBars = true;
         bool adjustHud = true;
         bool skipIntro = true;
+        bool removeWaits = true;
         bool blurMotion = true;
         int anisotropicFiltering = 16;
         int width = 1280;
@@ -254,8 +259,51 @@ namespace View
     SafetyHookMid cameraHook, seaHook;
     std::uint32_t pictureWidth = 0;
 
-    float HorizontalScale() { return horizontalHook.unsafe_call<float>() * Screen::FitWidth() / settings.fieldOfView; }
-    float VerticalScale() { return verticalHook.unsafe_call<float>() * Screen::FitHeight() / settings.fieldOfView; }
+    class StockScale
+    {
+    public:
+        void Read(std::uint8_t* function)
+        {
+            constexpr std::size_t customFlagOffset = 2, defaultsOffset = 10, customOffset = 19, fixedFlagOffset = 32, fixedOffset = 40, fieldOffset = 55, loadReach = 16, loadSize = 4;
+            constexpr char loadPattern[] = "F3 0F 10 05";
+            const auto end = function + fieldOffset + 1;
+            const auto fallbackLoad = Host::Find(end, end + loadReach, loadPattern);
+            usesCustom = FlagAt(function + customFlagOffset);
+            defaults = Host::Target<const std::uint8_t>(function + defaultsOffset);
+            custom = Host::Target<const std::uint8_t* const>(function + customOffset);
+            usesFixed = FlagAt(function + fixedFlagOffset);
+            fixed = Host::Target<const std::uint8_t>(function + fixedOffset);
+            field = function[fieldOffset];
+            if (!fallbackLoad.empty())
+                fallback = Host::Target<const float>(fallbackLoad.front() + loadSize);
+        }
+
+        float Value() const
+        {
+            const auto chosen = *usesFixed ? fixed : *usesCustom && *custom ? *custom : defaults;
+            const float value = *reinterpret_cast<const float*>(chosen + field);
+            return value != 0.0f || !fallback ? value : *fallback;
+        }
+
+    private:
+        static const int* FlagAt(std::uint8_t* displacement)
+        {
+            return reinterpret_cast<const int*>(Host::Target<const std::uint8_t>(displacement) + 1);
+        }
+
+        const int* usesCustom = nullptr;
+        const int* usesFixed = nullptr;
+        const std::uint8_t* defaults = nullptr;
+        const std::uint8_t* fixed = nullptr;
+        const std::uint8_t* const* custom = nullptr;
+        const float* fallback = nullptr;
+        std::uint8_t field = 0;
+    };
+
+    StockScale stockHorizontal, stockVertical;
+
+    float HorizontalScale() { return stockHorizontal.Value() * Screen::FitWidth() / settings.fieldOfView; }
+    float VerticalScale() { return stockVertical.Value() * Screen::FitHeight() / settings.fieldOfView; }
 
     int Fit(int value, float fit)
     {
@@ -310,6 +358,8 @@ namespace View
         const auto vertical = Host::FindOnly("Vertical view", (std::string(scalePattern) + "18").c_str());
         if (!horizontal || !vertical)
             return;
+        stockHorizontal.Read(horizontal);
+        stockVertical.Read(vertical);
         horizontalHook = safetyhook::create_inline(horizontal, HorizontalScale);
         verticalHook = safetyhook::create_inline(vertical, VerticalScale);
         InstallPictures();
@@ -390,6 +440,7 @@ namespace Hud
 
     constexpr char dispatchPattern[] = "0F B6 C0 83 F8 1C 0F 87 ?? ?? ?? ?? 41 8B 8C 84";
     constexpr char commandPattern[] = "41 8B 06 FF C8 83 F8 40 0F 87";
+    constexpr std::size_t commandReadyOffset = 22;
     constexpr char setScalePattern[] = "F3 0F 11 05 ?? ?? ?? ?? 41 0F 28 C1 F3 0F 10 5F 14 F3 0F 5C 5F 0C";
     constexpr char labelPattern[] = "44 0F 10 55 B0 44 0F 10 4D A0 F3 0F 10 7C 24 58";
     constexpr char radarPattern[] =
@@ -931,7 +982,7 @@ namespace Hud
         constants = reinterpret_cast<Constants*>(Host::Target<std::uint8_t>(setScale + 4));
         dispatchHook = safetyhook::create_mid(dispatch, BeforePacket);
         if (const auto command = Host::FindOnly("Commands", commandPattern))
-            commandHook = safetyhook::create_mid(command, BeforeCommand);
+            commandHook = safetyhook::create_mid(command + commandReadyOffset, BeforeCommand);
         if (const auto label = Host::FindOnly("Labels", labelPattern))
             labelHook = safetyhook::create_mid(label, PlaceLabel);
         if (const auto radar = Host::FindOnly("Radar", radarPattern))
@@ -990,6 +1041,147 @@ namespace Graphics
     }
 }
 
+namespace Idle
+{
+    constexpr char waitPattern[] = "48 83 EC 28 E8 ?? ?? ?? ?? 83 3D ?? ?? ?? ?? 00 74 ?? 66 0F 2F 05";
+    constexpr std::size_t clockCall = 5, nextPictureLoad = 22;
+    constexpr double shortestSleep = 0.002;
+
+    SafetyHookInline waitHook;
+    double (*readClock)() = nullptr;
+    const double* nextPicture = nullptr;
+    decltype(&PeekMessageA) peekMessageA = nullptr;
+    decltype(&PeekMessageW) peekMessageW = nullptr;
+
+    BOOL RestWithoutMessage(BOOL hasMessage)
+    {
+        if (!hasMessage)
+            MsgWaitForMultipleObjects(0, nullptr, FALSE, 1, QS_ALLINPUT);
+        return hasMessage;
+    }
+
+    BOOL WINAPI PeekA(LPMSG message, HWND window, UINT first, UINT last, UINT remove)
+    {
+        return RestWithoutMessage(peekMessageA(message, window, first, last, remove));
+    }
+
+    BOOL WINAPI PeekW(LPMSG message, HWND window, UINT first, UINT last, UINT remove)
+    {
+        return RestWithoutMessage(peekMessageW(message, window, first, last, remove));
+    }
+
+    std::intptr_t WaitForPicture()
+    {
+        const auto isDue = waitHook.unsafe_call<std::intptr_t>();
+        if (!isDue && *nextPicture - readClock() > shortestSleep)
+            Sleep(1);
+        return isDue;
+    }
+
+    void Install()
+    {
+        Screen::ReplaceImport(L"user32.dll", "PeekMessageA", peekMessageA, &PeekA);
+        Screen::ReplaceImport(L"user32.dll", "PeekMessageW", peekMessageW, &PeekW);
+        const auto wait = Host::FindOnly("Waiting", waitPattern);
+        if (!wait)
+            return;
+        readClock = Host::Target<double()>(wait + clockCall);
+        nextPicture = Host::Target<const double>(wait + nextPictureLoad);
+        waitHook = safetyhook::create_inline(wait, WaitForPicture);
+    }
+}
+
+namespace TextureUpload
+{
+    constexpr char lockPattern[] =
+        "40 53 55 56 41 56 41 57 48 83 EC 70 48 8B EA 4D 8B F8 48 8B 51 70 48 8B F1 48 85 D2 0F 85";
+    constexpr char unlockPattern[] =
+        "40 53 48 83 EC 20 48 8B 05 ?? ?? ?? ?? 48 8B D9 45 33 C0 48 8B 88 ?? ?? 00 00 48 8B 53 70 48 8B 01 FF 50 78";
+    constexpr char replaceColorsPattern[] = "48 8B 07 FF 50 10 45 8B C4";
+    constexpr char replacePicturePattern[] = "FF 50 10 C1 7D 30 02";
+    constexpr char replaceVideoPattern[] =
+        "48 8B 8B 88 00 00 00 4C 8D 84 24 ?? ?? ?? ?? 48 8D 54 24 ?? 48 8B 01 FF 50 10 48 8B 8B 90 00 00 00";
+    constexpr std::size_t replaceColorsReturn = 6, replacePictureReturn = 3, videoLockSize = 26, videoPlanes = 3;
+
+    struct Texture
+    {
+        std::uint8_t unknown[0x50];
+        ID3D11Texture2D* resource;
+    };
+
+    SafetyHookInline lockHook, unlockHook;
+    std::vector<const void*> writers;
+    struct Picture
+    {
+        std::vector<std::uint8_t> pixels;
+        UINT rowBytes;
+    };
+
+    std::map<const Texture*, Picture> pictures;
+
+    UINT BytesPerPixel(DXGI_FORMAT format)
+    {
+        switch (format)
+        {
+        case DXGI_FORMAT_R8_UNORM:
+            return 1;
+        case DXGI_FORMAT_R8G8B8A8_UNORM:
+        case DXGI_FORMAT_B8G8R8A8_UNORM:
+            return 4;
+        default:
+            return 0;
+        }
+    }
+
+    void Lock(const Texture* texture, void** data, int* rowSize)
+    {
+        const bool isWriter = std::ranges::find(writers, _ReturnAddress()) != writers.end();
+        D3D11_TEXTURE2D_DESC description{};
+        texture->resource->GetDesc(&description);
+        const UINT rowBytes = description.Width * BytesPerPixel(description.Format);
+        if (!isWriter || !rowBytes || description.Usage != D3D11_USAGE_DEFAULT)
+            return lockHook.unsafe_call<void>(texture, data, rowSize);
+        auto& picture = pictures[texture];
+        picture.pixels.resize(static_cast<std::size_t>(rowBytes) * (description.Height + 1));
+        picture.rowBytes = rowBytes;
+        *data = picture.pixels.data();
+        *rowSize = static_cast<int>(rowBytes);
+    }
+
+    void Unlock(const Texture* texture)
+    {
+        const auto found = pictures.find(texture);
+        if (found == pictures.end())
+            return unlockHook.unsafe_call<void>(texture);
+        ID3D11Device* device = nullptr;
+        ID3D11DeviceContext* context = nullptr;
+        texture->resource->GetDevice(&device);
+        device->GetImmediateContext(&context);
+        context->UpdateSubresource(texture->resource, 0, nullptr, found->second.pixels.data(), found->second.rowBytes, 0);
+        pictures.erase(found);
+        context->Release();
+        device->Release();
+    }
+
+    void Install()
+    {
+        const auto lock = Host::FindOnly("Texture lock", lockPattern), unlock = Host::FindOnly("Texture unlock", unlockPattern);
+        if (!lock || !unlock)
+            return;
+        const auto [start, end] = Host::Code();
+        for (const auto call : Host::Find(start, end, replaceColorsPattern))
+            writers.push_back(call + replaceColorsReturn);
+        for (const auto call : Host::Find(start, end, replacePicturePattern))
+            writers.push_back(call + replacePictureReturn);
+        for (const auto video : Host::Find(start, end, replaceVideoPattern))
+            for (std::size_t plane = 1; plane <= videoPlanes; ++plane)
+                writers.push_back(video + plane * videoLockSize);
+        logFile->info("Texture writers: {}", writers.size());
+        unlockHook = safetyhook::create_inline(unlock, Unlock);
+        lockHook = safetyhook::create_inline(lock, Lock);
+    }
+}
+
 namespace Intro
 {
     constexpr char startLogosPattern[] = "85 C0 74 05 83 F8 03 75 0A C7 05 ?? ?? ?? ?? 01 00 00 00 C3";
@@ -1008,6 +1200,24 @@ namespace Startup
     decltype(&GetSystemTimeAsFileTime) readSystemTime = nullptr;
     bool installed = false;
 
+    bool IsHudHandledByMgsHdFix()
+    {
+        const auto gameFolder = Host::PathOf(nullptr).parent_path();
+        for (const auto folder : { L"", L"plugins", L"scripts", L"update" })
+        {
+            if (!std::filesystem::exists(gameFolder / folder / L"MGSHDFix.asi"))
+                continue;
+            inipp::Ini<char> ini;
+            if (std::ifstream file(gameFolder / folder / L"MGSHDFix.settings"); file)
+                ini.parse(file);
+            bool isHandled = false;
+            inipp::get_value(ini.sections["Ultra-Wide / 16:10+"], "Lock HUD && Movies to 16:9", isHandled);
+            logFile->info("MGSHDFix found, its HUD option is {}", isHandled ? "on" : "off");
+            return isHandled;
+        }
+        return false;
+    }
+
     void ReadSettings()
     {
         inipp::Ini<char> ini;
@@ -1019,16 +1229,18 @@ namespace Startup
         inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
         inipp::get_value(ini.sections["View"], "FOV", settings.fieldOfView);
         inipp::get_value(ini.sections["Intro"], "Skip", settings.skipIntro);
+        inipp::get_value(ini.sections["Speed"], "60fpsFix", settings.removeWaits);
         inipp::get_value(ini.sections["Graphics"], "MotionBlur", settings.blurMotion);
         inipp::get_value(ini.sections["Graphics"], "AnisotropicFiltering", settings.anisotropicFiltering);
         settings.anisotropicFiltering = std::min(settings.anisotropicFiltering, D3D11_MAX_MAXANISOTROPY);
         inipp::get_value(ini.sections["HUD"], "Enabled", settings.adjustHud);
+        settings.adjustHud = settings.adjustHud && !IsHudHandledByMgsHdFix();
         int layout = static_cast<int>(settings.layout);
         inipp::get_value(ini.sections["HUD"], "Layout", layout);
         settings.layout = layout == 0 || layout == 1 ? static_cast<HudLayout>(layout) : HudLayout::CenteredOnUltrawide;
         settings.fieldOfView = std::clamp(settings.fieldOfView, 0.5f, 2.0f);
-        logFile->info("AspectRatio {} Resolution {}x{} FOV {} Skip {} MotionBlur {} Filtering {} HUD {} Layout {}", settings.removeBars, settings.width,
-            settings.height, settings.fieldOfView, settings.skipIntro, settings.blurMotion, settings.anisotropicFiltering, settings.adjustHud, layout);
+        logFile->info("AspectRatio {} Resolution {}x{} FOV {} Skip {} 60fpsFix {} MotionBlur {} Filtering {} HUD {} Layout {}", settings.removeBars, settings.width,
+            settings.height, settings.fieldOfView, settings.skipIntro, settings.removeWaits, settings.blurMotion, settings.anisotropicFiltering, settings.adjustHud, layout);
     }
 
     void InstallHooks()
@@ -1042,6 +1254,11 @@ namespace Startup
         }
         View::Install();
         Graphics::Install();
+        if (settings.removeWaits)
+        {
+            TextureUpload::Install();
+            Idle::Install();
+        }
         if (settings.skipIntro)
             Intro::Skip();
         if (settings.adjustHud)

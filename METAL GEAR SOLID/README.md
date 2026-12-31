@@ -4,7 +4,7 @@
 
 ![METAL GEAR SOLID at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/METAL%20GEAR%20SOLID/demo.jpg)
 
-For METAL GEAR SOLID and its VR Missions, Master Collection Version on Steam. The game fills the whole screen, from 4:3 up to ultrawide and triple-monitor setups, and it is always drawn sharp at your resolution. On 4:3 and 16:10 the HUD sits at the screen edges. On ultrawide screens it stays in a centred 16:9 block. Codec calls, menus and movies keep their original 4:3 shape in the middle.
+For METAL GEAR SOLID and its VR Missions, Master Collection Version on Steam. The game fills the whole screen, from 4:3 up to ultrawide and triple-monitor setups, and it is always drawn sharp at your resolution. On 4:3 and 16:10 the HUD sits at the screen edges. On ultrawide screens it stays in a centred 16:9 block. Codec calls and menus keep their original 4:3 shape in the middle. Movies are larger, without stretching.
 
 ## 1. Install
 
@@ -25,13 +25,20 @@ Edit `Width` and `Height` in `[Resolution]` in `MGS1_ARFix.ini`. The default is 
 Restart the game after a change.
 
 - CutsceneBars: `false` removes the black bars from cutscenes (default). `true` is the original.
+- MovieSize: 0 = original, 1 = large with room for subtitles (default), 2 = whole screen.
 - Skip: `true` skips the company logos and notices before the start menu.
 - SmoothMotion: `true` shows 60 pictures per second instead of 30 (default). The game speed stays the same. `false` is the original.
 - MotionBlur: `true` is the original (default). `false` removes the blur that some story scenes put over the picture, so they look sharper.
 - HUD Enabled: `false` leaves the HUD, codec calls and menus stretched, and turns SmoothMotion off.
 - Layout: HUD position. 0 = centred, 1 = screen edges, 2 = edges on 16:10 and 4:3, centred on ultrawide (default).
 
-The mod sets **Resolution Settings** and **Game Screen Settings** in the game's own Screen options, so changing them there has no effect. The start menu stays 16:9. Do not use this together with MGSM2Fix, because both change the same parts of the game.
+The mod sets **Resolution Settings** and **Game Screen Settings** in the game's own Screen options, so changing them there has no effect. The start menu stays 16:9.
+
+## 5. With MGSM2Fix
+
+Use only one. This mod turns itself off when [MGSM2Fix](https://github.com/nuggslet/MGSM2Fix/releases) is installed.
+
+ARM64 (Retroid Pocket): MGSM2Fix 4.0.5 does not start.
 
 The bundled d3d11.dll is from Ultimate ASI Loader. Its MIT license is included in the ZIP and in the repository root.
 

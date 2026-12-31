@@ -34,4 +34,13 @@ Restart the game after a change.
 
 The game's own launcher stays 16:9.
 
+## 5. With MGSPatriotFix
+
+Works with [MGSPatriotFix](https://github.com/ShizCalev/MGSPatriotFix/releases) 0.2.6.
+
+1. Install this mod, then extract MGSPatriotFix one folder above `mgspw`. Replace `winmm.dll`.
+2. Run `MGSPatriotFix Config Tool.exe` once.
+
+ARM64 (Retroid Pocket): MGSPatriotFix is untested and may crash.
+
 The bundled winmm.dll is from Ultimate ASI Loader. Its MIT license is included in the ZIP and in the repository root.
