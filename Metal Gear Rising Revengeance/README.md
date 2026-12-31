@@ -17,7 +17,7 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 ## 3. Custom Aspect Ratio
 
 Edit `Width` and `Height` in `[Resolution]` in `MetalGearRisingRevengeance_ARFix.ini`.
-The default is 1280x800 (16:10). `0` uses the desktop resolution.
+`0` uses your screen size (default). Any other size is forced. After connecting or disconnecting a TV, restart the game.
 
 The game runs in a borderless window of that size and fills it with no black bars.
 The resolution picked in the game options is ignored.

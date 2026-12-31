@@ -452,7 +452,7 @@ namespace Window
             for (;; Sleep(250))
             {
                 const HWND window = Find();
-                if (window && !IsIconic(window) && Config::CustomResolution())
+                if (window && !IsIconic(window))
                     MakeBorderless(window);
             }
         }

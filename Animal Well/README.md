@@ -22,7 +22,7 @@ The game fills any screen shape with no black bars and keeps its sharp pixel art
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` in `AnimalWell_ARFix.ini`. The game runs in a borderless window of that size. The default is 1280x800 (16:10, Steam Deck). A size larger than the screen is shrunk to fit. Set both to `0` to use the full display size.
+Edit `Width` and `Height` in `AnimalWell_ARFix.ini`. `0` uses your screen size (default). Any other size runs the game in a borderless window of that size, shrunk to fit if it is larger than the screen. After connecting or disconnecting a TV, restart the game.
 
 `ShowNeighbours = false` shows black around the current room instead of the neighbouring rooms.
 
@@ -39,8 +39,8 @@ Edit `Width` and `Height` in `AnimalWell_ARFix.ini`. The game runs in a borderle
 Enabled = true
 
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [View]
 ShowNeighbours = true

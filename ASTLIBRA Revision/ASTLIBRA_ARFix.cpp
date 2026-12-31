@@ -465,6 +465,7 @@ namespace
         lg = spdlog::basic_logger_mt("ASTLIBRA_ARFix", (folder / L"ASTLIBRA_ARFix.log").string(), true);
         lg->flush_on(spdlog::level::info);
         const auto ini = (folder / L"ASTLIBRA_ARFix.ini").wstring();
+        SetProcessDPIAware();
         targetW = GetPrivateProfileIntW(L"Display", L"Width", 1280, ini.c_str());
         targetH = GetPrivateProfileIntW(L"Display", L"Height", 800, ini.c_str());
         wchar_t flag[16]{};

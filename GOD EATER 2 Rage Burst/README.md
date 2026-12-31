@@ -14,8 +14,8 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
 ## 3. Custom Aspect Ratio
 
-The game runs in a borderless window. The default is 1280x800 (16:10).
-Edit `Width` and `Height` in `[Resolution]` in `GE2RB_ARFix.ini` (0 = your screen resolution).
+The game runs in a borderless window.
+Edit `Width` and `Height` in `[Resolution]` in `GE2RB_ARFix.ini`. `0` uses your screen size (default). Any other size is forced. After connecting or disconnecting a TV, restart the game.
 
 - Screens narrower than 16:9 (16:10, 4:3): the game fills the screen and shows
   more from top to bottom. The battle HUD sits at the screen edges.

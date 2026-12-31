@@ -16,9 +16,9 @@ On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winmm=n
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `RainWorld_ARFix.ini`. The default is
-1280x800 (16:10). The game runs in a borderless window of that size; use your screen
-resolution to fill the screen. `0` uses your screen resolution. On macOS the window always
+Edit `Width` and `Height` in `[Resolution]` in `RainWorld_ARFix.ini`. `0` uses
+your screen size (default). Any other size runs the game in a borderless window of that size.
+After connecting or disconnecting a TV, restart the game. On macOS the window always
 fills the whole screen.
 
 The camera follows the slugcat smoothly and shows as much of the current room as the screen

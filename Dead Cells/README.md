@@ -21,9 +21,9 @@ Extract the ZIP into the game folder, beside `deadcells.exe` (Windows version) o
 
 ## 3. Custom Aspect Ratio
 
-Windows version: edit `Width` and `Height` in `[Window]` in `deadcells_ARFix.ini`. The default is
-1280x800 (16:10). The game runs in a borderless window of that size.
-`Width = 0` and `Height = 0` use the full monitor resolution.
+Windows version: edit `Width` and `Height` in `[Window]` in `deadcells_ARFix.ini`. `0` uses
+your screen size (default). Any other size runs the game in a borderless window of that size.
+After connecting or disconnecting a TV, restart the game.
 The native Linux and macOS versions use the screen size and ignore `[Window]`.
 
 The game fills any window shape with no black bars: wider screens show more to

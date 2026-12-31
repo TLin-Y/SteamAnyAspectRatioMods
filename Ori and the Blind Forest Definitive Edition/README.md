@@ -27,8 +27,8 @@ Edit `Ori1_ARFix.ini`, then restart:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 ```
 
-The default is 16:10 (1280x800). Set both to `0` for borderless fullscreen at your desktop resolution.
+`0` uses your screen size (borderless fullscreen, the default). Any other size is forced. After connecting or disconnecting a TV, restart the game.

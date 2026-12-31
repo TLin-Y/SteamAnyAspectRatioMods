@@ -14,9 +14,9 @@ Launch option: `WINEDLLOVERRIDES="winmm=n,b" %command%`
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `AliceMadnessReturns_ARFix.ini`. The default is 1280x800 (16:10).
+Edit `Width` and `Height` in `[Resolution]` in `AliceMadnessReturns_ARFix.ini`. `0` uses your screen size (default), any other size is forced. After connecting or disconnecting a TV, restart the game.
 
-The game runs in a borderless window of that size. The resolution setting in the game options is ignored. Set both values to `0` to use the desktop size.
+The game runs in a borderless window of that size. The resolution setting in the game options is ignored.
 
 - Screens narrower than 16:9 (16:10, 4:3): the game fills the screen and shows more from top to bottom. The health bar and HUD sit at the screen edges.
 - Screens wider than 16:9 (21:9, 32:9, 48:9): the game fills the screen and shows more at the sides. The HUD stays 16:9 in the middle.

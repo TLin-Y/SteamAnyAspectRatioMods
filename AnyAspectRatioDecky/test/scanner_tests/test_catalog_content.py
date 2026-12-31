@@ -330,7 +330,7 @@ INI_DEFAULTS = {
     "ai-the-somnium-files": {"Resolution": {"Width": 1280, "Height": 800, "PreserveHUDAspect": True}},
     "alabaster-dawn": {"AspectRatio": {"Enabled": True}, "Resolution": {"Width": 1280, "Height": 800}, "View": {"FOV": 1.0}},
     "apollo-justice-ace-attorney-trilogy": {"Window": {"Width": 1280, "Height": 800}, "Scene": {"BackgroundHeight": 1280}},
-    "dead-cells": {"Window": {"Width": 1280, "Height": 800}, "AspectRatio": {"Enabled": True}},
+    "dead-cells": {"Window": {"Width": 0, "Height": 0}, "AspectRatio": {"Enabled": True}},
     "devil-may-cry-4-special-edition": {
         "Resolution": {"Width": 1280, "Height": 800, "Borderless": True},
         "AspectRatio": {"Enabled": True, "EventBars": False}, "Camera": {"FOV": 1.0},
@@ -358,7 +358,7 @@ INI_DEFAULTS = {
         "Generations": {"CameraCorrection": True, "RemoveLetterbox": True},
         "Diagnostics": {"VerboseDiagnostics": False},
     },
-    "emperor-rise-of-the-middle-kingdom": {"Window": {"Width": 1280, "Height": 800, "Borderless": True}},
+    "emperor-rise-of-the-middle-kingdom": {"Window": {"Width": 0, "Height": 0, "Borderless": True}},
     "pentiment": {"AspectRatio": {"Enabled": True}, "Resolution": {"Borderless": True, "Width": 1280, "Height": 800}},
     "star-ocean-the-second-story-r": {
         "AspectRatio": {"Enabled": True}, "Resolution": {"Width": 1280, "Height": 800}, "FOV": {"Multiplier": 1.0},

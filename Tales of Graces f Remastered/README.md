@@ -32,8 +32,8 @@ Edit `TOGFRemaster_ARFix.ini`:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [Display]
 Borderless = true
@@ -54,7 +54,7 @@ Skip = true
 KeepScenery = false
 ```
 
-- `Width`, `Height`: screen resolution. `0` = use your screen resolution. The in-game resolution setting is ignored
+- `Width`, `Height`: screen resolution. `0` = your screen size (default), any other size is forced. The in-game resolution setting is ignored. After connecting or disconnecting a TV, restart the game.
 - `Borderless`: borderless full screen; `false` = a normal window
 - `Edges`: on screens taller than 16:9, move the battle party status, the battle results, the button hints and the field compass to the screen edges
 - `Skip`: skip the logos and the opening movie and go straight to the title menu; `false` plays them

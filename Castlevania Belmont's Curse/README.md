@@ -22,8 +22,9 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` in `BelmontsCurse_ARFix.ini`. The default is 1280x800 (16:10).
-`0` uses your screen resolution (borderless fullscreen). Any other size runs the game in a borderless window of that size.
+Edit `Width` and `Height` in `BelmontsCurse_ARFix.ini`.
+`0` uses your screen size (borderless fullscreen, the default). Any other size runs the game in a borderless window of that size.
+After connecting or disconnecting a TV, restart the game.
 The in-game resolution and window mode settings are overridden by the mod.
 
 ## Other settings

@@ -20,7 +20,7 @@ For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the va
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `Noita_ARFix.ini` to your screen size. The default is 1280x800 (16:10). Set both to 0 to use the desktop resolution. The resolution in the game options is ignored. The window mode still works.
+Edit `Width` and `Height` in `[Resolution]` in `Noita_ARFix.ini`. `0` uses your screen size (default). Any other size is forced. After connecting or disconnecting a TV, restart the game. The resolution in the game options is ignored. The window mode still works.
 
 ## 4. HUD Position
 

@@ -18,7 +18,7 @@ For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the va
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `RuneFactoryAzuma_ARFix.ini`. The default is 1280x800 (16:10). Set both to 0 to use your screen resolution. The mod replaces the resolution and window mode set in the game. Restart the game after a change so that the menus fit the new size.
+Edit `Width` and `Height` in `[Resolution]` in `RuneFactoryAzuma_ARFix.ini`. `0` uses your screen size (default). Any other size is forced. After connecting or disconnecting a TV, restart the game. The mod replaces the resolution and window mode set in the game. Restart the game after a change so that the menus fit the new size.
 
 ## 4. Settings (RuneFactoryAzuma_ARFix.ini)
 

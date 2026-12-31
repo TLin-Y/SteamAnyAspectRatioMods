@@ -14,8 +14,8 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `SOPFFO_ARFix.ini`. The default is
-1280x800 (16:10). `0` uses your screen resolution.
+Edit `Width` and `Height` in `[Resolution]` in `SOPFFO_ARFix.ini`. `0` uses
+your screen size (default). Any other size is forced. After connecting or disconnecting a TV, restart the game.
 
 ## 4. Options
 

@@ -16,9 +16,9 @@ The mod needs the Windows version of the game. On macOS Steam with NotProton: Pr
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `SleepingDogsDE_ARFix.ini`. The default is
-1280x800 (16:10). The game runs in a borderless window of that size; use your screen
-resolution to fill the screen. `0` uses your screen resolution.
+Edit `Width` and `Height` in `[Resolution]` in `SleepingDogsDE_ARFix.ini`. `0` uses
+your screen size (default). Any other size runs the game in a borderless window of that size.
+After connecting or disconnecting a TV, restart the game.
 
 The game itself already fills any screen during play. My mod removes the black bars in
 cutscenes, so they fill the screen too, without stretching. Screens narrower than 16:9

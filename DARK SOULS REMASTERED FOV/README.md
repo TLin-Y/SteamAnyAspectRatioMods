@@ -23,7 +23,7 @@ Value: dinput8=n,b
 
 3. Custom Aspect Ratio
 
-Open DSR_FovFix.ini and set `Width` and `Height` under `[Resolution]` (default 1280x800, 16:10). Set both to 0 to use your screen resolution. This always overrides the in-game resolution setting.
+Open DSR_FovFix.ini and set `Width` and `Height` under `[Resolution]`. `0` uses your screen size (default). Any other size is forced. The in-game resolution setting is ignored. After connecting or disconnecting a TV, restart the game.
 
 4. Options in DSR_FovFix.ini
 

@@ -34,11 +34,11 @@ Edit `DMCHD_ARFix.ini`:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 ```
 
-Set your screen resolution, for example 1280 x 800 on the Steam Deck. `0` uses the screen size.
+`0` uses your screen size (default). Any other size is forced. After connecting or disconnecting a TV, restart the game.
 
 ## Settings
 

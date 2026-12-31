@@ -406,8 +406,8 @@
       "executable": "Binaries/Win32/AliceMadnessReturns.exe",
       "source": {
         "kind": "archive",
-        "path": "Alice Madness Returns/Alice-Madness-Returns-v1.0.0.zip",
-        "sha256": "086d3b17674b14cd8c54e8cfa8ebec3ceb9be94616f81d76d1d9109dac23259e",
+        "path": "Alice Madness Returns/Alice-Madness-Returns-v1.0.1.zip",
+        "sha256": "d27582724c816d51e9d35a475a7163c8d9f68c3bd4c76c149abaa0a867015f4c",
         "destination": "Binaries/Win32"
       },
       "files": ["Binaries/Win32/winmm.dll", "Binaries/Win32/AliceMadnessReturns_ARFix.asi", "Binaries/Win32/AliceMadnessReturns_ARFix.ini"],
@@ -423,8 +423,8 @@
       "executable": "Animal Well.exe",
       "source": {
         "kind": "archive",
-        "path": "Animal Well/Animal-Well-v1.0.3.zip",
-        "sha256": "b1eb90e5cb6be70e3c48776e84192461b7ffdbaaec35fedfdbf9766afee4476d"
+        "path": "Animal Well/Animal-Well-v1.0.4.zip",
+        "sha256": "ce4853b69107cfa5c8080aa3b56cde54c1bce05ad254303ef26cf2c86e179983"
       },
       "files": ["dxgi.dll", "AnimalWell_ARFix.asi", "AnimalWell_ARFix.ini"],
       "ini_file": "AnimalWell_ARFix.ini",
@@ -492,8 +492,8 @@
       "executable": "ASTLIBRA.exe",
       "source": {
         "kind": "archive",
-        "path": "ASTLIBRA Revision/ASTLIBRA-Revision-v1.0.0.zip",
-        "sha256": "299dfa9a28c40b1373633c6a5ee9fc06ab68346bad914f08f1882fd55e50baa5"
+        "path": "ASTLIBRA Revision/ASTLIBRA-Revision-v1.0.1.zip",
+        "sha256": "ebd9d41147cf4b55b7d80aa3700f8f8147a88077016ab3ec9e69b9416c7c67cf"
       },
       "files": ["xinput1_4.dll", "ASTLIBRA_ARFix.asi", "ASTLIBRA_ARFix.ini"],
       "ini_file": "ASTLIBRA_ARFix.ini",
@@ -1008,8 +1008,8 @@
       "executable": "game.exe",
       "source": {
         "kind": "archive",
-        "path": "Castlevania Advance Collection/Castlevania-Advance-Collection-v1.2.1.zip",
-        "sha256": "7fba7266d68959951bf7984379fabff185594f077cac8eea24104133d624c44b"
+        "path": "Castlevania Advance Collection/Castlevania-Advance-Collection-v1.2.2.zip",
+        "sha256": "675d52aea26c9c9e649516ae454130c1e58f7a228e3bf20e7ebdd26c55428422"
       },
       "files": ["winmm.dll", "AdvanceCollection_ARFix.asi", "AdvanceCollection_ARFix.ini"],
       "ini_file": "AdvanceCollection_ARFix.ini",
@@ -1025,8 +1025,8 @@
       "executable_alternatives": ["Castlevania Belmont's Curse Demo.exe"],
       "source": {
         "kind": "archive",
-        "path": "Castlevania Belmont's Curse/Castlevania-Belmonts-Curse-v1.0.0.zip",
-        "sha256": "4fc53d255fdb33d6fafa98d2ee6c983d28e0c050a5127bb42429e1551c35321c"
+        "path": "Castlevania Belmont's Curse/Castlevania-Belmonts-Curse-v1.0.1.zip",
+        "sha256": "a501f0d1d4dd276706b153a848c41a19a6cfaa1cc7b0db2e296e8d1669484b05"
       },
       "files": ["winhttp.dll", "BelmontsCurse_ARFix.asi", "BelmontsCurse_ARFix.ini"],
       "ini_file": "BelmontsCurse_ARFix.ini",
@@ -1041,8 +1041,8 @@
       "executable": "game.exe",
       "source": {
         "kind": "archive",
-        "path": "Castlevania Dominus Collection/Castlevania-Dominus-Collection-v1.0.7.zip",
-        "sha256": "861a1fd6b378924f7766323bdd182dbeba43ac6f1f256448033c2c32caf9b933"
+        "path": "Castlevania Dominus Collection/Castlevania-Dominus-Collection-v1.0.8.zip",
+        "sha256": "67cbe8e07cd195fe4ae5bbd9589788c398df575d783cea656e3faf28bbff51a8"
       },
       "files": ["winmm.dll", "DominusCollection_ARFix.asi", "DominusCollection_ARFix.ini"],
       "ini_file": "DominusCollection_ARFix.ini",
@@ -1203,8 +1203,8 @@
       "executable": "Game/DarkSoulsII.exe",
       "source": {
         "kind": "archive",
-        "path": "Dark Souls II Scholar of the First Sin/Dark-Souls-II-Scholar-of-the-First-Sin-v1.0.0.zip",
-        "sha256": "7b66466b5202776c16428a45ecb84179f18053ec8cbdecb548ea276695d4874e",
+        "path": "Dark Souls II Scholar of the First Sin/Dark-Souls-II-Scholar-of-the-First-Sin-v1.0.1.zip",
+        "sha256": "4220b49de14f34f858daff339674ba565790e6e61a3dbea9219e3156940dc68f",
         "destination": "Game"
       },
       "files": ["Game/dinput8.dll", "Game/DS2_ARFix.asi", "Game/DS2_ARFix.ini"],
@@ -1222,8 +1222,8 @@
       "executable": "Game/DarkSoulsIII.exe",
       "source": {
         "kind": "archive",
-        "path": "Dark Souls III/Dark-Souls-III-v1.2.0.zip",
-        "sha256": "bdf5ab00ce15c3cea2fdab54460cccdb77ba7ce5e38c85a4645426e628746cd1",
+        "path": "Dark Souls III/Dark-Souls-III-v1.2.1.zip",
+        "sha256": "2f267c79f7e377d13110b8f8a740db7d7a97c42c879a53ba097e583f12df8801",
         "destination": "Game"
       },
       "files": ["Game/dinput8.dll", "Game/DS3_ARFix.asi", "Game/DS3_ARFix.ini"],
@@ -1240,8 +1240,8 @@
       "executable": "DarkSoulsRemastered.exe",
       "source": {
         "kind": "archive",
-        "path": "DARK SOULS REMASTERED FOV/Dark-Souls-Remastered-FOV-v2.0.0.zip",
-        "sha256": "542b75c4604b30242e3b426f19e881ba3355ceb890395b85214839a1bda61bbf"
+        "path": "DARK SOULS REMASTERED FOV/Dark-Souls-Remastered-FOV-v2.0.1.zip",
+        "sha256": "c9243c64513a869a484cc6d098cd17de3f9b8a68adf93619ac4223e0d91e5995"
       },
       "files": ["dinput8.dll", "DSR_FovFix.asi", "DSR_FovFix.ini"],
       "ini_file": "DSR_FovFix.ini",
@@ -1273,8 +1273,8 @@
       "executable": "deadcells.exe",
       "source": {
         "kind": "archive",
-        "path": "Dead Cells/Dead-Cells-v1.2.1.zip",
-        "sha256": "38912beff7f2d71111235ee33250181e6ecaa6e4fe9bbdfc2a6eaa5d55ca318f"
+        "path": "Dead Cells/Dead-Cells-v1.2.2.zip",
+        "sha256": "7ec3ce5528216b907919371fd030e4962a06ac2bd5eb26cb5100a956e33cd721"
       },
       "files": ["dinput8.dll", "deadcells_ARFix.asi", "deadcells_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "deadcells_ARFix.ini",
@@ -1531,8 +1531,8 @@
       "executable": "dmcLauncher.exe",
       "source": {
         "kind": "archive",
-        "path": "Devil May Cry HD Collection/Devil-May-Cry-HD-Collection-v1.0.1.zip",
-        "sha256": "cffa7751b6a9f93f05a4d04391723d8aa0e2f0c5154e79302a6d9a68814dd3e2"
+        "path": "Devil May Cry HD Collection/Devil-May-Cry-HD-Collection-v1.0.2.zip",
+        "sha256": "a7fa975b697ff76fb4ab05760174a7df5ce4da5d1f06e6f80e428e1bedec2438"
       },
       "files": ["dinput8.dll", "DMCHD_ARFix.asi", "DMCHD_ARFix.ini"],
       "ini_file": "DMCHD_ARFix.ini",
@@ -1547,8 +1547,8 @@
       "executable": "disco.exe",
       "source": {
         "kind": "archive",
-        "path": "Disco Elysium/Disco-Elysium-v1.0.1.zip",
-        "sha256": "177a71cb2a28a0d4723963be6c86a414a4296a0dd6ebf8771b52946cad6a8c4a"
+        "path": "Disco Elysium/Disco-Elysium-v1.0.2.zip",
+        "sha256": "459fa0e13cde8fb3ab45601379f1bbfb4798ec8e4c0f918784009f02990bed75"
       },
       "files": ["winhttp.dll", "DiscoElysium_ARFix.asi", "DiscoElysium_ARFix.ini"],
       "ini_file": "DiscoElysium_ARFix.ini",
@@ -2383,8 +2383,8 @@
       "executable": "Emperor.exe",
       "source": {
         "kind": "archive",
-        "path": "Emperor Rise of the Middle Kingdom/Emperor-Rise-of-the-Middle-Kingdom-v1.0.0.zip",
-        "sha256": "50826fa61da244cef034bc515a7972a4920c7f2146e280f785087731ae802276"
+        "path": "Emperor Rise of the Middle Kingdom/Emperor-Rise-of-the-Middle-Kingdom-v1.0.1.zip",
+        "sha256": "72928cc28de158b2acd5484a7c2da462da7aa11584c122f4b31f60e8a1a3fd9e"
       },
       "files": ["Emperor_ARFix.asi", "Emperor_ARFix.ini"],
       "ini_file": "Emperor_ARFix.ini",
@@ -2477,8 +2477,8 @@
       "executable_alternatives": ["FFRS.exe"],
       "source": {
         "kind": "archive",
-        "path": "FINAL FANTASY RESONANCE/FINAL-FANTASY-RESONANCE-v1.0.0.zip",
-        "sha256": "75a3c0b33ea8057fe19d0d200394e337f6e091a37a774af186ba8ab76e6b7f7f",
+        "path": "FINAL FANTASY RESONANCE/FINAL-FANTASY-RESONANCE-v1.0.1.zip",
+        "sha256": "f59800fd3f16ad210712299458021f39e695e25137f1d7e9659edfe5cf338d86",
         "destination": "FFRS/Binaries/Win64"
       },
       "files": ["FFRS/Binaries/Win64/winmm.dll", "FFRS/Binaries/Win64/FFRS_ARFix.asi", "FFRS/Binaries/Win64/FFRS_ARFix.ini"],
@@ -2712,8 +2712,8 @@
       "executable": "GE2RB.exe",
       "source": {
         "kind": "archive",
-        "path": "GOD EATER 2 Rage Burst/GOD-EATER-2-Rage-Burst-v1.0.0.zip",
-        "sha256": "ac5a0b110f42f5e4020ea0fc0f79e494258cb2aeff3382770e6f654dfae9d7dd"
+        "path": "GOD EATER 2 Rage Burst/GOD-EATER-2-Rage-Burst-v1.0.1.zip",
+        "sha256": "ba48c3f88e891f31caca11da6176629b43d8ea7225d5a7690a3ab3fe2e73c693"
       },
       "files": ["dinput8.dll", "GE2RB_ARFix.asi", "GE2RB_ARFix.ini"],
       "ini_file": "GE2RB_ARFix.ini",
@@ -2744,8 +2744,8 @@
       "executable": "GER.exe",
       "source": {
         "kind": "archive",
-        "path": "GOD EATER RESURRECTION/GOD-EATER-RESURRECTION-v1.0.0.zip",
-        "sha256": "1714ee2550abef17d53e115f487d02f61229557e2e5344f9e14bc045577ef062"
+        "path": "GOD EATER RESURRECTION/GOD-EATER-RESURRECTION-v1.0.1.zip",
+        "sha256": "bc36d4cba2f5031f6cdb75397926edf6ea7db9cd97a1d261dcf93df64044693b"
       },
       "files": ["dinput8.dll", "GER_ARFix.asi", "GER_ARFix.ini"],
       "ini_file": "GER_ARFix.ini",
@@ -3169,8 +3169,8 @@
       "executable": "KINGDOM HEARTS HD 1.5+2.5 ReMIX.exe",
       "source": {
         "kind": "archive",
-        "path": "Kingdom Hearts HD 1.5-2.5 ReMIX/Kingdom-Hearts-HD-1.5-2.5-ReMIX-v1.0.2.zip",
-        "sha256": "cf44ab2578b4f34e3cd1dc85b18b820691b61741850a4ab2fab779c8a9bfb735"
+        "path": "Kingdom Hearts HD 1.5-2.5 ReMIX/Kingdom-Hearts-HD-1.5-2.5-ReMIX-v1.0.3.zip",
+        "sha256": "8611665718b0d14f875fb1f68a535beae18f290e1f50deade233a183177fd76a"
       },
       "files": ["dinput8.dll", "KH_ARFix.asi", "KH_ARFix.ini"],
       "ini_file": "KH_ARFix.ini",
@@ -3564,8 +3564,8 @@
       "executable_alternatives": ["Game/ME2/Binaries/Win64/MassEffect2.exe", "Game/ME3/Binaries/Win64/MassEffect3.exe"],
       "source": {
         "kind": "archive",
-        "path": "Mass Effect Legendary Edition/Mass-Effect-Legendary-Edition-v1.0.0.zip",
-        "sha256": "ee06016408c1fc942ed263570099dcdd1e874375dca3a2fae04c7bafa0b00b6a",
+        "path": "Mass Effect Legendary Edition/Mass-Effect-Legendary-Edition-v1.0.1.zip",
+        "sha256": "5a989347737662d935d4742fc4b7a7c13cf355a785b9121b5703d25061747e6c",
         "destination": "Game/ME1/Binaries/Win64"
       },
       "files": ["Game/ME1/Binaries/Win64/dxgi.dll", "Game/ME1/Binaries/Win64/MassEffectLE_ARFix.asi", "Game/ME1/Binaries/Win64/MassEffectLE_ARFix.ini"],
@@ -3619,8 +3619,8 @@
       "executable": "METAL GEAR RISING REVENGEANCE.exe",
       "source": {
         "kind": "archive",
-        "path": "Metal Gear Rising Revengeance/Metal-Gear-Rising-Revengeance-v1.0.0.zip",
-        "sha256": "e958ca58cf9fbc54ef228091b685ccb86d0f7ff9d50f70178b50030c3b7cc8fe"
+        "path": "Metal Gear Rising Revengeance/Metal-Gear-Rising-Revengeance-v1.0.1.zip",
+        "sha256": "d0262b31377e17a85c6bcba679d4355dd4adb5ef1922470987e86d8d134ff59d"
       },
       "files": ["dinput8.dll", "MetalGearRisingRevengeance_ARFix.asi", "MetalGearRisingRevengeance_ARFix.ini"],
       "ini_file": "MetalGearRisingRevengeance_ARFix.ini",
@@ -3690,8 +3690,8 @@
       "executable": "METAL GEAR SOLID.exe",
       "source": {
         "kind": "archive",
-        "path": "METAL GEAR SOLID/METAL-GEAR-SOLID-v1.0.1.zip",
-        "sha256": "76132d3543455efa23c64ae2a15076fc0e325123235ff1730ff4512f745830a6"
+        "path": "METAL GEAR SOLID/METAL-GEAR-SOLID-v1.0.2.zip",
+        "sha256": "fb2dab124e942283bf2504290d53d4c0969455dd3ff5bd3997680b6671c0e2c2"
       },
       "files": ["d3d11.dll", "MGS1_ARFix.asi", "MGS1_ARFix.ini"],
       "ini_file": "MGS1_ARFix.ini",
@@ -4586,8 +4586,8 @@
       "executable": "noita.exe",
       "source": {
         "kind": "archive",
-        "path": "Noita/Noita-v1.1.0.zip",
-        "sha256": "b4420c51f36f37b58ad1e3bb258b53d4a99c1492d837c57a5bfda58d0bd09802"
+        "path": "Noita/Noita-v1.1.1.zip",
+        "sha256": "d95c39929677024d8d5e02b089769efe84dd94efe66b5de31e7125051b4065ef"
       },
       "files": ["winmm.dll", "Noita_ARFix.asi", "Noita_ARFix.ini"],
       "ini_file": "Noita_ARFix.ini",
@@ -4765,8 +4765,8 @@
       "executable": "OriDE.exe",
       "source": {
         "kind": "archive",
-        "path": "Ori and the Blind Forest Definitive Edition/Ori-and-the-Blind-Forest-Definitive-Edition-v1.1.1.zip",
-        "sha256": "bfd793404047abf30d51133985375fbd1892966f73a89ddae20ac4df03d65042"
+        "path": "Ori and the Blind Forest Definitive Edition/Ori-and-the-Blind-Forest-Definitive-Edition-v1.1.2.zip",
+        "sha256": "a14532bbe2bb58ed74bd07bc3bce100beb88d2f2dffbb09b1ca9c27f8aebe669"
       },
       "files": ["oriDE_Data/Managed/Assembly-CSharp.dll", "winmm.dll", "Ori1_ARFix.asi", "Ori1_ARFix.ini"],
       "backups": [
@@ -5576,8 +5576,8 @@
       "executable": "RainWorld.exe",
       "source": {
         "kind": "archive",
-        "path": "Rain World/Rain-World-v1.0.0.zip",
-        "sha256": "89534eb58b1e27c32e16a45c00e1676654a2c33bcbe005fb37a8be1536326a38"
+        "path": "Rain World/Rain-World-v1.0.1.zip",
+        "sha256": "0c5dac5f4c2afbd278b9629a11852fa26099f0854f58a1f88f640f612c9c76c5"
       },
       "files": ["winmm.dll", "RainWorld_ARFix.asi", "RainWorld_ARFix.ini"],
       "ini_file": "RainWorld_ARFix.ini",
@@ -5867,8 +5867,8 @@
       "executable": "Game/Binaries/Win64/Game-Win64-Shipping.exe",
       "source": {
         "kind": "archive",
-        "path": "Rune Factory Guardians of Azuma/Rune-Factory-Guardians-of-Azuma-v1.0.1.zip",
-        "sha256": "9d8ea04eba4c71f3c55fb95be6e8e39ce38d3ab943cecb9c78c85f8a93097840",
+        "path": "Rune Factory Guardians of Azuma/Rune-Factory-Guardians-of-Azuma-v1.0.2.zip",
+        "sha256": "97cddd1f083828847fca87150b58fd2d75679f6fdee1e9f3b1e28645f65cca65",
         "destination": "Game/Binaries/Win64"
       },
       "files": ["Game/Binaries/Win64/dxgi.dll", "Game/Binaries/Win64/RuneFactoryAzuma_ARFix.asi", "Game/Binaries/Win64/RuneFactoryAzuma_ARFix.ini"],
@@ -5981,8 +5981,8 @@
       "executable": "SeaOfStars.exe",
       "source": {
         "kind": "archive",
-        "path": "Sea of Stars/Sea-of-Stars-v1.1.0.zip",
-        "sha256": "a25fbc29b584586f51bdd5541ae4958854514f55870ac9f3bf658a51faa42bc9"
+        "path": "Sea of Stars/Sea-of-Stars-v1.1.1.zip",
+        "sha256": "abd976db6aa9f98e38a007111c75521f3e8d4b53a942e2e491060a5d3bcbdf9f"
       },
       "files": ["winhttp.dll", "SeaOfStars_ARFix.asi", "SeaOfStars_ARFix.ini"],
       "ini_file": "SeaOfStars_ARFix.ini",
@@ -6108,8 +6108,8 @@
       "executable": "SHINOBI_AOV.exe",
       "source": {
         "kind": "archive",
-        "path": "SHINOBI Art of Vengeance/SHINOBI-Art-of-Vengeance-v1.0.0.zip",
-        "sha256": "60d231a18325af32b1bee519eb597068eacb9e66e234d05b6022845118986314"
+        "path": "SHINOBI Art of Vengeance/SHINOBI-Art-of-Vengeance-v1.0.1.zip",
+        "sha256": "9497f1d58a196dd02d39ee7c91fc2534196ca5b3493fffda292f7195d273720e"
       },
       "files": ["winhttp.dll", "SHINOBI_AOV_ARFix.asi", "SHINOBI_AOV_ARFix.ini"],
       "ini_file": "SHINOBI_AOV_ARFix.ini",
@@ -6205,8 +6205,8 @@
       "executable": "sdhdship.exe",
       "source": {
         "kind": "archive",
-        "path": "Sleeping Dogs Definitive Edition/Sleeping-Dogs-Definitive-Edition-v1.0.1.zip",
-        "sha256": "c7bed948c91a66602adb1fef6107a32b2b09dda0c2fa04ce0070ab7208b38cdd"
+        "path": "Sleeping Dogs Definitive Edition/Sleeping-Dogs-Definitive-Edition-v1.0.2.zip",
+        "sha256": "1ad209c0eb3d7f8045ac862d81e8cc6573b65e67988b258446bfd08203a8fc62"
       },
       "files": ["winhttp.dll", "SleepingDogsDE_ARFix.asi", "SleepingDogsDE_ARFix.ini"],
       "ini_file": "SleepingDogsDE_ARFix.ini",
@@ -6596,8 +6596,8 @@
       "executable": "SOPFFO.exe",
       "source": {
         "kind": "archive",
-        "path": "Stranger of Paradise Final Fantasy Origin/Stranger-of-Paradise-Final-Fantasy-Origin-v1.0.0.zip",
-        "sha256": "21f86979aa70777f42d794d27aa95f2f68cbba43297e48f4576d9d3932c8f80a"
+        "path": "Stranger of Paradise Final Fantasy Origin/Stranger-of-Paradise-Final-Fantasy-Origin-v1.0.1.zip",
+        "sha256": "b6babe06de8f9e51b3b8d21a937d365f177d8a76cf5e137bff93726282825de1"
       },
       "files": ["dinput8.dll", "SOPFFO_ARFix.asi", "SOPFFO_ARFix.ini"],
       "ini_file": "SOPFFO_ARFix.ini",
@@ -6803,8 +6803,8 @@
       "executable": "Tales of Eternia Remastered.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Eternia Remastered/Tales-of-Eternia-Remastered-v1.1.0.zip",
-        "sha256": "1ba16e1167dfe35d2fcfd909b52582f5a952c6c3dc1dee3f5a1c599b7897b7c2"
+        "path": "Tales of Eternia Remastered/Tales-of-Eternia-Remastered-v1.1.1.zip",
+        "sha256": "42fede3678fd216da16358130889a4a09ee6eacc89b032312c05a80b5234f5c3"
       },
       "files": ["winhttp.dll", "TOERemaster_ARFix.asi", "TOERemaster_ARFix.ini"],
       "ini_file": "TOERemaster_ARFix.ini",
@@ -6819,8 +6819,8 @@
       "executable": "Tales of Graces f Remastered.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Graces f Remastered/Tales-of-Graces-f-Remastered-v1.0.0.zip",
-        "sha256": "42e63c491ccf93c9def8a5479860104bb58ec5730ffb72149a4c41d10119e5c3"
+        "path": "Tales of Graces f Remastered/Tales-of-Graces-f-Remastered-v1.0.1.zip",
+        "sha256": "e8af19b6595a7b29719fe702e4d2b87d128deacbf5be80c10b465d3489d2eaee"
       },
       "files": ["winhttp.dll", "TOGFRemaster_ARFix.asi", "TOGFRemaster_ARFix.ini"],
       "ini_file": "TOGFRemaster_ARFix.ini",
@@ -6835,8 +6835,8 @@
       "executable": "TOS.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Symphonia/Tales-of-Symphonia-v1.0.1.zip",
-        "sha256": "42c1f40ef239ef6cef4ed509690e233d50b3baa3bd27e9c8817126879b76ccd7"
+        "path": "Tales of Symphonia/Tales-of-Symphonia-v1.0.2.zip",
+        "sha256": "9882741b04ba38d75f896e898207322cfbd1dbb8247a11b18d1e3f2e000d33fa"
       },
       "files": ["dinput8.dll", "TOS_ARFix.asi", "TOS_ARFix.ini"],
       "ini_file": "TOS_ARFix.ini",
@@ -7130,8 +7130,8 @@
       "executable": "Tales of Zestiria.exe",
       "source": {
         "kind": "archive",
-        "path": "Tales of Zestiria/Tales-of-Zestiria-v1.0.0.zip",
-        "sha256": "a80a8caf773e4fccc1bb5e747ed91ecf7acb151dd758acbfc3ca7968566ca04e"
+        "path": "Tales of Zestiria/Tales-of-Zestiria-v1.0.1.zip",
+        "sha256": "41572eb51f49e1f466d4ce003a0bebf5bf5732b312b6d44990fbb201e05e57de"
       },
       "files": ["winmm.dll", "TOZ_ARFix.asi", "TOZ_ARFix.ini"],
       "ini_file": "TOZ_ARFix.ini",
@@ -7544,8 +7544,8 @@
       "executable": "WaltzAndJam.exe",
       "source": {
         "kind": "archive",
-        "path": "Waltz and Jam/Waltz-and-Jam-v1.0.0.zip",
-        "sha256": "b97fda677439d89261586e5f09f4472a9dd7f6f88b4b00536c2097499afe76f3"
+        "path": "Waltz and Jam/Waltz-and-Jam-v1.0.1.zip",
+        "sha256": "3ecdf33901daada12fede31e26ae1e1b47d47470c4f9fe379e1bd31596e25ec7"
       },
       "files": ["winhttp.dll", "WaltzAndJam_ARFix.asi", "WaltzAndJam_ARFix.ini"],
       "ini_file": "WaltzAndJam_ARFix.ini",

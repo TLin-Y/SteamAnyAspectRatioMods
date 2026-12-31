@@ -31,11 +31,11 @@ Edit `MassEffectLE_ARFix.ini` in the game folder and restart the game:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 ```
 
-The default is 1280x800 (16:10). Any size works, for example `1280` x `960` for 4:3 or `2560` x `480` for 48:9. `0` and `0` use your screen resolution. A size larger than the screen is scaled down to fit.
+`0` uses your screen size (default). Any other size is forced, for example `1280` x `960` for 4:3 or `2560` x `480` for 48:9. After connecting or disconnecting a TV, restart the game. A size larger than the screen is scaled down to fit.
 
 ## Settings
 

@@ -22,7 +22,7 @@ For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the va
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `KH_ARFix.ini` to your screen size. The default is 1280x800 (16:10). The games run in a borderless window of that size.
+Edit `Width` and `Height` in `[Resolution]` in `KH_ARFix.ini`. `0` uses your screen size (default). Any other size runs the games in a borderless window of that size. After connecting or disconnecting a TV, restart the game.
 
 ## 4. Settings (KH_ARFix.ini)
 

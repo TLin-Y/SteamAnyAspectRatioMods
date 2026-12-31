@@ -30,8 +30,8 @@ Edit `DiscoElysium_ARFix.ini`:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [View]
 Zoom = 1.0
@@ -40,7 +40,7 @@ Zoom = 1.0
 Layout = 2
 ```
 
-- `Width`, `Height`: screen resolution. `0` = use your screen resolution. The in-game resolution setting is ignored
+- `Width`, `Height`: screen resolution. `0` = your screen size (default), any other size is forced. The in-game resolution setting is ignored. After connecting or disconnecting a TV, restart the game.
 - `Zoom`: how much of the world you see, 0.5 to 2.0; above 1.0 shows more
 - `Layout`: menu and HUD area on wide screens
   - `2`: up to 21:9, centered 21:9 on wider screens

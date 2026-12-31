@@ -27,8 +27,8 @@ Edit `SHINOBI_AOV_ARFix.ini`:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 Multiplier = 1.0
@@ -37,7 +37,8 @@ Multiplier = 1.0
 Hide = true
 ```
 
-`Width` and `Height` set the resolution. `0` uses your screen resolution (borderless fullscreen). Any other size runs the game in a borderless window of that size.
+`Width` and `Height` set the resolution. `0` uses your screen size (borderless fullscreen, the default). Any other size runs the game in a borderless window of that size.
+After connecting or disconnecting a TV, restart the game.
 The in-game resolution and display mode settings are overridden by the mod.
 `Multiplier` changes the field of view (0.5 to 2.0); above 1.0 shows more of the world.
 `Hide = true` removes the black cutscene bars; `false` stretches them to the screen edges.

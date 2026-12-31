@@ -31,12 +31,12 @@ Edit `ASTLIBRA_ARFix.ini` and restart the game:
 
 ```ini
 [Display]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 Borderless = true
 ```
 
-The default is 16:10 (1280x800). `Width = 0` and `Height = 0` use the full monitor resolution.
+`0` uses your screen size (default). Any other size is forced. After connecting or disconnecting a TV, restart the game.
 
 ## Demo
 

@@ -19,6 +19,6 @@ No launch option needed.
 
 ## 3. Custom Resolution
 
-Edit `Width` and `Height` in `[Window]` in `Emperor_ARFix.ini`. The default is
-1280x800 (16:10, Steam Deck). Use your screen resolution. `Width = 0` and
-`Height = 0` use the primary monitor resolution. Minimum 1024x768.
+Edit `Width` and `Height` in `[Window]` in `Emperor_ARFix.ini`. `0` uses
+your screen size (default). Any other size is forced. Minimum 1024x768.
+After connecting or disconnecting a TV, restart the game.

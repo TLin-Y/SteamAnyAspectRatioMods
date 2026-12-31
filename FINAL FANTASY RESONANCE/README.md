@@ -25,8 +25,8 @@ Edit `FFRS_ARFix.ini` and restart the game:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 Multiplier = 1.0
@@ -36,7 +36,8 @@ Layout = Edges
 Scale = 1.0
 ```
 
-`Width` and `Height` set the resolution and aspect ratio (default 1280x800, 16:10) in a window of that size. Set both to `0` to use your screen resolution (borderless fullscreen).
+`Width` and `Height` set the resolution and aspect ratio. `0` uses your screen size (borderless fullscreen, the default). Any other size runs the game in a window of that size.
+After connecting or disconnecting a TV, restart the game.
 The in-game resolution and window settings are overridden by the mod.
 `Multiplier` scales the camera field of view (0.5 to 2.0).
 `Layout = Edges` puts the HUD at the screen edges; `Layout = Centered` keeps the HUD and menus in the 16:9 area like the original game.
