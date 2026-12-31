@@ -14,13 +14,19 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `Bayonetta_ARFix.ini`. The default is
-1280x800 (16:10). `0` uses the resolution picked in the game options.
-
-The game fills the screen with no black bars. Menus, the HUD and movies keep their
+The game fills your screen with no black bars. Menus, the HUD and movies keep their
 16:9 shape in the middle of the screen.
 
-If the resolution has a different shape than your screen (for example 32:9 on a
+You do not need to change anything. For another size, edit `Width` and `Height` in
+`[Resolution]` in `Bayonetta_ARFix.ini`:
+
+- `0` (default): your screen size, handheld or on a TV. The resolution in the game options has no effect.
+- `1`: the resolution picked in the game options. Use this to play in a small window.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+If a forced size has a different shape than your screen (for example 32:9 on a
 16:10 Steam Deck), set **Display Mode** to **Windowed** in the game's Display
 Settings. Fullscreen is switched to a borderless window automatically.
 

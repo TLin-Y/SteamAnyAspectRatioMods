@@ -29,8 +29,11 @@ namespace
     constexpr float kCanvasWidth = 1280.0f;
     constexpr float kCanvasHeight = 720.0f;
 
-    int iTargetWidth = 1280;
-    int iTargetHeight = 800;
+    constexpr int kUseScreenSize = 0;
+    constexpr int kUseGameSize = 1;
+
+    int iTargetWidth = kUseScreenSize;
+    int iTargetHeight = kUseScreenSize;
     float fFovMultiplier = 1.0f;
 
     constexpr char PATTERN_UNLOCK[] = "85 C0 75 35 8B 54 24 24 8D 44 24 20 50 8D 4C 24 14 51 6A 00 6A 00 68 ?? ?? ?? ?? 52";
@@ -52,6 +55,10 @@ namespace
     using CreateDevExFn = HRESULT(__stdcall*)(IDirect3D9Ex*, UINT, D3DDEVTYPE, HWND, DWORD, D3DPRESENT_PARAMETERS*, D3DDISPLAYMODEEX*, IDirect3DDevice9Ex**);
 
     enum class Fit { None, Canvas, Movie };
+    enum DisplayMode { Windowed, Borderless, ExclusiveFullscreen, BorderlessAllMonitors };
+
+    struct Size { int width; int height; };
+    struct CanvasArguments { void* matrix; float zNear; float zFar; };
 
     OrthoFn oOrtho = nullptr;
     CanvasFn oCanvas = nullptr;
@@ -65,6 +72,8 @@ namespace
 
     IDirect3DDevice9* gDevice = nullptr;
     Fit currentFit = Fit::None;
+    CanvasArguments uiLayout = {};
+    Size appliedSize = {};
 
     std::vector<int> ParsePattern(const char* pattern)
     {
@@ -181,8 +190,9 @@ namespace
         if (!fs::exists(path)) {
             std::ofstream defaultIni(path);
             defaultIni << "[Resolution]\n"
-                       << "; Game resolution. 0 = use the resolution picked in the game options.\n"
-                       << "Width = 1280\nHeight = 800\n\n"
+                       << "; 0 = your screen size. 1 = the resolution picked in the game options.\n"
+                       << "; Any other size is forced, for example 1280 and 800.\n"
+                       << "Width = 0\nHeight = 0\n\n"
                        << "[FOV]\n"
                        << "; 1.0 = the 16:9 horizontal FOV. Wider screens see more at the sides.\n"
                        << "; 1.1 = 110%, 0.9 = 90% (range 0.5 to 2.0).\n"
@@ -202,10 +212,12 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Height", iTargetHeight);
         inipp::get_value(ini.sections["FOV"], "Multiplier", fFovMultiplier);
 
-        if (iTargetWidth < 0 || iTargetHeight < 0 || (iTargetWidth == 0) != (iTargetHeight == 0)) {
-            SPDLOG_ERROR("Invalid resolution {}x{}; using the game's resolution.", iTargetWidth, iTargetHeight);
-            iTargetWidth = 0;
-            iTargetHeight = 0;
+        const bool isForced = iTargetWidth > kUseGameSize && iTargetHeight > kUseGameSize;
+        const bool isSpecial = iTargetWidth == iTargetHeight && (iTargetWidth == kUseScreenSize || iTargetWidth == kUseGameSize);
+        if (!isForced && !isSpecial) {
+            SPDLOG_ERROR("Invalid resolution {}x{}; using the screen size.", iTargetWidth, iTargetHeight);
+            iTargetWidth = kUseScreenSize;
+            iTargetHeight = kUseScreenSize;
         }
         if (!(fFovMultiplier >= 0.5f && fFovMultiplier <= 2.0f)) {
             SPDLOG_ERROR("FOV Multiplier must be 0.5-2.0; using 1.0.");
@@ -218,7 +230,7 @@ namespace
 
     float RenderAspect()
     {
-        if (iTargetWidth > 0 && iTargetHeight > 0) return static_cast<float>(iTargetWidth) / static_cast<float>(iTargetHeight);
+        if (appliedSize.width > 0 && appliedSize.height > 0) return static_cast<float>(appliedSize.width) / static_cast<float>(appliedSize.height);
         const int w = GetRenderWidth();
         const int h = GetRenderHeight();
         if (w <= 0 || h <= 0) return kNativeAspect;
@@ -287,6 +299,12 @@ namespace
         return result;
     }
 
+    void* __cdecl FitUiLayout(void* m, float zn, float zf)
+    {
+        uiLayout = { m, zn, zf };
+        return FitCanvas(m, zn, zf);
+    }
+
     void* __cdecl FitMovieCanvas(void* m, float zn, float zf)
     {
         currentFit = Fit::Movie;
@@ -320,18 +338,51 @@ namespace
         return oPersp(m, fovY, aspect, zn, zf);
     }
 
+    HWND FindGameWindow()
+    {
+        HWND window = nullptr;
+        EnumWindows([](HWND candidate, LPARAM result) -> BOOL {
+            DWORD process = 0;
+            GetWindowThreadProcessId(candidate, &process);
+            if (process != GetCurrentProcessId() || !IsWindowVisible(candidate)) return TRUE;
+            *reinterpret_cast<HWND*>(result) = candidate;
+            return FALSE;
+        }, reinterpret_cast<LPARAM>(&window));
+        return window;
+    }
+
+    Size ScreenSize(int mode)
+    {
+        if (mode == BorderlessAllMonitors) return { GetSystemMetrics(SM_CXVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN) };
+        MONITORINFOEXW monitor = {};
+        monitor.cbSize = sizeof(monitor);
+        DEVMODEW current = {};
+        current.dmSize = sizeof(current);
+        const HMONITOR handle = MonitorFromWindow(FindGameWindow(), MONITOR_DEFAULTTOPRIMARY);
+        if (!GetMonitorInfoW(handle, &monitor) || !EnumDisplaySettingsW(monitor.szDevice, ENUM_CURRENT_SETTINGS, &current)) return {};
+        return { static_cast<int>(current.dmPelsWidth), static_cast<int>(current.dmPelsHeight) };
+    }
+
+    void ChooseSize(int& mode, Size& size)
+    {
+        if (iTargetWidth == kUseGameSize) return;
+        const Size wanted = iTargetWidth == kUseScreenSize ? ScreenSize(mode) : Size{ iTargetWidth, iTargetHeight };
+        if (wanted.width <= 0 || wanted.height <= 0) return;
+        size = wanted;
+        if (mode == ExclusiveFullscreen) mode = Borderless;
+    }
+
     int __cdecl HookedLock(int mode, int width, int height, int flag)
     {
+        const float previousAspect = RenderAspect();
         const int inMode = mode;
-        const int inW = width;
-        const int inH = height;
-        if (iTargetWidth > 0 && iTargetHeight > 0) {
-            width = iTargetWidth;
-            height = iTargetHeight;
-            if (mode == 2) mode = 1;
-        }
-        SPDLOG_INFO("Display mode {} -> {}: {}x{} -> {}x{}", inMode, mode, inW, inH, width, height);
-        return oLock(mode, width, height, flag);
+        Size size = { width, height };
+        ChooseSize(mode, size);
+        SPDLOG_INFO("Display mode {} -> {}: {}x{} -> {}x{}", inMode, mode, width, height, size.width, size.height);
+        appliedSize = size;
+        const int result = oLock(mode, size.width, size.height, flag);
+        if (uiLayout.matrix && RenderAspect() != previousAspect) FitCanvas(uiLayout.matrix, uiLayout.zNear, uiLayout.zFar);
+        return result;
     }
 
     HRESULT __stdcall HookedCreateDevice(IDirect3D9Ex* d3d, UINT adapter, D3DDEVTYPE type, HWND window, DWORD flags,
@@ -432,7 +483,7 @@ namespace
                 oCanvas = reinterpret_cast<CanvasFn>(ortho[0] - 0x3E);
                 oOrtho = reinterpret_cast<OrthoFn>(CallTarget(ortho[0] + 0x0C));
                 WriteRel32(ortho[0] + 0x0C, 0xE8, reinterpret_cast<void*>(&HookedOrtho));
-                RedirectCanvasCall("PATTERN_UI_LAYOUT", PATTERN_UI_LAYOUT, 0x10, &FitCanvas);
+                RedirectCanvasCall("PATTERN_UI_LAYOUT", PATTERN_UI_LAYOUT, 0x10, &FitUiLayout);
                 RedirectCanvasCall("PATTERN_UI_PASS", PATTERN_UI_PASS, 0x19, &FitCanvas);
                 RedirectCanvasCall("PATTERN_MOVIE", PATTERN_MOVIE, 0x0D, &FitMovieCanvas);
                 SPDLOG_INFO("UI canvas hooks installed.");
@@ -440,7 +491,7 @@ namespace
         }
 
         auto lock = FindAll(PATTERN_LOCK_CALL);
-        if (ExpectCount("PATTERN_LOCK_CALL", 1, lock.size())) {
+        if (GetRenderWidth && ExpectCount("PATTERN_LOCK_CALL", 1, lock.size())) {
             oLock = reinterpret_cast<LockFn>(CallTarget(lock[0] + 8));
             WriteRel32(lock[0] + 8, 0xE8, reinterpret_cast<void*>(&HookedLock));
             SPDLOG_INFO("Resolution hook installed.");
