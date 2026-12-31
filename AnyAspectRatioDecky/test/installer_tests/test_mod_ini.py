@@ -77,6 +77,25 @@ class ResolutionTests(GameTest):
             with self.subTest(before=before):
                 self.assertEqual(after or before, rewrite_ini_resolution(before, 1920, 1080, pairs))
 
+    def test_rewrite_keeps_screen_size_and_game_size_but_replaces_a_forced_one(self) -> None:
+        pixels = (IniResolutionPair("Resolution", "Width", "Height", "pixels"),)
+        ratio = (IniResolutionPair("Resolution", "Width", "Height", "ratio"),)
+        cases = (
+            (pixels, ("0", "0"), None),
+            (pixels, ("1", "1"), None),
+            (pixels, ("1280", "800"), ("1920", "1080")),
+            (ratio, ("0", "0"), None),
+            (ratio, ("1", "1"), None),
+            (ratio, ("1.0", "1.0"), None),
+            (ratio, ("16", "10"), ("16", "9")),
+            (ratio, ("2", "1"), ("16", "9")),
+        )
+        for pairs, before, after in cases:
+            with self.subTest(kind=pairs[0].kind, before=before):
+                ini = "[Resolution]\nWidth = {}\nHeight = {}\n"
+                expected = ini.format(*(after or before)).encode()
+                self.assertEqual(expected, rewrite_ini_resolution(ini.format(*before).encode(), 1920, 1080, pairs))
+
     def test_update_never_overwrites_a_concurrent_edit(self) -> None:
         fix = mod(archive_source(), "fix.ini", ini_file="fix.ini", ini_resolution=PIXELS_AND_RATIO)
         self.write({"fix.ini": "[Resolution]\nWidth=1280\nHeight=800\n"})

@@ -35,7 +35,8 @@ def _number_replacements(
         return []
     if whole_numbers and not all(value.isdigit() for value in current):
         return []
-    if any(float(value) <= 0 for value in current):
+    # 0 = the screen's size, 1 x 1 = the size picked in the game: the mod decides, nothing to write.
+    if any(float(value) <= 0 for value in current) or all(float(value) == 1 for value in current):
         return []
     return [(row, _with_decimals_of(value, number)) for row, value, number in zip(rows, current, numbers)]
 
