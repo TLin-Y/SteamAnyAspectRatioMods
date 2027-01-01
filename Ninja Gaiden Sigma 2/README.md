@@ -2,7 +2,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
 
-Aspect ratio fix only, based on [NinjaGaidenMCFix](https://codeberg.org/Lyall/NinjaGaidenMCFix) by Lyall. Default 16:10 (1280x800).
+Aspect ratio fix only, based on [NinjaGaidenMCFix](https://codeberg.org/Lyall/NinjaGaidenMCFix) by Lyall. The game takes the shape of your screen.
 
 ## Install
 
@@ -11,7 +11,12 @@ Aspect ratio fix only, based on [NinjaGaidenMCFix](https://codeberg.org/Lyall/Ni
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` under `[Custom Resolution]` in `NinjaGaidenMCFix.ini`.
+Set the resolution in the game to 3840x2160. The mod replaces it with the size from `NinjaGaidenMCFix.ini`. Edit `Width` and `Height` under `[Custom Resolution]`.
+
+- `0` (default): your screen size.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 If the game crashes or shows a black screen during in-game movies (opening a chest, the logo), try renaming the `databin/movie` folder.
 

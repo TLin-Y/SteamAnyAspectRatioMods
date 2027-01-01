@@ -4191,14 +4191,15 @@
         "file_hashes": {
           "dinput8.dll": "fa266e3513d02c08a1b808f28c10538a489eaffaa4b0707f7cc1066e71b5afd7",
           "NinjaGaidenMCFix.asi": "5a9de7efab7c94ecce88c3a7ddcee714e7b88de1780b9401d15f47125338fbd3",
-          "NinjaGaidenMCFix.ini": "5076936f344d38d127fa2d6ac08e7e324fa68f7db0c23925df550e444428429f"
+          "NinjaGaidenMCFix.ini": "6af25800b56eb9ecaffe7fb816e7861fd406b3bcb2cfa4869d7e1641f41d1ec0"
         },
         "path": "Ninja Gaiden Sigma 2/NG2 Aspect Ratio"
       },
       "files": ["dinput8.dll", "NinjaGaidenMCFix.asi", "NinjaGaidenMCFix.ini"],
       "ini_file": "NinjaGaidenMCFix.ini",
       "ini_resolution": [{"section": "Custom Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "wine_dll_overrides": ["dinput8=n,b"],
+      "display_tags": ["set-3840x2160"]
     },
     {
       "id": "ninja-gaiden-sigma-mcfix",
