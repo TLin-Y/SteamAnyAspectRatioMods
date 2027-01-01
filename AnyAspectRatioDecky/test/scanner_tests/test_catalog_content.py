@@ -24,7 +24,7 @@ LOADER_LICENSE = "LICENSE-Ultimate-ASI-Loader.txt"
 WIN64 = "Binaries/Win64"
 
 # Counts to bump when adding one of our own mods (see AGENTS.md, catalog step 5).
-OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 149, 148, 1, 0, 154
+OWN_MODS, OWN_ARCHIVES, OWN_DIRECTORIES, OWN_LOOSE_FILES, RESOLUTION_MODS = 149, 148, 1, 0, 152
 
 # Files our own zips may carry besides the mod files, README.md, the loader license and .jpg screenshots.
 ZIP_EXTRAS = {
@@ -335,7 +335,7 @@ INI_DEFAULTS = {
         "Resolution": {"Width": 0, "Height": 0, "Borderless": True},
         "AspectRatio": {"Enabled": True, "EventBars": False}, "Camera": {"FOV": 1.0},
     },
-    "devil-may-cry-5": {"Resolution": {"Width": 0, "Height": 0}, "AspectRatio": {"EnableARFix": True, "AspectWidth": 0, "AspectHeight": 0}},
+    "devil-may-cry-5": {"Resolution": {"Width": 0, "Height": 0}, "AspectRatio": {"EnableARFix": True}},
     "phoenix-wright-ace-attorney-trilogy": {"Resolution": {"Width": 0, "Height": 0}},
     "final-fantasy-xii-the-zodiac-age": {
         "Window": {"Width": 0, "Height": 0}, "Resolution": {"Enabled": True}, "FOV": {"Enabled": True},

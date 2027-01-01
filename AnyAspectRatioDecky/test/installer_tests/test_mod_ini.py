@@ -1,3 +1,4 @@
+from dataclasses import replace
 from unittest.mock import patch
 
 from support.builders import archive_source, catalog_mod, loose_mod, mod, zip_bytes
@@ -45,7 +46,8 @@ class ResolutionTests(GameTest):
         self.assert_files({"fix.ini": None})
 
     def test_ratio_update_keeps_keys_decimals_and_every_other_byte(self) -> None:
-        ori = catalog_mod("ori-and-the-will-of-the-wisps")
+        pair = IniResolutionPair("AspectRatio", "TargetWidth", "TargetHeight", "ratio")
+        ori = replace(catalog_mod("ori-and-the-will-of-the-wisps"), ini_resolution=(pair,))
         original = b"\xef\xbb\xbf[AspectRatio]\r\nTargetWidth = 16.0 ; width\r\nTargetHeight = 10.0\r\n[FOV]\r\nFOVScale = 1.0\r\n"
         self.write({ori.ini_file: original})
         for (width, height), ratio in (((1920, 1080), (b"16.0", b"9.0")), ((1280, 800), (b"8.0", b"5.0"))):

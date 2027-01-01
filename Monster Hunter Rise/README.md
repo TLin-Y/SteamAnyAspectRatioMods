@@ -48,9 +48,7 @@ Field of view: change `Multiplier` under `[FOV]` in MHRiseFix.ini (1.0 = default
 
 5. Full-Screen Stretching (old way)
 
-Set your SteamOS display scaling to "Stretch" and set the in-game resolution to 1280x720. In the ini, set Width and Height to 1, and TargetWidth and TargetHeight to the ratio of your screen, for example 16 and 10. The picture is rendered at that ratio and stretched to fill the screen.
-
-To go back to this behavior only, set `Enabled = false` under `[FitScreen]` in MHRiseFix.ini.
+Set your SteamOS display scaling to "Stretch" and set the in-game resolution to 1280x720. In MHRiseFix.ini, set `Width` and `Height` to 1, and `Enabled = false` under `[FitScreen]`. The ratio is taken from your screen.
 
 ## Demo
 

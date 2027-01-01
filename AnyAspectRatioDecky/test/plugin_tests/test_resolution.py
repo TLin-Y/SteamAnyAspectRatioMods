@@ -8,8 +8,12 @@ from support.plugin import LOGGER_NAME, PluginTest
 
 from store.dependencies import CatalogSource
 from store.plugin_store import Settings
+from scanner.mod_catalog import IniResolutionPair
 
-ORI = catalog_mod("ori-and-the-will-of-the-wisps")
+ORI = replace(
+    catalog_mod("ori-and-the-will-of-the-wisps"),
+    ini_resolution=(IniResolutionPair("AspectRatio", "TargetWidth", "TargetHeight", "ratio"),),
+)
 ORI_INI = b"[AspectRatio]\nTargetWidth = 16.0\nTargetHeight = 10.0\nOther = keep\n"
 
 

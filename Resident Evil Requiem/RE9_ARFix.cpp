@@ -27,10 +27,6 @@ namespace
     constexpr char sLogFile[] = "RE9_ARFix.log";
 
     bool bEnableARFix = true;
-    int iAspectWidth = 0;
-    int iAspectHeight = 0;
-    bool bAutoAspect = true;
-    float fTargetAR = 0.0f;
     constexpr float kNativeAR = 16.0f / 9.0f;
     bool bEnableFOVFix = true;
     float fFOVScale = 1.0f;
@@ -69,9 +65,14 @@ namespace
         return static_cast<float>(rect.right) / static_cast<float>(rect.bottom);
     }
 
+    float ScreenAspect()
+    {
+        return static_cast<float>(GetSystemMetrics(SM_CXSCREEN)) / static_cast<float>(GetSystemMetrics(SM_CYSCREEN));
+    }
+
     float TargetAspect()
     {
-        return bAutoAspect ? WindowAspect() : fTargetAR;
+        return bFitScreen ? WindowAspect() : ScreenAspect();
     }
 
     struct Region
@@ -294,7 +295,7 @@ namespace
             Sleep(500);
             aspect = TargetAspect();
         }
-        if (bAutoAspect) SPDLOG_INFO("Screen aspect {:.4f}.", aspect);
+        SPDLOG_INFO("Screen aspect {:.4f}.", aspect);
         if (bFitScreen && aspect > kNativeAR + 0.01f) HideCutsceneBars(ImageRegions(true));
     }
 
@@ -411,27 +412,17 @@ namespace
             ini.parse(iniFile);
             ini.strip_trailing_comments();
             inipp::get_value(ini.sections["AspectRatio"], "EnableARFix", bEnableARFix);
-            inipp::get_value(ini.sections["AspectRatio"], "AspectWidth", iAspectWidth);
-            inipp::get_value(ini.sections["AspectRatio"], "AspectHeight", iAspectHeight);
             inipp::get_value(ini.sections["FOV"], "EnableFOVFix", bEnableFOVFix);
             inipp::get_value(ini.sections["FOV"], "FOVScale", fFOVScale);
             inipp::get_value(ini.sections["FitScreen"], "Enabled", bFitScreen);
         } else {
             SPDLOG_WARN("{} not found; using defaults.", sConfigFile);
         }
-        bAutoAspect = iAspectWidth <= 0 || iAspectHeight <= 0;
-        if (!bAutoAspect) fTargetAR = static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
         if (!(fFOVScale > 0.0f && fFOVScale <= 2.0f)) {
             SPDLOG_ERROR("FOVScale {} out of range (0 - 2.0); using 1.0.", fFOVScale);
             fFOVScale = 1.0f;
         }
-        if (bAutoAspect) {
-            SPDLOG_INFO("Config: AR={} (auto, from the game window), FOV={} scale {:.3f}, FitScreen={}",
-                bEnableARFix, bEnableFOVFix, fFOVScale, bFitScreen);
-        } else {
-            SPDLOG_INFO("Config: AR={} ({}:{} = {:.4f}), FOV={} scale {:.3f}, FitScreen={}",
-                bEnableARFix, iAspectWidth, iAspectHeight, fTargetAR, bEnableFOVFix, fFOVScale, bFitScreen);
-        }
+        SPDLOG_INFO("Config: AR={}, FOV={} scale {:.3f}, FitScreen={}", bEnableARFix, bEnableFOVFix, fFOVScale, bFitScreen);
     }
 
     DWORD WINAPI MainThread(void*)

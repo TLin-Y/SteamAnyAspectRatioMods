@@ -60,14 +60,14 @@ class CatalogRuleTests(CatalogEditTest):
             "width",
             [{**pair, "kind": "guess"}],
             [{**pair, "width": "TargetWidth\nOther"}],
-            [{**pair, "height": "targetwidth"}],
+            [{**pair, "height": "width"}],
             [pair, pair],
             [{"section": "UserSettings", "key": "Resolution", "kind": "pixels"}],
         ), "ini_resolution")
         self.assert_rejected(entry, "ini_resolution_strings", (
             "key",
             [{"section": "UserSettings", "key": "Resolution", "kind": "pixels"}],
-            [{"section": "AspectRatio", "key": "TargetWidth"}],
+            [{"section": "Resolution", "key": "Width"}],
         ), "ini_resolution")
 
     def test_display_tags_must_be_unique_safe_identifiers(self) -> None:

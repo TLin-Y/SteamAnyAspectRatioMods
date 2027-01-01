@@ -16,11 +16,15 @@ Launch option: `WINEDLLOVERRIDES="version=n,b" %command%`
 
 For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the value `version=n,b`.
 
-## 3. Custom Aspect Ratio
+## 3. Resolution
 
-The mod follows the resolution set in the game, so a handheld and a docked TV both work without changing anything. Full screen always fills your screen: the game keeps the height you selected and takes the shape of your screen. After connecting or disconnecting a TV, restart the game.
+Play in full screen. The picture always takes the shape of your screen. Edit `Width` and `Height` in `OriARFix.ini`, then restart the game.
 
-To force one aspect ratio, edit `TargetWidth` and `TargetHeight` in `OriARFix.ini`, for example 16 and 10, then restart the game. 0 and 0 (default) is automatic.
+- `0` (default): your screen size. The resolution in the game options has no effect in full screen.
+- `1`: the resolution picked in the game. Full screen keeps its height and takes the shape of your screen. Use a lower one for more speed.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+With `0` and `1`, a window keeps the size picked in the game. After connecting or disconnecting a TV, restart the game.
 
 ## 4. Settings (OriARFix.ini)
 

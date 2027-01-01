@@ -24,10 +24,10 @@ Value: dinput8=n,b
 
 3. Custom Aspect Ratio & FOV
 
-The mod matches your screen's aspect ratio automatically (AspectWidth = 0 and AspectHeight = 0 in RE9_ARFix.ini). To force a ratio, set AspectWidth / AspectHeight, for example 16 / 10. On 4:3 and 16:10 screens you keep the full 16:9 side view. Change the FOV with FOVScale (default 1.0). Cutscenes fill the screen too.
+The picture always takes the shape of your screen or window. On 4:3 and 16:10 screens you keep the full 16:9 side view. Change the FOV with FOVScale (default 1.0). Cutscenes fill the screen too.
 
 4. Full-Screen Stretching (old way)
 
-The old way (in-game 1280x720 with SteamOS display scaling set to "Stretch") still works. To go back to the game's own black bars, set Enabled = false under [FitScreen] in RE9_ARFix.ini.
+The old way (in-game 1280x720 with SteamOS display scaling set to "Stretch") still works. Set Enabled = false under [FitScreen] in RE9_ARFix.ini. The ratio is taken from your screen.
 
-The bundled dinput8.dll is from Ultimate ASI Loader. Its MIT license is included in Resident-Evil-Requiem-v1.3.0.zip and in the repository root.
+The bundled dinput8.dll is from Ultimate ASI Loader. Its MIT license is included in Resident-Evil-Requiem-v1.4.0.zip and in the repository root.

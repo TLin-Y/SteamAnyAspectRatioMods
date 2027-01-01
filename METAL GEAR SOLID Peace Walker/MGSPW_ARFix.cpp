@@ -31,8 +31,6 @@ namespace
         bool removeBars = true;
         bool adjustHud = true;
         bool skipIntro = true;
-        int width = 0;
-        int height = 0;
         float fieldOfView = 1.0f;
         HudLayout layout = HudLayout::CenteredOnUltrawide;
         float widestHud = 21.0f / 9.0f;
@@ -141,12 +139,11 @@ namespace Screen
 
     void FitPicture(SafetyHookContext& context)
     {
-        const bool isFixed = settings.width > 0 && settings.height > 0;
-        const int width = isFixed ? settings.width : static_cast<int>(context.r15);
-        const int height = isFixed ? settings.height : static_cast<int>(context.r14);
+        const int width = static_cast<int>(context.r15);
+        const int height = static_cast<int>(context.r14);
         if (width <= 0 || height <= 0)
             return;
-        pictureWidth = static_cast<int>(context.r15);
+        pictureWidth = width;
         SetSizes(static_cast<float>(width) / static_cast<float>(height));
         logFile->info("Picture shape {}x{}", width, height);
     }
@@ -1290,8 +1287,6 @@ namespace Startup
             ini.parse(file);
         ini.strip_trailing_comments();
         inipp::get_value(ini.sections["AspectRatio"], "Enabled", settings.removeBars);
-        inipp::get_value(ini.sections["Resolution"], "Width", settings.width);
-        inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
         inipp::get_value(ini.sections["View"], "FOV", settings.fieldOfView);
         inipp::get_value(ini.sections["Intro"], "Skip", settings.skipIntro);
         inipp::get_value(ini.sections["HUD"], "Enabled", settings.adjustHud);
@@ -1301,7 +1296,7 @@ namespace Startup
         if (std::string widest; inipp::get_value(ini.sections["HUD"], "MaxRatio", widest))
             settings.widestHud = ReadRatio(widest);
         settings.fieldOfView = std::clamp(settings.fieldOfView, 0.5f, 2.0f);
-        logFile->info("AspectRatio {} Resolution {}x{} FOV {} Skip {} HUD {} Layout {} MaxRatio {}", settings.removeBars, settings.width, settings.height,
+        logFile->info("AspectRatio {} FOV {} Skip {} HUD {} Layout {} MaxRatio {}", settings.removeBars,
             settings.fieldOfView, settings.skipIntro, settings.adjustHud, layout, settings.widestHud);
     }
 

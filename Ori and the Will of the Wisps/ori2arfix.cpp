@@ -47,8 +47,7 @@ namespace Config
 {
     namespace
     {
-        float targetWidth = 0.0f;
-        float targetHeight = 0.0f;
+        Size resolution;
         bool maintainFov = true;
         float fovScale = 1.0f;
 
@@ -59,9 +58,14 @@ namespace Config
             SPDLOG_INFO("[{}] {} = {}", section, key, value);
         }
 
-        bool HasFixedRatio()
+        bool KeepsGameResolution()
         {
-            return targetWidth > 0.0f && targetHeight > 0.0f;
+            return resolution == Size{ 1, 1 };
+        }
+
+        bool HasForcedResolution()
+        {
+            return resolution.IsValid() && !KeepsGameResolution();
         }
 
         void Load(const std::filesystem::path& path)
@@ -71,8 +75,8 @@ namespace Config
             if (!file)
                 SPDLOG_WARN("OriARFix.ini not found, using the defaults.");
             ini.parse(file);
-            Read(ini, "AspectRatio", "TargetWidth", targetWidth);
-            Read(ini, "AspectRatio", "TargetHeight", targetHeight);
+            Read(ini, "Resolution", "Width", resolution.width);
+            Read(ini, "Resolution", "Height", resolution.height);
             Read(ini, "FOV", "MaintainFOV", maintainFov);
             Read(ini, "FOV", "FOVScale", fovScale);
         }
@@ -140,12 +144,13 @@ namespace Game
     }
 }
 
-namespace FullScreen
+namespace Resolution
 {
     namespace
     {
         Size lastScreen;
         Size lastMonitor;
+        int lastMode = -1;
 
         HWND FindGameWindow()
         {
@@ -175,25 +180,33 @@ namespace FullScreen
             return { info.rcMonitor.right - info.rcMonitor.left, info.rcMonitor.bottom - info.rcMonitor.top };
         }
 
-        void FitToMonitorShape()
+        Size WantedSize(const Size& screen, const Size& monitor)
         {
-            if (Config::HasFixedRatio() || !Game::isFullScreen(nullptr))
-            {
-                lastScreen = {};
-                return;
-            }
+            if (Config::HasForcedResolution())
+                return Config::resolution;
+            if (!Game::isFullScreen(nullptr))
+                return screen;
+            if (Config::KeepsGameResolution())
+                return { static_cast<int>(std::lround(screen.height * monitor.Ratio())), screen.height };
+            return monitor;
+        }
+
+        void Apply()
+        {
             const Size screen = Game::ScreenSize();
             const Size monitor = MonitorSize();
-            if (!screen.IsValid() || !monitor.IsValid() || (screen == lastScreen && monitor == lastMonitor))
+            const int mode = Game::getFullScreenMode(nullptr);
+            if (!screen.IsValid() || !monitor.IsValid() || (screen == lastScreen && monitor == lastMonitor && mode == lastMode))
                 return;
             lastScreen = screen;
             lastMonitor = monitor;
+            lastMode = mode;
 
-            const Size fitted{ static_cast<int>(std::lround(screen.height * monitor.Ratio())), screen.height };
-            if (std::abs(fitted.width - screen.width) <= 1)
+            const Size wanted = WantedSize(screen, monitor);
+            if (std::abs(wanted.width - screen.width) <= 1 && wanted.height == screen.height)
                 return;
-            SPDLOG_INFO("Full screen {}x{} -> {}x{}.", screen.width, screen.height, fitted.width, fitted.height);
-            Game::setResolution(fitted.width, fitted.height, Game::getFullScreenMode(nullptr), nullptr);
+            SPDLOG_INFO("Resolution {}x{} -> {}x{}.", screen.width, screen.height, wanted.width, wanted.height);
+            Game::setResolution(wanted.width, wanted.height, mode, nullptr);
         }
     }
 }
@@ -209,12 +222,9 @@ namespace View
         void UpdateRatio()
         {
             const Size screen = Game::ScreenSize();
-            if (!Config::HasFixedRatio() && !screen.IsValid())
+            if (!screen.IsValid() || screen.Ratio() == ratio)
                 return;
-            const float wanted = Config::HasFixedRatio() ? Config::targetWidth / Config::targetHeight : screen.Ratio();
-            if (wanted == ratio)
-                return;
-            ratio = wanted;
+            ratio = screen.Ratio();
             Memory::Write(reinterpret_cast<std::uint8_t*>(Game::ratioConstant), ratio);
             SPDLOG_INFO("Aspect ratio {:.4f}, screen {}x{}.", ratio, screen.width, screen.height);
         }
@@ -246,7 +256,7 @@ namespace View
 
         void OnAspectManagerFixedUpdate(void* self, MethodInfo method)
         {
-            FullScreen::FitToMonitorShape();
+            Resolution::Apply();
             UpdateRatio();
             aspectManagerHook.unsafe_call<void>(self, method);
         }

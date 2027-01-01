@@ -49,9 +49,6 @@ void LoadConfig() {
     ini.parse(file);
     ini.strip_trailing_comments();
 
-    float width = Setting(ini, "AspectRatio", "TargetWidth", 0.0f);
-    float height = Setting(ini, "AspectRatio", "TargetHeight", 0.0f);
-
     float fovScale = Setting(ini, "FOV", "FOVScale", 1.0f);
     if (fovScale > 0.0f && fovScale <= 2.0f) config.fovScale = fovScale;
     else SPDLOG_ERROR("FOVScale must be above 0 and up to 2; using 1.");
@@ -63,8 +60,7 @@ void LoadConfig() {
     if (config.width == useGameSize) config.customResolution = false;
     if (!config.customResolution || config.width <= 0 || config.height <= 0)
         std::tie(config.width, config.height) = Util::GetPhysicalDesktopDimensions();
-    if (width > 0.0f && height > 0.0f) config.ratio = width / height;
-    else if (config.width > 0 && config.height > 0) config.ratio = static_cast<float>(config.width) / config.height;
+    if (config.width > 0 && config.height > 0) config.ratio = static_cast<float>(config.width) / config.height;
 }
 
 std::uint8_t* FindOne(const char* feature, const char* pattern) {
@@ -168,9 +164,8 @@ bool SameRatio(float a, float b) {
 }
 
 bool ShowsWholeScreen(const GameCamera& camera) {
-    float customRatio = static_cast<float>(config.width) / config.height;
     return !(camera.flags & kOrthographic)
-        && (SameRatio(camera.aspect, kNativeRatio) || SameRatio(camera.aspect, customRatio) || SameRatio(camera.aspect, config.ratio));
+        && (SameRatio(camera.aspect, kNativeRatio) || SameRatio(camera.aspect, config.ratio));
 }
 
 void __fastcall BuildProjection(GameCamera* camera) {

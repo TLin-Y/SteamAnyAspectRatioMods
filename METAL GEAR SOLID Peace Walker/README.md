@@ -18,7 +18,7 @@ For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the va
 
 ## 3. Custom Aspect Ratio
 
-The picture takes the shape of your screen or window by default. For another shape, edit `Width` and `Height` in `[Resolution]` in `MGSPW_ARFix.ini`, for example 1280 and 960 for 4:3. `0` means automatic.
+The picture takes the shape of your screen or window.
 
 The sharpness comes from the resolution in the game's launcher. Pick a higher one on a large screen. On a handheld, a lower one makes the game run smoother.
 

@@ -37,8 +37,8 @@ The picture always takes the shape of the window. Screens narrower than 16:9 sho
 
 4. Full-Screen Stretching (old way)
 
-The old way (in-game 1280x720 with SteamOS display scaling set to "Stretch") still works. Set Width and Height to 1, and AspectWidth and AspectHeight to the ratio of your screen, for example 16 and 10. To go back to the game's own black bars, set Enabled = false under [FitScreen].
+The old way (in-game 1280x720 with SteamOS display scaling set to "Stretch") still works. Set Width and Height to 1, and Enabled = false under [FitScreen]. The ratio is taken from your screen.
 
 Use the game's borderless or windowed mode.
 
-The bundled dinput8.dll is from Ultimate ASI Loader. Its MIT license is included in Devil-May-Cry-5-v1.3.0.zip and in the repository root.
+The bundled dinput8.dll is from Ultimate ASI Loader. Its MIT license is included in Devil-May-Cry-5-v1.4.0.zip and in the repository root.

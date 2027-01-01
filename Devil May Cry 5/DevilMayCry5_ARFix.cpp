@@ -35,8 +35,6 @@ std::string sLogFile = "DevilMayCry5_ARFix.log";
 std::filesystem::path ExePath;
 
 bool bEnableARFix = true;
-int iAspectWidth = 0;
-int iAspectHeight = 0;
 float fTargetARValue = 1.6f;
 bool bFitScreen = true;
 
@@ -131,8 +129,6 @@ void Install() {
 }
 }
 
-bool AutomaticRatio() { return iAspectWidth <= 0 || iAspectHeight <= 0; }
-
 void Configuration() {
     std::ifstream iniFile(ExePath / sConfigFile);
     if (!iniFile) {
@@ -143,14 +139,12 @@ void Configuration() {
     ini.strip_trailing_comments();
 
     bEnableARFix = GetConfigAndLog(ini, "AspectRatio", "EnableARFix", true);
-    iAspectWidth = GetConfigAndLog(ini, "AspectRatio", "AspectWidth", 0);
-    iAspectHeight = GetConfigAndLog(ini, "AspectRatio", "AspectHeight", 0);
 
     Window::width = GetConfigAndLog(ini, "Resolution", "Width", 0);
     Window::height = GetConfigAndLog(ini, "Resolution", "Height", 0);
     Window::ChooseSize();
-    fTargetARValue = AutomaticRatio() ? Window::Ratio() : static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
-    SPDLOG_INFO("Target Aspect Ratio: {:.6f}{}", fTargetARValue, AutomaticRatio() ? " (automatic)" : "");
+    fTargetARValue = Window::Ratio();
+    SPDLOG_INFO("Target Aspect Ratio: {:.6f}", fTargetARValue);
     bFitScreen = GetConfigAndLog(ini, "FitScreen", "Enabled", true);
     Stretch::bEnabled = GetConfigAndLog(ini, "Stretch", "Enabled", true);
 }
@@ -775,7 +769,7 @@ DWORD __stdcall Main(void*) {
     Stretch::Install();
     Sleep(1000);
 
-    if (fits && AutomaticRatio()) SPDLOG_INFO("The camera follows the shape of the picture.");
+    if (fits) SPDLOG_INFO("The camera follows the shape of the picture.");
     else AspectRatio();
     Window::Install();
 

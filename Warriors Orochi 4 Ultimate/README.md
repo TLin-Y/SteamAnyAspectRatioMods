@@ -33,5 +33,3 @@ Under [Custom Resolution], Width and Height set the last resolution of the game'
 In full screen the game stretches a forced size to the whole screen. Use windowed mode for a size with another shape than your screen.
 
 After connecting or disconnecting a TV, restart the game.
-
-To force another shape, set TargetWidth and TargetHeight, for example 16 and 10. 0 is automatic.

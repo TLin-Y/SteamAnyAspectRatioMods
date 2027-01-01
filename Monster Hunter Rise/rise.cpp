@@ -32,8 +32,6 @@ inipp::Ini<char> ini;
 std::string sConfigFile = sFixName + ".ini";
 std::filesystem::path FixPath;
 
-float fTargetWidth = 0.0f;
-float fTargetHeight = 0.0f;
 float fTargetRatio = 1.6f;
 bool bFitScreen = true;
 bool bAlignHud = true;
@@ -141,8 +139,6 @@ void Install() {
 }
 }
 
-bool AutomaticRatio() { return !(fTargetWidth > 0.0f && fTargetHeight > 0.0f); }
-
 void Configuration()
 {
     std::ifstream iniFile(FixPath / sConfigFile);
@@ -154,8 +150,6 @@ void Configuration()
     ini.parse(iniFile);
     ini.strip_trailing_comments();
 
-    fTargetWidth = GetConfigAndLog(ini, "AspectRatio", "TargetWidth", 0.0f);
-    fTargetHeight = GetConfigAndLog(ini, "AspectRatio", "TargetHeight", 0.0f);
     bFitScreen = GetConfigAndLog(ini, "FitScreen", "Enabled", true);
     bAlignHud = GetConfigAndLog(ini, "FitScreen", "AlignHUD", true);
     fFovMultiplier = std::clamp(GetConfigAndLog(ini, "FOV", "Multiplier", 1.0f), 0.5f, 2.0f);
@@ -163,9 +157,9 @@ void Configuration()
     Window::width = GetConfigAndLog(ini, "Resolution", "Width", 0);
     Window::height = GetConfigAndLog(ini, "Resolution", "Height", 0);
     Window::ChooseSize();
-    fTargetRatio = AutomaticRatio() ? Window::Ratio() : fTargetWidth / fTargetHeight;
+    fTargetRatio = Window::Ratio();
 
-    SPDLOG_INFO("Target Ratio: {}{}", fTargetRatio, AutomaticRatio() ? " (automatic)" : "");
+    SPDLOG_INFO("Target Ratio: {}", fTargetRatio);
     SPDLOG_INFO("----------");
 }
 
@@ -636,7 +630,7 @@ DWORD __stdcall Main(void*)
     SPDLOG_INFO("Waiting 15 seconds for DRM initialization...");
     Sleep(15000);
 
-    if (bFitScreen && AutomaticRatio()) SPDLOG_INFO("The camera follows the shape of the picture.");
+    if (bFitScreen) SPDLOG_INFO("The camera follows the shape of the picture.");
     else ApplyMHRAspectRatioFix();
     ApplyMHRFovFix();
     return true;
