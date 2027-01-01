@@ -219,6 +219,13 @@ namespace
         }
         fAlignY = Align(alignY, "top", "bottom");
         fAlignX = Align(alignX, "left", "right");
+        constexpr int useGameSize = 1;
+        if (iWidth == useGameSize) {
+            iWidth = iHeight = 0;
+        } else if (iWidth <= 0 || iHeight <= 0) {
+            iWidth = GetSystemMetrics(SM_CXSCREEN);
+            iHeight = GetSystemMetrics(SM_CYSCREEN);
+        }
         if (iWidth > 0 && iHeight > 0) spdlog::info("Resolution: {}x{}", iWidth, iHeight);
         else spdlog::info("Resolution: game setting");
         spdlog::info("Interface align: vertical {:.2f}, horizontal {:.2f}", fAlignY, fAlignX);
@@ -565,6 +572,7 @@ namespace
     void Install()
     {
         Logging();
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         Configuration();
         auto store = ScanOne("Window size store", "F3 0F 11 3D ? ? ? ? F3 0F 11 35 ? ? ? ? E8 ? ? ? ? E8 ? ? ? ? E8 ? ? ? ? F3 48 0F 2C DF");
         pModeLists = RipSame<uint8_t**>("Display modes", "48 8B 05 ? ? ? ? 48 8B 54 C8 08 48 2B 14 C8 48 C1 FA 04", 3, 7);

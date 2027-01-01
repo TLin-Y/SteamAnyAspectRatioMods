@@ -29,8 +29,9 @@ namespace
     namespace Config
     {
         bool enabled = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
+        bool fillsScreen = false;
         float fov = 1.0f;
         bool hudCentered = true;
         bool hudTransparent = true;
@@ -522,6 +523,7 @@ namespace
             {
                 width = Config::width;
                 height = Config::height;
+                fullscreen = fullscreen || Config::fillsScreen;
             }
             SPDLOG_INFO("Screen resolution {}x{}, fullscreen {}.", width, height, fullscreen);
             setScreenResolutionHook.call<void>(manager, width, height, fullscreen);
@@ -734,6 +736,18 @@ namespace
         {
             SPDLOG_ERROR("Invalid [View] FOV {} (allowed 0.5 to 2.0).", Config::fov);
             return false;
+        }
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (Config::width == useGameSize)
+        {
+            Config::width = Config::height = 0;
+        }
+        else if (Config::width <= 0 || Config::height <= 0)
+        {
+            Config::width = GetSystemMetrics(SM_CXSCREEN);
+            Config::height = GetSystemMetrics(SM_CYSCREEN);
+            Config::fillsScreen = true;
         }
         if (RunningOnMac())
         {

@@ -20,8 +20,8 @@ namespace
 
     struct Settings
     {
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         bool borderless = true;
         float fov = 1.0f;
     } settings;
@@ -46,7 +46,7 @@ namespace
     void Config()
     {
         std::ifstream file(FixPath / "DMC-DevilMayCry_ARFix.ini");
-        if (!file) { spdlog::warn("INI not found, using defaults"); return; }
+        if (!file) spdlog::warn("INI not found, using defaults");
         inipp::Ini<char> ini;
         ini.parse(file);
         ini.strip_trailing_comments();
@@ -54,7 +54,13 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
         inipp::get_value(ini.sections["Resolution"], "Borderless", settings.borderless);
         inipp::get_value(ini.sections["Camera"], "FOV", settings.fov);
-        if (settings.width < 640 || settings.height < 480) settings.width = settings.height = 0;
+        constexpr int useGameSize = 1;
+        if (settings.width == useGameSize) {
+            settings.width = settings.height = 0;
+        } else if (settings.width < 640 || settings.height < 480) {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
+        }
         settings.fov = std::clamp(settings.fov, 0.5f, 2.0f);
         spdlog::info("Resolution {}x{} borderless {}, FOV {}", settings.width, settings.height, settings.borderless, settings.fov);
     }
@@ -175,8 +181,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(module);
         Log();
         spdlog::info("DmC Devil May Cry AR Fix {}", sFixVersion);
-        Config();
         EnableDpiAwareness();
+        Config();
         Install();
     }
     return TRUE;

@@ -11,9 +11,15 @@ Why?
 
 Extract the ZIP into the game folder, beside `OnimushaWotS.exe`.
 
+Updating from 1.1.2 or older: the loader is now `winhttp.dll`. The mod renames its old `dinput8.dll` to `dinput8.dll.old` the first time the game starts. REFramework's `dinput8.dll` is not touched.
+
+REFramework can stay installed. When its Ultrawide fix is on, this mod leaves the aspect ratio and FOV to REFramework. Restart the game after you change that option.
+
 ## 2. SteamOS / Proton / Winlator
 
-Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
+Launch option: `WINEDLLOVERRIDES="winhttp=n,b" %command%`
+
+With REFramework: `WINEDLLOVERRIDES="winhttp,dinput8=n,b" %command%`
 
 ## 3. macOS
 
@@ -25,12 +31,16 @@ With NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets the Wi
 
 ## 4. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Window]` in `OnimushaWotS_ARFix.ini`. The default is
-1280x800 (16:10). The game runs in a borderless window of that size and fills
-it without black bars. Set `Borderless = false` to keep window borders.
+Edit `Width` and `Height` in `[Window]` in `OnimushaWotS_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game. Set `Borderless = false` to keep window borders.
 
 ## 5. FOV
 
 Set `FOVScale` in `[FOV]` (default 1.0, range 0 - 2.0) to widen or narrow the camera view.
 
-The bundled dinput8.dll is from Ultimate ASI Loader. Its MIT license is included in the ZIP and in the repository root.
+The bundled winhttp.dll is from Ultimate ASI Loader. Its MIT license is included in the ZIP and in the repository root.

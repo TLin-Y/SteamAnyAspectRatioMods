@@ -37,8 +37,8 @@ namespace
         bool removeWaits = true;
         bool blurMotion = true;
         int anisotropicFiltering = 16;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         float fieldOfView = 1.0f;
         HudLayout layout = HudLayout::CenteredOnUltrawide;
     };
@@ -1227,6 +1227,12 @@ namespace Startup
         inipp::get_value(ini.sections["AspectRatio"], "Enabled", settings.removeBars);
         inipp::get_value(ini.sections["Resolution"], "Width", settings.width);
         inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
+        constexpr int smallestSize = 2;
+        if (settings.width < smallestSize || settings.height < smallestSize)
+        {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
+        }
         inipp::get_value(ini.sections["View"], "FOV", settings.fieldOfView);
         inipp::get_value(ini.sections["Intro"], "Skip", settings.skipIntro);
         inipp::get_value(ini.sections["Speed"], "60fpsFix", settings.removeWaits);
@@ -1285,10 +1291,10 @@ namespace Startup
             std::make_shared<spdlog::sinks::basic_file_sink_mt>((modFolder / FIX_NAME ".log").string(), true));
         logFile->flush_on(spdlog::level::info);
         logFile->info("{} {}.{}.{}", FIX_NAME, VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         ReadSettings();
         if (!settings.removeBars)
             return;
-        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         if (IsUnpacked())
             return InstallHooks();
         readSystemTime = reinterpret_cast<decltype(readSystemTime)>(

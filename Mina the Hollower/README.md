@@ -21,7 +21,13 @@ The game fills any screen shape with no black bars and keeps its sharp pixel art
 
 ## Custom Aspect Ratio
 
-Windows version: edit `Width` and `Height` in `MinaTheHollower_ARFix.ini`. The game runs in a borderless window of that size. The default is 1280x800 (16:10, Steam Deck). A size larger than the screen is shrunk to fit. Set both to `0` to use the display mode chosen in the game options.
+Windows version: edit `Width` and `Height` in `MinaTheHollower_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the display mode picked in the game options.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 The native Linux and macOS versions use the game's own window or fullscreen size and ignore `[Resolution]`. On a MacBook, fullscreen also covers the area beside the camera notch.
 
@@ -40,8 +46,8 @@ The native Linux and macOS versions use the game's own window or fullscreen size
 Enabled = true
 
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [View]
 FOV = 1.0

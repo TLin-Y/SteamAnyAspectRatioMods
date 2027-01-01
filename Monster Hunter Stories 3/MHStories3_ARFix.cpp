@@ -36,8 +36,8 @@ namespace
     struct Settings
     {
         bool aspectRatio = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         bool borderless = true;
         float fovScale = 1.0f;
         bool disableVignette = true;
@@ -413,6 +413,37 @@ namespace
         return f.displayType;
     }
 
+    struct OutputFields
+    {
+        std::uint8_t pad0[0x60];
+        std::uint32_t width, height;
+        std::uint8_t pad1[0x9E - 0x68];
+        bool hasDrawingSize;
+        float drawingWidth, drawingHeight;
+    };
+    static_assert(offsetof(OutputFields, hasDrawingSize) == 0x9E && offsetof(OutputFields, drawingWidth) == 0xA0);
+
+    void FitDrawingSize(std::uintptr_t view, float aspect)
+    {
+        constexpr size_t OutputOffset = 0x10;
+        constexpr float MinSize = 64.0f, MaxSize = 16384.0f;
+        std::uintptr_t output = 0;
+        OutputFields f{};
+        if (!Read(view + OutputOffset, output) || !output || !Read(output, f) || !f.hasDrawingSize || !f.width || !f.height) return;
+        const float windowWidth = static_cast<float>(f.width), windowHeight = static_cast<float>(f.height);
+        if (std::fabs(windowWidth / windowHeight - aspect) > aspect * 0.01f) return;
+        for (float size : { windowWidth, windowHeight, f.drawingWidth, f.drawingHeight }) {
+            if (!(size >= MinSize && size <= MaxSize && size == std::floor(size))) return;
+        }
+        const float scale = (std::min)(1.0f, (std::max)(f.drawingWidth / windowWidth, f.drawingHeight / windowHeight));
+        const float fitted[] = { std::round(windowWidth * scale), std::round(windowHeight * scale) };
+        if (fitted[0] == f.drawingWidth && fitted[1] == f.drawingHeight) return;
+        SIZE_T done = 0;
+        if (WriteProcessMemory(GetCurrentProcess(), reinterpret_cast<void*>(output + offsetof(OutputFields, drawingWidth)), fitted, sizeof(fitted), &done)) {
+            SPDLOG_INFO("Drawing size {}x{} is now {}x{}.", f.drawingWidth, f.drawingHeight, fitted[0], fitted[1]);
+        }
+    }
+
     constexpr std::int32_t VignettingDisable = 2;
     SafetyHookMid vignetteHook{};
 
@@ -578,6 +609,7 @@ namespace
             if (aspect <= 0.0f || !aspectEnabled.load(std::memory_order_relaxed)) continue;
             const int target = UniformDisplayType(movieShown.load(std::memory_order_relaxed) ? BaseAspect : aspect);
             for (auto view : scanner.Scan()) {
+                FitDrawingSize(view, aspect);
                 const int old = SetDisplayType(view, target);
                 if (old >= 0 && logged.insert(old << 8 | target).second) {
                     SPDLOG_INFO("Scene view display type {} set to {}.", old, target);
@@ -1284,7 +1316,7 @@ namespace
         const fs::path path = FixPath / sConfigFile;
         if (!fs::exists(path)) {
             std::ofstream(path) << "[AspectRatio]\nEnabled = true\n\n"
-                                << "[Resolution]\nWidth = 1280\nHeight = 800\nBorderless = true\n\n"
+                                << "[Resolution]\nWidth = 0\nHeight = 0\nBorderless = true\n\n"
                                 << "[FOV]\nFOVScale = 1.0\n\n"
                                 << "[HUD]\nAlignToEdges = true\n\n"
                                 << "[Intro]\nSkip = true\n\n"
@@ -1306,10 +1338,12 @@ namespace
             inipp::get_value(ini.sections["HUD"], "AlignToEdges", loaded.alignToEdges);
             inipp::get_value(ini.sections["Intro"], "Skip", loaded.skipIntro);
         }
-        if (loaded.width < 0 || loaded.height < 0 || loaded.width > 16384 || loaded.height > 16384
-            || (loaded.width == 0) != (loaded.height == 0)) {
-            SPDLOG_ERROR("Invalid resolution {}x{}; using the in-game resolution.", loaded.width, loaded.height);
+        constexpr int useGameSize = 1;
+        if (loaded.width == useGameSize) {
             loaded.width = loaded.height = 0;
+        } else if (loaded.width <= 0 || loaded.height <= 0 || loaded.width > 16384 || loaded.height > 16384) {
+            loaded.width = GetSystemMetrics(SM_CXSCREEN);
+            loaded.height = GetSystemMetrics(SM_CYSCREEN);
         }
         if (!(loaded.fovScale > 0.0f && loaded.fovScale <= 2.0f)) {
             SPDLOG_ERROR("FOVScale {} out of range (0 - 2.0); using 1.0.", loaded.fovScale);

@@ -25,8 +25,8 @@ Edit `OctopathTraveler_ARFix.ini` and restart the game:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 Multiplier = 1.0
@@ -35,7 +35,13 @@ Multiplier = 1.0
 Enabled = 1
 ```
 
-`Width` and `Height` set the resolution and aspect ratio (default 1280x800, 16:10) in a borderless window of that size; the in-game resolution setting is overridden.
-Set both to `0` to use the in-game resolution instead; on ultrawide screens choose Borderless in the game's display settings.
+`Width` and `Height` set the resolution and aspect ratio:
+
+- `0` (default): your screen size, in borderless full screen.
+- `1`: the resolution picked in the game. On ultrawide screens choose Borderless in the game's display settings.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
 `Multiplier` scales the camera field of view (0.5 to 2.0), cutscenes included.
 `Enabled = 0` turns off the depth of field blur for a fully sharp picture.

@@ -70,8 +70,8 @@ namespace
     {
         bool enabled = true;
         bool borderless = true;
-        int width = 1280;
-        int height = 960;
+        int width = 0;
+        int height = 0;
         bool resolution = true;
         bool fov = true;
     } settings;
@@ -122,10 +122,17 @@ namespace
         settings.resolution = ReadSetting(ini, "Resolution", "Enabled", settings.resolution);
         settings.fov = ReadSetting(ini, "FOV", "Enabled", settings.fov);
 
-        if ((settings.width == 0) != (settings.height == 0)
-            || settings.width < 0 || settings.height < 0
-            || settings.width > 16384 || settings.height > 16384)
-            throw std::runtime_error("Window Width/Height must both be zero or 1..16384");
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (settings.width == useGameSize)
+        {
+            settings.width = settings.height = 0;
+        }
+        else if (settings.width <= 0 || settings.height <= 0)
+        {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
+        }
     }
 
     void PreserveRenderHeight(SafetyHookContext& ctx)

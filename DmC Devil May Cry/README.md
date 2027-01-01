@@ -17,8 +17,12 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 Set the game's display mode to **Windowed** (required). In fullscreen the game does not start with this fix.
 
 Edit `Width` and `Height` in `[Resolution]` in `DMC-DevilMayCry_ARFix.ini`.
-The default is 1280x800 (16:10, Steam Deck). Use your screen resolution.
-`Width = 0` and `Height = 0` use the resolution selected in the game.
+
+- `0` (default): your screen size.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 The game fills the whole screen with no black bars. The HUD and menus stay 16:9
 in the middle of the screen. Movies play in 16:9.

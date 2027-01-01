@@ -82,8 +82,8 @@ std::string fixFolder;
 struct Settings
 {
     bool enabled = true;
-    int width = 1280;
-    int height = 800;
+    int width = 0;
+    int height = 0;
     double fov = 1.0;
     bool scanlines = true;
     int layout = 2;
@@ -954,9 +954,60 @@ namespace Window
         return body && body == function.begin && Code::Write(body, code, sizeof code);
     }
 
+    template <typename Function>
+    Function* Loaded(const char* name)
+    {
+        return reinterpret_cast<Function*>(dlsym(RTLD_DEFAULT, name));
+    }
+
+    bool ReadScreenSize(int& width, int& height)
+    {
+        struct Monitor
+        {
+            unsigned long name;
+            int primary, automatic, outputs, x, y, width, height, millimeterWidth, millimeterHeight;
+            unsigned long* outputList;
+        };
+        const auto openDisplay = Loaded<void*(const char*)>("XOpenDisplay");
+        const auto closeDisplay = Loaded<int(void*)>("XCloseDisplay");
+        const auto rootWindow = Loaded<unsigned long(void*)>("XDefaultRootWindow");
+        const auto defaultScreen = Loaded<int(void*)>("XDefaultScreen");
+        const auto displayWidth = Loaded<int(void*, int)>("XDisplayWidth");
+        const auto displayHeight = Loaded<int(void*, int)>("XDisplayHeight");
+        if (!openDisplay || !closeDisplay || !rootWindow || !defaultScreen || !displayWidth || !displayHeight)
+            return false;
+        void* const display = openDisplay(nullptr);
+        if (!display)
+            return false;
+        const int screen = defaultScreen(display);
+        width = displayWidth(display, screen);
+        height = displayHeight(display, screen);
+        if (void* const extension = dlopen("libXrandr.so.2", RTLD_NOW | RTLD_LOCAL))
+        {
+            using GetMonitors = Monitor*(void*, unsigned long, int, int*);
+            using FreeMonitors = void(Monitor*);
+            const auto getMonitors = reinterpret_cast<GetMonitors*>(dlsym(extension, "XRRGetMonitors"));
+            const auto freeMonitors = reinterpret_cast<FreeMonitors*>(dlsym(extension, "XRRFreeMonitors"));
+            int count = 0;
+            Monitor* const monitors = getMonitors && freeMonitors ? getMonitors(display, rootWindow(display), 1, &count) : nullptr;
+            for (int i = 0; monitors && i < count; ++i)
+                if (count == 1 || monitors[i].primary)
+                {
+                    width = monitors[i].width;
+                    height = monitors[i].height;
+                }
+            if (monitors)
+                freeMonitors(monitors);
+        }
+        closeDisplay(display);
+        return width > 0 && height > 0;
+    }
+
     bool Install()
     {
-        if (settings.width <= 0 || settings.height <= 0)
+        constexpr int useGameSize = 1;
+        const bool followsScreen = settings.width <= 0 || settings.height <= 0;
+        if (settings.width == useGameSize || (followsScreen && !ReadScreenSize(settings.width, settings.height)))
         {
             Log("Window: using the size chosen in the launcher");
             return true;
@@ -985,7 +1036,7 @@ __attribute__((constructor)) void Initialize()
         return;
     fixFolder = ModuleFolder();
     logFile = std::fopen((fixFolder + "/HotlineMiami_ARFix.log").c_str(), "w");
-    Log("HotlineMiami_ARFix 1.1.0 (Linux)");
+    Log("HotlineMiami_ARFix 1.2.0 (Linux)");
     ReadConfig(false);
     if (!settings.enabled)
         return;

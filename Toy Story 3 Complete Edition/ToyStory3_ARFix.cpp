@@ -108,6 +108,12 @@ namespace Config
             constexpr int maxPixels = 16384;
             resolution.width = Read(ini, L"Resolution", L"Width", 0, 0, maxPixels);
             resolution.height = Read(ini, L"Resolution", L"Height", 0, 0, maxPixels);
+            constexpr std::uint32_t useGameSize = 1;
+            SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+            if (resolution.width == useGameSize)
+                resolution = {};
+            else if (!HasResolution())
+                resolution = { static_cast<std::uint32_t>(GetSystemMetrics(SM_CXSCREEN)), static_cast<std::uint32_t>(GetSystemMetrics(SM_CYSCREEN)) };
             fovMultiplier = Read(ini, L"FOV", L"Multiplier", 1.0f, minFovMultiplier, maxFovMultiplier);
             hudLayout = static_cast<HudLayout>(Read(ini, L"HUD", L"Layout", 2, 0, 2));
             skipIntro = Read(ini, L"Intro", L"Skip", 1, 0, 1) != 0;

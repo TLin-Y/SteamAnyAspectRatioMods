@@ -43,8 +43,9 @@ namespace
     namespace Config
     {
         bool enabled = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
+        bool fillsScreen = false;
         float fov = 1.0f;
         bool fitLevel = true;
         bool blackBorders = true;
@@ -717,7 +718,7 @@ namespace
             const auto size = Window::FitMonitor({ Config::width, Config::height });
             int width = size.width;
             int height = size.height;
-            bool fullScreen = Mono::InvokeValue<bool>(Unity::screenFullScreen, nullptr).value_or(true);
+            bool fullScreen = Config::fillsScreen || Mono::InvokeValue<bool>(Unity::screenFullScreen, nullptr).value_or(true);
             void* args[] = { &width, &height, &fullScreen };
             Mono::Invoke(Unity::screenSetResolution, nullptr, args);
             SPDLOG_INFO("Resolution set to {}x{}, fullscreen {}.", width, height, fullScreen);
@@ -866,6 +867,18 @@ namespace
         {
             SPDLOG_ERROR("Invalid [View] FOV {} (allowed 0.5 to 2.0).", Config::fov);
             return false;
+        }
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (Config::width == useGameSize)
+        {
+            Config::width = Config::height = 0;
+        }
+        else if (Config::width <= 0 || Config::height <= 0)
+        {
+            Config::width = GetSystemMetrics(SM_CXSCREEN);
+            Config::height = GetSystemMetrics(SM_CYSCREEN);
+            Config::fillsScreen = true;
         }
         if (RunningOnMac())
         {

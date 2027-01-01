@@ -25,8 +25,9 @@ namespace
     HMODULE game = GetModuleHandleW(nullptr);
     std::uint8_t* base = reinterpret_cast<std::uint8_t*>(game);
     std::filesystem::path gameDir;
-    int iniWidth = 1280;
-    int iniHeight = 800;
+    int iniWidth = 0;
+    int iniHeight = 0;
+    bool fillsScreen = false;
     std::atomic<double> screenAspect{kWide};
 
     template <typename T>
@@ -206,19 +207,31 @@ namespace
         screenAspect = aspect;
     }
 
+    void RemoveFrame(HWND window)
+    {
+        const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+        if (!(style & WS_CAPTION) || IsIconic(window)) return;
+        SetWindowLongPtrW(window, GWL_STYLE, style & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW));
+        SetWindowPos(window, nullptr, 0, 0, iniWidth, iniHeight, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    }
+
     DWORD WINAPI FollowWindow(void*)
     {
         for (double applied = 0;; Sleep(250)) {
-            struct { DWORD pid; RECT best; } search{GetCurrentProcessId(), {}};
+            struct { DWORD pid; RECT best; HWND window; } search{GetCurrentProcessId(), {}, nullptr};
             EnumWindows([](HWND window, LPARAM param) -> BOOL {
                 auto& s = *reinterpret_cast<decltype(search)*>(param);
                 DWORD pid = 0;
                 RECT r;
                 GetWindowThreadProcessId(window, &pid);
-                if (pid == s.pid && IsWindowVisible(window) && GetClientRect(window, &r) && r.right * r.bottom > s.best.right * s.best.bottom) s.best = r;
+                if (pid == s.pid && IsWindowVisible(window) && GetClientRect(window, &r) && r.right * r.bottom > s.best.right * s.best.bottom) {
+                    s.best = r;
+                    s.window = window;
+                }
                 return TRUE;
             }, reinterpret_cast<LPARAM>(&search));
             if (search.best.right <= 0 || search.best.bottom <= 0) continue;
+            if (fillsScreen) RemoveFrame(search.window);
             const double aspect = double(search.best.right) / search.best.bottom;
             if (aspect == applied) continue;
             ApplyAspect(applied = aspect);
@@ -260,6 +273,14 @@ namespace
         using SetDpiContext = BOOL(WINAPI*)(DPI_AWARENESS_CONTEXT);
         auto setDpiContext = reinterpret_cast<SetDpiContext>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetProcessDpiAwarenessContext"));
         if (!setDpiContext || !setDpiContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) SetProcessDPIAware();
+        constexpr int useGameSize = 1;
+        if (iniWidth == useGameSize) {
+            iniWidth = iniHeight = 0;
+        } else if (iniWidth <= 0 || iniHeight <= 0) {
+            iniWidth = GetSystemMetrics(SM_CXSCREEN);
+            iniHeight = GetSystemMetrics(SM_CYSCREEN);
+            fillsScreen = true;
+        }
 
         if (!Letterbox::Init()) { spdlog::error("16:9 fit constant not found; mod disabled"); return; }
         spdlog::info("Camera: {}, menus: {}", Camera::Init(), Menus::Init());

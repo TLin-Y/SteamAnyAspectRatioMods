@@ -29,8 +29,8 @@ namespace
         bool removeBars = true;
         bool adjustHud = true;
         bool skipIntro = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         float fieldOfView = 1.0f;
         HudLayout layout = HudLayout::CenteredOnUltrawide;
         int shadowResolution = 0;
@@ -156,6 +156,7 @@ namespace Screen
     Display* display = nullptr;
     SafetyHookInline fitHook, changeModeHook, monitorSizeHook;
     bool isChangingMode = false;
+    constexpr int useGameSize = 1;
 
     float Aspect()
     {
@@ -176,6 +177,11 @@ namespace Screen
         return aspect * ratioTolerance < designAspect ? aspect / designAspect : 1.0f;
     }
 
+    bool KeepsGameWindow()
+    {
+        return settings.width == useGameSize;
+    }
+
     void FillWindow()
     {
         if (display->windowWidth < 1 || display->windowHeight < 1)
@@ -189,7 +195,7 @@ namespace Screen
     void ReadMonitorSize(int monitor, int* width, int* height)
     {
         monitorSizeHook.unsafe_call<void>(monitor, width, height);
-        if (settings.width < 1 || settings.height < 1 || *width < 1 || *height < 1)
+        if (KeepsGameWindow() || settings.width < 1 || settings.height < 1 || *width < 1 || *height < 1)
             return;
         const float scale = std::min({ 1.0f, static_cast<float>(*width) / static_cast<float>(settings.width),
             static_cast<float>(*height) / static_cast<float>(settings.height) });
@@ -199,15 +205,16 @@ namespace Screen
 
     void Fit()
     {
-        display->mode = Borderless;
+        if (!KeepsGameWindow())
+            display->mode = Borderless;
         fitHook.unsafe_call<void>();
         FillWindow();
     }
 
-    void ChangeMode(std::uint16_t, int monitor, std::uint8_t useSize, int width, int height)
+    void ChangeMode(std::uint16_t mode, int monitor, std::uint8_t useSize, int width, int height)
     {
         isChangingMode = true;
-        changeModeHook.unsafe_call<void>(static_cast<std::uint16_t>(Borderless), monitor, useSize, width, height);
+        changeModeHook.unsafe_call<void>(KeepsGameWindow() ? mode : static_cast<std::uint16_t>(Borderless), monitor, useSize, width, height);
         isChangingMode = false;
         FillWindow();
     }

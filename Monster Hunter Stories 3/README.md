@@ -18,7 +18,13 @@ For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the va
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `MHStories3_ARFix.ini`. The default is 1280x800 (16:10). The game runs in a borderless window of that size. Set both to 0 to use the in-game resolution, or `Borderless = false` to keep window borders.
+Edit `Width` and `Height` in `[Resolution]` in `MHStories3_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game. `Borderless = false` keeps the window borders.
 
 ## 4. Settings (MHStories3_ARFix.ini)
 

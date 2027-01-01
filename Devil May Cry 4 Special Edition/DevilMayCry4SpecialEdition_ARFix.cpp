@@ -26,8 +26,8 @@ namespace
 
     struct Settings
     {
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         bool borderless = true;
         bool enabled = true;
         bool eventBars = false;
@@ -116,7 +116,7 @@ namespace
     void Config()
     {
         std::ifstream file(FixPath / "DevilMayCry4SpecialEdition_ARFix.ini");
-        if (!file) { spdlog::warn("INI not found, using defaults"); return; }
+        if (!file) spdlog::warn("INI not found, using defaults");
         inipp::Ini<char> ini;
         ini.parse(file);
         ini.strip_trailing_comments();
@@ -126,7 +126,13 @@ namespace
         inipp::get_value(ini.sections["AspectRatio"], "Enabled", settings.enabled);
         inipp::get_value(ini.sections["AspectRatio"], "EventBars", settings.eventBars);
         inipp::get_value(ini.sections["Camera"], "FOV", settings.fov);
-        if (settings.width < 640 || settings.height < 480) settings.width = settings.height = 0;
+        constexpr int useGameSize = 1;
+        if (settings.width == useGameSize) {
+            settings.width = settings.height = 0;
+        } else if (settings.width < 640 || settings.height < 480) {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
+        }
         settings.fov = std::clamp(settings.fov, 0.5f, 2.0f);
         spdlog::info("Resolution {}x{} borderless {}, AspectRatio {}, EventBars {}, FOV {}", settings.width, settings.height, settings.borderless, settings.enabled, settings.eventBars, settings.fov);
     }
@@ -376,8 +382,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(module);
         Log();
         spdlog::info("Devil May Cry 4 Special Edition AR Fix {}", sFixVersion);
-        Config();
         EnableDpiAwareness();
+        Config();
         if (Memory::PatternScanAll(exeModule, "85 DB 74 07 C7 43 38 39 8E E3 3F").empty()) {
             if (HANDLE t = CreateThread(nullptr, 0, Retry, nullptr, 0, nullptr)) CloseHandle(t);
         } else {

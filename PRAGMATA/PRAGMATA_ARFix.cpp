@@ -30,8 +30,8 @@ namespace
     {
         bool windowEnabled = true;
         bool borderless = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         bool forceAspectDisplayType = true;
         bool ignoreFixedSize = true;
     } settings;
@@ -309,8 +309,8 @@ namespace
             defaultIni << "[Window]\n"
                        << "Enabled = true\n"
                        << "Borderless = true\n"
-                       << "Width = 1280\n"
-                       << "Height = 800\n\n"
+                       << "Width = 0\n"
+                       << "Height = 0\n\n"
                        << "[Letterbox]\n"
                        << "ForceAspectDisplayType = true\n"
                        << "IgnoreFixedSize = true\n";
@@ -328,11 +328,12 @@ namespace
             inipp::get_value(ini.sections["Letterbox"], "ForceAspectDisplayType", settings.forceAspectDisplayType);
             inipp::get_value(ini.sections["Letterbox"], "IgnoreFixedSize", settings.ignoreFixedSize);
         }
-        if (settings.width < 0 || settings.height < 0 || settings.width > 16384 || settings.height > 16384
-            || (settings.width == 0) != (settings.height == 0)) {
-            SPDLOG_ERROR("Invalid window size {}x{}; using 1280x800.", settings.width, settings.height);
-            settings.width = 1280;
-            settings.height = 800;
+        constexpr int useGameSize = 1;
+        if (settings.width == useGameSize) {
+            settings.width = settings.height = 0;
+        } else if (settings.width <= 0 || settings.height <= 0 || settings.width > 16384 || settings.height > 16384) {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
         }
         SPDLOG_INFO("Config: Window={} {}x{} borderless={}, ForceAspectDisplayType={}, IgnoreFixedSize={}",
             settings.windowEnabled, settings.width, settings.height, settings.borderless,
@@ -342,6 +343,7 @@ namespace
     DWORD WINAPI MainThread(void*)
     {
         if (!InitializeLogging()) return 1;
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         LoadConfiguration();
 
         if (settings.forceAspectDisplayType || settings.ignoreFixedSize) RemoveLetterbox();

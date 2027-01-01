@@ -37,10 +37,11 @@ namespace
     fs::path FixPath;
     fs::path ExePath;
 
-    int iTargetWidth = 1280;
-    int iTargetHeight = 800;
+    int iTargetWidth = 0;
+    int iTargetHeight = 0;
+    bool keepsGameSize = false;
     constexpr float fOriginalAR = 16.0f / 9.0f;
-    float fTargetAR = 1.6f;
+    float fTargetAR = fOriginalAR;
     float fVerticalScale = 1.0f;
     uint8_t* aspectMode = nullptr;
     SafetyHookMid viewportHook;
@@ -152,6 +153,14 @@ namespace
         } catch (...) {}
     }
 
+    void FollowSize(int width, int height)
+    {
+        iTargetWidth = width;
+        iTargetHeight = height;
+        fTargetAR = static_cast<float>(width) / static_cast<float>(height);
+        fVerticalScale = std::max(1.0f, fOriginalAR / fTargetAR);
+    }
+
     void LoadConfiguration()
     {
         inipp::Ini<char> ini;
@@ -165,21 +174,21 @@ namespace
             std::ofstream defaultIni(FixPath / sConfigFile);
             if (defaultIni.is_open()) {
                 defaultIni << "[Resolution]\n";
-                defaultIni << "Width = 1280\n";
-                defaultIni << "Height = 800\n";
+                defaultIni << "Width = 0\n";
+                defaultIni << "Height = 0\n";
                 defaultIni.close();
             }
             SPDLOG_INFO("Config file not found. Created default Guac1_ARFix.ini");
         }
 
-        if (iTargetWidth <= 0 || iTargetHeight <= 0) {
-            SPDLOG_WARN("Invalid target resolution {}x{}. Using default 1280x800.",
-                        iTargetWidth, iTargetHeight);
-            iTargetWidth = 1280;
-            iTargetHeight = 800;
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        keepsGameSize = iTargetWidth == useGameSize;
+        if (keepsGameSize || iTargetWidth <= 0 || iTargetHeight <= 0) {
+            iTargetWidth = GetSystemMetrics(SM_CXSCREEN);
+            iTargetHeight = GetSystemMetrics(SM_CYSCREEN);
         }
-        fTargetAR = static_cast<float>(iTargetWidth) / static_cast<float>(iTargetHeight);
-        fVerticalScale = std::max(1.0f, fOriginalAR / fTargetAR);
+        FollowSize(iTargetWidth, iTargetHeight);
 
         SPDLOG_INFO("Config Loaded -> Target Resolution: {}x{}, Aspect Ratio: {:.5f}, vertical scale: {:.5f}",
                     iTargetWidth, iTargetHeight, fTargetAR, fVerticalScale);
@@ -252,7 +261,30 @@ namespace
         return true;
     }
 
-    // Window override thread for 32-bit target
+    void FitWindow(HWND window)
+    {
+        constexpr LONG_PTR frame = WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
+        MONITORINFO monitor{ sizeof(monitor) };
+        if (IsIconic(window) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &monitor)) return;
+        const RECT& area = monitor.rcMonitor;
+        const int areaWidth = area.right - area.left;
+        const int areaHeight = area.bottom - area.top;
+        const double fit = (std::min)({ 1.0, static_cast<double>(areaWidth) / iTargetWidth, static_cast<double>(areaHeight) / iTargetHeight });
+        const int width = static_cast<int>(std::lround(iTargetWidth * fit));
+        const int height = static_cast<int>(std::lround(iTargetHeight * fit));
+        const int x = area.left + (areaWidth - width) / 2;
+        const int y = area.top + (areaHeight - height) / 2;
+        if (width != iTargetWidth || height != iTargetHeight) FollowSize(width, height);
+        const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+        const RECT wanted{ x, y, x + width, y + height };
+        RECT current{};
+        GetWindowRect(window, &current);
+        if (!(style & frame) && EqualRect(&current, &wanted)) return;
+        SetWindowLongPtrW(window, GWL_STYLE, (style & ~frame) | WS_POPUP);
+        SetWindowPos(window, nullptr, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        SPDLOG_INFO("Borderless window {}x{} at {},{}.", width, height, x, y);
+    }
+
     DWORD WINAPI WindowOverrideThread(void*)
     {
         HWND hwnd = nullptr;
@@ -274,46 +306,19 @@ namespace
             Sleep(200);
         }
 
-        if (hwnd) {
-            SPDLOG_INFO("Game window handle found: 0x{:X}", reinterpret_cast<uintptr_t>(hwnd));
-
-            // Apply borderless style for 32-bit window
-            LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
-            style &= ~WS_CAPTION;
-            style &= ~WS_THICKFRAME;
-            style &= ~WS_MINIMIZEBOX;
-            style &= ~WS_MAXIMIZEBOX;
-            style |= WS_POPUP;
-            SetWindowLongPtrW(hwnd, GWL_STYLE, style);
-
-            int left = 0;
-            int top = 0;
-            MONITORINFO monitor{ sizeof(monitor) };
-            if (GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY), &monitor)) {
-                left = monitor.rcMonitor.left;
-                top = monitor.rcMonitor.top;
-                const int monitorWidth = monitor.rcMonitor.right - monitor.rcMonitor.left;
-                const int monitorHeight = monitor.rcMonitor.bottom - monitor.rcMonitor.top;
-                const float fit = std::min({ 1.0f,
-                    static_cast<float>(monitorWidth) / static_cast<float>(iTargetWidth),
-                    static_cast<float>(monitorHeight) / static_cast<float>(iTargetHeight) });
-                if (fit < 1.0f) {
-                    const int requestedWidth = iTargetWidth;
-                    const int requestedHeight = iTargetHeight;
-                    iTargetWidth = std::max(1, static_cast<int>(std::lround(requestedWidth * fit)));
-                    iTargetHeight = std::max(1, static_cast<int>(std::lround(requestedHeight * fit)));
-                    SPDLOG_INFO("{}x{} is larger than the {}x{} monitor; using {}x{}.",
-                                requestedWidth, requestedHeight, monitorWidth, monitorHeight,
-                                iTargetWidth, iTargetHeight);
-                }
+        SPDLOG_INFO("Game window found.");
+        for (; IsWindow(hwnd); Sleep(250)) {
+            if (!keepsGameSize) {
+                FitWindow(hwnd);
+                continue;
             }
-
-            SetWindowPos(hwnd, HWND_TOP, left, top, iTargetWidth, iTargetHeight,
-                         SWP_SHOWWINDOW | SWP_FRAMECHANGED);
-
-            SPDLOG_INFO("Forced 32-bit window style and size to {}x{}.", iTargetWidth, iTargetHeight);
+            RECT client{};
+            if (GetClientRect(hwnd, &client) && client.right > 0 && client.bottom > 0
+                && (client.right != iTargetWidth || client.bottom != iTargetHeight)) {
+                FollowSize(client.right, client.bottom);
+                SPDLOG_INFO("Game window {}x{}, aspect ratio {:.5f}.", iTargetWidth, iTargetHeight, fTargetAR);
+            }
         }
-
         return 0;
     }
 

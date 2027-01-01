@@ -24,8 +24,13 @@ With NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets the Wi
 
 ## 4. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Window]` in `GS456_ARFix.ini`. The default is
-1280x800 (16:10). The game runs in a borderless window of that size.
+Edit `Width` and `Height` in `[Window]` in `GS456_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 The fix starts about 15 seconds after launch. It only changes the game's
 display settings in memory and never modifies game code, so the game's

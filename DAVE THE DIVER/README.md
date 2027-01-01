@@ -21,7 +21,13 @@ The fix unlocks the game camera viewport for different aspect ratios, with optio
 
 ## Custom Aspect Ratio
 
-Edit `Dave_ARFix.ini` to set the desired `Width` and `Height`. The default is 1280x800 (16:10); positive values run the game in a borderless window of that size, centered on the screen. Set both values to `0` to keep the game's resolution and fullscreen settings while using the viewport fix.
+Edit `Width` and `Height` in `Dave_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution and fullscreen setting of the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 On macOS (CrossOver / Whisky), `Width` and `Height` are ignored so the game can run fullscreen; choose Fullscreen in the game's settings.
 
@@ -36,8 +42,8 @@ On macOS (CrossOver / Whisky), `Width` and `Height` are ignored so the game can 
 Enabled = true
 
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [UI]
 Scale = 1.0

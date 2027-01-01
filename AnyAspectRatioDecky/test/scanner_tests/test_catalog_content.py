@@ -104,7 +104,7 @@ PINNED = {
     "final-fantasy-xii-the-zodiac-age": {
         "steam_app_id": "595520", "install_dir": "FINAL FANTASY XII THE ZODIAC AGE", "executable": "x64/FFXII_TZA.exe",
         "source.destination": "x64",
-        "source.path": "Final Fantasy XII The Zodiac Age/Final-Fantasy-XII-The-Zodiac-Age-v1.0.0.zip",
+        "source.path": "Final Fantasy XII The Zodiac Age/Final-Fantasy-XII-The-Zodiac-Age-v1.1.0.zip",
         "files": _in("x64", "dinput8.dll", "FFXII_TZA_ARFix.asi", "FFXII_TZA_ARFix.ini"),
         "ini_file": "x64/FFXII_TZA_ARFix.ini", "wine_dll_overrides": ("dinput8=n,b",),
     },
@@ -145,7 +145,7 @@ PINNED = {
         "source.destination": f"DS/{WIN64}",
         "files": _in(f"DS/{WIN64}", "winmm.dll", "DSClient_ARFix.asi", "DSClient_ARFix.ini"),
         "ini_file": f"DS/{WIN64}/DSClient_ARFix.ini", "wine_dll_overrides": ("winmm=n,b",),
-        "source.path": "DragonSword Awakening/DragonSword-Awakening-v1.0.0.zip",
+        "source.path": "DragonSword Awakening/DragonSword-Awakening-v1.1.0.zip",
     },
     "sonic-x-shadow-generations": {
         "steam_app_id": "2513280", "install_dir": "SONIC_X_SHADOW_GENERATIONS",
@@ -171,7 +171,7 @@ PINNED = {
         "source.destination": f"Trials of Mana/{WIN64}",
         "files": _in(f"Trials of Mana/{WIN64}", "dxgi.dll", "TrialsOfMana_ARFix.asi", "TrialsOfMana_ARFix.ini"),
         "ini_file": f"Trials of Mana/{WIN64}/TrialsOfMana_ARFix.ini", "wine_dll_overrides": ("dxgi=n,b",),
-        "source.path": "Trials of Mana/Trials-of-Mana-v1.0.1.zip",
+        "source.path": "Trials of Mana/Trials-of-Mana-v1.1.0.zip",
     },
     "palworld": {
         "install_dir": "Palworld", "executable": f"Pal/{WIN64}/Palworld-Win64-Shipping.exe",
@@ -195,7 +195,7 @@ PINNED = {
         "steam_app_id": "1868140", "install_dir": "Dave the Diver", "executable": "DaveTheDiver.exe",
         "files": ("winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini"), "ini_file": "Dave_ARFix.ini",
         "wine_dll_overrides": ("winmm=n,b",), "source.kind": "archive",
-        "source.path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.5.0.zip", "display_tags": ("proton-only", "text-size"),
+        "source.path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.6.0.zip", "display_tags": ("proton-only", "text-size"),
     },
     "brotato": {
         "steam_app_id": "1942280", "install_dir": "Brotato", "executable": "Brotato.exe",
@@ -214,7 +214,7 @@ PINNED = {
         "steam_app_id": "921570", "install_dir": "OCTOPATH TRAVELER",
         "executable": f"Octopath_Traveler/{WIN64}/Octopath_Traveler-Win64-Shipping.exe",
         "executable_alternatives": ("Octopath_Traveler.exe",), "source.destination": f"Octopath_Traveler/{WIN64}",
-        "source.path": "OCTOPATH TRAVELER/OCTOPATH-TRAVELER-v1.0.0.zip",
+        "source.path": "OCTOPATH TRAVELER/OCTOPATH-TRAVELER-v1.1.0.zip",
         "files": _in(f"Octopath_Traveler/{WIN64}", "winhttp.dll", "OctopathTraveler_ARFix.asi", "OctopathTraveler_ARFix.ini"),
         "ini_file": f"Octopath_Traveler/{WIN64}/OctopathTraveler_ARFix.ini", "wine_dll_overrides": ("winhttp=n,b",),
         "ini_resolution": (IniResolutionPair("Resolution", "Width", "Height", "pixels"),),
@@ -223,13 +223,13 @@ PINNED = {
         "steam_app_id": "738540", "install_dir": "Tales of Vesperia Definitive Edition", "executable": "TOV_DE.exe",
         "files": ("dinput8.dll", "TOV_DE_ARFix.asi", "TOV_DE_ARFix.ini"), "ini_file": "TOV_DE_ARFix.ini",
         "wine_dll_overrides": ("dinput8=n,b",), "source.kind": "archive",
-        "source.path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.3.0.zip",
+        "source.path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.4.0.zip",
         "display_tags": (),
     },
     "pentiment": {
         "steam_app_id": "1205520", "install_dir": "Pentiment", "executable": "Pentiment.exe",
         "files": ("winhttp.dll", "Pentiment_ARFix.asi", "Pentiment_ARFix.ini"), "ini_file": "Pentiment_ARFix.ini",
-        "wine_dll_overrides": ("winhttp=n,b",), "source.kind": "archive", "source.path": "Pentiment/Pentiment-v0.2.1.zip",
+        "wine_dll_overrides": ("winhttp=n,b",), "source.kind": "archive", "source.path": "Pentiment/Pentiment-v0.3.0.zip",
         "ini_resolution": (IniResolutionPair("Resolution", "Width", "Height", "pixels"),),
     },
     "sanabi": {
@@ -271,18 +271,18 @@ PINNED = {
     "guacamelee-2": {
         "steam_app_id": "534550", "install_dir": "Guacamelee2", "executable": "Guac2_x64.exe",
         "executable_alternatives": ("Guac2_64.exe",), "files": ("dinput8.dll", "Guac2_ARFix.asi", "Guac2_ARFix.ini"),
-        "ini_file": "Guac2_ARFix.ini", "source.path": "Guacamelee 2/Guacamelee-2-v2.0.2.zip",
+        "ini_file": "Guac2_ARFix.ini", "source.path": "Guacamelee 2/Guacamelee-2-v2.1.0.zip",
     },
     "guacamelee-stce": {
         "steam_app_id": "275390", "install_dir": "DrinkBox_Game4", "executable": "GuacSTCE.exe",
         "executable_alternatives": ("Game.exe",), "files": ("dinput8.dll", "Guac1_ARFix.asi", "Guac1_ARFix.ini"),
         "ini_file": "Guac1_ARFix.ini",
-        "source.path": "Guacamelee Super Turbo Championship Edition/Guacamelee-STCE-v2.0.1.zip",
+        "source.path": "Guacamelee Super Turbo Championship Edition/Guacamelee-STCE-v2.1.0.zip",
     },
     "rayman-legends": {
         "steam_app_id": "242550", "install_dir": "Rayman Legends", "executable": "Rayman Legends.exe",
         "files": ("dinput8.dll", "RaymanLegends_ARFix.asi", "RaymanLegends_ARFix.ini"),
-        "ini_file": "RaymanLegends_ARFix.ini", "source.path": "Rayman Legends/Rayman-Legends-v2.0.0.zip",
+        "ini_file": "RaymanLegends_ARFix.ini", "source.path": "Rayman Legends/Rayman-Legends-v2.1.0.zip",
     },
     "ys-viii-lacrimosa-of-dana": {
         "steam_app_id": "579180", "install_dir": "Ys VIII Lacrimosa of Dana", "executable": "ys8.exe",
@@ -329,21 +329,21 @@ PINNED = {
 INI_DEFAULTS = {
     "ai-the-somnium-files": {"Resolution": {"Width": 1280, "Height": 800, "PreserveHUDAspect": True}},
     "alabaster-dawn": {"AspectRatio": {"Enabled": True}, "Resolution": {"Width": 1280, "Height": 800}, "View": {"FOV": 1.0}},
-    "apollo-justice-ace-attorney-trilogy": {"Window": {"Width": 1280, "Height": 800}, "Scene": {"BackgroundHeight": 1280}},
+    "apollo-justice-ace-attorney-trilogy": {"Window": {"Width": 0, "Height": 0}, "Scene": {"BackgroundHeight": 1280}},
     "dead-cells": {"Window": {"Width": 0, "Height": 0}, "AspectRatio": {"Enabled": True}},
     "devil-may-cry-4-special-edition": {
-        "Resolution": {"Width": 1280, "Height": 800, "Borderless": True},
+        "Resolution": {"Width": 0, "Height": 0, "Borderless": True},
         "AspectRatio": {"Enabled": True, "EventBars": False}, "Camera": {"FOV": 1.0},
     },
     "devil-may-cry-5": {"AspectRatio": {"EnableARFix": True, "AspectWidth": 16, "AspectHeight": 10}},
-    "phoenix-wright-ace-attorney-trilogy": {"Resolution": {"Width": 1280, "Height": 800}},
+    "phoenix-wright-ace-attorney-trilogy": {"Resolution": {"Width": 0, "Height": 0}},
     "final-fantasy-xii-the-zodiac-age": {
-        "Window": {"Width": 1280, "Height": 800}, "Resolution": {"Enabled": True}, "FOV": {"Enabled": True},
+        "Window": {"Width": 0, "Height": 0}, "Resolution": {"Enabled": True}, "FOV": {"Enabled": True},
     },
     "dynasty-warriors-6": {"Resolution": {"Width": 0, "Height": 0}, "FOV": {"Multiplier": 1.0}},
     "dynasty-warriors-7-xtreme-legends-definitive-edition": {"Resolution": {"Width": 0, "Height": 0}, "FOV": {"Multiplier": 1.0}},
     "dynasty-warriors-origins": {
-        "Custom Resolution": {"Width": 1280, "Height": 800, "TargetWidth": 3840, "TargetHeight": 2160}, "FOV": {"FOVScale": 0},
+        "Custom Resolution": {"Width": 0, "Height": 0, "TargetWidth": 3840, "TargetHeight": 2160}, "FOV": {"FOVScale": 0},
     },
     "dynasty-warriors-8-xtreme-legends-complete-edition": {
         "Resolution": {"Width": 0, "Height": 0}, "FOV": {"Multiplier": 1.0},
@@ -352,16 +352,16 @@ INI_DEFAULTS = {
     "samurai-warriors-4-ii": {"Resolution": {"Width": 0, "Height": 0}, "FOV": {"Multiplier": 1.0}},
     "one-piece-pirate-warriors-3": {"Resolution": {"Width": 0, "Height": 0}, "FOV": {"Multiplier": 1.0}},
     "samurai-warriors-4-dx": {"Resolution": {"Width": 0, "Height": 0}, "FOV": {"Multiplier": 1.0}},
-    "dragonsword-awakening": {"Resolution": {"Width": 1280, "Height": 800}, "FOV": {"KeepHorizontalFOV": True}},
+    "dragonsword-awakening": {"Resolution": {"Width": 0, "Height": 0}, "FOV": {"KeepHorizontalFOV": True}},
     "sonic-x-shadow-generations": {
         "Shadow": {"CameraCorrection": True, "RemoveLetterbox": True},
         "Generations": {"CameraCorrection": True, "RemoveLetterbox": True},
         "Diagnostics": {"VerboseDiagnostics": False},
     },
     "emperor-rise-of-the-middle-kingdom": {"Window": {"Width": 0, "Height": 0, "Borderless": True}},
-    "pentiment": {"AspectRatio": {"Enabled": True}, "Resolution": {"Borderless": True, "Width": 1280, "Height": 800}},
+    "pentiment": {"AspectRatio": {"Enabled": True}, "Resolution": {"Borderless": True, "Width": 0, "Height": 0}},
     "star-ocean-the-second-story-r": {
-        "AspectRatio": {"Enabled": True}, "Resolution": {"Width": 1280, "Height": 800}, "FOV": {"Multiplier": 1.0},
+        "AspectRatio": {"Enabled": True}, "Resolution": {"Width": 0, "Height": 0}, "FOV": {"Multiplier": 1.0},
     },
 }
 

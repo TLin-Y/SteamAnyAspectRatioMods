@@ -33,8 +33,8 @@ namespace
 
     struct Settings
     {
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
     } settings;
 
     struct Patch
@@ -229,7 +229,8 @@ namespace
 
     double TargetAspect()
     {
-        if (settings.width > 0 && settings.height > 0) return static_cast<double>(settings.width) / settings.height;
+        constexpr int useGameSize = 1;
+        if (settings.width > useGameSize && settings.height > 0) return static_cast<double>(settings.width) / settings.height;
         return static_cast<double>(GetSystemMetrics(SM_CXSCREEN)) / GetSystemMetrics(SM_CYSCREEN);
     }
 
@@ -255,7 +256,8 @@ namespace
         const int screenWidth = ScreenWidthFor(aspect);
         spdlog::info("Config {}x{}, aspect {:.4f}, game screen {}x{}", settings.width, settings.height, aspect, screenWidth, BaseHeight);
         if (screenWidth <= BaseWidth) {
-            spdlog::info("Aspect is 4:3 or narrower, nothing to change");
+            UseRealPixels();
+            spdlog::info("Aspect is 4:3 or narrower, nothing else to change");
             return;
         }
 

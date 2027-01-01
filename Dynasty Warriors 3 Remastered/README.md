@@ -10,7 +10,13 @@ Extract the ZIP into `DW3CE_RE\Binaries\Win64` inside the game folder, next to `
 
 ## 2. Choose a resolution
 
-Edit `DW3RE_ARFix.ini`. Set `Width` and `Height` to the resolution you want. The included settings use `1280x800` (Steam Deck); change them to match your display. The mod creates a borderless window at these dimensions.
+Edit `Width` and `Height` in `DW3RE_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 ![4:3 example](dw3re_43.jpg)
 

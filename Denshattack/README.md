@@ -4,7 +4,7 @@
 
 ![Denshattack! at 4:3, 16:10 and 48:9](https://raw.githubusercontent.com/TLin-Y/SteamAnyAspectRatioMods/main/Denshattack/demo.jpg)
 
-The game already draws any aspect ratio without black bars, but its resolution list only offers 16:9 sizes (on the Steam Deck the highest is 1280x720), so 16:10 and other shapes cannot be picked in-game. This mod sets any resolution you choose (default 1280x800 for the Steam Deck) and adds an adjustable FOV.
+The game already draws any aspect ratio without black bars, but its resolution list only offers 16:9 sizes (on the Steam Deck the highest is 1280x720), so 16:10 and other shapes cannot be picked in-game. This mod uses your screen size or any resolution you choose and adds an adjustable FOV.
 
 ## Install
 
@@ -24,14 +24,21 @@ Edit `Denshattack_ARFix.ini`:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 Multiplier = 1.0
 ```
 
-`Width` and `Height` set the game resolution and aspect ratio (default 1280x800, 16:10). Your screen size gives borderless full screen. Set both to `0` to use the in-game resolution instead. While they are set, the in-game resolution setting is ignored.
+`Width` and `Height` set the resolution and aspect ratio:
+
+- `0` (default): your screen size, in borderless full screen.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
 `Multiplier` scales the camera field of view (0.5 to 2.0).
 
 FOV and resolution changes apply while the game is running.

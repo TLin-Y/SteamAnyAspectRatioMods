@@ -25,8 +25,8 @@ namespace
     HMODULE thisModule = nullptr;
     std::filesystem::path fixPath;
 
-    int iWidth = 1280;
-    int iHeight = 800;
+    int iWidth = 0;
+    int iHeight = 0;
 
     constexpr float kAspect = 16.0f / 9.0f;
 
@@ -3810,9 +3810,14 @@ namespace
         spdlog::info("Dialogue next arrow: {}", hideArrow ? "hidden" : "shown");
         spdlog::info("Event bars: {}", eventBars ? "shown" : "hidden");
         spdlog::info("FOV: {:.2f}", fFov);
-        if (iWidth <= 0 || iHeight <= 0) {
-            iWidth = 0;
-            iHeight = 0;
+        constexpr int useGameSize = 1;
+        if (iWidth == useGameSize) {
+            iWidth = iHeight = 0;
+        } else if (iWidth <= 0 || iHeight <= 0) {
+            iWidth = GetSystemMetrics(SM_CXSCREEN);
+            iHeight = GetSystemMetrics(SM_CYSCREEN);
+        }
+        if (iWidth == 0) {
             spdlog::info("Resolution: game setting");
         } else {
             spdlog::info("Resolution: {}x{}", iWidth, iHeight);
@@ -4856,6 +4861,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
         thisModule = module;
         DisableThreadLibraryCalls(module);
         Logging();
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         Configuration();
         if (HANDLE h = CreateThread(nullptr, 0, Setup, nullptr, 0, nullptr)) CloseHandle(h);
     }

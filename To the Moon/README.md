@@ -29,10 +29,16 @@ On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winmm=n
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` in `ToTheMoon_ARFix.ini`. The default is 1280x800 (16:10, Steam Deck).
+Edit `Width` and `Height` in `ToTheMoon_ARFix.ini`.
 
-- To the Moon and the minisodes run at that size in borderless full screen. Set `Borderless = false` for a window. Set both to `0` to use the resolution chosen in the game options.
-- The classic edition uses the shape only. Fullscreen fills the screen; in windowed mode (Alt+Enter) the window opens at that shape, 480 pixels tall. Set both to `0` to use your monitor's shape.
+- `0` (default): your screen size, in borderless full screen.
+- `1`: the resolution picked in the game options.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+- To the Moon and the minisodes: set `Borderless = false` for a window.
+- The classic edition uses the shape only. Fullscreen fills the screen. In windowed mode (Alt+Enter) the window opens at that shape, 480 pixels tall. `0` and `1` both use your screen's shape.
 
 ## Field of View
 
@@ -45,8 +51,8 @@ For To the Moon and the minisodes: `FOV` shows more of the world: `2.0` = twice 
 Enabled = true
 
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 Borderless = true
 
 [View]

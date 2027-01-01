@@ -2114,6 +2114,9 @@ namespace Startup
         ini.strip_trailing_comments();
         inipp::get_value(ini.sections["Resolution"], "Width", settings.width);
         inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
+        constexpr int useGameSize = 1;
+        if (settings.width == useGameSize)
+            settings.width = settings.height = 0;
         inipp::get_value(ini.sections["AspectRatio"], "Enabled", settings.removeBars);
         inipp::get_value(ini.sections["Intro"], "Skip", settings.skipIntro);
         inipp::get_value(ini.sections["FrameRate"], "SmoothCutscenes", settings.smoothCutscenes);

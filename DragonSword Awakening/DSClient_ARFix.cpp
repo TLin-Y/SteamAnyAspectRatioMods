@@ -306,14 +306,22 @@ namespace
             return 0;
         }
         const auto ini = folder / L"DSClient_ARFix.ini";
-        targetWidth = static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Width", 1280, ini.c_str()));
-        targetHeight = static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Height", 800, ini.c_str()));
+        targetWidth = static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str()));
+        targetHeight = static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str()));
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        const bool keepsGameSize = targetWidth == useGameSize;
+        if (!keepsGameSize && (targetWidth <= 0 || targetHeight <= 0))
+        {
+            targetWidth = GetSystemMetrics(SM_CXSCREEN);
+            targetHeight = GetSystemMetrics(SM_CYSCREEN);
+        }
         keepHorizontalFov = GetPrivateProfileIntW(L"FOV", L"KeepHorizontalFOV", 1, ini.c_str()) != 0;
         const bool validSize = targetWidth >= 320 && targetWidth <= 16384 &&
                                targetHeight >= 240 && targetHeight <= 16384;
         logFile->info("{} {}.{}.{}: {}x{}, KeepHorizontalFOV={}", fixName, VERSION_MAJOR, VERSION_MINOR,
                       VERSION_PATCH, targetWidth, targetHeight, keepHorizontalFov);
-        if (!validSize)
+        if (!validSize && !keepsGameSize)
             logFile->error("Width must be 320-16384 and Height 240-16384; window override disabled");
 
         imageBase = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));

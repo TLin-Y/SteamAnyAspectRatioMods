@@ -36,8 +36,8 @@ namespace
     struct Settings
     {
         bool aspectRatio = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         bool borderless = true;
         float fovScale = 1.0f;
         bool disableVignette = true;
@@ -795,7 +795,7 @@ namespace
         const fs::path path = FixPath / sConfigFile;
         if (!fs::exists(path)) {
             std::ofstream(path) << "[AspectRatio]\nEnabled = true\n\n"
-                                << "[Resolution]\nWidth = 1280\nHeight = 800\nBorderless = true\n\n"
+                                << "[Resolution]\nWidth = 0\nHeight = 0\nBorderless = true\n\n"
                                 << "[FOV]\nFOVScale = 1.0\n\n"
                                 << "[HUD]\nAlignToEdges = true\nUltrawide = 100\n\n"
                                 << "[Graphics]\nDisableVignette = true\n";
@@ -816,10 +816,12 @@ namespace
             inipp::get_value(ini.sections["HUD"], "AlignToEdges", loaded.alignToEdges);
             inipp::get_value(ini.sections["HUD"], "Ultrawide", loaded.ultrawide);
         }
-        if (loaded.width < 0 || loaded.height < 0 || loaded.width > 16384 || loaded.height > 16384
-            || (loaded.width == 0) != (loaded.height == 0)) {
-            SPDLOG_ERROR("Invalid resolution {}x{}; using the in-game resolution.", loaded.width, loaded.height);
+        constexpr int useGameSize = 1;
+        if (loaded.width == useGameSize) {
             loaded.width = loaded.height = 0;
+        } else if (loaded.width <= 0 || loaded.height <= 0 || loaded.width > 16384 || loaded.height > 16384) {
+            loaded.width = GetSystemMetrics(SM_CXSCREEN);
+            loaded.height = GetSystemMetrics(SM_CYSCREEN);
         }
         if (!(loaded.fovScale > 0.0f && loaded.fovScale <= 2.0f)) {
             SPDLOG_ERROR("FOVScale {} out of range (0 - 2.0); using 1.0.", loaded.fovScale);

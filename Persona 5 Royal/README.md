@@ -18,9 +18,13 @@ movies stay stretched.
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `P5R_ARFix.ini`. The default is
-1280x800 (16:10, Steam Deck). Use your screen resolution. `Width = 0` and
-`Height = 0` use the resolution selected in the game's Config menu.
+Edit `Width` and `Height` in `[Resolution]` in `P5R_ARFix.ini`.
+
+- `0` (default): your screen size. Play in full screen or borderless, the mod does not change the window.
+- `1`: the resolution picked in the game's Config menu.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 The 3D scene fills the whole screen: taller screens (16:10, 4:3) show more above
 and below, wider ones (21:9, 32:9) show more to the sides. Menus, text boxes,

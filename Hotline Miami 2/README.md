@@ -21,7 +21,13 @@ Extract the ZIP into the game folder: beside `HotlineMiami2.exe` (Windows versio
 
 ## 3. Custom Aspect Ratio
 
-Windows version: edit `Width` and `Height` in `[Resolution]` in `HotlineMiami2_ARFix.ini`. The default is 1280x800 (16:10). The game runs in a borderless window of that size. The resolution and fullscreen setting in the game options are ignored. Set both values to `0` to use the game options instead.
+Windows version: edit `Width` and `Height` in `[Resolution]` in `HotlineMiami2_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution and fullscreen setting of the game options.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game. Except with `1`, the resolution and fullscreen setting in the game options are ignored.
 
 The native Linux and macOS versions use the game's own window or fullscreen size and ignore `[Resolution]`.
 

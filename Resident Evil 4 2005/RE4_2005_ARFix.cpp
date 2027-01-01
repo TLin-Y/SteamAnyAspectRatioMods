@@ -31,8 +31,8 @@ namespace
 
     struct Settings
     {
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         float fov = 1.0f;
     } settings;
 
@@ -52,13 +52,20 @@ namespace
     void ReadSettings()
     {
         std::ifstream file(fixFolder / "RE4_2005_ARFix.ini");
-        if (!file) { spdlog::warn("INI not found, using defaults"); return; }
+        if (!file) spdlog::warn("INI not found, using defaults");
         inipp::Ini<char> ini;
         ini.parse(file);
         ini.strip_trailing_comments();
         inipp::get_value(ini.sections["Resolution"], "Width", settings.width);
         inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
         inipp::get_value(ini.sections["FOV"], "Multiplier", settings.fov);
+        constexpr int useGameSize = 1;
+        if (settings.width == useGameSize) {
+            settings.width = settings.height = 0;
+        } else if (settings.width <= 0 || settings.height <= 0) {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
+        }
         settings.fov = std::clamp(settings.fov, 0.5f, 2.0f);
         spdlog::info("Resolution {}x{}, FOV {}", settings.width, settings.height, settings.fov);
     }
@@ -658,8 +665,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(module);
         OpenLog();
         spdlog::info("Resident Evil 4 (2005) AR Fix {}", sFixVersion);
-        ReadSettings();
         EnableDpiAwareness();
+        ReadSettings();
         Display::Install();
         if (InstallAspectRatio())
             spdlog::info("Aspect ratio fix active");

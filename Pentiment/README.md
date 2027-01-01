@@ -19,15 +19,21 @@ Aspect-ratio fix v0.2.1 for Pentiment
 
 ## Custom Aspect Ratio
 
-Edit `Pentiment_ARFix.ini`. Positive dimensions request a windowed resolution on startup. The default is 1280x800 (16:10); set both dimensions to `0` to retain the game's resolution and fullscreen settings.
+Edit `Width` and `Height` in `Pentiment_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution and fullscreen setting of the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 ```ini
 [AspectRatio]
 Enabled = true
 
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 Borderless = true
 ```
 

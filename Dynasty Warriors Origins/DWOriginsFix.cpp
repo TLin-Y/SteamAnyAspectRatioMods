@@ -28,8 +28,9 @@ namespace
     std::shared_ptr<spdlog::logger> logger;
 
     bool bCustomResolution = true;
-    int iCustomResX = 1280;
-    int iCustomResY = 960;
+    bool bKeepsGameSize = false;
+    int iCustomResX = 0;
+    int iCustomResY = 0;
     
     int iTargetResX = 1280;
     int iTargetResY = 720;
@@ -105,8 +106,16 @@ namespace
         ini.strip_trailing_comments();
 
         bCustomResolution = GetConfigAndLog("Custom Resolution", "Enabled", true);
-        iCustomResX = GetConfigAndLog("Custom Resolution", "Width", 1280);
-        iCustomResY = GetConfigAndLog("Custom Resolution", "Height", 960);
+        iCustomResX = GetConfigAndLog("Custom Resolution", "Width", 0);
+        iCustomResY = GetConfigAndLog("Custom Resolution", "Height", 0);
+
+        constexpr int useGameSize = 1;
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        bKeepsGameSize = iCustomResX == useGameSize;
+        if (bKeepsGameSize || iCustomResX <= 0 || iCustomResY <= 0) {
+            iCustomResX = GetSystemMetrics(SM_CXSCREEN);
+            iCustomResY = GetSystemMetrics(SM_CYSCREEN);
+        }
         
         iTargetResX = GetConfigAndLog("Custom Resolution", "TargetWidth", 1280);
         iTargetResY = GetConfigAndLog("Custom Resolution", "TargetHeight", 720);
@@ -151,6 +160,11 @@ namespace
     {
         SPDLOG_INFO("=> Stage: Resolution Injection");
         if (!bCustomResolution) return;
+        if (bKeepsGameSize) {
+            SPDLOG_INFO("Keeping the resolution picked in the game.");
+            CalculateAspectRatio();
+            return;
+        }
 
         if (iCustomResX <= 0 || iCustomResY <= 0 || iTargetResX <= 0 || iTargetResY <= 0) {
             SPDLOG_ERROR("Invalid dimensions detected. Aborting.");

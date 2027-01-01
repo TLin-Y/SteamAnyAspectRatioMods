@@ -43,6 +43,11 @@ Value& Field(void* object, std::size_t offset)
     return *reinterpret_cast<Value*>(static_cast<std::uint8_t*>(object) + offset);
 }
 
+Size Desktop()
+{
+    return { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
+}
+
 namespace Settings
 {
     constexpr float minMultiplier = 0.5f;
@@ -68,10 +73,13 @@ namespace Settings
 
     Size ReadResolution()
     {
+        constexpr int useGameSize = 1;
         const Size size{ static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Width", 0, file.c_str())),
                          static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Height", 0, file.c_str())) };
-        if (size.width > maxDimension || size.height > maxDimension)
+        if (size.width == useGameSize)
             return {};
+        if (!size.IsValid() || size.width > maxDimension || size.height > maxDimension)
+            return Desktop();
         return size;
     }
 
@@ -87,7 +95,7 @@ namespace Settings
     {
         fovMultiplier = ReadMultiplier();
         customResolution = ReadResolution();
-        SPDLOG_INFO("Resolution {}x{} (0 = in-game), FOV multiplier {:.2f}.", customResolution.width,
+        SPDLOG_INFO("Resolution {}x{} (0x0 = in-game), FOV multiplier {:.2f}.", customResolution.width,
                     customResolution.height, fovMultiplier.load());
     }
 
@@ -227,11 +235,6 @@ namespace Resolution
 
     SafetyHookInline requestHook;
     Size screen;
-
-    Size Desktop()
-    {
-        return { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
-    }
 
     Size Wanted()
     {

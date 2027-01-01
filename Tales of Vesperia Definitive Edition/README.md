@@ -14,9 +14,13 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `TOV_DE_ARFix.ini`. The default is
-1280x800 (16:10). The game runs in a borderless window of that size; use your screen
-resolution to fill the screen. `0` uses the game's own settings.
+Edit `Width` and `Height` in `[Resolution]` in `TOV_DE_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the game's own settings.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 The game fills the screen with no black bars. Menus and movies keep their 16:9 shape
 in the middle of the screen. Other graphics settings (VSync, LOD, shadows,

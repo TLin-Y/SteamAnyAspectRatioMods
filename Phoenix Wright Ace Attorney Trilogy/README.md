@@ -16,17 +16,22 @@
 
 ## Custom Aspect Ratio
 
-Edit `PWAAT_ARFix.ini`, then restart. Default is 1280x800 (16:10):
+Edit `PWAAT_ARFix.ini`, then restart:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 ToggleKey = F10
 ```
 
-The size is applied at every launch and added to the in-game resolution
-list. Set both to `0` to keep the in-game setting.
+`Width` and `Height` are applied at every launch:
+
+- `0` (default): your screen size.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 Below 16:9 (16:10, 4:3) the scene fills the screen, while the textbox and
 HUD keep their full 16:9 layout. The title screen and menus stay letterboxed.

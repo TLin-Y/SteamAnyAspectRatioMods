@@ -18,11 +18,15 @@ On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winmm=n
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `SO2R_ARFix.ini`. The default is
-1280x800 (16:10, Steam Deck). Any size works, and the game's Window setting
-(Windowed, Borderless, Fullscreen) is kept. For Borderless or Fullscreen, use
-your screen resolution. `Width = 0` and `Height = 0` use the resolution selected
-in the game's Display Settings.
+Edit `Width` and `Height` in `[Resolution]` in `SO2R_ARFix.ini`.
+
+- `0` (default): your screen size, in borderless full screen.
+- `1`: the resolution picked in the game's Display Settings.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+Except with `0`, the game's Window setting (Windowed, Borderless, Fullscreen) is kept.
 
 The 3D view fills the whole screen: taller screens (16:10, 4:3) show more above
 and below, wider ones (21:9, 32:9) show more to the sides. The game's black

@@ -7,7 +7,7 @@ Removes the black bars from cutscenes and runs the game at any aspect ratio.
 ## Install
 
 Extract `DSClient_ARFix.asi`, `DSClient_ARFix.ini`, and `winmm.dll` into `DS\Binaries\Win64`
-(beside `DSClient-Win64-Shipping.exe`). Use the game's windowed mode.
+(beside `DSClient-Win64-Shipping.exe`). Use the game's windowed or borderless mode, not full screen.
 
 ## SteamOS / Winlator
 
@@ -23,14 +23,20 @@ Edit `DSClient_ARFix.ini` and restart the game:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 KeepHorizontalFOV = 1
 ```
 
-Default is 1280x800 (16:10). On screens narrower than 16:9, `KeepHorizontalFOV = 1` shows more above and below; `0` crops the sides instead.
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+On screens narrower than 16:9, `KeepHorizontalFOV = 1` shows more above and below; `0` crops the sides instead.
 
 ## Demo
 

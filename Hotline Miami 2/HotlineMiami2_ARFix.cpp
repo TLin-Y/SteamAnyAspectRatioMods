@@ -29,8 +29,8 @@ namespace
     struct Settings
     {
         bool enabled = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         int hudLayout = 2;
         double fov = 1.0;
     } settings;
@@ -184,11 +184,12 @@ namespace
 
         void Choose()
         {
-            if (!settings.width) return;
+            constexpr int useGameSize = 1;
+            if (settings.width == useGameSize) return;
             const RECT rc = PrimaryMonitor();
             const double mw = rc.right - rc.left, mh = rc.bottom - rc.top;
-            width = settings.width;
-            height = settings.height;
+            width = settings.width ? settings.width : int(mw);
+            height = settings.height ? settings.height : int(mh);
             if (width > mw || height > mh) {
                 const double scale = std::min(mw / width, mh / height);
                 width = std::max(1, int(width * scale));

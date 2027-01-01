@@ -4,10 +4,12 @@
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <inipp/inipp.h>
 #include <safetyhook.hpp>
+#include <algorithm>
 #include <atomic>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <set>
 #include <string>
 #include <vector>
@@ -21,17 +23,21 @@ namespace fs = std::filesystem;
 namespace
 {
     HMODULE exeModule = GetModuleHandleW(nullptr);
-    HMODULE thisModule = nullptr;
     fs::path FixPath;
     constexpr char sConfigFile[] = "OnimushaWotS_ARFix.ini";
     constexpr char sLogFile[] = "OnimushaWotS_ARFix.log";
+    constexpr wchar_t sCompatFile[] = L"OnimushaWotS_Compat.asi";
+    constexpr char sFrameworkConfig[] = "re2_fw_config.txt";
+    constexpr char sLoader[] = "winhttp.dll";
+    constexpr char sOldLoader[] = "dinput8.dll";
+    constexpr char sRetiredLoader[] = "dinput8.dll.old";
 
     struct Settings
     {
         bool windowEnabled = true;
         bool borderless = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         bool forceFit = true;
         float fovScale = 1.0f;
     } settings;
@@ -46,6 +52,22 @@ namespace
     SafetyHookMid projectionHook{};
     std::atomic<std::uintptr_t> mainCamera{ 0 };
     int projectionCameraReg = -1;
+
+    bool FrameworkLoaded()
+    {
+        const HMODULE framework = GetModuleHandleW(L"dinput8.dll");
+        return framework && GetProcAddress(framework, "igGetCurrentContext");
+    }
+
+    bool FrameworkFixesAspect()
+    {
+        if (!FrameworkLoaded()) return false;
+        std::ifstream config(FixPath / sFrameworkConfig);
+        for (std::string line; std::getline(config, line);) {
+            if (line.rfind("Graphics_UltrawideFix=", 0) == 0) return line.find("true") != std::string::npos;
+        }
+        return false;
+    }
 
     std::uintptr_t Rva(const void* p)
     {
@@ -396,11 +418,24 @@ namespace
         return true;
     }
 
+    void RefreshRenderSize(HWND window)
+    {
+        RECT current{};
+        if (!GetWindowRect(window, &current)) return;
+        const int width = current.right - current.left;
+        const int height = current.bottom - current.top;
+        constexpr UINT flags = SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE;
+        SetWindowPos(window, nullptr, 0, 0, width, height - 1, flags);
+        Sleep(200);
+        SetWindowPos(window, nullptr, 0, 0, width, height, flags);
+        SPDLOG_INFO("Render size refreshed.");
+    }
+
     bool InitializeLogging()
     {
-        WCHAR dllPath[MAX_PATH] = {};
-        if (GetModuleFileNameW(thisModule, dllPath, MAX_PATH) == 0) return false;
-        FixPath = fs::path(dllPath).parent_path();
+        WCHAR exePath[MAX_PATH] = {};
+        if (GetModuleFileNameW(exeModule, exePath, MAX_PATH) == 0) return false;
+        FixPath = fs::path(exePath).parent_path();
 
         std::ofstream clearLog(FixPath / sLogFile, std::ios::trunc);
         if (clearLog.is_open()) clearLog.close();
@@ -420,6 +455,16 @@ namespace
         }
     }
 
+    void SkipByteOrderMark(std::ifstream& file)
+    {
+        constexpr char mark[] = "\xEF\xBB\xBF";
+        char start[3]{};
+        file.read(start, sizeof(start));
+        if (file && !std::memcmp(start, mark, sizeof(start))) return;
+        file.clear();
+        file.seekg(0);
+    }
+
     void LoadConfiguration()
     {
         const fs::path path = FixPath / sConfigFile;
@@ -428,8 +473,8 @@ namespace
             defaultIni << "[Window]\n"
                        << "Enabled = true\n"
                        << "Borderless = true\n"
-                       << "Width = 1280\n"
-                       << "Height = 800\n\n"
+                       << "Width = 0\n"
+                       << "Height = 0\n\n"
                        << "[Letterbox]\n"
                        << "ForceFit = true\n\n"
                        << "[FOV]\n"
@@ -437,6 +482,7 @@ namespace
         }
         std::ifstream iniFile(path);
         if (iniFile) {
+            SkipByteOrderMark(iniFile);
             inipp::Ini<char> ini;
             ini.parse(iniFile);
             ini.strip_trailing_comments();
@@ -447,11 +493,12 @@ namespace
             inipp::get_value(ini.sections["Letterbox"], "ForceFit", settings.forceFit);
             inipp::get_value(ini.sections["FOV"], "FOVScale", settings.fovScale);
         }
-        if (settings.width < 0 || settings.height < 0 || settings.width > 16384 || settings.height > 16384
-            || (settings.width == 0) != (settings.height == 0)) {
-            SPDLOG_ERROR("Invalid window size {}x{}; using 1280x800.", settings.width, settings.height);
-            settings.width = 1280;
-            settings.height = 800;
+        constexpr int useGameSize = 1;
+        if (settings.width == useGameSize) {
+            settings.width = settings.height = 0;
+        } else if (settings.width <= 0 || settings.height <= 0 || settings.width > 16384 || settings.height > 16384) {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
         }
         if (!(settings.fovScale > 0.0f && settings.fovScale <= 2.0f)) {
             SPDLOG_ERROR("FOVScale {} out of range (0 - 2.0); using 1.0.", settings.fovScale);
@@ -462,22 +509,71 @@ namespace
             settings.forceFit, settings.fovScale);
     }
 
+    bool SameContent(const fs::path& a, const fs::path& b)
+    {
+        std::error_code error;
+        const auto size = fs::file_size(a, error);
+        if (error || size != fs::file_size(b, error) || error) return false;
+        std::ifstream first(a, std::ios::binary), second(b, std::ios::binary);
+        return first && second && std::equal(std::istreambuf_iterator<char>(first), {}, std::istreambuf_iterator<char>(second), {});
+    }
+
+    void RetireOldLoader()
+    {
+        const fs::path old = FixPath / sOldLoader;
+        const fs::path retired = FixPath / sRetiredLoader;
+        if (!SameContent(old, FixPath / sLoader)) return;
+        std::error_code error;
+        if (fs::exists(retired, error) && !SameContent(retired, old)) {
+            SPDLOG_WARN("{} is from an older version of this mod, but {} already exists; left unchanged.", sOldLoader, sRetiredLoader);
+            return;
+        }
+        fs::rename(old, retired, error);
+        if (error) SPDLOG_WARN("Could not rename the old {}: {}.", sOldLoader, error.message());
+        else SPDLOG_INFO("Old {} renamed to {}.", sOldLoader, sRetiredLoader);
+    }
+
     DWORD WINAPI MainThread(void*)
     {
         if (!InitializeLogging()) return 1;
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         LoadConfiguration();
-        if (settings.forceFit) {
+        RetireOldLoader();
+        const bool frameworkFixes = FrameworkFixesAspect();
+        if (FrameworkLoaded()) {
+            SPDLOG_INFO("REFramework is loaded; its ultrawide fix is {}.", frameworkFixes ? "on, so aspect ratio and FOV are left to it" : "off");
+        }
+        if (settings.forceFit && !frameworkFixes) {
             if (HANDLE thread = CreateThread(nullptr, 0, LetterboxThread, nullptr, 0, nullptr)) CloseHandle(thread);
         }
         Sleep(5000);
 
-        if (settings.fovScale != 1.0f) InstallFOVHooks();
+        if (settings.fovScale != 1.0f && !frameworkFixes) InstallFOVHooks();
         if (!settings.windowEnabled) return 0;
 
-        for (;;) {
-            if (HWND window = FindGameWindow()) ResizeWindow(window);
+        constexpr int settledChecks = 3;
+        for (int unchanged = 0;;) {
+            if (HWND window = FindGameWindow()) {
+                unchanged = ResizeWindow(window) ? 0 : unchanged + 1;
+                if (FrameworkLoaded() && settings.width && unchanged == settledChecks) RefreshRenderSize(window);
+            }
             Sleep(1000);
         }
+    }
+
+    fs::path ModulePath(HMODULE module)
+    {
+        WCHAR path[MAX_PATH] = {};
+        const DWORD length = GetModuleFileNameW(module, path, MAX_PATH);
+        return length && length < MAX_PATH ? fs::path(path) : fs::path();
+    }
+
+    void LoadCompatModuleFirst(HMODULE self)
+    {
+        if (FrameworkLoaded()) return;
+        const fs::path compat = ModulePath(self).replace_filename(sCompatFile);
+        std::error_code error;
+        if (fs::exists(compat, error)) LoadLibraryW(compat.c_str());
     }
 }
 
@@ -485,7 +581,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID)
 {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(hModule);
-        thisModule = hModule;
+        LoadCompatModuleFirst(hModule);
         if (HANDLE thread = CreateThread(nullptr, 0, MainThread, nullptr, 0, nullptr)) {
             CloseHandle(thread);
         }

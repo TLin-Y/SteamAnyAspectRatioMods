@@ -8,7 +8,13 @@ Extract the ZIP into the game folder, next to the game executable.
 
 ## 2. Choose your resolution
 
-Edit `DWOriginsFix.ini`. `Width` and `Height` are the resolution to use; the default `1280x800` is for Steam Deck. For example, use `1280x960` for 4:3, or set these values to your display resolution for 21:9 and wider screens.
+Edit `Width` and `Height` in `DWOriginsFix.ini`.
+
+- `0` (default): your screen size.
+- `1`: the game's own resolution list is not changed.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 `TargetWidth` and `TargetHeight` are the built-in game resolution to replace, not the output resolution. Leave the default `3840x2160`.
 

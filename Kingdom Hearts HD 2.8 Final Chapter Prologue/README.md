@@ -20,7 +20,13 @@ For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the va
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `KH_ARFix.ini`. The default is 1280x800 (16:10). The games run in a borderless window of that size.
+Edit `Width` and `Height` in `[Resolution]` in `KH_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game. 0.2 Birth by Sleep only, Dream Drop Distance uses your screen size.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 ## 4. Settings (KH_ARFix.ini)
 

@@ -27,8 +27,8 @@ Edit `ToyStory3_ARFix.ini` and restart the game:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 Multiplier = 1.0
@@ -46,7 +46,7 @@ RenderScale = 1.0
 AnisotropicFiltering = 0
 ```
 
-- `Width`, `Height`: screen resolution. `0` = use the in-game setting
+- `Width`, `Height`: `0` = your screen size (default), `1` = the resolution picked in the game, any other size is forced. After connecting or disconnecting a TV, restart the game.
 - `Multiplier`: camera field of view, 0.5 to 2.0
 - `Layout`: HUD position
   - `2`: screen edges on 4:3 and 16:10, centered 16:9 on wider screens

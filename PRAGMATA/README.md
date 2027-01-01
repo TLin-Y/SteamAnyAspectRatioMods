@@ -16,9 +16,13 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Window]` in `PRAGMATA_ARFix.ini`. The default is
-1280x800 (16:10). The game runs in a borderless window of that size and fills
-it without black bars. Set `Borderless = false` to keep window borders.
+Edit `Width` and `Height` in `[Window]` in `PRAGMATA_ARFix.ini`.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game. Set `Borderless = false` to keep window borders.
 
 The fix selects the engine display type that matches the configured aspect
 ratio so the mouse cursor and menu input stay aligned. `ForceAspectDisplayType`

@@ -49,11 +49,12 @@ public static class PWAATResolution
                 else if (string.Equals(key, "Height", StringComparison.OrdinalIgnoreCase))
                     h = value;
             }
-            if (w > 0 && h > 0)
-            {
-                width = w;
-                height = h;
-            }
+            const int useGameSize = 1;
+            if (w == useGameSize)
+                return;
+            bool forced = w > 0 && h > 0;
+            width = forced ? w : Display.main.systemWidth;
+            height = forced ? h : Display.main.systemHeight;
         }
         catch (Exception)
         {

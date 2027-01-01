@@ -24,7 +24,15 @@ The game's art is made for 16:9. Each room is a strip of pixel art only 148 pixe
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` in `ShogunShowdown_ARFix.ini`. The default is 1280x800 (16:10, Steam Deck). Set both to `0` to use the resolution chosen in the game options. The game's Fullscreen option still applies. On macOS (CrossOver) the values are ignored; choose the resolution in the game.
+Edit `Width` and `Height` in `ShogunShowdown_ARFix.ini`.
+
+- `0` (default): your screen size, in full screen.
+- `1`: the resolution picked in the game options.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+Except with `0`, the game's Fullscreen option still applies. On macOS (CrossOver) the values are ignored; choose the resolution in the game.
 
 ## Zoomed view (F9)
 
@@ -41,8 +49,8 @@ On Steam Deck, map a back button to `F9` in the Steam Input layout. Change the k
 Enabled = true
 
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [View]
 FOV = 1.0

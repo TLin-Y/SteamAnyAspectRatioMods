@@ -49,9 +49,8 @@ void LoadConfig() {
     ini.parse(file);
     ini.strip_trailing_comments();
 
-    float width = Setting(ini, "AspectRatio", "TargetWidth", 16.0f);
-    float height = Setting(ini, "AspectRatio", "TargetHeight", 10.0f);
-    if (width > 0.0f && height > 0.0f) config.ratio = width / height;
+    float width = Setting(ini, "AspectRatio", "TargetWidth", 0.0f);
+    float height = Setting(ini, "AspectRatio", "TargetHeight", 0.0f);
 
     float fovScale = Setting(ini, "FOV", "FOVScale", 1.0f);
     if (fovScale > 0.0f && fovScale <= 2.0f) config.fovScale = fovScale;
@@ -60,8 +59,12 @@ void LoadConfig() {
     config.customResolution = Setting(ini, "Custom Resolution", "Enabled", true);
     config.width = Setting(ini, "Custom Resolution", "Width", 0);
     config.height = Setting(ini, "Custom Resolution", "Height", 0);
-    if (config.width <= 0 || config.height <= 0)
+    constexpr int useGameSize = 1;
+    if (config.width == useGameSize) config.customResolution = false;
+    if (!config.customResolution || config.width <= 0 || config.height <= 0)
         std::tie(config.width, config.height) = Util::GetPhysicalDesktopDimensions();
+    if (width > 0.0f && height > 0.0f) config.ratio = width / height;
+    else if (config.width > 0 && config.height > 0) config.ratio = static_cast<float>(config.width) / config.height;
 }
 
 std::uint8_t* FindOne(const char* feature, const char* pattern) {

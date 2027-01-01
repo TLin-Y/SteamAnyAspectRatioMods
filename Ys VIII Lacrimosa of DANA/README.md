@@ -14,9 +14,15 @@ Set the launch option or Wine environment variable to:
 
 ## Custom Aspect Ratio
 
-Edit `Ys8_AspectPatch.ini` and set `Width` and `Height` to your desired resolution. Select the same resolution in the game; the mod does not change the game's resolution. The default resolution is 1280x800 (16:10).
+Edit `Width` and `Height` in `Ys8_AspectPatch.ini`.
 
-The 3D view renders at your full resolution and fills the screen. The HUD and menus stay 16:9 and centered.
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+The 3D view renders at your full resolution and fills the screen. The HUD and menus stay 16:9 and centered. On screens narrower than 16:9 you see more above and below.
 
 `CustomAR` is an optional manual aspect-ratio override. Leave `SharedProjection = false`; that experimental option may distort the UI.
 

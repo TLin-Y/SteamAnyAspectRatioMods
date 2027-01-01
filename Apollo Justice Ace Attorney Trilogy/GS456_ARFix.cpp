@@ -493,8 +493,8 @@ namespace
             defaultIni << "[Window]\n"
                        << "Enabled = true\n"
                        << "Borderless = true\n"
-                       << "Width = 1280\n"
-                       << "Height = 800\n\n"
+                       << "Width = 0\n"
+                       << "Height = 0\n\n"
                        << "[Scene]\n"
                        << "Enabled = true\n"
                        << "BackgroundHeight = 1280\n";
@@ -511,11 +511,12 @@ namespace
             inipp::get_value(ini.sections["Scene"], "Enabled", settings.fixEnabled);
             inipp::get_value(ini.sections["Scene"], "BackgroundHeight", settings.backgroundHeight);
         }
-        if (settings.width < 0 || settings.height < 0 || settings.width > 16384 || settings.height > 16384
-            || (settings.width == 0) != (settings.height == 0)) {
-            SPDLOG_ERROR("Invalid window size {}x{}; using 1280x800.", settings.width, settings.height);
-            settings.width = 1280;
-            settings.height = 800;
+        constexpr int useGameSize = 1;
+        if (settings.width == useGameSize) {
+            settings.width = settings.height = 0;
+        } else if (settings.width <= 0 || settings.height <= 0 || settings.width > 16384 || settings.height > 16384) {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
         }
         if (!(settings.backgroundHeight >= ReferenceHeight && settings.backgroundHeight <= 4096.0f)) {
             SPDLOG_ERROR("Invalid BackgroundHeight {}; using 1280.", settings.backgroundHeight);
@@ -529,6 +530,7 @@ namespace
     DWORD WINAPI MainThread(void*)
     {
         if (!InitializeLogging()) return 1;
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         LoadConfiguration();
         SPDLOG_INFO("Waiting 15 seconds before applying the fix.");
         Sleep(15000);

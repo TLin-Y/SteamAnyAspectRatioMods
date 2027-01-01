@@ -1006,9 +1006,12 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     UsePhysicalPixels();
     Game::Load();
     bool supported = FullScreen::Install() && Interface::Install() && Movie::Install() && Glow::Install() && Portrait::Install() && Fade::Install();
-    const Size size{ int(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str())),
-                     int(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str())) };
-    if (size.width > 0 && size.height > 0)
+    constexpr int useGameSize = 1;
+    Size size{ int(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str())),
+               int(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str())) };
+    if (size.width <= 0 || size.height <= 0)
+        size = { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
+    if (size.width != useGameSize)
         supported = Resolution::Install(size) && Borderless::Install() && supported;
     wchar_t fov[32]{};
     GetPrivateProfileStringW(L"FOV", L"Multiplier", L"1", fov, 32, ini.c_str());

@@ -38,9 +38,15 @@ Value& Field(void* object, std::size_t offset)
     return *reinterpret_cast<Value*>(static_cast<std::uint8_t*>(object) + offset);
 }
 
+Size Desktop()
+{
+    return { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
+}
+
 namespace Settings
 {
     constexpr int maxDimension = 16384;
+    constexpr int useGameSize = 1;
 
     Size resolution;
     bool topHud = false;
@@ -50,10 +56,12 @@ namespace Settings
         SPDLOG_INFO("{} {}.{}.{}", sFixName, VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
         resolution = { static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str())),
                        static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str())) };
-        if (resolution.width > maxDimension || resolution.height > maxDimension)
+        if (resolution.width == useGameSize)
             resolution = {};
+        else if (!resolution.IsValid() || resolution.width > maxDimension || resolution.height > maxDimension)
+            resolution = Desktop();
         topHud = GetPrivateProfileIntW(L"HUD", L"Top", 0, ini.c_str()) != 0;
-        SPDLOG_INFO("Resolution {}x{} (0 = in-game), HUD at top {}.", resolution.width, resolution.height, topHud);
+        SPDLOG_INFO("Resolution {}x{} (0x0 = in-game), HUD at top {}.", resolution.width, resolution.height, topHud);
     }
 }
 
@@ -313,11 +321,6 @@ namespace Resolution
         borderless = 2,
     };
 
-    Size Desktop()
-    {
-        return { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
-    }
-
     Size Wanted()
     {
         const Size desktop = Desktop();
@@ -501,6 +504,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     DisableThreadLibraryCalls(module);
     if (!IsGameProcess())
         return TRUE;
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     wchar_t path[MAX_PATH]{};
     GetModuleFileNameW(module, path, MAX_PATH);
     const auto folder = std::filesystem::path(path).parent_path();

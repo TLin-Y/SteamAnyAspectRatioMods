@@ -17,7 +17,9 @@
 #include <safetyhook.hpp>
 #include <array>
 #include <atomic>
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <optional>
@@ -40,13 +42,19 @@ namespace
     constexpr char sConfigFile[] = "Ys8_AspectPatch.ini";
     constexpr char sLogFile[] = "Ys8_AspectPatch.log";
 
-    int iTargetWidth = 1280;
-    int iTargetHeight = 800;
-    float fCustomAR = 1.6f;
+    constexpr float originalAR = 16.0f / 9.0f;
+    int iTargetWidth = 0;
+    int iTargetHeight = 0;
+    bool keepsGameSize = false;
+    bool hasCustomAR = false;
+    float fCustomAR = originalAR;
+    std::uint8_t* cameraAspects[2]{};
     bool bCameraAspect = true;
     bool bRemoveLetterbox = true;
     bool bSharedProjection = false;
     using DrawIndexedFn = void(STDMETHODCALLTYPE*)(ID3D11DeviceContext*, UINT, UINT, INT);
+    SafetyHookMid settingsHook;
+    SafetyHookMid projectionHook;
     SafetyHookInline drawIndexedHook;
     SafetyHookInline deferredDrawIndexedHook;
     DrawIndexedFn drawIndexedOriginal = nullptr;
@@ -222,7 +230,7 @@ namespace
         const fs::path path = FixPath / sConfigFile;
         if (!fs::exists(path)) {
             std::ofstream defaultIni(path);
-            defaultIni << "[Resolution]\nWidth = 1280\nHeight = 800\n\n"
+            defaultIni << "[Resolution]\nWidth = 0\nHeight = 0\n\n"
                           "[AspectRatio]\n; Optional manual override\n; CustomAR = 1.6\n\n"
                           "[Fixes]\nCameraAspect = true\n"
                           "; 3D fills the screen, HUD stays 16:9\nRemoveLetterbox = true\n"
@@ -257,11 +265,16 @@ namespace
             !ReadSetting(ini, "Fixes", "RemoveLetterbox", bRemoveLetterbox) ||
             !ReadSetting(ini, "Fixes", "SharedProjection", bSharedProjection))
             return false;
-        if (iTargetWidth <= 0 || iTargetHeight <= 0) {
-            SPDLOG_ERROR("Resolution Width/Height must be positive.");
-            return false;
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        keepsGameSize = iTargetWidth == useGameSize;
+        if (keepsGameSize || iTargetWidth <= 0 || iTargetHeight <= 0) {
+            iTargetWidth = GetSystemMetrics(SM_CXSCREEN);
+            iTargetHeight = GetSystemMetrics(SM_CYSCREEN);
         }
         fCustomAR = static_cast<float>(iTargetWidth) / static_cast<float>(iTargetHeight);
+        const auto& shape = ini.sections["AspectRatio"];
+        hasCustomAR = shape.find("CustomAR") != shape.end();
         if (!ReadSetting(ini, "AspectRatio", "CustomAR", fCustomAR))
             return false;
         if (!std::isfinite(fCustomAR) || fCustomAR <= 0.0f) {
@@ -269,8 +282,8 @@ namespace
             return false;
         }
 
-        SPDLOG_INFO("Config loaded -> Resolution: {}x{}, Target Aspect Ratio: {:.5f}",
-                    iTargetWidth, iTargetHeight, fCustomAR);
+        SPDLOG_INFO("Config loaded -> Resolution: {}x{}{}, Target Aspect Ratio: {:.5f}",
+                    iTargetWidth, iTargetHeight, keepsGameSize ? " (until the game's own is known)" : "", fCustomAR);
         return true;
     }
 
@@ -328,7 +341,8 @@ namespace
         return address;
     }
 
-    bool WriteFloat(std::uint8_t* address, float value)
+    template <typename Value>
+    bool Write(std::uint8_t* address, Value value)
     {
         DWORD oldProtect = 0;
         if (!VirtualProtect(address, sizeof(value), PAGE_EXECUTE_READWRITE, &oldProtect)) {
@@ -369,9 +383,116 @@ namespace
             SPDLOG_ERROR("Native render resolution not applied.");
     }
 
+    void FitWindow(HWND window)
+    {
+        constexpr LONG_PTR frame = WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
+        MONITORINFO monitor{ sizeof(monitor) };
+        if (IsIconic(window) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) return;
+        const RECT& area = monitor.rcMonitor;
+        const int areaWidth = area.right - area.left;
+        const int areaHeight = area.bottom - area.top;
+        const double fit = (std::min)({ 1.0, static_cast<double>(areaWidth) / iTargetWidth, static_cast<double>(areaHeight) / iTargetHeight });
+        const int width = static_cast<int>(std::lround(iTargetWidth * fit));
+        const int height = static_cast<int>(std::lround(iTargetHeight * fit));
+        const int x = area.left + (areaWidth - width) / 2;
+        const int y = area.top + (areaHeight - height) / 2;
+        const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+        const RECT wanted{ x, y, x + width, y + height };
+        RECT current{};
+        GetWindowRect(window, &current);
+        if (!(style & frame) && EqualRect(&current, &wanted)) return;
+        SetWindowLongPtrW(window, GWL_STYLE, (style & ~frame) | WS_POPUP);
+        SetWindowPos(window, nullptr, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        SPDLOG_INFO("Borderless window {}x{} at {},{}.", width, height, x, y);
+    }
+
+    BOOL CALLBACK FindGameWindow(HWND window, LPARAM result)
+    {
+        DWORD process = 0;
+        RECT client{};
+        GetWindowThreadProcessId(window, &process);
+        if (process != GetCurrentProcessId() || !IsWindowVisible(window) || GetWindow(window, GW_OWNER)
+            || !GetClientRect(window, &client) || client.right < 320) return TRUE;
+        *reinterpret_cast<HWND*>(result) = window;
+        return FALSE;
+    }
+
+    DWORD WINAPI KeepWindowSize(void*)
+    {
+        for (;; Sleep(500)) {
+            HWND window = nullptr;
+            EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&window));
+            if (window) FitWindow(window);
+        }
+    }
+
+    struct GameSettings
+    {
+        std::uint8_t before[0xE0];
+        int width;
+        int height;
+        std::uint8_t windowMode;
+    };
+    static_assert(offsetof(GameSettings, windowMode) == 0xE8);
+
+    void ChooseResolution(SafetyHookContext& ctx)
+    {
+        auto& game = *reinterpret_cast<GameSettings*>(ctx.rbx);
+        SPDLOG_INFO("Game settings: {}x{}, window mode {}.", game.width, game.height, game.windowMode);
+        if (!keepsGameSize) {
+            constexpr std::uint8_t windowed = 0;
+            game.width = iTargetWidth;
+            game.height = iTargetHeight;
+            game.windowMode = windowed;
+            return;
+        }
+        if (hasCustomAR || game.width <= 0 || game.height <= 0)
+            return;
+        fCustomAR = static_cast<float>(game.width) / static_cast<float>(game.height);
+        for (auto* aspect : cameraAspects)
+            if (aspect) Write(aspect, fCustomAR);
+    }
+
+    void InstallResolution()
+    {
+        auto* loaded = FindUnique(exeModule, "Game settings", "0F B6 83 E8 00 00 00 8B 8B F0 00 00 00 89 43 44", 0);
+        if (!loaded)
+            return;
+        if (!keepsGameSize) {
+            constexpr DWORD framelessStyle = WS_POPUP;
+            auto* windowStyle = FindUnique(exeModule, "Window style", "45 33 C0 0F 28 44 24 40 BA 00 00 CF 80", 9);
+            if (windowStyle)
+                Write(windowStyle, framelessStyle);
+        }
+        settingsHook = safetyhook::create_mid(loaded, ChooseResolution);
+        if (!settingsHook)
+            SPDLOG_ERROR("Game settings hook failed.");
+        else if (!keepsGameSize)
+            if (HANDLE thread = CreateThread(nullptr, 0, KeepWindowSize, nullptr, 0, nullptr)) CloseHandle(thread);
+    }
+
+    void KeepHorizontalView(SafetyHookContext& ctx)
+    {
+        const float aspect = ctx.xmm2.f32[0];
+        if (aspect == fCustomAR && aspect < originalAR)
+            ctx.xmm1.f32[0] = 2.0f * std::atan(std::tan(ctx.xmm1.f32[0] / 2.0f) * originalAR / aspect);
+    }
+
+    void InstallView()
+    {
+        auto* project = FindUnique(exeModule, "Camera projection",
+            "40 53 48 81 EC 80 00 00 00 0F 29 74 24 70 48 8B D9 0F 29 7C 24 60 48 8D 4C 24 30 44 0F 29 44 24 50 0F 28 F1", 0);
+        if (!project)
+            return;
+        projectionHook = safetyhook::create_mid(project, KeepHorizontalView);
+        if (projectionHook)
+            SPDLOG_INFO("Screens narrower than 16:9 show more above and below.");
+        else
+            SPDLOG_ERROR("Camera projection hook failed.");
+    }
+
     bool ApplyMemoryPatch()
     {
-        constexpr float originalAR = 16.0f / 9.0f;
         std::uint8_t* aspect1 = nullptr;
         std::uint8_t* aspect2 = nullptr;
         std::uint8_t* sharedAR = nullptr;
@@ -380,6 +501,8 @@ namespace
             aspect2 = FindUnique(exeModule, "Camera aspect 2", "C7 83 30 08 00 00 39 8E E3 3F", 6);
             if (!aspect1 || !aspect2)
                 return false;
+            cameraAspects[0] = aspect1;
+            cameraAspects[1] = aspect2;
         }
         if (bSharedProjection) {
             auto* load = FindUnique(exeModule, "Shared projection",
@@ -399,23 +522,26 @@ namespace
 
         const auto rollback = [=]() {
             if (bCameraAspect) {
-                const bool restored1 = WriteFloat(aspect1, originalAR);
-                const bool restored2 = WriteFloat(aspect2, originalAR);
+                const bool restored1 = Write(aspect1, originalAR);
+                const bool restored2 = Write(aspect2, originalAR);
                 if (!restored1 || !restored2)
                     SPDLOG_ERROR("Camera patch rollback failed; restart the game.");
             }
-            if (bSharedProjection && !WriteFloat(sharedAR, originalAR))
+            if (bSharedProjection && !Write(sharedAR, originalAR))
                 SPDLOG_ERROR("Shared projection rollback failed; restart the game.");
         };
-        if (bCameraAspect && (!WriteFloat(aspect1, fCustomAR) || !WriteFloat(aspect2, fCustomAR))) {
+        if (bCameraAspect && (!Write(aspect1, fCustomAR) || !Write(aspect2, fCustomAR))) {
             rollback();
             return false;
         }
-        if (bSharedProjection && !WriteFloat(sharedAR, fCustomAR)) {
+        if (bSharedProjection && !Write(sharedAR, fCustomAR)) {
             rollback();
             return false;
         }
         ApplyNativeRender();
+        InstallResolution();
+        if (bCameraAspect)
+            InstallView();
         if (bRemoveLetterbox) {
             if (HANDLE thread = CreateThread(nullptr, 0, InstallSceneFill, nullptr, 0, nullptr))
                 CloseHandle(thread);

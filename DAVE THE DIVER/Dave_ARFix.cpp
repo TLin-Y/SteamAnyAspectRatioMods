@@ -220,11 +220,6 @@ namespace
         return sysname && std::strcmp(sysname, "Darwin") == 0;
     }
 
-    bool ValidResolution(int width, int height)
-    {
-        return (width == 0 && height == 0) || (width > 0 && height > 0);
-    }
-
     void LogViewport(int width, int height)
     {
         thread_local int lastWidth = 0;
@@ -751,11 +746,16 @@ namespace
         else
             SPDLOG_INFO("No INI found; using Enabled=true and automatic render aspect.");
 
-        if (!ValidResolution(targetWidth, targetHeight))
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (targetWidth == useGameSize)
         {
-            SPDLOG_ERROR("Invalid resolution {}x{}: specify two positive values, or 0/0 to keep game settings.",
-                targetWidth, targetHeight);
-            return false;
+            targetWidth = targetHeight = 0;
+        }
+        else if (targetWidth <= 0 || targetHeight <= 0)
+        {
+            targetWidth = GetSystemMetrics(SM_CXSCREEN);
+            targetHeight = GetSystemMetrics(SM_CYSCREEN);
         }
         if (targetWidth > 0 && RunningOnMacOS())
         {

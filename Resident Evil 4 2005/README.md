@@ -15,7 +15,12 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 ## 3. Custom Aspect Ratio
 
 Edit `Width` and `Height` in `[Resolution]` in `RE4_2005_ARFix.ini`.
-The default is 1280x800 (16:10, Steam Deck). Use your screen resolution.
+
+- `0` (default): your screen size.
+- `1`: the resolution picked in the game's Video Settings.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 - Screens narrower than 16:9 (16:10, 4:3): the game fills the screen and shows
   more from top to bottom. The HUD sits at the screen edges, and menus stay 16:9.

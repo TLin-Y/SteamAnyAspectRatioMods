@@ -24,8 +24,8 @@ Edit `RS2RotS_ARFix.ini`:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 Multiplier = 1.0
@@ -34,7 +34,14 @@ Multiplier = 1.0
 MaxAspectRatio = 2.38
 ```
 
-`Width` and `Height` set the game resolution and aspect ratio (default 1280x800, 16:10). Your screen size gives borderless full screen. Set both to `0` to use the in-game resolution instead.
+`Width` and `Height` set the resolution and aspect ratio:
+
+- `0` (default): your screen size, in borderless full screen.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
 `Multiplier` scales the camera field of view (0.5 to 2.0).
 `MaxAspectRatio` is the widest shape of the HUD on ultrawide screens: `2.38` keeps the game's own 21:9 layout in the middle, `1.78` keeps it 16:9, `0` spreads it to the screen edges.
 

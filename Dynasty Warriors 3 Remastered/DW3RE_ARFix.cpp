@@ -9,7 +9,10 @@
 #include <windows.h>
 #include <algorithm>
 #include <atomic>
+#include <cmath>
+#include <iterator>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -27,8 +30,8 @@ namespace
     std::filesystem::path ExePath;
 
     bool bForceWindow = true;
-    int iTargetWidth = 1280;
-    int iTargetHeight = 800;
+    int iTargetWidth = 0;
+    int iTargetHeight = 0;
     float fFovMultiplier = 1.0f;
     bool bLogStats = false;
 
@@ -70,10 +73,7 @@ namespace
     {
         inipp::Ini<char> ini;
         std::ifstream iniFile(FixPath / sConfigFile);
-        if (!iniFile) {
-            spdlog::warn("Config file not found! Using defaults.");
-            return;
-        }
+        if (!iniFile) spdlog::warn("Config file not found! Using defaults.");
         ini.parse(iniFile);
         ini.strip_trailing_comments();
         inipp::get_value(ini.sections["Resolution"], "Enable", bForceWindow);
@@ -81,6 +81,15 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Height", iTargetHeight);
         inipp::get_value(ini.sections["FOV"], "Multiplier", fFovMultiplier);
         inipp::get_value(ini.sections["Debug"], "LogStats", bLogStats);
+
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (iTargetWidth == useGameSize) {
+            bForceWindow = false;
+        } else if (iTargetWidth <= 0 || iTargetHeight <= 0) {
+            iTargetWidth = GetSystemMetrics(SM_CXSCREEN);
+            iTargetHeight = GetSystemMetrics(SM_CYSCREEN);
+        }
 
         if (!(fFovMultiplier >= 0.5f && fFovMultiplier <= 2.0f)) {
             spdlog::warn("FOV Multiplier must be 0.5-2.0; using 1.0");
@@ -185,41 +194,47 @@ namespace
         }
     }
 
-    BOOL CALLBACK EnumWindowsCallback(HWND hwnd, LPARAM lParam) {
-        DWORD processId = 0;
-        GetWindowThreadProcessId(hwnd, &processId);
+    BOOL CALLBACK FindGameWindow(HWND window, LPARAM result)
+    {
+        DWORD process = 0;
+        wchar_t name[64]{};
+        GetWindowThreadProcessId(window, &process);
+        if (process != GetCurrentProcessId() || !IsWindowVisible(window) || GetWindow(window, GW_OWNER)
+            || !GetClassNameW(window, name, static_cast<int>(std::size(name))) || std::wstring_view(name) != L"UnrealWindow") return TRUE;
+        *reinterpret_cast<HWND*>(result) = window;
+        return FALSE;
+    }
 
-        if (processId == GetCurrentProcessId()) {
-            HWND parent = GetParent(hwnd);
-            if (parent == NULL) {
-                LONG_PTR style = GetWindowLongPtr(hwnd, GWL_STYLE);
-                style &= ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU);
-                SetWindowLongPtr(hwnd, GWL_STYLE, style);
-
-                int screenWidth = GetSystemMetrics(SM_CXSCREEN);
-                int screenHeight = GetSystemMetrics(SM_CYSCREEN);
-                int posX = (screenWidth - iTargetWidth) / 2;
-                int posY = (screenHeight - iTargetHeight) / 2;
-                if (posX < 0) posX = 0;
-                if (posY < 0) posY = 0;
-
-                SetWindowPos(hwnd, HWND_TOP, posX, posY, iTargetWidth, iTargetHeight,
-                             SWP_SHOWWINDOW | SWP_FRAMECHANGED);
-
-                spdlog::info("Window forcefully resized to {}x{} (Borderless)", iTargetWidth, iTargetHeight);
-                return FALSE;
-            }
-        }
-        return TRUE;
+    void FitWindow(HWND window)
+    {
+        constexpr LONG_PTR frame = WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
+        MONITORINFO monitor{ sizeof(monitor) };
+        if (IsIconic(window) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &monitor)) return;
+        const RECT& area = monitor.rcMonitor;
+        const int areaWidth = area.right - area.left;
+        const int areaHeight = area.bottom - area.top;
+        const double fit = (std::min)({ 1.0, static_cast<double>(areaWidth) / iTargetWidth, static_cast<double>(areaHeight) / iTargetHeight });
+        const int width = static_cast<int>(std::lround(iTargetWidth * fit));
+        const int height = static_cast<int>(std::lround(iTargetHeight * fit));
+        const int x = area.left + (areaWidth - width) / 2;
+        const int y = area.top + (areaHeight - height) / 2;
+        const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+        const RECT wanted{ x, y, x + width, y + height };
+        RECT current{};
+        GetWindowRect(window, &current);
+        if (!(style & frame) && EqualRect(&current, &wanted)) return;
+        SetWindowLongPtrW(window, GWL_STYLE, (style & ~frame) | WS_POPUP);
+        SetWindowPos(window, nullptr, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        spdlog::info("Borderless window {}x{} at {},{}.", width, height, x, y);
     }
 
     DWORD WINAPI WindowOverrideThread(void*) {
         if (!bForceWindow) return 0;
-        for (int i = 0; i < 20; ++i) {
-            Sleep(1000);
-            EnumWindows(EnumWindowsCallback, 0);
+        for (;; Sleep(500)) {
+            HWND window = nullptr;
+            EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&window));
+            if (window) FitWindow(window);
         }
-        return 0;
     }
 
     DWORD WINAPI MainThread(void*)

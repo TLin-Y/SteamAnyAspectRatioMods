@@ -19,8 +19,14 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Window]` in `FFXII_TZA_ARFix.ini`. Resolution
-and FOV fixes are enabled by default.
+Edit `Width` and `Height` in `[Window]` in `FFXII_TZA_ARFix.ini`.
+The resolution and FOV fixes are enabled by default.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 Narrower screens preserve horizontal coverage; ultrawide screens preserve
 vertical coverage. Legacy effect layers and menu backgrounds use matching

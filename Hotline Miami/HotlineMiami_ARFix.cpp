@@ -23,8 +23,8 @@ namespace
     struct Settings
     {
         bool enabled = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         std::atomic<double> fov = 1.0;
         std::atomic<bool> scanlines = true;
         std::atomic<int> layout = 2;
@@ -871,13 +871,16 @@ namespace
 
         bool Install()
         {
-            if (settings.width <= 0 || settings.height <= 0) {
+            constexpr int useGameSize = 1;
+            if (settings.width == useGameSize) {
                 spdlog::info("Window: using the size chosen in the launcher");
                 return true;
             }
-            width = settings.width;
-            height = settings.height;
-            ClampToMonitor(MonitorRect(MonitorFromPoint({ 0, 0 }, MONITOR_DEFAULTTOPRIMARY)));
+            const RECT monitor = MonitorRect(MonitorFromPoint({ 0, 0 }, MONITOR_DEFAULTTOPRIMARY));
+            const bool forced = settings.width > 0 && settings.height > 0;
+            width = forced ? settings.width : monitor.right - monitor.left;
+            height = forced ? settings.height : monitor.bottom - monitor.top;
+            ClampToMonitor(monitor);
             std::vector<std::uint8_t*> calls;
             for (auto format : Code::ScanBytes(Code::Section(".rdata"), ConfigFormat, std::strlen(ConfigFormat))) {
                 std::uint8_t push[5] = { 0x68 };

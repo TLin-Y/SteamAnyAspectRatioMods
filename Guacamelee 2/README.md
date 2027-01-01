@@ -16,6 +16,14 @@ Set the launch option or Wine environment variable to:
 
 ## Custom Aspect Ratio
 
-Edit `Guac2_ARFix.ini` and set `Width` and `Height` to the desired resolution. The mod creates a borderless window at that size and adjusts the game's aspect ratio to match. A size larger than your screen is scaled down to fit it. The default resolution is 1280x800 (16:10).
+Edit `Width` and `Height` in `Guac2_ARFix.ini`. The picture always matches that shape.
 
-On narrower aspect ratios, the updated fix preserves horizontal field of view by expanding the camera's vertical view.
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+A size larger than your screen is scaled down to fit it.
+
+On screens narrower than 16:9 you see more above and below, on wider screens more to the sides.

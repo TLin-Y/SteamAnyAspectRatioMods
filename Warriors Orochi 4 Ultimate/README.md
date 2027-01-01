@@ -20,8 +20,18 @@ Name: WINEDLLOVERRIDES
 Value: dinput8=n,b
 
 # Custom Aspect Ratio
-Open WO4U_ARFix.ini with any text editor. Set TargetWidth and TargetHeight to your screen ratio (e.g., 4:3, 16:10, 21:9).
+Open WO4U_ARFix.ini with any text editor. The picture takes the shape of your screen by itself. Screens narrower than 16:9 show more above and below.
 
 FOVScale changes the field of view: 1.0 is the normal view, and lower values show more.
 
-Under [Custom Resolution], Width and Height 0 use your screen size.
+Under [Custom Resolution], Width and Height set the last resolution of the game's list:
+
+- `0` (default): your screen size.
+- `1`: the game's own list, unchanged.
+- Any other size, for example `1280` and `800`.
+
+In full screen the game stretches a forced size to the whole screen. Use windowed mode for a size with another shape than your screen.
+
+After connecting or disconnecting a TV, restart the game.
+
+To force another shape, set TargetWidth and TargetHeight, for example 16 and 10. 0 is automatic.

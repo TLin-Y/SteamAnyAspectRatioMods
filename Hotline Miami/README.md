@@ -21,9 +21,15 @@ Extract the ZIP into the game folder: beside `HotlineGL.exe` (Windows version) o
 
 ## 3. Custom Aspect Ratio
 
-Edit `Width` and `Height` in `[Resolution]` in `HotlineMiami_ARFix.ini`. The default is 1280x800 (16:10).
+Edit `Width` and `Height` in `[Resolution]` in `HotlineMiami_ARFix.ini`. This works for the Windows and the native Linux version.
 
-The game runs in a borderless window of that size. The resolution and "Windowed" box in the game launcher are ignored. If you open the launcher, keep "Updated" selected (the "Original" version is not changed by the mod). Set both values to `0` to use the launcher settings instead.
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution and window mode picked in the game launcher.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+Except with `1`, the resolution and "Windowed" box in the game launcher are ignored. If you open the launcher, keep "Updated" selected (the "Original" version is not changed by the mod).
 
 ## 4. Field of View
 

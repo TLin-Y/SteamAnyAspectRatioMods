@@ -26,7 +26,9 @@ namespace
     std::filesystem::path directory;
     std::array<SafetyHookMid, 3> hooks;
     bool enabled = true;
-    int targetWidth = 1280;
+    bool fillsScreen = false;
+    constexpr int fullScreenWindow = 1;
+    int targetWidth = 0;
     int targetHeight = 800;
     float fovMultiplier = 1.0f;
     std::atomic<bool> uiPatched{ false };
@@ -245,6 +247,8 @@ namespace
         const int requestedHeight = static_cast<int>(ctx.rdx);
         ctx.rcx = static_cast<std::uint32_t>(targetWidth);
         ctx.rdx = static_cast<std::uint32_t>(targetHeight);
+        if (fillsScreen)
+            ctx.r8 = fullScreenWindow;
         if (requestedWidth != lastRequestedWidth.exchange(requestedWidth) ||
             requestedHeight != lastRequestedHeight.exchange(requestedHeight))
             SPDLOG_INFO("Resolution request {}x{} (mode {}) -> {}x{}.", requestedWidth, requestedHeight,
@@ -257,9 +261,9 @@ namespace
             return;
         const int width = getScreenWidth(nullptr);
         const int height = getScreenHeight(nullptr);
-        if (width == targetWidth && height == targetHeight)
+        if (width == targetWidth && height == targetHeight && (!fillsScreen || getFullScreenMode(nullptr) == fullScreenWindow))
             return;
-        const int mode = getFullScreenMode(nullptr);
+        const int mode = fillsScreen ? fullScreenWindow : getFullScreenMode(nullptr);
         SPDLOG_INFO("Startup resolution was set before the hooks; requesting {}x{} (mode {}) now.",
             targetWidth, targetHeight, mode);
         setResolution(targetWidth, targetHeight, mode, 0);
@@ -346,10 +350,17 @@ namespace
                 return false;
             }
         }
-        if (!((targetWidth == 0 && targetHeight == 0) || (targetWidth > 0 && targetHeight > 0)))
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (targetWidth == useGameSize)
         {
-            SPDLOG_ERROR("Invalid resolution {}x{}; use two positive values or 0/0.", targetWidth, targetHeight);
-            return false;
+            targetWidth = targetHeight = 0;
+        }
+        else if (targetWidth <= 0 || targetHeight <= 0)
+        {
+            targetWidth = GetSystemMetrics(SM_CXSCREEN);
+            targetHeight = GetSystemMetrics(SM_CYSCREEN);
+            fillsScreen = true;
         }
         const auto& fov = ini.sections["FOV"];
         if (fov.contains("Multiplier") &&

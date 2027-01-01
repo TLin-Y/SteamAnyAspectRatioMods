@@ -24,10 +24,16 @@ Edit `RaymanLegends_ARFix.ini` and restart the game:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 ```
 
-The game starts at this resolution (default 1280 x 800, Steam Deck). Fullscreen or window is set in the game (Options > Window).
+- `0` (default): your screen size.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+Except with `0`, fullscreen or window is set in the game (Options > Window).
 
 Wider than 16:9, the volume slider knobs in Options sit to the right of their bars.

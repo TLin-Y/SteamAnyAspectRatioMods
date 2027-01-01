@@ -50,6 +50,11 @@ Value& Field(void* object, std::size_t offset)
     return *reinterpret_cast<Value*>(static_cast<std::uint8_t*>(object) + offset);
 }
 
+Size Desktop()
+{
+    return { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
+}
+
 namespace Settings
 {
     constexpr float minMultiplier = 0.5f;
@@ -90,10 +95,13 @@ namespace Settings
 
     Size ReadResolution()
     {
+        constexpr int useGameSize = 1;
         const Size size{ static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Width", 0, file.c_str())),
                          static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Height", 0, file.c_str())) };
-        if (size.width > maxDimension || size.height > maxDimension)
+        if (size.width == useGameSize)
             return {};
+        if (!size.IsValid() || size.width > maxDimension || size.height > maxDimension)
+            return Desktop();
         return size;
     }
 
@@ -103,7 +111,7 @@ namespace Settings
         interfaceCentered = GetPrivateProfileIntW(L"HUD", L"Center", 1, file.c_str()) != 0;
         movieFillsScreen = GetPrivateProfileIntW(L"Movie", L"Fill", 1, file.c_str()) != 0;
         customResolution = ReadResolution();
-        SPDLOG_INFO("Resolution {}x{} (0 = in-game), FOV multiplier {:.2f}, interface centered {}, movie fills screen {}.",
+        SPDLOG_INFO("Resolution {}x{} (0x0 = in-game), FOV multiplier {:.2f}, interface centered {}, movie fills screen {}.",
                     customResolution.width, customResolution.height, fovMultiplier.load(), interfaceCentered.load(),
                     movieFillsScreen.load());
     }
@@ -401,11 +409,6 @@ namespace Resolution
                 return reinterpret_cast<SetFunction>(virtualTable[slot + 1]);
         }
         return nullptr;
-    }
-
-    Size Desktop()
-    {
-        return { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
     }
 
     Size Wanted()

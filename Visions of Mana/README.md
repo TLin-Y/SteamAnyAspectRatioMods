@@ -25,8 +25,8 @@ Edit `VoM_ARFix.ini` and restart the game:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 Multiplier = 1.0
@@ -35,7 +35,14 @@ Multiplier = 1.0
 UncapCutscenes = true
 ```
 
-`Width` and `Height` set the borderless game window size and aspect ratio (default 1280x800, 16:10). Set both to `0` to use the in-game resolution instead.
+`Width` and `Height` set the resolution and aspect ratio:
+
+- `0` (default): your screen size, in borderless full screen.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
 `Multiplier` scales the camera field of view (0.5 to 2.0), cutscenes included.
 `UncapCutscenes = false` keeps the game's 30 FPS limit in cutscenes.
 

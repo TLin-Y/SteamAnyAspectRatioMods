@@ -64,8 +64,8 @@ namespace
 
     struct Settings
     {
-        LONG width = 1280;
-        LONG height = 800;
+        LONG width = 0;
+        LONG height = 0;
         float fovMultiplier = 1.0f;
         bool depthOfField = true;
     };
@@ -593,10 +593,18 @@ namespace
             logFile->warn("FOV Multiplier must be 0.5-2.0; using 1.0");
             result.fovMultiplier = 1.0f;
         }
-        result.width = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Width", 1280, ini.c_str()));
-        result.height = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Height", 800, ini.c_str()));
-        if (result.width <= 0 || result.height <= 0 || result.width > 16384 || result.height > 16384)
+        result.width = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str()));
+        result.height = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str()));
+        constexpr LONG useGameSize = 1;
+        if (result.width == useGameSize)
+        {
             result.width = result.height = 0;
+        }
+        else if (result.width <= 0 || result.height <= 0 || result.width > 16384 || result.height > 16384)
+        {
+            result.width = GetSystemMetrics(SM_CXSCREEN);
+            result.height = GetSystemMetrics(SM_CYSCREEN);
+        }
         result.depthOfField = GetPrivateProfileIntW(L"DepthOfField", L"Enabled", 1, ini.c_str()) != 0;
         return result;
     }

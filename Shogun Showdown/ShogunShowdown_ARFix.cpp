@@ -36,8 +36,9 @@ namespace
     namespace Config
     {
         bool enabled = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
+        bool fillsScreen = false;
         float fov = 1.0f;
         float zoom = 0.75f;
         bool startZoomed = true;
@@ -611,6 +612,9 @@ namespace
 
         void ApplyCustomResolution(int mode)
         {
+            constexpr int fullScreenWindow = 1;
+            if (Config::fillsScreen)
+                mode = fullScreenWindow;
             SPDLOG_INFO("Resolution {}x{}, full screen mode {}.", Config::width, Config::height, mode);
             Unity::SetResolution(Config::width, Config::height, mode);
         }
@@ -879,6 +883,18 @@ namespace
             Config::toggleKey = *vk;
         }
         Game::Zoom::active = Config::startZoomed;
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (Config::width == useGameSize)
+        {
+            Config::width = Config::height = 0;
+        }
+        else if (Config::width <= 0 || Config::height <= 0)
+        {
+            Config::width = GetSystemMetrics(SM_CXSCREEN);
+            Config::height = GetSystemMetrics(SM_CYSCREEN);
+            Config::fillsScreen = true;
+        }
         if (RunningOnMac())
         {
             Config::width = 0;

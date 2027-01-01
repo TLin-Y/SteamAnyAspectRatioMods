@@ -24,14 +24,21 @@ Edit `TEKKEN7_ARFix.ini`:
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [FOV]
 Multiplier = 1.0
 ```
 
-`Width` and `Height` set the game resolution and aspect ratio (default 1280x800, 16:10). Your screen size gives borderless full screen. Set both to `0` to use the in-game resolution instead. While they are set, the in-game display settings are ignored.
+`Width` and `Height` set the resolution and aspect ratio:
+
+- `0` (default): your screen size, in borderless full screen.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game. Except with `1`, the in-game display settings are ignored.
+
 `Multiplier` scales the camera field of view (0.5 to 2.0).
 
 FOV and resolution changes apply while the game is running.

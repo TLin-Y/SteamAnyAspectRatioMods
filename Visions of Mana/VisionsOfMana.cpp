@@ -354,10 +354,18 @@ namespace
             logFile->warn("FOV Multiplier must be 0.5-2.0; using 1.0");
             fovMultiplier = 1.0f;
         }
-        targetWidth = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Width", 1280, ini.c_str()));
-        targetHeight = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Height", 800, ini.c_str()));
-        if (targetWidth <= 0 || targetHeight <= 0 || targetWidth > 16384 || targetHeight > 16384)
+        targetWidth = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str()));
+        targetHeight = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str()));
+        constexpr LONG useGameSize = 1;
+        if (targetWidth == useGameSize)
+        {
             targetWidth = targetHeight = 0;
+        }
+        else if (targetWidth <= 0 || targetHeight <= 0 || targetWidth > 16384 || targetHeight > 16384)
+        {
+            targetWidth = GetSystemMetrics(SM_CXSCREEN);
+            targetHeight = GetSystemMetrics(SM_CYSCREEN);
+        }
         wchar_t flag[16]{};
         GetPrivateProfileStringW(L"Framerate", L"UncapCutscenes", L"true", flag, static_cast<DWORD>(std::size(flag)),
                                  ini.c_str());

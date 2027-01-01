@@ -278,10 +278,18 @@ namespace
             logFile->warn("FOV Multiplier must be 0.5-2.0; using 1.0");
             fovMultiplier = 1.0f;
         }
-        targetWidth = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Width", 1280, ini.c_str()));
-        targetHeight = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Height", 800, ini.c_str()));
-        if (targetWidth <= 0 || targetHeight <= 0 || targetWidth > 16384 || targetHeight > 16384)
+        targetWidth = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str()));
+        targetHeight = static_cast<LONG>(GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str()));
+        constexpr LONG useGameSize = 1;
+        if (targetWidth == useGameSize)
+        {
             targetWidth = targetHeight = 0;
+        }
+        else if (targetWidth <= 0 || targetHeight <= 0 || targetWidth > 16384 || targetHeight > 16384)
+        {
+            targetWidth = GetSystemMetrics(SM_CXSCREEN);
+            targetHeight = GetSystemMetrics(SM_CYSCREEN);
+        }
         wchar_t flag[16]{};
         GetPrivateProfileStringW(L"Display", L"Borderless", L"false", flag, static_cast<DWORD>(std::size(flag)), ini.c_str());
         borderless = _wcsicmp(flag, L"true") == 0 || std::wcscmp(flag, L"1") == 0;
@@ -312,6 +320,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     {
         ownModule = module;
         DisableThreadLibraryCalls(module);
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         const HANDLE thread = CreateThread(nullptr, 0, Setup, nullptr, 0, nullptr);
         if (!thread)
             return FALSE;

@@ -20,8 +20,8 @@ namespace
     namespace Config
     {
         bool enabled = true;
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
         float fov = 1.0f;
         bool hudAtScreenEdge = true;
         bool hideHudBar = true;
@@ -810,6 +810,17 @@ namespace
         inipp::get_value(ini.sections["AspectRatio"], "Enabled", Config::enabled);
         inipp::get_value(ini.sections["Resolution"], "Width", Config::width);
         inipp::get_value(ini.sections["Resolution"], "Height", Config::height);
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (Config::width == useGameSize)
+        {
+            Config::width = Config::height = 0;
+        }
+        else if (Config::width <= 0 || Config::height <= 0)
+        {
+            Config::width = GetSystemMetrics(SM_CXSCREEN);
+            Config::height = GetSystemMetrics(SM_CYSCREEN);
+        }
         inipp::get_value(ini.sections["View"], "FOV", Config::fov);
         inipp::get_value(ini.sections["HUD"], "ScreenEdge", Config::hudAtScreenEdge);
         inipp::get_value(ini.sections["HUD"], "HideBar", Config::hideHudBar);

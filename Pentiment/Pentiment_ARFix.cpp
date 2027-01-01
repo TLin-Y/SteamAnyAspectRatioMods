@@ -157,52 +157,28 @@ namespace
         return TRUE;
     }
 
-    bool RemoveWindowFrame(HWND window)
+    void FitWindow(HWND window)
     {
-        SetLastError(ERROR_SUCCESS);
+        constexpr LONG_PTR frame = WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
+        MONITORINFO monitor{ sizeof(monitor) };
+        if (IsIconic(window) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor))
+            return;
+        const RECT& area = monitor.rcMonitor;
+        const double fit = std::min({ 1.0, static_cast<double>(area.right - area.left) / targetWidth,
+                                      static_cast<double>(area.bottom - area.top) / targetHeight });
+        const int width = static_cast<int>(std::lround(targetWidth * fit));
+        const int height = static_cast<int>(std::lround(targetHeight * fit));
+        const int x = area.left + (area.right - area.left - width) / 2;
+        const int y = area.top + (area.bottom - area.top - height) / 2;
         const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
-        if (style == 0 && GetLastError() != ERROR_SUCCESS)
-        {
-            SPDLOG_ERROR("Cannot read game window style: Win32 error {}.", GetLastError());
-            return false;
-        }
-        constexpr LONG_PTR frame = WS_CAPTION | WS_THICKFRAME;
-        if (!(style & frame) || IsIconic(window))
-            return true;
-        RECT client{};
-        if (!GetClientRect(window, &client))
-        {
-            SPDLOG_ERROR("Cannot read game client size: Win32 error {}.", GetLastError());
-            return false;
-        }
-        const int width = client.right - client.left;
-        const int height = client.bottom - client.top;
-        if (width <= 0 || height <= 0)
-        {
-            SPDLOG_ERROR("Invalid game client size {}x{}; leaving the window frame unchanged.", width, height);
-            return false;
-        }
-        SetLastError(ERROR_SUCCESS);
-        if (SetWindowLongPtrW(window, GWL_STYLE, style & ~frame) == 0 && GetLastError() != ERROR_SUCCESS)
-        {
-            SPDLOG_ERROR("Cannot remove game window frame: Win32 error {}.", GetLastError());
-            return false;
-        }
-        if (!SetWindowPos(window, nullptr, 0, 0, width, height,
-            SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED))
-        {
-            const DWORD error = GetLastError();
-            SetLastError(ERROR_SUCCESS);
-            if (SetWindowLongPtrW(window, GWL_STYLE, style) == 0 && GetLastError() != ERROR_SUCCESS)
-                SPDLOG_ERROR("Cannot restore game window style: Win32 error {}.", GetLastError());
-            if (!SetWindowPos(window, nullptr, 0, 0, 0, 0,
-                SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED))
-                SPDLOG_ERROR("Cannot refresh restored game window frame: Win32 error {}.", GetLastError());
-            SPDLOG_ERROR("Cannot preserve borderless client size: Win32 error {}.", error);
-            return false;
-        }
-        SPDLOG_INFO("Borderless window enabled; preserving client size {}x{}.", width, height);
-        return true;
+        RECT current{};
+        GetWindowRect(window, &current);
+        if (!(style & frame) && current.left == x && current.top == y && current.right - x == width && current.bottom - y == height)
+            return;
+        if (style & frame)
+            SetWindowLongPtrW(window, GWL_STYLE, (style & ~frame) | WS_POPUP);
+        SetWindowPos(window, nullptr, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        SPDLOG_INFO("Borderless window {}x{} at {},{}.", width, height, x, y);
     }
 
     bool MaintainBorderlessWindow()
@@ -220,8 +196,7 @@ namespace
             if (window)
             {
                 foundWindow = true;
-                if (!RemoveWindowFrame(window))
-                    return false;
+                FitWindow(window);
             }
             else if (!foundWindow && ++attempts >= 240)
             {
@@ -344,10 +319,16 @@ namespace
                 return false;
             }
         }
-        if (!((targetWidth == 0 && targetHeight == 0) || (targetWidth > 0 && targetHeight > 0)))
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        if (targetWidth == useGameSize)
         {
-            SPDLOG_ERROR("Invalid resolution {}x{}; use two positive values or 0/0.", targetWidth, targetHeight);
-            return false;
+            targetWidth = targetHeight = 0;
+        }
+        else if (targetWidth <= 0 || targetHeight <= 0)
+        {
+            targetWidth = GetSystemMetrics(SM_CXSCREEN);
+            targetHeight = GetSystemMetrics(SM_CYSCREEN);
         }
         return true;
     }
@@ -376,7 +357,7 @@ namespace
             MessageBoxA(nullptr, error.what(), "Pentiment ARFix: Logging failed", MB_OK | MB_ICONERROR);
             return false;
         }
-        SPDLOG_INFO("Pentiment ARFix v0.2.1.");
+        SPDLOG_INFO("Pentiment ARFix v0.3.0.");
         if (!ReadConfig(directory))
             return false;
         SPDLOG_INFO("Enabled={}, resolution={}x{} (0/0 keeps game settings), Borderless={}.",
@@ -480,7 +461,7 @@ namespace
                 L"Pentiment ARFix", MB_OK | MB_ICONERROR);
             return 1;
         }
-        if (enabled && borderless && !MaintainBorderlessWindow())
+        if (enabled && borderless && targetWidth > 0 && !MaintainBorderlessWindow())
         {
             MessageBoxW(nullptr, L"Borderless window setup failed. Check Pentiment_ARFix.log. Aspect-ratio hooks remain active.",
                 L"Pentiment ARFix", MB_OK | MB_ICONERROR);
