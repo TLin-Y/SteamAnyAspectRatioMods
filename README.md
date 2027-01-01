@@ -1,6 +1,6 @@
 # SteamAnyAspectRatioMods
 
-[![Game mods](https://img.shields.io/badge/Game%20mods-247-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
+[![Game mods](https://img.shields.io/badge/Game%20mods-248-2EA043?style=for-the-badge)](#game-mods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961) [![Downloads (excl. mods)](https://img.shields.io/github/downloads/TLin-Y/SteamAnyAspectRatioMods/total?style=for-the-badge&label=Downloads%20%28excl.%20mods%29&color=0969DA)](https://github.com/TLin-Y/SteamAnyAspectRatioMods/releases)
 
 Play your favorite games at the aspect ratio you want (32:9 / 21:9 / 16:10 / 4:3 / 3:2 etc.), on the platform you choose. This collection provides easy to use, cross platform aspect ratio fixes for Steam games in Proton/Wine/Linux/MacOS/SteamOS/Windows/iOS/Android.
 
@@ -109,6 +109,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | Castlevania: Belmont's Curse | TLin-Y | [4231820](https://store.steampowered.com/app/4231820) | [v1.0.1](./Castlevania%20Belmont%27s%20Curse/Castlevania-Belmonts-Curse-v1.0.1.zip) | 2026-12-31 | [README](./Castlevania%20Belmont%27s%20Curse/README.md) |
 | Castlevania Dominus Collection | TLin-Y | [2369900](https://store.steampowered.com/app/2369900) | [v1.0.8](./Castlevania%20Dominus%20Collection/Castlevania-Dominus-Collection-v1.0.8.zip) | 2026-12-31 | [README](./Castlevania%20Dominus%20Collection/README.md) |
 | Celeste | TLin-Y | [504230](https://store.steampowered.com/app/504230) | [v1.2.0](./Celeste/Celeste-v1.2.0.zip) | 2026-12-31 | [README](./Celeste/README.md) |
+| Chained Echoes | TLin-Y | [1229240](https://store.steampowered.com/app/1229240) | [v1.0.0](./Chained%20Echoes/Chained-Echoes-v1.0.0.zip) | 2027-01-01 | [README](./Chained%20Echoes/README.md) |
 | Clair Obscur: Expedition 33 | Lyall | [1903340](https://store.steampowered.com/app/1903340) | [v0.0.15](./external/Lyall/ClairObscurFix/ClairObscurFix_0.0.15.zip) | 2025-12-22 | [ClairObscurFix](https://codeberg.org/Lyall/ClairObscurFix) |
 | Code Vein | TLin-Y | [678960](https://store.steampowered.com/app/678960) | [v1.0.0](./CODE%20VEIN/CODE-VEIN-v1.0.0.zip) | 2026-11-17 | [README](./CODE%20VEIN/README.md) |
 | Crisis Core -Final Fantasy VII- Reunion | TLin-Y | [1608070](https://store.steampowered.com/app/1608070) | [v1.0.0](./Crisis%20Core%20Final%20Fantasy%20VII%20Reunion/Crisis-Core-Final-Fantasy-VII-Reunion-v1.0.0.zip) | 2026-11-21 | [README](./Crisis%20Core%20Final%20Fantasy%20VII%20Reunion/README.md) |

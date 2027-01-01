@@ -1069,6 +1069,24 @@
       "macos": {"executable": "Celeste.app/Contents/MacOS/Celeste", "launch_wrapper": "aar_run.sh", "mod_folder": "Celeste.app/Contents/Resources"}
     },
     {
+      "id": "chained-echoes",
+      "name": "Chained Echoes - Custom Aspect Ratio",
+      "steam_app_id": "1229240",
+      "install_dir": "Chained Echoes",
+      "executable": "Chained Echoes.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Chained Echoes/Chained-Echoes-v1.0.0.zip",
+        "sha256": "d03907e399495f7e101b9afd2f5eaf46bde2ffd45d76d6a301679a27cf133a96"
+      },
+      "files": ["winhttp.dll", "ChainedEchoes_ARFix.asi", "ChainedEchoes_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
+      "ini_file": "ChainedEchoes_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"],
+      "linux": {"executable": "Chained_Echoes.x86_64", "launch_wrapper": "aar_run.sh"},
+      "macos": {"executable": "ChainedEchoes.app/Contents/MacOS/Chained Echoes", "launch_wrapper": "aar_run.sh"}
+    },
+    {
       "id": "clairobscurfix",
       "name": "Clair Obscur: Expedition 33 - ClairObscurFix",
       "steam_app_id": "1903340",
