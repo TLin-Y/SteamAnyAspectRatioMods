@@ -6,6 +6,7 @@
 #include <inipp/inipp.h>
 #include <filesystem>
 #include <fstream>
+#include <algorithm>
 #include <vector>
 #include <string>
 #include <cmath>
@@ -25,8 +26,9 @@ namespace
     constexpr char sConfigFile[] = "Nioh_ARFix.ini";
     constexpr char sLogFile[] = "Nioh_ARFix.log";
 
-    int iTargetWidth = 1280;
-    int iTargetHeight = 800;
+    int iTargetWidth = 0;
+    int iTargetHeight = 0;
+    bool keepsGameSize = false;
     float fRenderScale = 1.0f;
     float fFovMultiplier = 1.0f;
     float fTargetAspect = 1.6f;
@@ -131,15 +133,30 @@ namespace
         }
     }
 
+    void ChooseSize()
+    {
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        keepsGameSize = iTargetWidth == useGameSize;
+        if (keepsGameSize) {
+            iTargetWidth = 1920;
+            iTargetHeight = 1080;
+        }
+        if (iTargetWidth < 320 || iTargetHeight < 180 || iTargetWidth > 16384 || iTargetHeight > 16384) {
+            iTargetWidth = GetSystemMetrics(SM_CXSCREEN);
+            iTargetHeight = GetSystemMetrics(SM_CYSCREEN);
+        }
+    }
+
     bool LoadConfiguration()
     {
         const fs::path path = FixPath / sConfigFile;
         if (!fs::exists(path)) {
             std::ofstream defaultIni(path);
             defaultIni << "[Resolution]\n"
-                       << "; Replaces the 1920x1080 entry. In the Nioh launcher pick\n"
-                       << "; Screen Resolution 1920x1080 and Render Resolution High.\n"
-                       << "Width = 1280\nHeight = 800\n\n"
+                       << "; 0 = your screen size. 1 = the resolution picked in the launcher.\n"
+                       << "; Any other size is forced, for example 1280 and 800.\n"
+                       << "Width = 0\nHeight = 0\n\n"
                        << "; Internal render resolution = Width/Height x RenderScale.\n"
                        << "; Below 1.0 improves performance. Does not affect the UI.\n"
                        << "RenderScale = 1.0\n\n"
@@ -163,11 +180,7 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "RenderScale", fRenderScale);
         inipp::get_value(ini.sections["FOV"], "Multiplier", fFovMultiplier);
 
-        if (iTargetWidth <= 0 || iTargetHeight <= 0) {
-            SPDLOG_ERROR("Invalid resolution {}x{}; using 1280x800.", iTargetWidth, iTargetHeight);
-            iTargetWidth = 1280;
-            iTargetHeight = 800;
-        }
+        ChooseSize();
         if (!(fRenderScale > 0.1f)) fRenderScale = 1.0f;
         if (fRenderScale > 4.0f) fRenderScale = 4.0f;
         if (!(fFovMultiplier >= 0.5f && fFovMultiplier <= 2.0f)) {
@@ -175,9 +188,72 @@ namespace
             fFovMultiplier = 1.0f;
         }
 
-        SPDLOG_INFO("Config loaded -> {}x{}, RenderScale {:.2f}, FOV Multiplier {:.2f}",
-                    iTargetWidth, iTargetHeight, fRenderScale, fFovMultiplier);
+        if (keepsGameSize) SPDLOG_INFO("Resolution: picked in the launcher.");
+        else SPDLOG_INFO("Resolution: {}x{}.", iTargetWidth, iTargetHeight);
+        SPDLOG_INFO("RenderScale {:.2f}, FOV Multiplier {:.2f}", fRenderScale, fFovMultiplier);
         return true;
+    }
+
+    struct ResolutionEntry
+    {
+        int width, height, unused[2];
+        bool IsListed() const {
+            return width >= 640 && width <= 7680 && !unused[0] && !unused[1]
+                && std::abs(static_cast<float>(width) / static_cast<float>((std::max)(height, 1)) - 16.0f / 9.0f) < 0.01f;
+        }
+    };
+
+    int ReplaceWholeList(std::uint8_t* known, int width, int height)
+    {
+        auto* first = reinterpret_cast<ResolutionEntry*>(known);
+        auto* last = first;
+        while (first[-1].IsListed() && first[-1].width > first->width) --first;
+        while (last[1].IsListed() && last[1].width < last->width) ++last;
+        const ResolutionEntry replacement{ width, height, {} };
+        for (auto* entry = first; entry <= last; ++entry) WriteMemory(entry, &replacement, sizeof(replacement));
+        return static_cast<int>(last - first) + 1;
+    }
+
+    BOOL CALLBACK FindGameWindow(HWND window, LPARAM result) {
+        DWORD process = 0;
+        RECT client{};
+        GetWindowThreadProcessId(window, &process);
+        if (process != GetCurrentProcessId() || !IsWindowVisible(window) || IsIconic(window) || GetWindow(window, GW_OWNER)
+            || !GetClientRect(window, &client) || client.right < 320 || client.bottom < 180) return TRUE;
+        *reinterpret_cast<HWND*>(result) = window;
+        return FALSE;
+    }
+
+    void FitWindow(HWND window) {
+        MONITORINFO monitor{ sizeof(monitor) };
+        if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) return;
+        const RECT& screen = monitor.rcMonitor;
+        const int screenWidth = screen.right - screen.left, screenHeight = screen.bottom - screen.top;
+        const double scale = (std::min)({ 1.0, static_cast<double>(screenWidth) / iTargetWidth, static_cast<double>(screenHeight) / iTargetHeight });
+        const int w = static_cast<int>(std::lround(iTargetWidth * scale)), h = static_cast<int>(std::lround(iTargetHeight * scale));
+        const int x = screen.left + (screenWidth - w) / 2, y = screen.top + (screenHeight - h) / 2;
+        const RECT wanted{ x, y, x + w, y + h };
+        RECT current{};
+        GetWindowRect(window, &current);
+        const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+        const bool framed = (style & WS_OVERLAPPEDWINDOW) != 0;
+        if (!framed && EqualRect(&current, &wanted)) return;
+        if (framed) SetWindowLongPtrW(window, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW)) | static_cast<LONG_PTR>(WS_POPUP));
+        SetWindowPos(window, nullptr, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        SPDLOG_INFO("Borderless window {}x{} at {},{}.", w, h, x, y);
+    }
+
+    DWORD WINAPI KeepBorderlessThread(void*) {
+        for (;; Sleep(1000)) {
+            HWND window = nullptr;
+            EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&window));
+            if (window) FitWindow(window);
+        }
+    }
+
+    void KeepBorderless() {
+        if (keepsGameSize) return;
+        if (HANDLE thread = CreateThread(nullptr, 0, KeepBorderlessThread, nullptr, 0, nullptr)) CloseHandle(thread);
     }
 
     void ApplyDataPatches()
@@ -195,17 +271,15 @@ namespace
             SPDLOG_INFO("Aspect ratio #2 patched -> {:.2f}x{:.2f}", ratioWidth, ratioHeight);
         }
 
+        if (keepsGameSize) return;
         auto res = FindAll(PATTERN_RESOLUTION);
         if (ExpectCount("PATTERN_RESOLUTION", 2, res.size())) {
-            int screen[2] = { iTargetWidth, iTargetHeight };
-            WriteMemory(res[0], screen, sizeof(screen));
-
-            int render[2] = {
-                static_cast<int>(std::lround(iTargetWidth * fRenderScale)),
-                static_cast<int>(std::lround(iTargetHeight * fRenderScale))
-            };
-            WriteMemory(res[1], render, sizeof(render));
-            SPDLOG_INFO("Resolution patched -> screen {}x{}, render {}x{}", screen[0], screen[1], render[0], render[1]);
+            const int renderWidth = static_cast<int>(std::lround(iTargetWidth * fRenderScale));
+            const int renderHeight = static_cast<int>(std::lround(iTargetHeight * fRenderScale));
+            const int screens = ReplaceWholeList(res[0], iTargetWidth, iTargetHeight);
+            const int renders = ReplaceWholeList(res[1], renderWidth, renderHeight);
+            SPDLOG_INFO("Resolution patched -> screen {}x{} ({} entries), render {}x{} ({} entries)",
+                        iTargetWidth, iTargetHeight, screens, renderWidth, renderHeight, renders);
         }
     }
 
@@ -330,6 +404,7 @@ namespace
         if (!LoadConfiguration()) return;
 
         ApplyDataPatches();
+        KeepBorderless();
 
         if (CodeIsDecrypted()) {
             ApplyCodePatches();

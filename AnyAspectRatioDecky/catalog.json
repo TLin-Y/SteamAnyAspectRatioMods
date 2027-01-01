@@ -4306,13 +4306,12 @@
       "executable": "nioh.exe",
       "source": {
         "kind": "archive",
-        "path": "Nioh Complete Edition/Nioh-Complete-Edition-v1.1.0.zip",
-        "sha256": "891e0a111a5cd1da538f7e2757b515e1201aeb454552f5f222f4b06c6af790e9"
+        "path": "Nioh Complete Edition/Nioh-Complete-Edition-v1.2.0.zip",
+        "sha256": "70e64ff171b27419bdf62d53514598ec01dda0cfccb8c605af233d7bd0248ffd"
       },
       "files": ["dinput8.dll", "Nioh_ARFix.asi", "Nioh_ARFix.ini"],
       "ini_file": "Nioh_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "display_tags": ["launcher-1920x1080"],
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
@@ -4801,13 +4800,13 @@
       "executable": "Pal/Binaries/Win64/Palworld-Win64-Shipping.exe",
       "source": {
         "kind": "archive",
-        "path": "Palworld/Palworld-v1.1.0.zip",
-        "sha256": "13f03358ec4742e87f0f0addc5ff41728f78af763af1ece29ea15d8190cf26cd",
+        "path": "Palworld/Palworld-v1.2.0.zip",
+        "sha256": "43d7a6d3ce1ab68138b7a73c62dda2becea40ba83fbf753062b6b4cbd736edca",
         "destination": "Pal/Binaries/Win64"
       },
       "files": ["Pal/Binaries/Win64/winmm.dll", "Pal/Binaries/Win64/Palworld_ARFix.asi", "Pal/Binaries/Win64/Palworld_ARFix.ini"],
       "ini_file": "Pal/Binaries/Win64/Palworld_ARFix.ini",
-      "ini_resolution": [{"section": "Resolution", "width": "TargetWidth", "height": "TargetHeight", "kind": "pixels"}],
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
@@ -5638,32 +5637,34 @@
       "name": "Resident Evil 2 Remake - Custom Aspect Ratio",
       "steam_app_id": "883710",
       "install_dir": "RESIDENT EVIL 2  BIOHAZARD RE2",
+      "retired_files": {"dinput8.dll": ["fa266e3513d02c08a1b808f28c10538a489eaffaa4b0707f7cc1066e71b5afd7"]},
       "executable": "re2.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 2 Remake/Resident-Evil-2-Remake-v1.6.0.zip",
-        "sha256": "69a195e56eb119c98dbd4b741329efae9b3eeae7e30d2ca52a5d35bfa11502cf"
+        "path": "Resident Evil 2 Remake/Resident-Evil-2-Remake-v1.7.0.zip",
+        "sha256": "ccec8a40fd84243c54b22086878fc48965d16100fd0a901c19e32a724f1a847a"
       },
-      "files": ["dinput8.dll", "RE2_ARFix.asi", "RE2_ARFix.ini"],
+      "files": ["winhttp.dll", "global.ini", "RE2_ARFix.asi", "RE2_ARFix.ini"],
       "ini_file": "RE2_ARFix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
       "id": "resident-evil-3",
       "name": "Resident Evil 3 Remake - Custom Aspect Ratio",
       "steam_app_id": "952060",
       "install_dir": "RE3",
+      "retired_files": {"dinput8.dll": ["fa266e3513d02c08a1b808f28c10538a489eaffaa4b0707f7cc1066e71b5afd7"]},
       "executable": "re3.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 3 Remake/Resident-Evil-3-Remake-v1.7.0.zip",
-        "sha256": "931b14a2cde800fd200d877d3d3edd9cb1b9c0f9065a6f453a2778e18184a290"
+        "path": "Resident Evil 3 Remake/Resident-Evil-3-Remake-v1.8.0.zip",
+        "sha256": "93411bbfeba98860508a20e45adb1e1a10181252b1415743f15fd4b20490595b"
       },
-      "files": ["dinput8.dll", "RE3_ARFix.asi", "RE3_ARFix.ini"],
+      "files": ["winhttp.dll", "global.ini", "RE3_ARFix.asi", "RE3_ARFix.ini"],
       "ini_file": "RE3_ARFix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
       "id": "resident-evil-4-2005",
@@ -5687,16 +5688,17 @@
       "name": "Resident Evil 4 Remake - Custom Aspect Ratio",
       "steam_app_id": "2050650",
       "install_dir": "RESIDENT EVIL 4  BIOHAZARD RE4",
+      "retired_files": {"dinput8.dll": ["fa266e3513d02c08a1b808f28c10538a489eaffaa4b0707f7cc1066e71b5afd7"]},
       "executable": "re4.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 4 Remake/Resident-Evil-4-Remake-v1.6.0.zip",
-        "sha256": "40c5bd4ec27e11d16776dcb0f7eaff02d4e4541add85bc56f13cb3dbc0cbf79d"
+        "path": "Resident Evil 4 Remake/Resident-Evil-4-Remake-v1.7.0.zip",
+        "sha256": "62de4ca33d800baddc5fad59dabda056b9c10078e7d42ff12b3f793dc9a110a6"
       },
-      "files": ["dinput8.dll", "RE4_ARFix.asi", "RE4_ARFix.ini"],
+      "files": ["winhttp.dll", "global.ini", "RE4_ARFix.asi", "RE4_ARFix.ini"],
       "ini_file": "RE4_ARFix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
       "id": "re5fix",
@@ -5740,16 +5742,17 @@
       "name": "Resident Evil 7 - Custom Aspect Ratio",
       "steam_app_id": "418370",
       "install_dir": "RESIDENT EVIL 7 biohazard",
+      "retired_files": {"dinput8.dll": ["fa266e3513d02c08a1b808f28c10538a489eaffaa4b0707f7cc1066e71b5afd7"]},
       "executable": "re7.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 7/Resident-Evil-7-v1.5.0.zip",
-        "sha256": "f545201c5a2ba29d1747f0b94d4cb294712897d2f4aa5a92a3178e6b2dd271c1"
+        "path": "Resident Evil 7/Resident-Evil-7-v1.6.0.zip",
+        "sha256": "f7fa20780f552fa6ac79c183d58d6c38c8c6c1cf70babbe84052371e89798ee8"
       },
-      "files": ["dinput8.dll", "RE7_ARFix.asi", "RE7_ARFix.ini"],
+      "files": ["winhttp.dll", "global.ini", "RE7_ARFix.asi", "RE7_ARFix.ini"],
       "ini_file": "RE7_ARFix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
       "id": "resident-evil-hd-remaster",
@@ -5789,20 +5792,22 @@
       "name": "Resident Evil Village - Custom Aspect Ratio",
       "steam_app_id": "1196590",
       "install_dir": "Resident Evil Village BIOHAZARD VILLAGE",
+      "retired_files": {"dinput8.dll": ["fa266e3513d02c08a1b808f28c10538a489eaffaa4b0707f7cc1066e71b5afd7"]},
       "executable": "re8.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil Village/Resident-Evil-Village-v1.5.0.zip",
-        "sha256": "aebcc659f255e13fabf009bbd997e3956747f2978598c55295c9e7badcb93443"
+        "path": "Resident Evil Village/Resident-Evil-Village-v1.6.0.zip",
+        "sha256": "5a12c1699b2fd8d8d31cdfe13335f24d8813fabab259be8438ed194f69581ec3"
       },
       "files": [
-        "dinput8.dll",
+        "winhttp.dll",
+        "global.ini",
         "RE8_AR_FOV_Fix_DX12.asi",
         "RE8_AR_FOV_Fix.ini"
       ],
       "ini_file": "RE8_AR_FOV_Fix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
       "id": "riseoftheroninfix",

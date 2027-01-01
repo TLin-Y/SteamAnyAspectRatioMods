@@ -3,10 +3,17 @@
 #include <safetyhook.hpp>
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/rotating_file_sink.h>
+#include <algorithm>
 #include <atomic>
 #include <charconv>
 #include <cmath>
+#include <cwchar>
+#include <limits>
+#include <map>
 #include <memory>
+#include <set>
+#include <string>
+#include <vector>
 
 namespace
 {
@@ -18,6 +25,10 @@ namespace
     constexpr size_t projectionHookOffset = 0x24;
     constexpr char uiScalePattern[] =
         "F3 0F 59 86 C0 01 00 00 48 8B 5C 24 40 48 8B 74 24 48 F3 0F 5F 05";
+    constexpr char applySlotLayoutPattern[] =
+        "48 8B C4 48 83 EC 58 0F 10 41 38 48 89 58 08 48 89 70 10 33 F6 48 89 78 F8 "
+        "48 8B F9 48 8B 89 80 00 00 00 48 85 C9 74";
+    constexpr char staticNamePattern[] = "41 B8 01 00 00 00 48 8D 15 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? E9";
     constexpr float referenceAspect = 16.0f / 9.0f;
     constexpr float degToRad = 3.14159265358979f / 180.0f;
 
@@ -25,11 +36,14 @@ namespace
     std::shared_ptr<spdlog::logger> logFile;
     SafetyHookMid fovHook;
     SafetyHookMid uiScaleHook;
+    SafetyHookInline slotLayoutHook;
     float uiScale = 1.0f;
+    float hudMaxAspect = referenceAspect;
     uintptr_t imageBase = 0;
     size_t imageSize = 0;
-    int targetWidth = 1280;
-    int targetHeight = 800;
+    int targetWidth = 0;
+    int targetHeight = 0;
+    bool keepsGameSize = false;
     float fovMultiplier = 1.0f;
     bool logStats = false;
     std::atomic<uint64_t> calls{0};
@@ -86,6 +100,14 @@ namespace
             }
             cursor = regionEnd;
         }
+        return found;
+    }
+
+    std::vector<uintptr_t> FindEvery(const char* signature)
+    {
+        std::vector<uintptr_t> found;
+        for (auto* match : Memory::PatternScanAll(GetModuleHandleW(nullptr), signature))
+            found.push_back(reinterpret_cast<uintptr_t>(match));
         return found;
     }
 
@@ -175,30 +197,189 @@ namespace
         }
     }
 
-    BOOL CALLBACK ResizeWindowCallback(HWND window, LPARAM)
+    void ChooseSize()
+    {
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        constexpr int useGameSize = 1;
+        keepsGameSize = targetWidth == useGameSize;
+        if (targetWidth < 320 || targetHeight < 180 || targetWidth > 16384 || targetHeight > 16384)
+        {
+            targetWidth = GetSystemMetrics(SM_CXSCREEN);
+            targetHeight = GetSystemMetrics(SM_CYSCREEN);
+        }
+        if (keepsGameSize)
+            logFile->info("Resolution: picked in the game.");
+        else
+            logFile->info("Resolution: {}x{}.", targetWidth, targetHeight);
+    }
+
+    BOOL CALLBACK FindGameWindow(HWND window, LPARAM result)
     {
         DWORD process = 0;
+        RECT client{};
         GetWindowThreadProcessId(window, &process);
-        if (process != GetCurrentProcessId() || GetParent(window) || !IsWindowVisible(window))
-            return TRUE;
-        LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
-        style &= ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX);
-        SetWindowLongPtrW(window, GWL_STYLE, style);
-        const int x = (std::max)(0, (GetSystemMetrics(SM_CXSCREEN) - targetWidth) / 2);
-        const int y = (std::max)(0, (GetSystemMetrics(SM_CYSCREEN) - targetHeight) / 2);
-        SetWindowPos(window, HWND_TOP, x, y, targetWidth, targetHeight, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+        if (process != GetCurrentProcessId() || !IsWindowVisible(window) || IsIconic(window) || GetWindow(window, GW_OWNER)
+            || !GetClientRect(window, &client) || client.right < 320 || client.bottom < 180) return TRUE;
+        *reinterpret_cast<HWND*>(result) = window;
         return FALSE;
     }
 
-    DWORD WINAPI WindowLoop(void*)
+    void FitWindow(HWND window)
     {
-        for (int i = 0; i < 10; ++i)
+        MONITORINFO monitor{ sizeof(monitor) };
+        if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) return;
+        const RECT& screen = monitor.rcMonitor;
+        const int screenWidth = screen.right - screen.left, screenHeight = screen.bottom - screen.top;
+        const double scale = (std::min)({ 1.0, static_cast<double>(screenWidth) / targetWidth, static_cast<double>(screenHeight) / targetHeight });
+        const int w = static_cast<int>(std::lround(targetWidth * scale)), h = static_cast<int>(std::lround(targetHeight * scale));
+        const int x = screen.left + (screenWidth - w) / 2, y = screen.top + (screenHeight - h) / 2;
+        const RECT wanted{ x, y, x + w, y + h };
+        RECT current{};
+        GetWindowRect(window, &current);
+        const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+        const bool framed = (style & WS_OVERLAPPEDWINDOW) != 0;
+        if (!framed && EqualRect(&current, &wanted)) return;
+        if (framed) SetWindowLongPtrW(window, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW)) | static_cast<LONG_PTR>(WS_POPUP));
+        SetWindowPos(window, nullptr, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        logFile->info("Borderless window {}x{} at {},{}.", w, h, x, y);
+    }
+
+    DWORD WINAPI KeepBorderlessThread(void*)
+    {
+        for (;; Sleep(1000))
         {
-            Sleep(1000);
-            EnumWindows(ResizeWindowCallback, 0);
+            HWND window = nullptr;
+            EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&window));
+            if (window) FitWindow(window);
         }
-        logFile->info("Window set to {}x{}", targetWidth, targetHeight);
-        return 0;
+    }
+
+    void KeepBorderless()
+    {
+        if (keepsGameSize) return;
+        if (HANDLE thread = CreateThread(nullptr, 0, KeepBorderlessThread, nullptr, 0, nullptr)) CloseHandle(thread);
+    }
+
+
+    namespace Hud
+    {
+        using NameConstructor = void* (*)(uint64_t* name, const wchar_t* text, int findType);
+        using NameSet = std::set<uint32_t>;
+
+        constexpr double canvasHeight = 1080.0;
+        NameConstructor constructName = nullptr;
+
+        struct SlotLayout
+        {
+            float left, top, right, bottom;
+            double minimumX, minimumY, maximumX, maximumY;
+        };
+
+        template <typename Value>
+        Value& Field(void* object, size_t offset)
+        {
+            return *reinterpret_cast<Value*>(static_cast<uint8_t*>(object) + offset);
+        }
+
+        uint32_t NameOf(void* object) { return Field<uint32_t>(object, 0x18); }
+        uint32_t ClassNameOf(void* object) { return NameOf(Field<void*>(object, 0x10)); }
+
+        uint32_t MakeName(const wchar_t* text)
+        {
+            constexpr int addName = 1;
+            uint64_t name = 0;
+            constructName(&name, text, addName);
+            return static_cast<uint32_t>(name);
+        }
+
+        NameSet MakeNames(std::initializer_list<const wchar_t*> texts)
+        {
+            NameSet names;
+            for (const auto* text : texts)
+                names.insert(MakeName(text));
+            return names;
+        }
+
+        bool IsEdgePanel(void* slot)
+        {
+            static const NameSet edgePanels = MakeNames({
+                L"WBP_PlayerSideInfo_Separated_C", L"WBP_QuestAndBaseCampInfoCanvas_C", L"WBP_PalLogWidget_C",
+                L"WBP_TutorialMessage_Temp_C", L"WBP_PLLvExp_C", L"WBP_PalLvExp_List_C", L"WBP_PalInfo_C",
+                L"WBP_CrimeList_C", L"WBP_PalActionBar_C" });
+            static const uint32_t buildHint = MakeName(L"CanvasPanelConstructionMenu");
+            void* const content = Field<void*>(slot, 0x30);
+            return content && (edgePanels.contains(ClassNameOf(content)) || NameOf(content) == buildHint);
+        }
+
+        float ScreenAspect()
+        {
+            RECT client{ 0, 0, targetWidth, targetHeight };
+            if (keepsGameSize)
+            {
+                HWND window = nullptr;
+                EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&window));
+                if (window)
+                    GetClientRect(window, &client);
+            }
+            return static_cast<float>(client.right) / static_cast<float>((std::max)(client.bottom, 1L));
+        }
+
+        void OnApplySlotLayout(void* slot)
+        {
+            const float screenAspect = IsEdgePanel(slot) ? ScreenAspect() : 0.0f;
+            if (screenAspect <= hudMaxAspect)
+                return slotLayoutHook.call<void>(slot);
+
+            auto& layout = Field<SlotLayout>(slot, 0x38);
+            const SlotLayout original = layout;
+            const auto margin = static_cast<float>(canvasHeight * (screenAspect - hudMaxAspect) / 2.0 / uiScale);
+            const bool fillsWidth = layout.minimumX == 0.0 && layout.maximumX == 1.0;
+            if (fillsWidth)
+                layout.right += margin;
+            layout.left += layout.minimumX == 1.0 ? -margin : margin;
+            slotLayoutHook.call<void>(slot);
+            layout = original;
+        }
+
+        void FindNameConstructor()
+        {
+            std::map<uintptr_t, int> votes;
+            const auto relative = [](uintptr_t at) { return at + 4 + *reinterpret_cast<const int32_t*>(at); };
+            for (const auto site : FindEvery(staticNamePattern))
+            {
+                const auto text = relative(site + 9);
+                if (text < imageBase || text + 4 > imageBase + imageSize)
+                    continue;
+                const auto* letters = reinterpret_cast<const wchar_t*>(text);
+                if (letters[0] > 0 && letters[0] < 0x80 && letters[1] < 0x80)
+                    ++votes[relative(site + 21)];
+            }
+            const auto best = std::ranges::max_element(votes, {}, [](const auto& vote) { return vote.second; });
+            constexpr int minVotes = 100;
+            if (best != votes.end() && best->second >= minVotes)
+                constructName = reinterpret_cast<NameConstructor>(best->first);
+        }
+
+        bool Install()
+        {
+            FindNameConstructor();
+            const auto applyLayout = Find("Panel layout", applySlotLayoutPattern);
+            if (!constructName || !applyLayout)
+                return false;
+            slotLayoutHook = safetyhook::create_inline(reinterpret_cast<void*>(applyLayout), OnApplySlotLayout);
+            logFile->info("HUD limited to {:.3f}:1 on wider screens: {}", hudMaxAspect, slotLayoutHook ? "on" : "failed");
+            return static_cast<bool>(slotLayoutHook);
+        }
+    }
+
+    float ReadAspect(const wchar_t* section, const wchar_t* key, float defaultAspect, const std::wstring& ini)
+    {
+        wchar_t text[32]{};
+        GetPrivateProfileStringW(section, key, L"", text, static_cast<DWORD>(std::size(text)), ini.c_str());
+        float width = 0.0f, height = 0.0f;
+        if (swscanf_s(text, L"%f:%f", &width, &height) == 2 && width > 0.0f && height > 0.0f)
+            return (std::max)(width / height, referenceAspect);
+        return std::wcscmp(text, L"0") == 0 ? std::numeric_limits<float>::infinity() : defaultAspect;
     }
 
     bool InstallFovHook()
@@ -245,14 +426,9 @@ namespace
             return 0;
         }
         const auto ini = (folder / L"Palworld_ARFix.ini").wstring();
-        targetWidth = GetPrivateProfileIntW(L"Resolution", L"TargetWidth", 1280, ini.c_str());
-        targetHeight = GetPrivateProfileIntW(L"Resolution", L"TargetHeight", 800, ini.c_str());
-        if (targetWidth <= 0 || targetHeight <= 0)
-        {
-            logFile->warn("Invalid TargetWidth/TargetHeight; using 1280x800");
-            targetWidth = 1280;
-            targetHeight = 800;
-        }
+        targetWidth = GetPrivateProfileIntW(L"Resolution", L"Width", 0, ini.c_str());
+        targetHeight = GetPrivateProfileIntW(L"Resolution", L"Height", 0, ini.c_str());
+        ChooseSize();
         char value[64]{};
         const auto valueLength = GetPrivateProfileStringA("FOV", "Multiplier", "1.0", value,
                                                           static_cast<DWORD>(std::size(value)),
@@ -272,12 +448,12 @@ namespace
             logFile->warn("UI Scale must be 0.5-2.0; using 1.0");
             uiScale = 1.0f;
         }
+        hudMaxAspect = ReadAspect(L"HUD", L"MaxRatio", referenceAspect, ini);
         logStats = GetPrivateProfileIntW(L"Debug", L"LogStats", 0, ini.c_str()) != 0;
-        logFile->info("{} {}.{}.{}: Resolution={}x{}, FOV Multiplier={:.3f}, UI Scale={:.3f}", fixName,
-                      VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH, targetWidth, targetHeight, fovMultiplier,
+        logFile->info("{} {}.{}.{}: FOV Multiplier={:.3f}, UI Scale={:.3f}", fixName,
+                      VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH, fovMultiplier,
                       uiScale);
-        if (const HANDLE thread = CreateThread(nullptr, 0, WindowLoop, nullptr, 0, nullptr))
-            CloseHandle(thread);
+        KeepBorderless();
 
         imageBase = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
         const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(imageBase);
@@ -289,6 +465,8 @@ namespace
             Notify("Palworld_ARFix: unsupported game version. See Palworld_ARFix.log.");
             return 0;
         }
+        if (std::isfinite(hudMaxAspect) && !Hud::Install())
+            logFile->warn("HUD MaxRatio is not applied");
         if (uiScale != 1.0f && !InstallUiScaleHook())
             logFile->warn("UI Scale is not applied");
         if (logStats)

@@ -33,9 +33,9 @@ std::string sLogFile = "RE2_ARFix.log";
 std::filesystem::path ExePath;
 
 bool bEnableARFix = true;
-int iAspectWidth = 4;
-int iAspectHeight = 3;
-float fTargetARValue = 1.3333333f;
+int iAspectWidth = 0;
+int iAspectHeight = 0;
+float fTargetARValue = 1.6f;
 
 bool bEnableFOVFix = true;
 float fFOVPercent = 120.0f;
@@ -72,30 +72,159 @@ void Logging() {
     catch (...) {}
 }
 
+namespace Framework {
+constexpr char loader[] = "winhttp.dll";
+constexpr char oldLoader[] = "dinput8.dll";
+constexpr char retiredLoader[] = "dinput8.dll.old";
+bool fixesAspect = false;
+
+bool IsLoaded() {
+    const HMODULE framework = GetModuleHandleW(L"dinput8.dll");
+    return framework && GetProcAddress(framework, "igGetCurrentContext");
+}
+
+bool UltrawideFixIsOn() {
+    std::ifstream config(ExePath / "re2_fw_config.txt");
+    for (std::string line; std::getline(config, line);)
+        if (line.rfind("Graphics_UltrawideFix=", 0) == 0) return line.find("true") != std::string::npos;
+    return false;
+}
+
+void Detect() {
+    if (!IsLoaded()) return;
+    fixesAspect = UltrawideFixIsOn();
+    SPDLOG_INFO("REFramework is loaded. Its ultrawide fix is {}.", fixesAspect ? "on, so aspect ratio and FOV are left to it" : "off");
+}
+
+bool SameContent(const std::filesystem::path& a, const std::filesystem::path& b) {
+    std::error_code error;
+    const auto size = std::filesystem::file_size(a, error);
+    if (error || size != std::filesystem::file_size(b, error) || error) return false;
+    std::ifstream first(a, std::ios::binary), second(b, std::ios::binary);
+    return first && second && std::equal(std::istreambuf_iterator<char>(first), {}, std::istreambuf_iterator<char>(second), {});
+}
+
+void RetireOldLoader() {
+    const std::filesystem::path old = ExePath / oldLoader, retired = ExePath / retiredLoader;
+    if (!SameContent(old, ExePath / loader)) return;
+    std::error_code error;
+    if (std::filesystem::exists(retired, error) && !SameContent(retired, old)) {
+        SPDLOG_WARN("{} is from an older version of this mod, but {} already exists. Left unchanged.", oldLoader, retiredLoader);
+        return;
+    }
+    std::filesystem::rename(old, retired, error);
+    if (error) SPDLOG_WARN("Could not rename the old {}: {}.", oldLoader, error.message());
+    else SPDLOG_INFO("Old {} renamed to {}.", oldLoader, retiredLoader);
+}
+}
+
+namespace Window {
+int width = 0;
+int height = 0;
+bool keepsGameSize = false;
+
+void ChooseSize() {
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    constexpr int useGameSize = 1;
+    keepsGameSize = width == useGameSize;
+    if (width < 320 || height < 180 || width > 16384 || height > 16384) {
+        width = GetSystemMetrics(SM_CXSCREEN);
+        height = GetSystemMetrics(SM_CYSCREEN);
+    }
+    if (keepsGameSize) SPDLOG_INFO("Resolution: picked in the game.");
+    else SPDLOG_INFO("Resolution: {}x{}.", width, height);
+}
+
+float Ratio() { return static_cast<float>(width) / static_cast<float>(height); }
+
+BOOL CALLBACK FindGameWindow(HWND window, LPARAM result) {
+    DWORD process = 0;
+    RECT client{};
+    GetWindowThreadProcessId(window, &process);
+    if (process != GetCurrentProcessId() || !IsWindowVisible(window) || IsIconic(window) || GetWindow(window, GW_OWNER)
+        || !GetClientRect(window, &client) || client.right < 320 || client.bottom < 180) return TRUE;
+    *reinterpret_cast<HWND*>(result) = window;
+    return FALSE;
+}
+
+bool Fit(HWND window) {
+    MONITORINFO monitor{ sizeof(monitor) };
+    if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) return false;
+    const RECT& screen = monitor.rcMonitor;
+    const int screenWidth = screen.right - screen.left, screenHeight = screen.bottom - screen.top;
+    const double scale = (std::min)({ 1.0, static_cast<double>(screenWidth) / width, static_cast<double>(screenHeight) / height });
+    const int w = static_cast<int>(std::lround(width * scale)), h = static_cast<int>(std::lround(height * scale));
+    const int x = screen.left + (screenWidth - w) / 2, y = screen.top + (screenHeight - h) / 2;
+    const RECT wanted{ x, y, x + w, y + h };
+    RECT current{};
+    GetWindowRect(window, &current);
+    const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+    const bool framed = (style & WS_OVERLAPPEDWINDOW) != 0;
+    if (!framed && EqualRect(&current, &wanted)) return false;
+    if (framed) SetWindowLongPtrW(window, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW)) | static_cast<LONG_PTR>(WS_POPUP));
+    SetWindowPos(window, nullptr, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    SPDLOG_INFO("Borderless window {}x{} at {},{}.", w, h, x, y);
+    return true;
+}
+
+void RefreshRenderSize(HWND window) {
+    RECT current{};
+    if (!GetWindowRect(window, &current)) return;
+    const int w = current.right - current.left, h = current.bottom - current.top;
+    constexpr UINT flags = SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE;
+    SetWindowPos(window, nullptr, 0, 0, w, h - 1, flags);
+    Sleep(200);
+    SetWindowPos(window, nullptr, 0, 0, w, h, flags);
+    SPDLOG_INFO("Render size refreshed.");
+}
+
+DWORD WINAPI Thread(void*) {
+    constexpr int settledChecks = 3;
+    for (int unchanged = 0;; Sleep(1000)) {
+        HWND window = nullptr;
+        EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&window));
+        if (!window) continue;
+        unchanged = Fit(window) ? 0 : unchanged + 1;
+        if (unchanged == settledChecks && Framework::IsLoaded()) RefreshRenderSize(window);
+    }
+}
+
+void Install() {
+    if (keepsGameSize) return;
+    if (HANDLE thread = CreateThread(nullptr, 0, Thread, nullptr, 0, nullptr)) CloseHandle(thread);
+}
+}
+
+bool AutomaticRatio() { return iAspectWidth <= 0 || iAspectHeight <= 0; }
+bool FollowsGameSize() { return Window::keepsGameSize && AutomaticRatio(); }
+
 void Configuration() {
     std::ifstream iniFile(ExePath / sConfigFile);
     if (!iniFile) {
         SPDLOG_WARN("Config file {} not found! Using hardcoded defaults.", (ExePath / sConfigFile).string());
-        return;
     }
 
     ini.parse(iniFile);
     ini.strip_trailing_comments();
 
     bEnableARFix = GetConfigAndLog(ini, "AspectRatio", "EnableARFix", true);
-    iAspectWidth = GetConfigAndLog(ini, "AspectRatio", "AspectWidth", 4);
-    iAspectHeight = GetConfigAndLog(ini, "AspectRatio", "AspectHeight", 3);
-
-    if (iAspectHeight > 0) {
-        fTargetARValue = static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
-    }
-    SPDLOG_INFO("Target Aspect Ratio: {} / {} = {:.6f}", iAspectWidth, iAspectHeight, fTargetARValue);
+    iAspectWidth = GetConfigAndLog(ini, "AspectRatio", "AspectWidth", 0);
+    iAspectHeight = GetConfigAndLog(ini, "AspectRatio", "AspectHeight", 0);
+    Window::width = GetConfigAndLog(ini, "Resolution", "Width", 0);
+    Window::height = GetConfigAndLog(ini, "Resolution", "Height", 0);
+    Window::ChooseSize();
+    fTargetARValue = AutomaticRatio() ? Window::Ratio() : static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
+    SPDLOG_INFO("Target Aspect Ratio: {:.6f}{}", fTargetARValue, AutomaticRatio() ? " (automatic)" : "");
 
     bEnableFOVFix = GetConfigAndLog(ini, "FOV", "EnableFOVFix", true);
     fFOVPercent = GetConfigAndLog(ini, "FOV", "FOVPercent", 120.0f);
 
     bFitScreen = GetConfigAndLog(ini, "FitScreen", "Enabled", true);
     Stretch::bEnabled = GetConfigAndLog(ini, "Stretch", "Enabled", true);
+
+    Framework::RetireOldLoader();
+    Framework::Detect();
+    if (Framework::fixesAspect) bEnableARFix = bEnableFOVFix = Stretch::bEnabled = false;
 }
 
 static const unsigned char kStretchVS[] = {
@@ -738,6 +867,7 @@ bool PatchRead(const char* pattern, const char* bytes, unsigned int size) {
 
 int WideDisplayType() {
     if (fTargetARValue <= 16.0f / 9.0f + 0.01f) return -1;
+    if (FollowsGameSize()) return 0;
     const struct { float ratio; int type; } types[] = { { 21.0f / 9.0f, 4 }, { 32.0f / 9.0f, 5 }, { 48.0f / 9.0f, 6 } };
     for (const auto& t : types)
         if (std::abs(fTargetARValue - t.ratio) < 0.01f) return t.type;
@@ -748,9 +878,10 @@ int iWideDisplayType = -1;
 
 bool FitScreen() {
     if (!bFitScreen) return false;
+    iWideDisplayType = WideDisplayType();
+    if (Framework::fixesAspect) return false;
     std::uint8_t* layout = Memory::PatternScan(exeModule, "8B 53 68 83 FA 0D 0F 8E");
     bool ok = false;
-    iWideDisplayType = WideDisplayType();
     if (iWideDisplayType >= 0) {
         auto hits = Memory::PatternScanAll(exeModule, "44 8B 49 68 ?? ?? ?? ?? ?? ?? ?? ?? ?? 41 8D 41 FF 83 F8 05 77");
         if (hits.size() == 1) {
@@ -935,11 +1066,15 @@ void CameraFOV() {
 DWORD __stdcall Main(void*) {
     Logging();
     Configuration();
-    RaiseFovCap();
+    if (!Framework::fixesAspect) RaiseFovCap();
     DisableVignette();
-    if (FitScreen()) Stretch::bEnabled = false;
+    if (FitScreen()) {
+        Stretch::bEnabled = false;
+        if (FollowsGameSize()) bEnableARFix = false;
+    }
     HideCutscenePillarBox();
     Stretch::Install();
+    Window::Install();
 
     Sleep(1000);
 
