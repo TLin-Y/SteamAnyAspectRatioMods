@@ -547,8 +547,8 @@
       "executable": "Bayonetta.exe",
       "source": {
         "kind": "archive",
-        "path": "Bayonetta/Bayonetta-v1.2.1.zip",
-        "sha256": "ce23561831702ba710b502cb48f5259649f4a85ad6dc33e416242781d4a17bfa"
+        "path": "Bayonetta/Bayonetta-v1.3.0.zip",
+        "sha256": "1475b57c3f2bfdb8461c6f0f7d787ba53541616afed6661310263d7ff833f118"
       },
       "files": ["dinput8.dll", "Bayonetta_ARFix.asi", "Bayonetta_ARFix.ini"],
       "ini_file": "Bayonetta_ARFix.ini",

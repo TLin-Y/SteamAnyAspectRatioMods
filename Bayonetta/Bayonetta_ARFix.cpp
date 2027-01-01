@@ -35,6 +35,7 @@ namespace
     int iTargetWidth = kUseScreenSize;
     int iTargetHeight = kUseScreenSize;
     float fFovMultiplier = 1.0f;
+    bool bCutscenes60Fps = true;
     bool bHudEdges = true;
     float fHudMaxRatio = kNativeAspect;
 
@@ -47,6 +48,7 @@ namespace
     constexpr char PATTERN_UI_PASS[] = "83 C4 28 F3 0F 11 44 24 04 0F 57 C0 8D 8C 24 C8 00 00 00 F3 0F 11 04 24 51 E8 ?? ?? ?? ?? 83 C4 0C";
     constexpr char PATTERN_MOVIE[] = "8D 94 24 B8 00 00 00 F3 0F 11 04 24 52 E8 ?? ?? ?? ?? F3 0F 10 05 ?? ?? ?? ?? F3 0F 11";
 
+    constexpr char PATTERN_CUTSCENE_30FPS[] = "83 38 1E EB 03 39 7E 08 75 0A 81 0D ?? ?? ?? ?? 00 00 20 00 8B 0E";
     constexpr char PATTERN_FILM_DRAW[] = "F6 05 ?? ?? ?? ?? 01 74 0A B9 ?? ?? ?? ?? E8 ?? ?? ?? ?? B9 ?? ?? ?? ?? E8";
     constexpr char PATTERN_SCENE_CAMERA[] = "69 C0 F0 0C 00 00 05 ?? ?? ?? ?? C2 04 00 B8 ?? ?? ?? ?? C2 04 00";
     constexpr char PATTERN_HUD_BUILD_JOB[] = "8B 06 8B 50 20 8B CE FF D2 85 C0 74 09 8B 06 8B 50 24 8B CE FF D2 83 C7 04 4B 75 E2";
@@ -224,6 +226,9 @@ namespace
                        << "; 1.0 = the 16:9 horizontal FOV. Wider screens see more at the sides.\n"
                        << "; 1.1 = 110%, 0.9 = 90% (range 0.5 to 2.0).\n"
                        << "Multiplier = 1.0\n\n"
+                       << "[Cutscenes]\n"
+                       << "; true = cutscenes run at 60 fps. false = 30 fps, like the original game.\n"
+                       << "60fps = true\n\n"
                        << "[HUD]\n"
                        << "; true = the battle HUD sits at the top and bottom edges of 16:10 and 4:3 screens.\n"
                        << "; false = it stays in the middle 16:9 area.\n"
@@ -245,6 +250,7 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Width", iTargetWidth);
         inipp::get_value(ini.sections["Resolution"], "Height", iTargetHeight);
         inipp::get_value(ini.sections["FOV"], "Multiplier", fFovMultiplier);
+        inipp::get_value(ini.sections["Cutscenes"], "60fps", bCutscenes60Fps);
         inipp::get_value(ini.sections["HUD"], "Edges", bHudEdges);
         std::string hudMaxRatio;
         if (inipp::get_value(ini.sections["HUD"], "MaxRatio", hudMaxRatio)) fHudMaxRatio = ParseRatio(hudMaxRatio);
@@ -261,8 +267,8 @@ namespace
             fFovMultiplier = 1.0f;
         }
 
-        SPDLOG_INFO("Config loaded -> {}x{}, FOV Multiplier {:.2f}, HUD Edges {}, HUD MaxRatio {:.2f}",
-                    iTargetWidth, iTargetHeight, fFovMultiplier, bHudEdges, fHudMaxRatio);
+        SPDLOG_INFO("Config loaded -> {}x{}, FOV Multiplier {:.2f}, Cutscenes 60fps {}, HUD Edges {}, HUD MaxRatio {:.2f}",
+                    iTargetWidth, iTargetHeight, fFovMultiplier, bCutscenes60Fps, bHudEdges, fHudMaxRatio);
         return true;
     }
 
@@ -613,6 +619,16 @@ namespace
         SPDLOG_INFO("Battle HUD hook installed.");
     }
 
+    void UnlockCutsceneFrameRate()
+    {
+        constexpr size_t kSet30FpsMode = 0x0A, kInstructionSize = 10;
+        auto cutscene = FindAll(PATTERN_CUTSCENE_30FPS);
+        if (!ExpectCount("PATTERN_CUTSCENE_30FPS", 1, cutscene.size())) return;
+        const std::vector<std::uint8_t> skip(kInstructionSize, 0x90);
+        WriteMemory(cutscene[0] + kSet30FpsMode, skip.data(), skip.size());
+        SPDLOG_INFO("Cutscenes run at 60 fps.");
+    }
+
     void ApplyPatches()
     {
         auto unlock = FindAll(PATTERN_UNLOCK);
@@ -664,6 +680,7 @@ namespace
             SPDLOG_INFO("Resolution hook installed.");
         }
 
+        if (bCutscenes60Fps) UnlockCutsceneFrameRate();
         HookDirect3DCreate();
     }
 

@@ -15,7 +15,7 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 ## 3. Custom Aspect Ratio
 
 The game fills your screen with no black bars. Menus and movies keep their 16:9 shape
-in the middle of the screen. The battle HUD moves to the screen edges, see section 5.
+in the middle of the screen. The battle HUD moves to the screen edges, see section 6.
 
 You do not need to change anything. For another size, edit `Width` and `Height` in
 `[Resolution]` in `Bayonetta_ARFix.ini`:
@@ -37,7 +37,12 @@ sides, taller ones (16:10, 4:3) show more above and below. To change it, edit
 `Multiplier` in `[FOV]` in `Bayonetta_ARFix.ini` (`1.1` = 110%, `0.9` = 90%, range
 0.5 to 2.0).
 
-## 5. Battle HUD
+## 5. Cutscenes
+
+`60fps = true` in `[Cutscenes]` (default) runs cutscenes at 60 fps instead of 30. Set it to
+`false` if your device cannot hold 60 fps. Video files keep their own speed.
+
+## 6. Battle HUD
 
 The life and magic gauge, the verse and halo counter, the combo points and the quick
 items. Edit `[HUD]` in `Bayonetta_ARFix.ini`:
