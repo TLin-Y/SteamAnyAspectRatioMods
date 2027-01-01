@@ -47,6 +47,8 @@ namespace
     constexpr char PATTERN_UI_PASS[] = "83 C4 28 F3 0F 11 44 24 04 0F 57 C0 8D 8C 24 C8 00 00 00 F3 0F 11 04 24 51 E8 ?? ?? ?? ?? 83 C4 0C";
     constexpr char PATTERN_MOVIE[] = "8D 94 24 B8 00 00 00 F3 0F 11 04 24 52 E8 ?? ?? ?? ?? F3 0F 10 05 ?? ?? ?? ?? F3 0F 11";
 
+    constexpr char PATTERN_FILM_DRAW[] = "F6 05 ?? ?? ?? ?? 01 74 0A B9 ?? ?? ?? ?? E8 ?? ?? ?? ?? B9 ?? ?? ?? ?? E8";
+    constexpr char PATTERN_SCENE_CAMERA[] = "69 C0 F0 0C 00 00 05 ?? ?? ?? ?? C2 04 00 B8 ?? ?? ?? ?? C2 04 00";
     constexpr char PATTERN_HUD_BUILD_JOB[] = "8B 06 8B 50 20 8B CE FF D2 85 C0 74 09 8B 06 8B 50 24 8B CE FF D2 83 C7 04 4B 75 E2";
     constexpr char PATTERN_HUD_BUILD_LOOP[] = "85 C0 74 09 8B 0E 8B 01 8B 50 24 FF D2 8B 76 08";
     constexpr char PATTERN_HUD_PARENT[] = "83 79 4C 00 0F 85 ?? ?? ?? ?? F3 0F 10 05 ?? ?? ?? ?? F3 0F 58 81 90 01 00 00";
@@ -85,6 +87,8 @@ namespace
     CreateDevExFn oCreateDevEx = nullptr;
 
     IDirect3DDevice9* gDevice = nullptr;
+    const std::uint8_t* filmFlags = nullptr;
+    const std::uint8_t* sceneCamera = nullptr;
     Fit currentFit = Fit::None;
     CanvasArguments uiLayout = {};
     Size appliedSize = {};
@@ -347,12 +351,20 @@ namespace
         return result;
     }
 
+    bool IsSceneInsideFilm(const void* projection)
+    {
+        constexpr std::uint8_t kFilmVisible = 1;
+        constexpr size_t kProjection = 0x10;
+        return filmFlags && (*filmFlags & kFilmVisible) && projection == sceneCamera + kProjection;
+    }
+
     void* __cdecl HookedPersp(void* m, float fovY, float aspect, float zn, float zf)
     {
         const float screenAspect = RenderAspect();
         const bool target = std::fabs(aspect - screenAspect) < 0.001f;
         const float fovIn = fovY;
 
+        if (target && IsSceneInsideFilm(m)) aspect = kNativeAspect;
         if (target && fovY > 0.0f && fovY < 3.1f) {
             const float hfov = 2.0f * std::atan(std::tan(fovY * 0.5f) * kNativeAspect);
             const float hfovOut = (std::min)(hfov * fFovMultiplier, 170.0f * 0.0174532925f);
@@ -566,6 +578,16 @@ namespace
         WriteRel32(call, 0xE8, reinterpret_cast<void*>(hook));
     }
 
+    void FindFilmStrip()
+    {
+        auto draw = FindAll(PATTERN_FILM_DRAW);
+        auto camera = FindAll(PATTERN_SCENE_CAMERA);
+        if (!ExpectCount("PATTERN_FILM_DRAW", 1, draw.size()) || !ExpectCount("PATTERN_SCENE_CAMERA", 1, camera.size())) return;
+        sceneCamera = *reinterpret_cast<std::uint8_t**>(camera[0] + 0x0F);
+        filmFlags = *reinterpret_cast<std::uint8_t**>(draw[0] + 0x02);
+        SPDLOG_INFO("Film strip scenes found.");
+    }
+
     void HookBattleHud()
     {
         constexpr size_t kJobCall = 0x0F, kLoopCall = 0x06;
@@ -620,6 +642,7 @@ namespace
                 WriteRel32(cam[0] + 0x0E, 0xE8, reinterpret_cast<void*>(&HookedPersp));
             }
             SPDLOG_INFO("FOV hooks installed.");
+            FindFilmStrip();
 
             auto ortho = FindAll(PATTERN_ORTHO_CALL);
             if (ExpectCount("PATTERN_ORTHO_CALL", 1, ortho.size())) {
