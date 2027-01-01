@@ -14,8 +14,8 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 
 ## 3. Custom Aspect Ratio
 
-The game fills your screen with no black bars. Menus, the HUD and movies keep their
-16:9 shape in the middle of the screen.
+The game fills your screen with no black bars. Menus and movies keep their 16:9 shape
+in the middle of the screen. The battle HUD moves to the screen edges, see section 5.
 
 You do not need to change anything. For another size, edit `Width` and `Height` in
 `[Resolution]` in `Bayonetta_ARFix.ini`:
@@ -36,3 +36,13 @@ The view keeps the 16:9 horizontal FOV on any screen: wider screens show more at
 sides, taller ones (16:10, 4:3) show more above and below. To change it, edit
 `Multiplier` in `[FOV]` in `Bayonetta_ARFix.ini` (`1.1` = 110%, `0.9` = 90%, range
 0.5 to 2.0).
+
+## 5. Battle HUD
+
+The life and magic gauge, the verse and halo counter, the combo points and the quick
+items. Edit `[HUD]` in `Bayonetta_ARFix.ini`:
+
+- `Edges = true` (default): on 16:10 and 4:3 screens the HUD sits at the top and bottom edges. `false` keeps it in the middle 16:9 area.
+- `MaxRatio`: how wide the HUD is on ultrawide screens. `16:9` (default) keeps it in the middle, `21:9` is wider, `0` puts it at the screen edges.
+
+Restart the game after a change.

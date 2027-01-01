@@ -35,6 +35,8 @@ namespace
     int iTargetWidth = kUseScreenSize;
     int iTargetHeight = kUseScreenSize;
     float fFovMultiplier = 1.0f;
+    bool bHudEdges = true;
+    float fHudMaxRatio = kNativeAspect;
 
     constexpr char PATTERN_UNLOCK[] = "85 C0 75 35 8B 54 24 24 8D 44 24 20 50 8D 4C 24 14 51 6A 00 6A 00 68 ?? ?? ?? ?? 52";
     constexpr char PATTERN_ORTHO_CALL[] = "F3 0F 11 4C 24 04 F3 0F 11 04 24 50 E8 ?? ?? ?? ?? 83 C4 1C C3";
@@ -45,10 +47,19 @@ namespace
     constexpr char PATTERN_UI_PASS[] = "83 C4 28 F3 0F 11 44 24 04 0F 57 C0 8D 8C 24 C8 00 00 00 F3 0F 11 04 24 51 E8 ?? ?? ?? ?? 83 C4 0C";
     constexpr char PATTERN_MOVIE[] = "8D 94 24 B8 00 00 00 F3 0F 11 04 24 52 E8 ?? ?? ?? ?? F3 0F 10 05 ?? ?? ?? ?? F3 0F 11";
 
+    constexpr char PATTERN_HUD_BUILD_JOB[] = "8B 06 8B 50 20 8B CE FF D2 85 C0 74 09 8B 06 8B 50 24 8B CE FF D2 83 C7 04 4B 75 E2";
+    constexpr char PATTERN_HUD_BUILD_LOOP[] = "85 C0 74 09 8B 0E 8B 01 8B 50 24 FF D2 8B 76 08";
+    constexpr char PATTERN_HUD_PARENT[] = "83 79 4C 00 0F 85 ?? ?? ?? ?? F3 0F 10 05 ?? ?? ?? ?? F3 0F 58 81 90 01 00 00";
+    constexpr char PATTERN_HUD_MATRIX[] = "F3 0F 58 86 50 03 00 00 8B 4C 24 10 F3 0F 11 00 F3 0F 10 86 54 03 00 00";
+    constexpr char PATTERN_HUD_CORNERS[] = "8D B1 A0 03 00 00 D9 46 08 57 D9 99 58 01 00 00 8D B9 B0 03 00 00";
+    constexpr char PATTERN_HUD_IDENTITY[] = "89 41 5C 66 8B 44 24 0C 66 89 51 60 66 89 41 62 C2 0C 00";
+    constexpr char PATTERN_HUD_CATEGORY[] = "89 8E 58 04 00 00 55 8B CE 89 7E 64 FF D0";
+
     using OrthoFn = void* (__cdecl*)(void*, float, float, float, float, float, float);
     using CanvasFn = void* (__cdecl*)(void*, float, float);
     using PerspFn = void* (__cdecl*)(void*, float, float, float, float);
     using LockFn = int(__cdecl*)(int, int, int, int);
+    using BuildVerticesFn = void(__fastcall*)(void*);
     using SizeFn = int(__cdecl*)();
     using Create9ExFn = HRESULT(WINAPI*)(UINT, IDirect3D9Ex**);
     using CreateDevFn = HRESULT(__stdcall*)(IDirect3D9Ex*, UINT, D3DDEVTYPE, HWND, DWORD, D3DPRESENT_PARAMETERS*, IDirect3DDevice9**);
@@ -57,7 +68,10 @@ namespace
     enum class Fit { None, Canvas, Movie };
     enum DisplayMode { Windowed, Borderless, ExclusiveFullscreen, BorderlessAllMonitors };
 
+    enum class HudCategory : int { General = 0x00, ComboMeter = 0x1D, Gauges = 0x27, QuickItems = 0x28 };
+
     struct Size { int width; int height; };
+    struct Point { float x; float y; };
     struct CanvasArguments { void* matrix; float zNear; float zFar; };
 
     OrthoFn oOrtho = nullptr;
@@ -160,6 +174,15 @@ namespace
         return true;
     }
 
+    float ParseRatio(const std::string& text)
+    {
+        char* separator = nullptr;
+        const float width = std::strtof(text.c_str(), &separator);
+        const float height = *separator == ':' ? std::strtof(separator + 1, nullptr) : 1.0f;
+        const float ratio = width / height;
+        return std::isfinite(ratio) && ratio > 0.0f ? ratio : 0.0f;
+    }
+
     bool InitializeLogging()
     {
         WCHAR dllPath[MAX_PATH] = {};
@@ -196,7 +219,14 @@ namespace
                        << "[FOV]\n"
                        << "; 1.0 = the 16:9 horizontal FOV. Wider screens see more at the sides.\n"
                        << "; 1.1 = 110%, 0.9 = 90% (range 0.5 to 2.0).\n"
-                       << "Multiplier = 1.0\n";
+                       << "Multiplier = 1.0\n\n"
+                       << "[HUD]\n"
+                       << "; true = the battle HUD sits at the top and bottom edges of 16:10 and 4:3 screens.\n"
+                       << "; false = it stays in the middle 16:9 area.\n"
+                       << "Edges = true\n"
+                       << "; How wide the battle HUD is on ultrawide screens.\n"
+                       << "; 16:9 = in the middle, 21:9 = wider, 0 = at the screen edges.\n"
+                       << "MaxRatio = 16:9\n";
             defaultIni.close();
             SPDLOG_INFO("Created default config {}.", sConfigFile);
         }
@@ -211,6 +241,9 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Width", iTargetWidth);
         inipp::get_value(ini.sections["Resolution"], "Height", iTargetHeight);
         inipp::get_value(ini.sections["FOV"], "Multiplier", fFovMultiplier);
+        inipp::get_value(ini.sections["HUD"], "Edges", bHudEdges);
+        std::string hudMaxRatio;
+        if (inipp::get_value(ini.sections["HUD"], "MaxRatio", hudMaxRatio)) fHudMaxRatio = ParseRatio(hudMaxRatio);
 
         const bool isForced = iTargetWidth > kUseGameSize && iTargetHeight > kUseGameSize;
         const bool isSpecial = iTargetWidth == iTargetHeight && (iTargetWidth == kUseScreenSize || iTargetWidth == kUseGameSize);
@@ -224,7 +257,8 @@ namespace
             fFovMultiplier = 1.0f;
         }
 
-        SPDLOG_INFO("Config loaded -> {}x{}, FOV Multiplier {:.2f}", iTargetWidth, iTargetHeight, fFovMultiplier);
+        SPDLOG_INFO("Config loaded -> {}x{}, FOV Multiplier {:.2f}, HUD Edges {}, HUD MaxRatio {:.2f}",
+                    iTargetWidth, iTargetHeight, fFovMultiplier, bHudEdges, fHudMaxRatio);
         return true;
     }
 
@@ -338,6 +372,90 @@ namespace
         return oPersp(m, fovY, aspect, zn, zf);
     }
 
+    template <typename T>
+    T& Field(void* object, size_t offset)
+    {
+        return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(object) + offset);
+    }
+
+    bool IsVerseTitle(void* root)
+    {
+        constexpr size_t kFile = 0x5C, kLayout = 0x62;
+        constexpr int kSharedFile = 0;
+        constexpr std::uint16_t kVerseTitleLayout = 6;
+        return Field<int>(root, kFile) == kSharedFile && Field<std::uint16_t>(root, kLayout) == kVerseTitleLayout;
+    }
+
+    void* RootOf(void* element)
+    {
+        constexpr size_t kParent = 0x4C;
+        while (void* parent = Field<void*>(element, kParent)) element = parent;
+        return element;
+    }
+
+    Point ScreenCorner(void* root)
+    {
+        constexpr size_t kPosition = 0x190, kCategory = 0x458;
+        constexpr Point kCentre = { kCanvasWidth * 0.5f, kCanvasHeight * 0.5f };
+        constexpr Point kTopRight = { 1.0f, -1.0f }, kBottomLeft = { -1.0f, 1.0f }, kNone = {};
+        constexpr float kCentreZone = 160.0f, kComboCentreZone = 300.0f;
+
+        const Point position = Field<Point>(root, kPosition);
+        const float fromCentre = position.x - kCentre.x;
+        switch (Field<HudCategory>(root, kCategory)) {
+        case HudCategory::General:
+            return IsVerseTitle(root) ? kTopRight : kNone;
+        case HudCategory::ComboMeter:
+            return fromCentre > kComboCentreZone ? kTopRight : kNone;
+        case HudCategory::QuickItems:
+            return kBottomLeft;
+        case HudCategory::Gauges:
+            if (std::fabs(fromCentre) < kCentreZone) return kNone;
+            return { fromCentre < 0.0f ? -1.0f : 1.0f, position.y < kCentre.y ? -1.0f : 1.0f };
+        default:
+            return kNone;
+        }
+    }
+
+    Point BattleHudShift(void* element)
+    {
+        const Point corner = ScreenCorner(RootOf(element));
+        if (corner.x == 0.0f) return {};
+
+        const float aspect = RenderAspect();
+        const float hudAspect = fHudMaxRatio > 0.0f ? (std::min)(aspect, fHudMaxRatio) : aspect;
+        const float extraX = (std::max)(0.0f, (kCanvasHeight * hudAspect - kCanvasWidth) * 0.5f);
+        const float extraY = bHudEdges ? (std::max)(0.0f, (kCanvasWidth / aspect - kCanvasHeight) * 0.5f) : 0.0f;
+        return { corner.x * extraX, corner.y * extraY };
+    }
+
+    void BuildVertices(void* element)
+    {
+        constexpr size_t kBuildVerticesSlot = 9;
+        Field<BuildVerticesFn*>(element, 0)[kBuildVerticesSlot](element);
+    }
+
+    void __fastcall BuildShiftedVertices(void* element)
+    {
+        constexpr size_t kDrawnPoints[] = { 0x350, 0x3A0, 0x3B0, 0x3C0, 0x3D0 };
+
+        const Point shift = BattleHudShift(element);
+        if (shift.x == 0.0f && shift.y == 0.0f) {
+            BuildVertices(element);
+            return;
+        }
+
+        Point original[std::size(kDrawnPoints)];
+        for (size_t i = 0; i < std::size(kDrawnPoints); ++i) {
+            Point& point = Field<Point>(element, kDrawnPoints[i]);
+            original[i] = point;
+            point.x += shift.x;
+            point.y += shift.y;
+        }
+        BuildVertices(element);
+        for (size_t i = 0; i < std::size(kDrawnPoints); ++i) Field<Point>(element, kDrawnPoints[i]) = original[i];
+    }
+
     HWND FindGameWindow()
     {
         HWND window = nullptr;
@@ -448,6 +566,31 @@ namespace
         WriteRel32(call, 0xE8, reinterpret_cast<void*>(hook));
     }
 
+    void HookBattleHud()
+    {
+        constexpr size_t kJobCall = 0x0F, kLoopCall = 0x06;
+        constexpr std::uint8_t kPassElement[] = { 0x8B, 0xCE };
+        constexpr std::uint8_t kPadding[] = { 0x90, 0x90 };
+        constexpr size_t kCallSize = 5;
+
+        auto job = FindAll(PATTERN_HUD_BUILD_JOB);
+        auto loop = FindAll(PATTERN_HUD_BUILD_LOOP);
+        if (!ExpectCount("PATTERN_HUD_BUILD_JOB", 1, job.size()) ||
+            !ExpectCount("PATTERN_HUD_BUILD_LOOP", 1, loop.size()) ||
+            !ExpectCount("PATTERN_HUD_PARENT", 1, FindAll(PATTERN_HUD_PARENT).size()) ||
+            !ExpectCount("PATTERN_HUD_MATRIX", 1, FindAll(PATTERN_HUD_MATRIX).size()) ||
+            !ExpectCount("PATTERN_HUD_CORNERS", 1, FindAll(PATTERN_HUD_CORNERS).size()) ||
+            !ExpectCount("PATTERN_HUD_IDENTITY", 1, FindAll(PATTERN_HUD_IDENTITY).size()) ||
+            !ExpectCount("PATTERN_HUD_CATEGORY", 1, FindAll(PATTERN_HUD_CATEGORY).size())) return;
+
+        void* hook = reinterpret_cast<void*>(&BuildShiftedVertices);
+        WriteMemory(job[0] + kJobCall, kPassElement, sizeof(kPassElement));
+        WriteRel32(job[0] + kJobCall + sizeof(kPassElement), 0xE8, hook);
+        WriteRel32(loop[0] + kLoopCall, 0xE8, hook);
+        WriteMemory(loop[0] + kLoopCall + kCallSize, kPadding, sizeof(kPadding));
+        SPDLOG_INFO("Battle HUD hook installed.");
+    }
+
     void ApplyPatches()
     {
         auto unlock = FindAll(PATTERN_UNLOCK);
@@ -487,6 +630,7 @@ namespace
                 RedirectCanvasCall("PATTERN_UI_PASS", PATTERN_UI_PASS, 0x19, &FitCanvas);
                 RedirectCanvasCall("PATTERN_MOVIE", PATTERN_MOVIE, 0x0D, &FitMovieCanvas);
                 SPDLOG_INFO("UI canvas hooks installed.");
+                HookBattleHud();
             }
         }
 
