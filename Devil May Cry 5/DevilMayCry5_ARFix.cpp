@@ -35,8 +35,8 @@ std::string sLogFile = "DevilMayCry5_ARFix.log";
 std::filesystem::path ExePath;
 
 bool bEnableARFix = true;
-int iAspectWidth = 16;
-int iAspectHeight = 10;
+int iAspectWidth = 0;
+int iAspectHeight = 0;
 float fTargetARValue = 1.6f;
 bool bFitScreen = true;
 
@@ -69,24 +69,88 @@ void Logging() {
     catch (...) {}
 }
 
+namespace Window {
+int width = 0;
+int height = 0;
+bool keepsGameSize = false;
+
+void ChooseSize() {
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    constexpr int useGameSize = 1;
+    keepsGameSize = width == useGameSize;
+    if (width < 320 || height < 180 || width > 16384 || height > 16384) {
+        width = GetSystemMetrics(SM_CXSCREEN);
+        height = GetSystemMetrics(SM_CYSCREEN);
+    }
+    if (keepsGameSize) SPDLOG_INFO("Resolution: picked in the game.");
+    else SPDLOG_INFO("Resolution: {}x{}.", width, height);
+}
+
+float Ratio() { return static_cast<float>(width) / static_cast<float>(height); }
+
+BOOL CALLBACK FindGameWindow(HWND window, LPARAM result) {
+    DWORD process = 0;
+    RECT client{};
+    GetWindowThreadProcessId(window, &process);
+    if (process != GetCurrentProcessId() || !IsWindowVisible(window) || IsIconic(window) || GetWindow(window, GW_OWNER)
+        || !GetClientRect(window, &client) || client.right < 320 || client.bottom < 180) return TRUE;
+    *reinterpret_cast<HWND*>(result) = window;
+    return FALSE;
+}
+
+void Fit(HWND window) {
+    MONITORINFO monitor{ sizeof(monitor) };
+    if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) return;
+    const RECT& screen = monitor.rcMonitor;
+    const int screenWidth = screen.right - screen.left, screenHeight = screen.bottom - screen.top;
+    const double scale = (std::min)({ 1.0, static_cast<double>(screenWidth) / width, static_cast<double>(screenHeight) / height });
+    const int w = static_cast<int>(std::lround(width * scale)), h = static_cast<int>(std::lround(height * scale));
+    const int x = screen.left + (screenWidth - w) / 2, y = screen.top + (screenHeight - h) / 2;
+    const RECT wanted{ x, y, x + w, y + h };
+    RECT current{};
+    GetWindowRect(window, &current);
+    const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+    const bool framed = (style & WS_OVERLAPPEDWINDOW) != 0;
+    if (!framed && EqualRect(&current, &wanted)) return;
+    if (framed) SetWindowLongPtrW(window, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW)) | static_cast<LONG_PTR>(WS_POPUP));
+    SetWindowPos(window, nullptr, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    SPDLOG_INFO("Borderless window {}x{} at {},{}.", w, h, x, y);
+}
+
+DWORD WINAPI Thread(void*) {
+    for (;; Sleep(1000)) {
+        HWND window = nullptr;
+        EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&window));
+        if (window) Fit(window);
+    }
+}
+
+void Install() {
+    if (keepsGameSize) return;
+    if (HANDLE thread = CreateThread(nullptr, 0, Thread, nullptr, 0, nullptr)) CloseHandle(thread);
+}
+}
+
+bool AutomaticRatio() { return iAspectWidth <= 0 || iAspectHeight <= 0; }
+
 void Configuration() {
     std::ifstream iniFile(ExePath / sConfigFile);
     if (!iniFile) {
         SPDLOG_WARN("Config file {} not found! Using hardcoded defaults.", (ExePath / sConfigFile).string());
-        return;
     }
 
     ini.parse(iniFile);
     ini.strip_trailing_comments();
 
     bEnableARFix = GetConfigAndLog(ini, "AspectRatio", "EnableARFix", true);
-    iAspectWidth = GetConfigAndLog(ini, "AspectRatio", "AspectWidth", 16);
-    iAspectHeight = GetConfigAndLog(ini, "AspectRatio", "AspectHeight", 10);
+    iAspectWidth = GetConfigAndLog(ini, "AspectRatio", "AspectWidth", 0);
+    iAspectHeight = GetConfigAndLog(ini, "AspectRatio", "AspectHeight", 0);
 
-    if (iAspectWidth > 0 && iAspectHeight > 0) {
-        fTargetARValue = static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
-    }
-    SPDLOG_INFO("Target Aspect Ratio: {} / {} = {:.6f}", iAspectWidth, iAspectHeight, fTargetARValue);
+    Window::width = GetConfigAndLog(ini, "Resolution", "Width", 0);
+    Window::height = GetConfigAndLog(ini, "Resolution", "Height", 0);
+    Window::ChooseSize();
+    fTargetARValue = AutomaticRatio() ? Window::Ratio() : static_cast<float>(iAspectWidth) / static_cast<float>(iAspectHeight);
+    SPDLOG_INFO("Target Aspect Ratio: {:.6f}{}", fTargetARValue, AutomaticRatio() ? " (automatic)" : "");
     bFitScreen = GetConfigAndLog(ini, "FitScreen", "Enabled", true);
     Stretch::bEnabled = GetConfigAndLog(ini, "Stretch", "Enabled", true);
 }
@@ -706,11 +770,14 @@ DWORD __stdcall Main(void*) {
     Logging();
     Configuration();
     WideFov::Install();
-    if (FitScreen()) Stretch::bEnabled = false;
+    const bool fits = FitScreen();
+    if (fits) Stretch::bEnabled = false;
     Stretch::Install();
     Sleep(1000);
 
-    AspectRatio();
+    if (fits && AutomaticRatio()) SPDLOG_INFO("The camera follows the shape of the picture.");
+    else AspectRatio();
+    Window::Install();
 
     return 1;
 }

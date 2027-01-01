@@ -161,6 +161,9 @@ namespace CelesteARFix
         public static Matrix FitMatrix = Matrix.Identity;
         public static Rectangle FitRect;
         static int IniW, IniH;
+        static bool FillsScreen { get { return IniW <= 0 || IniH <= 0; } }
+        static bool ForcesSize { get { return !FillsScreen && IniW != UseGameSize; } }
+        const int UseGameSize = 1;
         static int buffersW = 320, buffersH = 180;
         static bool viewApplied, wipeFit, inHud;
         static Harmony harmony;
@@ -175,8 +178,8 @@ namespace CelesteARFix
                 Entry.Log("disabled in INI");
                 return 1;
             }
-            IniW = Ini.Int("Resolution", "Width", 1280);
-            IniH = Ini.Int("Resolution", "Height", 800);
+            IniW = Ini.Int("Resolution", "Width", 0);
+            IniH = Ini.Int("Resolution", "Height", 0);
             harmony = new Harmony("celeste.arfix");
             Transpile(typeof(Level), "Render", "CompositeTranspiler");
             Consts(AccessTools.Method(typeof(GameplayBuffers), "Create"), true);
@@ -245,7 +248,7 @@ namespace CelesteARFix
 
         public static void BeforeSetWindowed(ref int width, ref int height)
         {
-            if (IniW > 0 && IniH > 0)
+            if (ForcesSize)
             {
                 width = IniW;
                 height = IniH;
@@ -259,8 +262,10 @@ namespace CelesteARFix
         {
             if (viewApplied) return;
             viewApplied = true;
-            if (!Engine.Graphics.IsFullScreen && IniW > 0 && IniH > 0)
+            if (ForcesSize)
                 Engine.SetWindowed(IniW, IniH);
+            else if (FillsScreen && !Engine.Graphics.IsFullScreen)
+                Engine.SetFullscreen();
             updateView.Invoke(Engine.Instance, null);
         }
 

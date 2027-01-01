@@ -327,15 +327,15 @@ PINNED = {
 
 # Shipped INI defaults: section -> key -> value (bool, int or float).
 INI_DEFAULTS = {
-    "ai-the-somnium-files": {"Resolution": {"Width": 1280, "Height": 800, "PreserveHUDAspect": True}},
-    "alabaster-dawn": {"AspectRatio": {"Enabled": True}, "Resolution": {"Width": 1280, "Height": 800}, "View": {"FOV": 1.0}},
+    "ai-the-somnium-files": {"Resolution": {"Width": 0, "Height": 0, "PreserveHUDAspect": True}},
+    "alabaster-dawn": {"AspectRatio": {"Enabled": True}, "Resolution": {"Width": 0, "Height": 0}, "View": {"FOV": 1.0}},
     "apollo-justice-ace-attorney-trilogy": {"Window": {"Width": 0, "Height": 0}, "Scene": {"BackgroundHeight": 1280}},
     "dead-cells": {"Window": {"Width": 0, "Height": 0}, "AspectRatio": {"Enabled": True}},
     "devil-may-cry-4-special-edition": {
         "Resolution": {"Width": 0, "Height": 0, "Borderless": True},
         "AspectRatio": {"Enabled": True, "EventBars": False}, "Camera": {"FOV": 1.0},
     },
-    "devil-may-cry-5": {"AspectRatio": {"EnableARFix": True, "AspectWidth": 16, "AspectHeight": 10}},
+    "devil-may-cry-5": {"Resolution": {"Width": 0, "Height": 0}, "AspectRatio": {"EnableARFix": True, "AspectWidth": 0, "AspectHeight": 0}},
     "phoenix-wright-ace-attorney-trilogy": {"Resolution": {"Width": 0, "Height": 0}},
     "final-fantasy-xii-the-zodiac-age": {
         "Window": {"Width": 0, "Height": 0}, "Resolution": {"Enabled": True}, "FOV": {"Enabled": True},

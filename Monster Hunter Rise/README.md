@@ -30,7 +30,15 @@ With NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets the Wi
 
 4. Full Screen (default)
 
-Set the in-game resolution to your screen resolution (for example 1280x800 on Steam Deck) and keep the in-game Aspect Ratio at 16:9. The game fills the whole screen; the status bar stays at the top, the minimap and item bar at the bottom, and menus are centered.
+Keep the in-game Aspect Ratio at 16:9 and use borderless or windowed mode. Edit `Width` and `Height` under `[Resolution]` in MHRiseFix.ini.
+
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
+
+The game fills the whole screen; the status bar stays at the top, the minimap and item bar at the bottom, and menus are centered.
 
 Ultrawide screens (21:9, 32:9, 48:9): keep the in-game Aspect Ratio at 16:9; the view widens to fit and the HUD stays in the center 16:9 area. The game supports 21:9 natively, so on a 21:9 screen you can also skip the mod and use the in-game 21:9 Aspect Ratio and Ultra-wide UI Position Correction.
 
@@ -40,7 +48,7 @@ Field of view: change `Multiplier` under `[FOV]` in MHRiseFix.ini (1.0 = default
 
 5. Full-Screen Stretching (old way)
 
-Set your SteamOS display scaling to "Stretch" and set the in-game resolution to 1280x720. The picture is rendered at the ratio in the ini (TargetWidth / TargetHeight, default 16:10) and stretched to fill the screen.
+Set your SteamOS display scaling to "Stretch" and set the in-game resolution to 1280x720. In the ini, set Width and Height to 1, and TargetWidth and TargetHeight to the ratio of your screen, for example 16 and 10. The picture is rendered at that ratio and stretched to fill the screen.
 
 To go back to this behavior only, set `Enabled = false` under `[FitScreen]` in MHRiseFix.ini.
 

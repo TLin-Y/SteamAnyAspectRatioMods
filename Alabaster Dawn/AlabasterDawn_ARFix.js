@@ -54,7 +54,9 @@
     }
 
     const settings = loadSettings();
-    const hasWindowSize = settings.width > 0 && settings.height > 0;
+    const USE_GAME_SIZE = 1;
+    const fillsScreen = settings.width === 0 || settings.height === 0;
+    const hasWindowSize = !fillsScreen && settings.width !== USE_GAME_SIZE;
 
     function screenRatio() {
         return hasWindowSize ? settings.width / settings.height : screen.width / screen.height;
@@ -97,6 +99,10 @@
         scriptElement.after(patched);
     }
 
+    function startFullScreen() {
+        window.addEventListener("load", () => setTimeout(() => nw.Window.get().enterFullscreen(), 500));
+    }
+
     function keepWindowSize() {
         const win = nw.Window.get();
         const request = { w: 0, h: 0 };
@@ -135,5 +141,6 @@
         }
     });
     observer.observe(document, { childList: true, subtree: true });
-    if (hasWindowSize) keepWindowSize();
+    if (fillsScreen) startFullScreen();
+    else if (hasWindowSize) keepWindowSize();
 })();

@@ -15,7 +15,11 @@ Launch option: `WINEDLLOVERRIDES="dinput8=n,b" %command%`
 ## 3. Custom Aspect Ratio
 
 Edit `Width` and `Height` in `[Resolution]` in `ResidentEvilHD_ARFix.ini`.
-The default is 1280x800 (16:10, Steam Deck). Use your screen resolution.
+- `0` (default): your screen size, in a borderless window.
+- `1`: the resolution picked in the game.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 This mod is for screens between 4:3 and 16:9, such as the Steam Deck (16:10).
 The game fills the whole screen and shows more of each room from top to bottom.

@@ -124,7 +124,7 @@ class ResolutionTests(PluginTest):
     def test_permissions_that_cannot_be_kept_are_only_logged(self) -> None:
         dmc = catalog_mod("devil-may-cry-5")
         self.touch(dmc.executable)
-        report = self.installed(dmc, b"[AspectRatio]\r\nAspectWidth = 4\r\nAspectHeight = 3\r\n")
+        report = self.installed(dmc, b"[Resolution]\r\nWidth = 1024\r\nHeight = 768\r\n")
         self.store.save_settings(Settings(ini_resolution_update_pending=True))
         with (
             self.scanning(report),
@@ -134,7 +134,7 @@ class ResolutionTests(PluginTest):
             result = self.call("update_current_resolution")
         self.assertEqual((["Game"], [], False), (result["updated"], result["failures"], result["resolution_update_pending"]))
         self.assertIn("Could not keep INI file permissions", "\n".join(logs.output))
-        self.assert_files({dmc.ini_file: "[AspectRatio]\r\nAspectWidth = 8\r\nAspectHeight = 5\r\n"})
+        self.assert_files({dmc.ini_file: "[Resolution]\r\nWidth = 1280\r\nHeight = 800\r\n"})
 
     def test_reminder_stays_when_the_resolution_changes_during_the_update(self) -> None:
         report = self.installed(ini=b"[AspectRatio]\nTargetWidth = 4\nTargetHeight = 3\n")
@@ -152,7 +152,7 @@ class ResolutionTests(PluginTest):
     def test_a_platform_hook_gives_each_game_its_own_resolution(self) -> None:
         dmc = catalog_mod("devil-may-cry-5")
         self.touch(dmc.executable)
-        report = self.installed(dmc, b"[AspectRatio]\r\nAspectWidth = 16\r\nAspectHeight = 9\r\n")
+        report = self.installed(dmc, b"[Resolution]\r\nWidth = 1280\r\nHeight = 720\r\n")
         asked = []
 
         def game_resolution(game_path, default):
@@ -163,7 +163,7 @@ class ResolutionTests(PluginTest):
             self.assertEqual(["Game"], self.call("update_current_resolution")["updated"])
             with patch.object(self.main, "apply_mod_files", return_value=[]) as apply:
                 self.call("set_mod_applied", dmc.mod_id, str(self.game), True)
-        self.assert_files({dmc.ini_file: "[AspectRatio]\r\nAspectWidth = 4\r\nAspectHeight = 3\r\n"})
+        self.assert_files({dmc.ini_file: "[Resolution]\r\nWidth = 1600\r\nHeight = 1200\r\n"})
         self.assertEqual((1600, 1200), apply.call_args.kwargs["ini_resolution"])
         defaults = (Settings().ini_resolution_width, Settings().ini_resolution_height)
         self.assertEqual([(Path(self.game), defaults)] * 2, [(Path(p), d) for p, d in asked])

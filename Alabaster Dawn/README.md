@@ -20,10 +20,13 @@ No launch option is needed.
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` in `AlabasterDawn_ARFix.ini`. The default is 1280x800 (16:10, Steam Deck).
+Edit `Width` and `Height` in `AlabasterDawn_ARFix.ini`.
 
-- The game window opens at that size. Full screen (F11 or the game options) uses that shape.
-- Set both to `0` to use your monitor's shape; play in full screen.
+- `0` (default): your screen size. The game starts in full screen.
+- `1`: the window size picked in the game. Full screen has the shape of your screen.
+- Any other size, for example `1280` and `800`: the game window opens at that size. Full screen (F11 or the game options) uses that shape.
+
+After connecting or disconnecting a TV, restart the game.
 
 ## Field of View
 
@@ -34,8 +37,8 @@ Edit `Width` and `Height` in `AlabasterDawn_ARFix.ini`. The default is 1280x800 
 Enabled = true
 
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 
 [View]
 FOV = 1.0

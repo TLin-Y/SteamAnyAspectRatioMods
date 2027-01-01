@@ -104,8 +104,8 @@
       "executable": "AI_TheSomniumFiles.exe",
       "source": {
         "kind": "archive",
-        "path": "AI The Somnium Files/AI-The-Somnium-Files-v1.0.2.zip",
-        "sha256": "30919779f455e8d46231d1bb7898db476f713648ccc1d270159e68510ee3ff85"
+        "path": "AI The Somnium Files/AI-The-Somnium-Files-v1.1.0.zip",
+        "sha256": "544cd7136109b774c1053db65c40557e24b5c4e2abc9c77bbd1a083e0adec24b"
       },
       "files": ["AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll", "AI_TheSomniumFiles_Data/Managed/AI1Resolution.dll", "AI1_ARFix.ini"],
       "backups": [
@@ -387,8 +387,8 @@
       "executable_alternatives": ["alabaster_dawn"],
       "source": {
         "kind": "archive",
-        "path": "Alabaster Dawn/Alabaster-Dawn-v1.0.0.zip",
-        "sha256": "11d4004c34f62e62ddae3d0d28870f38e8962b739f2daef29b8b22183e37324c"
+        "path": "Alabaster Dawn/Alabaster-Dawn-v1.1.0.zip",
+        "sha256": "b78e9112c24578b61fbd84c481aaefdc2df00b490ad83a16190c35706edf92ec"
       },
       "files": ["package.json", "AlabasterDawn_ARFix.js", "AlabasterDawn_ARFix.ini"],
       "backups": [
@@ -1058,8 +1058,8 @@
       "executable": "Celeste.exe",
       "source": {
         "kind": "archive",
-        "path": "Celeste/Celeste-v1.1.2.zip",
-        "sha256": "bf0ccaea24c2e0a0e147062cb104cb3df687f71ad4d6c842aca8cb701b39fd24"
+        "path": "Celeste/Celeste-v1.2.0.zip",
+        "sha256": "b973868b641ebfe2089404d2ce2f33f13f5c9e7791f653fa1b1bc112b3e1ca3a"
       },
       "files": ["winmm.dll", "global.ini", "Celeste_ARFix.asi", "Celeste_ARFix.dll", "0Harmony.dll", "Celeste_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib", "AARLoader.dll", "AARLoader.ini"],
       "ini_file": "Celeste_ARFix.ini",
@@ -1515,12 +1515,12 @@
       "executable": "DevilMayCry5.exe",
       "source": {
         "kind": "archive",
-        "path": "Devil May Cry 5/Devil-May-Cry-5-v1.2.0.zip",
-        "sha256": "6fccfc61f2fd612dadebb18e01db522da771b390954cac2f412cd3f5368599e6"
+        "path": "Devil May Cry 5/Devil-May-Cry-5-v1.3.0.zip",
+        "sha256": "caf034fae98e4c7a2ae4a9340353f2e4588ac80d4acc6dd39b6364b6c70f0488"
       },
       "files": ["dinput8.dll", "DevilMayCry5_ARFix.asi", "DevilMayCry5_ARFix.ini"],
       "ini_file": "DevilMayCry5_ARFix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
@@ -3890,12 +3890,12 @@
       "executable": "MonsterHunterRise.exe",
       "source": {
         "kind": "archive",
-        "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.3.2.zip",
-        "sha256": "fa45de4d28af20393b4b05cf97fddfde75d892eb8be7479f60861024dfedb945"
+        "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.4.0.zip",
+        "sha256": "3e48ce9cd73f0e265209702e7991209e462d8aad13dcbef6f3b3904b32353eeb"
       },
       "files": ["dinput8.dll", "MHRiseFix.asi", "MHRiseFix.ini"],
       "ini_file": "MHRiseFix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "TargetWidth", "height": "TargetHeight", "kind": "ratio"}],
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
@@ -5624,8 +5624,8 @@
       "executable": "re0hd.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 0/Resident-Evil-0-v1.0.1.zip",
-        "sha256": "c749c8d9c0ae150c7656881a444cbfd159f0a3c3282eb50e353758071aafd3b6"
+        "path": "Resident Evil 0/Resident-Evil-0-v1.1.0.zip",
+        "sha256": "01b5882ec5bd72b9b85b57538ec3c0245347f47eeaeda7ebcfb19a674a0671a9"
       },
       "files": ["dinput8.dll", "ResidentEvil0_ARFix.asi", "ResidentEvil0_ARFix.ini"],
       "ini_file": "ResidentEvil0_ARFix.ini",
@@ -5759,8 +5759,8 @@
       "executable": "bhd.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil HD Remaster/Resident-Evil-HD-Remaster-v1.0.0.zip",
-        "sha256": "1c2b3b8a22c04e596080e250e14ca637f84d27387cf372c6e1b52d397d08af38"
+        "path": "Resident Evil HD Remaster/Resident-Evil-HD-Remaster-v1.1.0.zip",
+        "sha256": "3111a6384373f7193a80e4e5180c797f14672334f739c01b73566a8ae935c691"
       },
       "files": ["dinput8.dll", "ResidentEvilHD_ARFix.asi", "ResidentEvilHD_ARFix.ini"],
       "ini_file": "ResidentEvilHD_ARFix.ini",

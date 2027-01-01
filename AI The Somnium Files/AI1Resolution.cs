@@ -331,15 +331,15 @@ public static class AI1Resolution
             if (string.Equals(key, "Width", StringComparison.OrdinalIgnoreCase))
             {
                 if (width || !int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture,
-                    out settings.Width) || settings.Width <= 0)
-                    throw new FormatException("Width must be one positive integer.");
+                    out settings.Width) || settings.Width < 0)
+                    throw new FormatException("Width must be 0, 1 or a size in pixels.");
                 width = true;
             }
             else if (string.Equals(key, "Height", StringComparison.OrdinalIgnoreCase))
             {
                 if (height || !int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture,
-                    out settings.Height) || settings.Height <= 0)
-                    throw new FormatException("Height must be one positive integer.");
+                    out settings.Height) || settings.Height < 0)
+                    throw new FormatException("Height must be 0, 1 or a size in pixels.");
                 height = true;
             }
             else if (string.Equals(key, "Fullscreen", StringComparison.OrdinalIgnoreCase))
@@ -374,13 +374,23 @@ public static class AI1Resolution
         try
         {
             var settings = Parse(File.ReadAllLines(path));
-            width = settings.Width;
-            height = settings.Height;
-            windowed = !settings.Fullscreen;
+            const int useGameSize = 1;
+            if (settings.Width == 0 || settings.Height == 0)
+            {
+                width = Display.main.systemWidth;
+                height = Display.main.systemHeight;
+                windowed = false;
+            }
+            else if (settings.Width != useGameSize)
+            {
+                width = settings.Width;
+                height = settings.Height;
+                windowed = !settings.Fullscreen;
+            }
             PreserveHUDAspect = settings.PreserveHUDAspect;
             HideBlackBars = settings.HideBlackBars;
-            Debug.Log("[AI1_ARFix] INI resolution requested: " + width + "x" + height
-                + ", fullscreen=" + settings.Fullscreen + ", PreserveHUDAspect=" + PreserveHUDAspect
+            Debug.Log("[AI1_ARFix] Resolution " + settings.Width + "x" + settings.Height + " in the INI, used: " + width + "x" + height
+                + ", fullscreen=" + !windowed + ", PreserveHUDAspect=" + PreserveHUDAspect
                 + ", HideBlackBars=" + HideBlackBars);
         }
         catch (IOException error)

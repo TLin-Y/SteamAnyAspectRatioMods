@@ -11,16 +11,24 @@
 
 ## Custom Aspect Ratio
 
-Edit `AI1_ARFix.ini`, then restart. Defaults are 1280x800 (16:10):
+Edit `Width` and `Height` in `AI1_ARFix.ini`, then restart.
+
+- `0` (default): your screen size, in borderless full screen.
+- `1`: the resolution and window mode picked in the configuration tool.
+- Any other size, for example `1280` and `800`: that size is forced.
+
+After connecting or disconnecting a TV, restart the game.
 
 ```ini
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 Fullscreen = false
 PreserveHUDAspect = true
 HideBlackBars = true
 ```
+
+`Fullscreen` is used for a forced size only.
 
 `PreserveHUDAspect = true` keeps HUD proportions at all aspect ratios.
 

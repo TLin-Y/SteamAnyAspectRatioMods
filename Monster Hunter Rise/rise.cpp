@@ -32,9 +32,9 @@ inipp::Ini<char> ini;
 std::string sConfigFile = sFixName + ".ini";
 std::filesystem::path FixPath;
 
-float fTargetWidth = 4.0f;
-float fTargetHeight = 3.0f;
-float fTargetRatio = 1.3333333f;
+float fTargetWidth = 0.0f;
+float fTargetHeight = 0.0f;
+float fTargetRatio = 1.6f;
 bool bFitScreen = true;
 bool bAlignHud = true;
 float fFovMultiplier = 1.0f;
@@ -79,29 +79,93 @@ void Logging()
     catch (const spdlog::spdlog_ex &ex) {}
 }
 
+namespace Window {
+int width = 0;
+int height = 0;
+bool keepsGameSize = false;
+
+void ChooseSize() {
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    constexpr int useGameSize = 1;
+    keepsGameSize = width == useGameSize;
+    if (width < 320 || height < 180 || width > 16384 || height > 16384) {
+        width = GetSystemMetrics(SM_CXSCREEN);
+        height = GetSystemMetrics(SM_CYSCREEN);
+    }
+    if (keepsGameSize) SPDLOG_INFO("Resolution: picked in the game.");
+    else SPDLOG_INFO("Resolution: {}x{}.", width, height);
+}
+
+float Ratio() { return static_cast<float>(width) / static_cast<float>(height); }
+
+BOOL CALLBACK FindGameWindow(HWND window, LPARAM result) {
+    DWORD process = 0;
+    RECT client{};
+    GetWindowThreadProcessId(window, &process);
+    if (process != GetCurrentProcessId() || !IsWindowVisible(window) || IsIconic(window) || GetWindow(window, GW_OWNER)
+        || !GetClientRect(window, &client) || client.right < 320 || client.bottom < 180) return TRUE;
+    *reinterpret_cast<HWND*>(result) = window;
+    return FALSE;
+}
+
+void Fit(HWND window) {
+    MONITORINFO monitor{ sizeof(monitor) };
+    if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) return;
+    const RECT& screen = monitor.rcMonitor;
+    const int screenWidth = screen.right - screen.left, screenHeight = screen.bottom - screen.top;
+    const double scale = (std::min)({ 1.0, static_cast<double>(screenWidth) / width, static_cast<double>(screenHeight) / height });
+    const int w = static_cast<int>(std::lround(width * scale)), h = static_cast<int>(std::lround(height * scale));
+    const int x = screen.left + (screenWidth - w) / 2, y = screen.top + (screenHeight - h) / 2;
+    const RECT wanted{ x, y, x + w, y + h };
+    RECT current{};
+    GetWindowRect(window, &current);
+    const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+    const bool framed = (style & WS_OVERLAPPEDWINDOW) != 0;
+    if (!framed && EqualRect(&current, &wanted)) return;
+    if (framed) SetWindowLongPtrW(window, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW)) | static_cast<LONG_PTR>(WS_POPUP));
+    SetWindowPos(window, nullptr, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    SPDLOG_INFO("Borderless window {}x{} at {},{}.", w, h, x, y);
+}
+
+DWORD WINAPI Thread(void*) {
+    for (;; Sleep(1000)) {
+        HWND window = nullptr;
+        EnumWindows(FindGameWindow, reinterpret_cast<LPARAM>(&window));
+        if (window) Fit(window);
+    }
+}
+
+void Install() {
+    if (keepsGameSize) return;
+    if (HANDLE thread = CreateThread(nullptr, 0, Thread, nullptr, 0, nullptr)) CloseHandle(thread);
+}
+}
+
+bool AutomaticRatio() { return !(fTargetWidth > 0.0f && fTargetHeight > 0.0f); }
+
 void Configuration()
 {
     std::ifstream iniFile(FixPath / sConfigFile);
     if (!iniFile) {
-        SPDLOG_WARN("Could not locate config file {}. Using default 4:3 aspect ratio.", sConfigFile);
-        return;
+        SPDLOG_WARN("Could not locate config file {}. Using defaults.", sConfigFile);
     }
 
     SPDLOG_INFO("Config File: {}", (FixPath / sConfigFile).string());
     ini.parse(iniFile);
     ini.strip_trailing_comments();
 
-    fTargetWidth = GetConfigAndLog(ini, "AspectRatio", "TargetWidth", 4.0f);
-    fTargetHeight = GetConfigAndLog(ini, "AspectRatio", "TargetHeight", 3.0f);
+    fTargetWidth = GetConfigAndLog(ini, "AspectRatio", "TargetWidth", 0.0f);
+    fTargetHeight = GetConfigAndLog(ini, "AspectRatio", "TargetHeight", 0.0f);
     bFitScreen = GetConfigAndLog(ini, "FitScreen", "Enabled", true);
     bAlignHud = GetConfigAndLog(ini, "FitScreen", "AlignHUD", true);
     fFovMultiplier = std::clamp(GetConfigAndLog(ini, "FOV", "Multiplier", 1.0f), 0.5f, 2.0f);
 
-    if (fTargetHeight > 0.001f) {
-        fTargetRatio = fTargetWidth / fTargetHeight;
-    }
+    Window::width = GetConfigAndLog(ini, "Resolution", "Width", 0);
+    Window::height = GetConfigAndLog(ini, "Resolution", "Height", 0);
+    Window::ChooseSize();
+    fTargetRatio = AutomaticRatio() ? Window::Ratio() : fTargetWidth / fTargetHeight;
 
-    SPDLOG_INFO("Calculated Target Ratio: {}", fTargetRatio);
+    SPDLOG_INFO("Target Ratio: {}{}", fTargetRatio, AutomaticRatio() ? " (automatic)" : "");
     SPDLOG_INFO("----------");
 }
 
@@ -567,11 +631,13 @@ DWORD __stdcall Main(void*)
             CloseHandle(fitHandle);
         }
     }
+    Window::Install();
 
     SPDLOG_INFO("Waiting 15 seconds for DRM initialization...");
     Sleep(15000);
 
-    ApplyMHRAspectRatioFix();
+    if (bFitScreen && AutomaticRatio()) SPDLOG_INFO("The camera follows the shape of the picture.");
+    else ApplyMHRAspectRatioFix();
     ApplyMHRFovFix();
     return true;
 }

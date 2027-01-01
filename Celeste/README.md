@@ -21,15 +21,21 @@ The game fills any screen shape with no black bars and keeps its sharp pixel art
 
 ## Custom Aspect Ratio
 
-Edit `Width` and `Height` in `Celeste_ARFix.ini`. In windowed mode the window takes that size; in fullscreen the game uses the screen resolution. The default is 1280x800 (16:10, Steam Deck).
+Edit `Width` and `Height` in `Celeste_ARFix.ini`.
+
+- `0` (default): your screen size. The game starts in full screen.
+- `1`: the window size and full screen setting picked in the game.
+- Any other size, for example `1280` and `800`: a window of that size.
+
+After connecting or disconnecting a TV, restart the game.
 
 ```ini
 [AspectRatio]
 Enabled = true
 
 [Resolution]
-Width = 1280
-Height = 800
+Width = 0
+Height = 0
 ```
 
 The mod also fixes the missing lighting under Proton 11 (invisible platforms in Chapter 5). This fix stays on with `Enabled = false`.

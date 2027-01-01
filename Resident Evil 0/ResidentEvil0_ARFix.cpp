@@ -22,8 +22,9 @@ namespace
 
     struct Settings
     {
-        int width = 1280;
-        int height = 800;
+        int width = 0;
+        int height = 0;
+        bool keepsGameSize = false;
         bool borderless = true;
         bool centerUI = true;
     } settings;
@@ -53,7 +54,7 @@ namespace
     void Config()
     {
         std::ifstream file(FixPath / "ResidentEvil0_ARFix.ini");
-        if (!file) { spdlog::warn("INI not found, using defaults"); return; }
+        if (!file) spdlog::warn("INI not found, using defaults");
         inipp::Ini<char> ini;
         ini.parse(file);
         ini.strip_trailing_comments();
@@ -61,8 +62,15 @@ namespace
         inipp::get_value(ini.sections["Resolution"], "Height", settings.height);
         inipp::get_value(ini.sections["Resolution"], "Borderless", settings.borderless);
         inipp::get_value(ini.sections["Display"], "CenterUI", settings.centerUI);
-        if (settings.width < 640 || settings.height < 480) { settings.width = 1280; settings.height = 800; }
-        spdlog::info("Resolution {}x{} borderless {}, CenterUI {}", settings.width, settings.height, settings.borderless, settings.centerUI);
+        constexpr int useGameSize = 1;
+        settings.keepsGameSize = settings.width == useGameSize;
+        if (settings.keepsGameSize) settings.borderless = false;
+        if (settings.width < 640 || settings.height < 480) {
+            settings.width = GetSystemMetrics(SM_CXSCREEN);
+            settings.height = GetSystemMetrics(SM_CYSCREEN);
+        }
+        spdlog::info("Resolution {}x{}{} borderless {}, CenterUI {}", settings.width, settings.height,
+            settings.keepsGameSize ? " (until the game's own is known)" : "", settings.borderless, settings.centerUI);
     }
 
     void* PatchVtable(void** vt, int index, void* hook)
@@ -75,13 +83,27 @@ namespace
         return original;
     }
 
+    void AdoptGameSize(int width, int height)
+    {
+        if (!settings.keepsGameSize || width <= 0 || height <= 0 || (width == settings.width && height == settings.height)) return;
+        settings.width = width;
+        settings.height = height;
+        spdlog::info("Game resolution {}x{}", width, height);
+    }
+
     SafetyHookInline profileHook;
     DWORD WINAPI GetProfileString(LPCSTR section, LPCSTR key, LPCSTR fallback, LPSTR out, DWORD size, LPCSTR file)
     {
         DWORD n = profileHook.stdcall<DWORD>(section, key, fallback, out, size, file);
         if (!section || !key || !out || !size || _stricmp(section, "DISPLAY") != 0) return n;
+        if (settings.keepsGameSize) {
+            char saved[32]{};
+            int width = 0, height = 0;
+            profileHook.stdcall<DWORD>(section, "Resolution", "", saved, DWORD(sizeof(saved)), file);
+            if (sscanf_s(saved, "%dx%d", &width, &height) == 2) AdoptGameSize(width, height);
+        }
         std::string value;
-        if (_stricmp(key, "Resolution") == 0)
+        if (_stricmp(key, "Resolution") == 0 && !settings.keepsGameSize)
             value = std::to_string(settings.width) + "x" + std::to_string(settings.height);
         else if (_stricmp(key, "Aspect") == 0 && ScreenBetween4By3And16By9())
             value = settings.centerUI ? "16:9" : "DEFAULT";
@@ -383,6 +405,7 @@ namespace
     {
         ReleaseFullScreen();
         viewportCount = 0;
+        AdoptGameSize(int(pp->BackBufferWidth), int(pp->BackBufferHeight));
         return origReset(device, pp);
     }
 
@@ -391,6 +414,7 @@ namespace
     HRESULT __stdcall CreateDevice(IDirect3D9* d3d, UINT adapter, D3DDEVTYPE type, HWND window, DWORD flags, D3DPRESENT_PARAMETERS* pp, IDirect3DDevice9** device)
     {
         HRESULT hr = origCreateDevice(d3d, adapter, type, window, flags, pp, device);
+        AdoptGameSize(int(pp->BackBufferWidth), int(pp->BackBufferHeight));
         spdlog::info("Device {}x{} windowed {} hr {:X}", pp->BackBufferWidth, pp->BackBufferHeight, pp->Windowed, std::uint32_t(hr));
         if (SUCCEEDED(hr) && !origDraw && ScreenBetween4By3And16By9()) {
             auto vt = *reinterpret_cast<void***>(*device);
@@ -400,11 +424,40 @@ namespace
         return hr;
     }
 
+    bool Write(std::uint8_t* address, const void* data, size_t size)
+    {
+        DWORD old;
+        if (!VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &old)) return false;
+        std::memcpy(address, data, size);
+        VirtualProtect(address, size, old, &old);
+        FlushInstructionCache(GetCurrentProcess(), address, size);
+        return true;
+    }
+
+    void AllowAnyScreenMode()
+    {
+        constexpr int any = -1;
+        constexpr int modeFilter[] = { 0xF6, 0xC2, 0x07, 0x0F, 0x85, any, any, any, any, 0x81, 0xFA, 0x80, 0x02, 0x00, 0x00, 0x72, any,
+            0x8B, 0x44, 0x24, any, 0x3D, 0xE0, 0x01, 0x00, 0x00, 0x72, any, 0x81, 0xFA, 0x00, 0x10, 0x00, 0x00, 0x77, any, 0x3D, 0x70, 0x08, 0x00, 0x00, 0x77 };
+        constexpr size_t widthMultipleOffset = 2, maxWidthOffset = 30, maxHeightOffset = 37;
+        auto* base = reinterpret_cast<std::uint8_t*>(exeModule);
+        auto* headers = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
+        auto* text = base + IMAGE_FIRST_SECTION(headers)->VirtualAddress;
+        auto* end = text + IMAGE_FIRST_SECTION(headers)->Misc.VirtualSize;
+        auto* filter = std::search(text, end, std::begin(modeFilter), std::end(modeFilter), [](std::uint8_t byte, int wanted) { return wanted < 0 || byte == wanted; });
+        const std::uint8_t anyWidth = 0;
+        const std::uint32_t maxSize = 16384;
+        if (filter == end || !Write(filter + widthMultipleOffset, &anyWidth, sizeof(anyWidth)) || !Write(filter + maxWidthOffset, &maxSize, sizeof(maxSize))
+            || !Write(filter + maxHeightOffset, &maxSize, sizeof(maxSize))) spdlog::error("Screen mode limits not found, sizes above 4096x2160 fall back to 1280x720");
+        else spdlog::info("Screen mode limits lifted");
+    }
+
     SafetyHookInline createHook;
     IDirect3D9* __stdcall Create9(UINT version)
     {
         auto d3d = createHook.stdcall<IDirect3D9*>(version);
         if (d3d && !origModeCount) {
+            AllowAnyScreenMode();
             auto vt = *reinterpret_cast<void***>(d3d);
             origModeCount = reinterpret_cast<ModeCountFn>(PatchVtable(vt, 6, &ModeCount));
             origEnumModes = reinterpret_cast<EnumModesFn>(PatchVtable(vt, 7, &EnumModes));
@@ -454,6 +507,29 @@ namespace
         }
     }
 
+    void CreateWithoutFrame(DWORD& style, int& width, int& height, HWND parent)
+    {
+        if (parent || (style & WS_CAPTION) != WS_CAPTION || width < 320 || height < 200) return;
+        style = (style & ~DWORD(WS_OVERLAPPEDWINDOW)) | WS_POPUP;
+        width = settings.width;
+        height = settings.height;
+        spdlog::info("Window created without a frame, {}x{}", width, height);
+    }
+
+    SafetyHookInline createWindowAHook;
+    HWND WINAPI CreateWindowA_(DWORD exStyle, LPCSTR type, LPCSTR title, DWORD style, int x, int y, int width, int height, HWND parent, HMENU menu, HINSTANCE instance, LPVOID param)
+    {
+        CreateWithoutFrame(style, width, height, parent);
+        return createWindowAHook.stdcall<HWND>(exStyle, type, title, style, x, y, width, height, parent, menu, instance, param);
+    }
+
+    SafetyHookInline createWindowWHook;
+    HWND WINAPI CreateWindowW_(DWORD exStyle, LPCWSTR type, LPCWSTR title, DWORD style, int x, int y, int width, int height, HWND parent, HMENU menu, HINSTANCE instance, LPVOID param)
+    {
+        CreateWithoutFrame(style, width, height, parent);
+        return createWindowWHook.stdcall<HWND>(exStyle, type, title, style, x, y, width, height, parent, menu, instance, param);
+    }
+
     void EnableDpiAwareness()
     {
         HMODULE user32 = GetModuleHandleW(L"user32.dll");
@@ -470,8 +546,12 @@ namespace
         if (auto f = GetProcAddress(LoadLibraryW(L"d3d9.dll"), "Direct3DCreate9"))
             createHook = safetyhook::create_inline(f, &Create9);
         if (!createHook) spdlog::error("Direct3DCreate9 not hooked");
-        if (settings.borderless)
+        if (settings.borderless) {
+            createWindowAHook = safetyhook::create_inline(&CreateWindowExA, &CreateWindowA_);
+            createWindowWHook = safetyhook::create_inline(&CreateWindowExW, &CreateWindowW_);
+            if (!createWindowAHook || !createWindowWHook) spdlog::error("CreateWindowEx not hooked");
             if (HANDLE t = CreateThread(nullptr, 0, BorderlessWindow, nullptr, 0, nullptr)) CloseHandle(t);
+        }
     }
 }
 
@@ -481,8 +561,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(module);
         Log();
         spdlog::info("Resident Evil 0 AR Fix {}", sFixVersion);
-        Config();
         EnableDpiAwareness();
+        Config();
         Install();
     }
     return TRUE;
