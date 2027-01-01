@@ -155,6 +155,82 @@ namespace Code
     }
 }
 
+namespace UnpatchedExe
+{
+    constexpr char kName[] = "untouched.exe";
+    constexpr char kGameExeName[] = "ffxiiiimg.exe";
+
+    std::filesystem::path unpatched;
+    SafetyHookInline openFileHook;
+    SafetyHookInline openFileWideHook;
+
+    bool EndsWithGameExe(std::string_view path)
+    {
+        const std::string_view name = kGameExeName;
+        return path.size() >= name.size() && _strnicmp(path.data() + path.size() - name.size(), name.data(), name.size()) == 0;
+    }
+
+    bool EndsWithGameExe(std::wstring_view path)
+    {
+        const std::wstring_view name = kGameExe;
+        return path.size() >= name.size() && _wcsnicmp(path.data() + path.size() - name.size(), name.data(), name.size()) == 0;
+    }
+
+    HANDLE WINAPI OpenFileWide(LPCWSTR path, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE pattern)
+    {
+        if (path && EndsWithGameExe(std::wstring_view(path)))
+            path = unpatched.c_str();
+        return openFileWideHook.unsafe_stdcall<HANDLE>(path, access, share, security, disposition, flags, pattern);
+    }
+
+    HANDLE WINAPI OpenFile(LPCSTR path, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE pattern)
+    {
+        if (path && EndsWithGameExe(std::string_view(path)))
+            return OpenFileWide(unpatched.c_str(), access, share, security, disposition, flags, pattern);
+        return openFileHook.unsafe_stdcall<HANDLE>(path, access, share, security, disposition, flags, pattern);
+    }
+
+    IMAGE_NT_HEADERS* LoadedHeaders()
+    {
+        auto* base = reinterpret_cast<std::uint8_t*>(g_game);
+        return reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
+    }
+
+    std::optional<IMAGE_NT_HEADERS> ReadHeaders()
+    {
+        std::ifstream file(unpatched, std::ios::binary);
+        IMAGE_DOS_HEADER start{};
+        IMAGE_NT_HEADERS headers{};
+        file.read(reinterpret_cast<char*>(&start), sizeof(start));
+        file.seekg(start.e_lfanew);
+        file.read(reinterpret_cast<char*>(&headers), sizeof(headers));
+        if (!file || headers.FileHeader.TimeDateStamp != LoadedHeaders()->FileHeader.TimeDateStamp)
+            return std::nullopt;
+        return headers;
+    }
+
+    void ShowToSteam()
+    {
+        unpatched = g_folder / kName;
+        if (!std::filesystem::exists(unpatched))
+            return;
+        const auto original = ReadHeaders();
+        if (!original)
+        {
+            spdlog::error("{} is not the same version as the game.", kName);
+            return;
+        }
+        auto* loaded = LoadedHeaders();
+        Memory::Write(reinterpret_cast<std::uint8_t*>(&loaded->FileHeader.Characteristics), original->FileHeader.Characteristics);
+        Memory::Write(reinterpret_cast<std::uint8_t*>(&loaded->OptionalHeader.CheckSum), original->OptionalHeader.CheckSum);
+
+        const auto system = GetModuleHandleW(L"kernelbase.dll");
+        const auto find = [system](const char* name) { return reinterpret_cast<std::uint8_t*>(GetProcAddress(system, name)); };
+        if (Code::Hook("File opening", openFileWideHook, find("CreateFileW"), OpenFileWide) && Code::Hook("File opening", openFileHook, find("CreateFileA"), OpenFile))
+            spdlog::info("Using {} for the Steam check.", kName);
+    }
+}
+
 namespace Screen
 {
     Size size;
@@ -262,9 +338,21 @@ namespace Resolution
         return true;
     }
 
+    bool RoundPictureSizeToNearest()
+    {
+        constexpr std::ptrdiff_t kConversionOpcode = 2;
+        auto* height = Code::Find("Picture height", "F3 0F 2C DA 2B D3 33 F6");
+        auto* width = Code::Find("Picture width", "F3 0F 2C C2 2B E8 D1 ED");
+        if (!height || !width)
+            return false;
+        for (auto* truncation : { height, width })
+            Memory::PatchBytes(truncation + kConversionOpcode, "\x2D", 1);
+        return true;
+    }
+
     bool Install()
     {
-        return AllowSizesThatShareOneSideWithTheOriginal() && FitPictureToScreen();
+        return AllowSizesThatShareOneSideWithTheOriginal() && FitPictureToScreen() && RoundPictureSizeToNearest();
     }
 }
 
@@ -975,6 +1063,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
     g_folder = path.parent_path();
     OpenLog();
     UseRealPixels();
+    UnpatchedExe::ShowToSteam();
     Settings::Load();
     Screen::Choose();
     Window::Install();

@@ -8,19 +8,23 @@ The game fills the whole screen with no black bars, from 4:3 up to ultrawide and
 
 ## 1. Install
 
-Use the AnyAspectRatio plugin, or extract `FF13-ARFix-with-FF13Fix-v2.0.0.zip` into the folder of the game's `ffxiiiimg.exe`:
+Use the AnyAspectRatio plugin, or extract `FF13-ARFix-with-FF13Fix-v2.0.1.zip` into the folder of the game's `ffxiiiimg.exe`:
 
 `steamapps\common\FINAL FANTASY XIII\white_data\prog\win\bin`
 
-This package also contains [FF13Fix](https://github.com/rebtd7/FF13Fix) by rebtd7, which improves the performance and adds controller vibration. `Final-Fantasy-XIII-v2.0.0.zip` is the same mod without FF13Fix.
+This package also contains [FF13Fix](https://github.com/rebtd7/FF13Fix) by rebtd7, which improves the performance and adds controller vibration. `Final-Fantasy-XIII-v2.0.1.zip` is the same mod without FF13Fix.
 
 If you used version 1, replace the old `FF13_ARFix.ini` too. The settings have changed.
+
+**If you use the 4GB patch (Large Address Aware):** put a copy of the original, unpatched `ffxiiiimg.exe` in the same folder and name it `untouched.exe`. Without it the game stops with "Application load error 3:0000065432". If you no longer have the original, verify the game files in Steam, copy the exe, then patch it again.
 
 ## 2. SteamOS / Proton / Winlator
 
 Launch option: `WINEDLLOVERRIDES="d3d9,dinput8=n,b" %command%`
 
 For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the value `d3d9,dinput8=n,b`.
+
+On a Mac with CrossOver or NotProton, keep the default graphics setting. With DXVK the game has sound but stays black.
 
 ## 3. Custom Aspect Ratio
 

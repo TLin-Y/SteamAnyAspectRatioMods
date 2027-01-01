@@ -2715,15 +2715,16 @@
       "executable": "white_data/prog/win/bin/ffxiiiimg.exe",
       "source": {
         "kind": "archive",
-        "path": "external/rebtd7/FF13Fix/FF13-ARFix-with-FF13Fix-v2.0.0.zip",
-        "sha256": "11d1ad1cabd41f3ef35aeae7208c81d60653291c26f1a0cf99c1efdd6a17ea3f",
-        "files_sha256": "def8d83bcac6a3894b57a7ea8bc941bbc971b7960b96a7736f097b5758126de4",
+        "path": "external/rebtd7/FF13Fix/FF13-ARFix-with-FF13Fix-v2.0.1.zip",
+        "sha256": "959b3d59133dfa5141ee56f0763e2685a75e70b5ed381602498f9ba22d260e7f",
+        "files_sha256": "35c5b013b60a56568de24f2f0fa08492d250422b02e8473a9701bdd5e65f4db4",
         "destination": "white_data/prog/win/bin"
       },
       "files": [
         "white_data/prog/win/bin/FF13_ARFix.asi",
         "white_data/prog/win/bin/FF13_ARFix.ini",
         "white_data/prog/win/bin/dinput8.dll",
+        "white_data/prog/win/bin/global.ini",
         "white_data/prog/win/bin/d3d9.dll",
         "white_data/prog/win/bin/FF13Fix.ini"
       ],

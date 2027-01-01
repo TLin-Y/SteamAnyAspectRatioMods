@@ -98,7 +98,7 @@ PINNED = {
     "final-fantasy-xiii": {
         "source.destination": "white_data/prog/win/bin", "credits": ("TLin-Y", "rebtd7"),
         "wine_dll_overrides": ("d3d9,dinput8=n,b",),
-        "files": _in("white_data/prog/win/bin", "FF13_ARFix.asi", "FF13_ARFix.ini", "dinput8.dll", "d3d9.dll", "FF13Fix.ini"),
+        "files": _in("white_data/prog/win/bin", "FF13_ARFix.asi", "FF13_ARFix.ini", "dinput8.dll", "global.ini", "d3d9.dll", "FF13Fix.ini"),
         "ini_file": "white_data/prog/win/bin/FF13_ARFix.ini",
     },
     "final-fantasy-xii-the-zodiac-age": {
@@ -547,6 +547,6 @@ class CatalogContentTests(unittest.TestCase):
                 with self.subTest(file=name):
                     self.assertEqual(upstream.read(f"FF13Fix_164/{name}"), archive.read(name))
         folder = REPOSITORY_ROOT / "Final Fantasy XIII"
-        with ZipFile(folder / "Final-Fantasy-XIII-v2.0.0.zip") as release:
+        with ZipFile(folder / "Final-Fantasy-XIII-v2.0.1.zip") as release:
             self.assertIsNone(release.testzip())
             self.assertEqual(_lines((folder / "README.md").read_bytes()), _lines(release.read("README.md")))

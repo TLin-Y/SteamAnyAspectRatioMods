@@ -6,9 +6,11 @@ The AnyAspectRatio package combines TLin-Y's aspect-ratio fix and rebtd7's FF13F
 
 ## Install
 
-Apply with the AnyAspectRatio plugin, or extract `FF13-ARFix-with-FF13Fix-v2.0.0.zip` beside `ffxiiiimg.exe` in `FINAL FANTASY XIII\white_data\prog\win\bin`.
+Apply with the AnyAspectRatio plugin, or extract `FF13-ARFix-with-FF13Fix-v2.0.1.zip` beside `ffxiiiimg.exe` in `FINAL FANTASY XIII\white_data\prog\win\bin`.
 
 On SteamOS / Winlator, use `WINEDLLOVERRIDES="d3d9,dinput8=n,b" %command%`. For a separate DXVK installation, see [FF13Fix's README](./FF13Fix_README.txt).
+
+If you use the 4GB patch, keep a copy of the unpatched `ffxiiiimg.exe` in the same folder, named `untouched.exe`. Without it the game stops with "Application load error 3:0000065432".
 
 ## Configuration
 
