@@ -32,5 +32,6 @@ After connecting or disconnecting a TV, restart the game. `Borderless = false` k
 - AlignToEdges: keeps the HUD and menus in their correct shape, at the screen edges on narrow screens and in the centre on ultrawide screens.
 - Skip: skips the logos when the game starts.
 - DisableVignette: removes the dark screen corners.
+- DetailedTrees: shows distant trees as real trees instead of flat pictures on ultrawide screens.
 
 The bundled winhttp.dll is from Ultimate ASI Loader. Its MIT license is included in the ZIP and in the repository root.

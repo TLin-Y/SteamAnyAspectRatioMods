@@ -3924,8 +3924,8 @@
       "executable": "MONSTER_HUNTER_STORIES_3_TWISTED_REFLECTION.exe",
       "source": {
         "kind": "archive",
-        "path": "Monster Hunter Stories 3/Monster-Hunter-Stories-3-v1.1.0.zip",
-        "sha256": "2470cccc33fd0200c8b5b58a7c6bd563386ecca1a03b9a823201bee717355c54"
+        "path": "Monster Hunter Stories 3/Monster-Hunter-Stories-3-v1.2.0.zip",
+        "sha256": "adef373a91605368420b3e15d9affa5cec47db7485e00b533f053e6ec6595ad4"
       },
       "files": ["winhttp.dll", "MHStories3_ARFix.asi", "MHStories3_ARFix.ini", "MHStories3_Compat.asi"],
       "ini_file": "MHStories3_ARFix.ini",

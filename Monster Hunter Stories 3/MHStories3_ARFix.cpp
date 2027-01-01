@@ -14,6 +14,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #if !defined(_M_X64)
@@ -41,6 +42,7 @@ namespace
         bool borderless = true;
         float fovScale = 1.0f;
         bool disableVignette = true;
+        bool detailedTrees = true;
         bool alignToEdges = true;
         bool skipIntro = true;
     } settings;
@@ -175,6 +177,9 @@ namespace
     std::int32_t logoUpdateOffset = 0;
     std::int32_t cutInUpdateOffset = 0;
     std::int32_t portraitUpdateOffset = 0;
+    std::int32_t panelPositionOffset = 0;
+    std::int32_t mouseInsideOffset = 0;
+    std::int32_t treeDetailSetterOffset = 0;
     std::uint8_t* managedCode = nullptr;
 
     struct TypeDatabaseHeader
@@ -234,6 +239,9 @@ namespace
         const std::uint8_t* logoState = nullptr;
         const std::uint8_t* cutInBackground = nullptr;
         const std::uint8_t* portraitManager = nullptr;
+        const std::uint8_t* guiUtility = nullptr;
+        const std::uint8_t* guiBase = nullptr;
+        const std::uint8_t* treeSettings = nullptr;
         for (std::uint32_t i = 0; i < tdb.numTypes; ++i) {
             const auto* record = types.data() + i * 0x50ull;
             std::uint64_t implBits = 0, names = 0;
@@ -250,6 +258,9 @@ namespace
             else if (named(names, "cGameStateLogo", "app")) logoState = record;
             else if (named(names, "BattleCutInBackground", "app")) cutInBackground = record;
             else if (named(names, "GUICaptureManager", "app")) portraitManager = record;
+            else if (named(names, "GUIUtilApp", "app")) guiUtility = record;
+            else if (named(names, "GUIBaseApp", "app")) guiBase = record;
+            else if (named(names, "SpeedTreeMasterInstance", "via.speedtree")) treeSettings = record;
         }
         if (!sceneView) return false;
         sceneViewType = sceneView;
@@ -257,6 +268,9 @@ namespace
         if (logoState) logoUpdateOffset = FindMethod(tdb, pool, impls, logoState, "update");
         if (cutInBackground) cutInUpdateOffset = FindMethod(tdb, pool, impls, cutInBackground, "lateUpdate");
         if (portraitManager) portraitUpdateOffset = FindMethod(tdb, pool, impls, portraitManager, "update");
+        if (guiUtility) panelPositionOffset = FindMethod(tdb, pool, impls, guiUtility, "getObjectPositionByGlobalPositon");
+        if (guiBase) mouseInsideOffset = FindMethod(tdb, pool, impls, guiBase, "isMouseCursorOverWindowArea");
+        if (treeSettings) treeDetailSetterOffset = FindMethod(tdb, pool, impls, treeSettings, "set_LodBias");
         SPDLOG_INFO("Type database version {} found.", tdb.version);
         return true;
     }
@@ -435,7 +449,8 @@ namespace
         for (float size : { windowWidth, windowHeight, f.drawingWidth, f.drawingHeight }) {
             if (!(size >= MinSize && size <= MaxSize && size == std::floor(size))) return;
         }
-        const float scale = (std::min)(1.0f, (std::max)(f.drawingWidth / windowWidth, f.drawingHeight / windowHeight));
+        const bool useGameResolution = settings.width == 0;
+        const float scale = useGameResolution ? (std::min)(1.0f, (std::max)(f.drawingWidth / windowWidth, f.drawingHeight / windowHeight)) : 1.0f;
         const float fitted[] = { std::round(windowWidth * scale), std::round(windowHeight * scale) };
         if (fitted[0] == f.drawingWidth && fitted[1] == f.drawingHeight) return;
         SIZE_T done = 0;
@@ -590,6 +605,74 @@ namespace
         if (portraitHook) SPDLOG_INFO("Portrait fix installed at RVA 0x{:X}.", Rva(managedCode + portraitUpdateOffset));
     }
 
+    SafetyHookMid worldPanelHook{};
+    std::atomic<float> centredPanelRatio{ 1.0f };
+
+    void MoveFromEdgeToCentre(SafetyHookContext& ctx)
+    {
+        constexpr float HalfWidth = 960.0f, HalfHeight = 540.0f;
+        const float ratio = centredPanelRatio.load(std::memory_order_relaxed);
+        ctx.xmm7.f32[0] -= HalfWidth * (std::max)(ratio - 1.0f, 0.0f);
+        ctx.xmm8.f32[0] -= HalfHeight * (std::max)(1.0f / ratio - 1.0f, 0.0f);
+    }
+
+    void InstallWorldPanelFix()
+    {
+        constexpr std::uint8_t storePosition[] = { 0xC5, 0xFA, 0x11, 0x3E, 0xC5, 0x7A, 0x11, 0x46, 0x04 };
+        auto* found = FindInMethod(panelPositionOffset, storePosition, 0x180);
+        if (!found) {
+            SPDLOG_ERROR("Panel position code not recognised; panels placed in the world are left unchanged.");
+            return;
+        }
+        worldPanelHook = safetyhook::create_mid(found, MoveFromEdgeToCentre);
+        if (worldPanelHook) SPDLOG_INFO("World panel fix installed at RVA 0x{:X}.", Rva(found));
+    }
+
+    SafetyHookMid mouseAreaHook{};
+
+    void FitMouseToWidescreenLimits(SafetyHookContext& ctx)
+    {
+        auto* position = reinterpret_cast<float*>(ctx.rbx);
+        const float ratio = centredPanelRatio.load(std::memory_order_relaxed);
+        position[0] /= (std::max)(ratio, 1.0f);
+        position[1] *= (std::min)(ratio, 1.0f);
+    }
+
+    void InstallMouseAreaFix()
+    {
+        constexpr std::uint8_t compareWithLimits[] = { 0xC5, 0xFA, 0x10, 0x03, 0xC5, 0xF1, 0x57, 0xC9, 0xC5, 0xF8, 0x2E, 0xC8 };
+        auto* found = FindInMethod(mouseInsideOffset, compareWithLimits, 0x180);
+        if (!found) {
+            SPDLOG_ERROR("Mouse area code not recognised; some buttons may not react to the mouse.");
+            return;
+        }
+        mouseAreaHook = safetyhook::create_mid(found, FitMouseToWidescreenLimits);
+        if (mouseAreaHook) SPDLOG_INFO("Mouse area fix installed at RVA 0x{:X}.", Rva(found));
+    }
+
+    void KeepDistantTreesDetailed(float aspect)
+    {
+        constexpr std::uint8_t loadInstance[] = { 0x48, 0x8B, 0x0D };
+        constexpr size_t LoadLength = 7, DetailOffset = 0x78;
+        constexpr float UltrawideRatio = 1.2f, TripleScreenRatio = 2.0f;
+        static bool logged = false;
+        const float ratio = aspect / BaseAspect;
+        if (!settings.detailedTrees || !treeDetailSetterOffset || ratio < UltrawideRatio) return;
+        const auto* setter = managedCode + treeDetailSetterOffset;
+        if (!InImage(setter, 16) || std::memcmp(setter, loadInstance, sizeof(loadInstance)) || setter[LoadLength] != 0xE9) {
+            if (!std::exchange(logged, true)) SPDLOG_ERROR("Tree detail code not recognised; distant trees are left unchanged.");
+            return;
+        }
+        std::int32_t displacement = 0, current = 0;
+        std::uintptr_t instance = 0;
+        std::memcpy(&displacement, setter + sizeof(loadInstance), sizeof(displacement));
+        if (!Read(reinterpret_cast<std::uintptr_t>(setter) + LoadLength + displacement, instance) || !instance || !Read(instance + DetailOffset, current)) return;
+        const std::int32_t wanted = ratio > TripleScreenRatio ? -2 : -1;
+        if (current <= wanted) return;
+        reinterpret_cast<void (*)(void*, std::int32_t)>(const_cast<std::uint8_t*>(setter))(nullptr, wanted);
+        if (!std::exchange(logged, true)) SPDLOG_INFO("Tree detail {} set to {}.", current, wanted);
+    }
+
     DWORD WINAPI DisplayTypeThread(void*)
     {
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
@@ -601,12 +684,15 @@ namespace
         if (settings.skipIntro) InstallIntroSkip();
         InstallCutInFix();
         InstallPortraitFix();
+        InstallWorldPanelFix();
+        InstallMouseAreaFix();
         ObjectScanner scanner(sceneViewType, "Scene views");
         std::set<int> logged;
         for (;;) {
             WaitForSingleObject(displayChanged, 200);
             const float aspect = windowAspect.load(std::memory_order_relaxed);
             if (aspect <= 0.0f || !aspectEnabled.load(std::memory_order_relaxed)) continue;
+            KeepDistantTreesDetailed(aspect);
             const int target = UniformDisplayType(movieShown.load(std::memory_order_relaxed) ? BaseAspect : aspect);
             for (auto view : scanner.Scan()) {
                 FitDrawingSize(view, aspect);
@@ -659,6 +745,7 @@ namespace
         { "GUI010000", WholeView, Proportional(BottomCenter) },
         { "GUI030000", WholeView, Stretched },
         { "GUI030010", WholeView, Proportional(BottomRight) },
+        { "GUI030800", Root, Proportional(Center) },
         { "GUI030900", WholeView, Proportional(BottomRight) },
         { "GUI031100", Root, Proportional(BottomCenter) },
         { "GUI031103", Root, Proportional(BottomCenter) },
@@ -675,7 +762,10 @@ namespace
         { "GUI032200", Root, Shrunk(Center) },
         { "GUI032300", Root, Shrunk(TopCenter) },
         { "GUI032310", Root, Shrunk(Center) },
-        { "GUI032700", Root, Proportional(BottomLeft) },
+        { "GUI032700", Root, Stretched },
+        { "GUI032700", "PNL_Parts00_00", Proportional(BottomLeft) },
+        { "GUI032700", "PNL_InfoArrow_00", Proportional(BottomLeft) },
+        { "GUI032700", "PNL_InfoArrow_Target", Proportional(Center) },
         { "GUI032320", Root, Proportional(Center) },
         { "GUI040001", WholeView, Cover },
         { "GUI040400", WholeView, Proportional(BottomCenter) },
@@ -686,8 +776,7 @@ namespace
     };
 
     constexpr const char* unchangedViews[] = {
-        "Fade", "GUI030400", "GUI030500", "GUI030520", "GUI030901", "GUI031600", "GUI031700", "GUI031710",
-        "GUI031900", "GUI032000",
+        "Fade", "GUI030400", "GUI030901", "GUI031600", "GUI031710", "GUI031900", "GUI032000",
     };
 
     bool StaysUnchanged(const std::string& name)
@@ -755,17 +844,30 @@ namespace
         return name;
     }
 
+    std::uintptr_t FindPanel(std::uintptr_t first, const std::string& wanted, int depth = 0)
+    {
+        std::uintptr_t node = first;
+        for (int count = 0; node && count < 64; ++count) {
+            if (NodeName(node) == wanted) return node;
+            if (!Read(node + NextOffset, node)) break;
+        }
+        node = first;
+        for (int count = 0; node && count < 64 && depth < 3; ++count) {
+            std::uintptr_t type = 0, child = 0;
+            if (Read(node, type) && type == guiPanelType && Read(node + ChildOffset, child)) {
+                if (const auto found = FindPanel(child, wanted, depth + 1)) return found;
+            }
+            if (!Read(node + NextOffset, node)) break;
+        }
+        return 0;
+    }
+
     std::uintptr_t FindNode(std::uintptr_t view, const std::string& wanted)
     {
         std::uintptr_t node = 0;
         if (wanted.empty()) return view;
         if (!Read(view + ChildOffset, node) || !node || wanted == Root) return node;
-        if (!Read(node + ChildOffset, node)) return 0;
-        for (int count = 0; node && count < 64; ++count) {
-            if (NodeName(node) == wanted) return node;
-            if (!Read(node + NextOffset, node)) return 0;
-        }
-        return 0;
+        return Read(node + ChildOffset, node) ? FindPanel(node, wanted) : 0;
     }
 
     constexpr Size ScreenHalfSize{ 960.0f, 540.0f };
@@ -962,18 +1064,39 @@ namespace
         return false;
     }
 
-    void CenterAdjustedNodes(LayoutChanger& changer, std::uintptr_t node, const std::string& name, const Screen& screen, int depth = 0)
+    void RefreshAdjustedNodes(std::uintptr_t node, int depth = 0)
     {
         for (int count = 0; node && count < 64; ++count) {
             std::uintptr_t type = 0, next = 0, child = 0;
             std::uint64_t flags = 0;
             if (!Read(node, type) || !Read(node + NextOffset, next) || !Read(node + FlagsOffset, flags)) return;
-            if (depth == 0 || type == guiPanelType) {
-                if ((flags & LayoutMask & ~(0xFull << AnchorShift)) == Proportional(TopLeft)) changer.Apply(node, name, Proportional(Center), screen);
-                if (depth < 3 && Read(node + ChildOffset, child)) CenterAdjustedNodes(changer, child, name, screen, depth + 1);
-            }
+            if (flags >> AdjustShift & 1) MarkDirty(node, TransformDirty);
+            if ((depth == 0 || type == guiPanelType) && depth < 4 && Read(node + ChildOffset, child)) RefreshAdjustedNodes(child, depth + 1);
             node = next;
         }
+    }
+
+    SafetyHookMid panelAnchorHook{};
+
+    void AnchorPanelsToCentre(SafetyHookContext& ctx)
+    {
+        constexpr std::uint64_t ProportionalScale = 2;
+        constexpr size_t AnchorEntrySize = 16;
+        const auto flags = At<std::uint64_t>(ctx.rsi, FlagsOffset);
+        if ((flags >> ScaleShift & 3) == ProportionalScale && centredPanelRatio.load(std::memory_order_relaxed) > 1.0f) ctx.rax = Center * AnchorEntrySize;
+    }
+
+    bool InstallPanelAnchorFix()
+    {
+        const auto anchorIndex = FindAll("48 C1 E9 29 C1 E1 04");
+        const auto loads = FindAll("C5 7B 10 AC 03 20 03 00 00");
+        if (anchorIndex.size() != 1 || loads.size() != 1 || loads[0] < anchorIndex[0] || loads[0] - anchorIndex[0] > 0x200) {
+            SPDLOG_ERROR("Panel anchor code not recognised; the HUD is left unchanged.");
+            return false;
+        }
+        panelAnchorHook = safetyhook::create_mid(loads[0], AnchorPanelsToCentre);
+        if (panelAnchorHook) SPDLOG_INFO("Panel anchor fix installed at RVA 0x{:X}.", Rva(loads[0]));
+        return static_cast<bool>(panelAnchorHook);
     }
 
     void FitDamageNumbers(std::uintptr_t root, const Screen& screen)
@@ -993,7 +1116,7 @@ namespace
         std::string name;
         std::vector<const LayoutRule*> rules;
         std::uint64_t layout = Unchanged;
-        bool fitted = false, ownLayout = false;
+        bool fitted = false, stretchedRoot = false;
     };
 
     TrackedView Track(std::uintptr_t view, std::uintptr_t component, std::uintptr_t root)
@@ -1005,12 +1128,17 @@ namespace
             if (tracked.name != rule.view) continue;
             tracked.rules.push_back(&rule);
             if ((rule.node == WholeView || rule.node == Root) && rule.layout != Stretched) tracked.layout = rule.layout;
-            if (rule.node == WholeView && !(rule.layout & CoverFlag)) tracked.ownLayout = HasAdjustedNode(root);
         }
         if (!tracked.rules.empty()) return tracked;
         const std::uint64_t layout = flags & LayoutMask;
-        tracked.ownLayout = HasAdjustedNode(root);
-        if ((layout != Proportional(TopLeft) && layout != Stretched) || tracked.ownLayout) return tracked;
+        std::uint64_t rootFlags = 0;
+        constexpr std::uint64_t StretchedRoot = 1ull << AdjustShift | Stretched;
+        if (layout == Stretched && Read(root + FlagsOffset, rootFlags) && (rootFlags & LayoutMask) == StretchedRoot) {
+            tracked.stretchedRoot = true;
+            tracked.layout = Proportional(Center);
+            return tracked;
+        }
+        if ((layout != Proportional(TopLeft) && layout != Stretched) || HasAdjustedNode(root)) return tracked;
         tracked.layout = layout == Proportional(TopLeft) && IsMenuPage(tracked.name) ? layout : Proportional(Center);
         return tracked;
     }
@@ -1094,7 +1222,7 @@ namespace
             SPDLOG_ERROR("GUI types not found; the HUD is left unchanged.");
             return 1;
         }
-        if (!LayoutFlagsKnown()) return 1;
+        if (!LayoutFlagsKnown() || !InstallPanelAnchorFix()) return 1;
         ViewList list;
         LayoutChanger changer;
         BackdropFitter backdrops;
@@ -1113,11 +1241,13 @@ namespace
             }
             bool partyShown = false, saveShown = false, fieldLoaded = false, movie = false;
             const bool refit = restore || screen.active != last.active || screen.ratio != last.ratio;
+            centredPanelRatio.store(screen.active ? screen.ratio : 1.0f, std::memory_order_relaxed);
             for (auto view : list.Update()) {
                 std::uintptr_t type = 0, component = 0, root = 0;
                 std::uint64_t flags = 0, rootFlags = 0;
                 if (!Read(view, type) || type != guiViewType || !Read(view + ComponentOffset, component) || !Read(view + ChildOffset, root) || !root
                     || !Read(view + FlagsOffset, flags) || !Read(root + FlagsOffset, rootFlags)) continue;
+                if (refit) RefreshAdjustedNodes(view);
                 auto& tracked = trackedViews[view];
                 if (tracked.component != component || tracked.root != root || tracked.name.empty()) tracked = Track(view, component, root);
                 const bool shown = !((flags | rootFlags) & HiddenFlag);
@@ -1128,12 +1258,11 @@ namespace
                 if (!screen.active && !restore) continue;
                 if (tracked.name == DamageNumbers) FitDamageNumbers(root, screen);
                 if (tracked.rules.empty()) {
-                    if (tracked.layout != Unchanged) changer.Apply(view, tracked.name, tracked.layout, screen);
+                    if (tracked.layout != Unchanged) changer.Apply(tracked.stretchedRoot ? root : view, tracked.name, tracked.layout, screen);
                 } else {
                     for (const auto* rule : tracked.rules) changer.Apply(FindNode(view, rule->node), tracked.name + rule->node, rule->layout, screen);
                 }
                 if (!refit && tracked.fitted && !(shown && tick % 5 == 0)) continue;
-                if (screen.Wide() && tracked.ownLayout) CenterAdjustedNodes(changer, root, tracked.name, screen);
                 if (tracked.layout != Unchanged) backdrops.Fit(root, tracked.layout, screen, (tracked.layout & ShrunkFlag) != 0);
                 tracked.fitted = true;
             }
@@ -1183,7 +1312,8 @@ namespace
         const float aspect = At<float>(camera, 0x44);
         const float window = windowAspect.load(std::memory_order_relaxed);
         if (std::fabs(aspect - window) > 0.01f) return;
-        if (takingPortraits.load(std::memory_order_relaxed) && aspectEnabled.load(std::memory_order_relaxed)) {
+        constexpr float WidestPortraitAngle = 20.0f * 3.14159265f / 180.0f;
+        if (takingPortraits.load(std::memory_order_relaxed) && ctx.xmm0.f32[0] < WidestPortraitAngle && aspectEnabled.load(std::memory_order_relaxed)) {
             ctx.xmm8.f32[0] = BaseAspect;
             return;
         }
@@ -1320,7 +1450,7 @@ namespace
                                 << "[FOV]\nFOVScale = 1.0\n\n"
                                 << "[HUD]\nAlignToEdges = true\n\n"
                                 << "[Intro]\nSkip = true\n\n"
-                                << "[Graphics]\nDisableVignette = true\n";
+                                << "[Graphics]\nDisableVignette = true\nDetailedTrees = true\n";
         }
         std::error_code error;
         configTime = fs::last_write_time(path, error);
@@ -1335,6 +1465,7 @@ namespace
             inipp::get_value(ini.sections["Resolution"], "Borderless", loaded.borderless);
             inipp::get_value(ini.sections["FOV"], "FOVScale", loaded.fovScale);
             inipp::get_value(ini.sections["Graphics"], "DisableVignette", loaded.disableVignette);
+            inipp::get_value(ini.sections["Graphics"], "DetailedTrees", loaded.detailedTrees);
             inipp::get_value(ini.sections["HUD"], "AlignToEdges", loaded.alignToEdges);
             inipp::get_value(ini.sections["Intro"], "Skip", loaded.skipIntro);
         }
