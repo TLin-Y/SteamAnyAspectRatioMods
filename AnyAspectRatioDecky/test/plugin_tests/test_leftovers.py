@@ -164,18 +164,15 @@ class UpdateTests(UpdateTestCase):
 
         old = {"winmm.dll": "loader 2", "fix.asi": "asi 1", "fix.ini": self.EDITED}
         self.write(old)
-        self.assertNotIn("lost_settings", change(), "nothing says that the plugin installed these files")
-        self.store.set_applied_hash(str(self.game), fix.mod_id, "a" * 64)
-        self.assertEqual(["A = 5"], change()["lost_settings"])
-        self.write({"winmm.dll": "ReShade"})
-        self.assertNotIn("lost_settings", change(), "without a record the DLL may be another tool's")
-        self.assert_files({**old, "winmm.dll": "ReShade"})
+        result = change()
+        self.assertEqual((["fix.asi", "fix.ini"], None), (sorted(result["conflicting_files"]), result.get("lost_settings")),
+                         "the .asi may be a newer one the user copied")
+        self.assert_files(old)
 
     def test_a_data_file_the_game_updated_is_asked_about_without_a_record(self) -> None:
         zipped = zip_bytes({"data.win": b"mod data 2"})
         fix = mod(archive_source(sha256=hashlib.sha256(zipped).hexdigest()), "data.win", backups=(ModBackup("data.win", "data.win.bak"),))
         self.write({"data.win": "the game's new version", "data.win.bak": "the game's old version"})
-        self.store.set_applied_hash(str(self.game), fix.mod_id, "a" * 64)
         with (
             patch.object(self.main.Plugin, "_resolve_mod_game", return_value=(fix, str(self.game))),
             self.catalog(lambda: (fix,), lambda: self.report(fix)), serving(zipped),
@@ -183,6 +180,14 @@ class UpdateTests(UpdateTestCase):
             result = self.call("set_mod_applied", fix.mod_id, str(self.game), True)
         self.assertEqual((["data.win"], None), (result["conflicting_files"], result.get("lost_settings")))
         self.assert_files({"data.win": "the game's new version"})
+
+    def test_a_new_default_ini_replaces_the_one_the_user_never_edited(self) -> None:
+        self.change(V1)
+        FILES["ini2"] = b"[Fix]\nA = 2\n"
+        self.addCleanup(FILES.pop, "ini2")
+        new = loose_mod({"dinput8.dll": "loader1", "fix.asi": "asi1", "fix.ini": "ini2"}, ini_file="fix.ini")
+        self.assertEqual([], self.change(new)["conflicting_files"])
+        self.assert_files({"fix.ini": "[Fix]\nA = 2\n"})
 
     def test_an_edited_ini_of_the_same_version_is_no_update(self) -> None:
         self.change(V1)

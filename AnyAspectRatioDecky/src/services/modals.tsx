@@ -73,6 +73,12 @@ export const confirmOfflineMod = (gameName: string) => confirmAction(
   t("Apply offline mod"),
 );
 
+export const confirmGoOnline = () => confirmAction(
+  t("Offline mode"),
+  t("Offline mode is on, so the mod cannot be downloaded. Turn it off and continue?"),
+  t("Turn off"),
+);
+
 export const confirmBatchApply = (gameNames: string[]) => confirmAction(
   t("Apply mods to these games ({count})?", { count: gameNames.length }),
   gameNames.join("\n"),

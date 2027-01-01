@@ -969,6 +969,29 @@ test("Update all applies every outdated mod and confirms each conflict by game",
   assert.equal(render.calls.filter((call) => call.name === "scan_supported_games").length, 1);
 });
 
+test("offline mode is asked about once: leaving it goes on, keeping it ends Update all", async () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const games = ["One", "Two"].map((name) => listed(name, { file_status: "complete", update_available: true }));
+  for (const [answer, applies, finished] of [["onOK", 3, 2], ["onCancel", 1, 0]]) {
+    let offline = true;
+    let applied = 0;
+    const render = renderGames(scanned(games), {
+      apply: async () => {
+        if (!offline) applied += 1;
+        return offline ? { applied: false, conflicting_files: [], offline: true } : { conflicting_files: [] };
+      },
+      handlers: { set_offline_mode: async (on) => { offline = on; return { offline_mode: on }; } },
+    });
+    const running = findElements(render(), "DialogButton").find((button) => JSON.stringify(button.props.children).includes("Update all mods")).props.onClick();
+    for (let i = 0; i < 20; i++) await tick();
+    assert.equal(render.modal().props.strTitle, "Offline mode");
+    render.modal().props[answer]();
+    await running;
+    assert.deepEqual([render.calls.filter((call) => call.name === "set_mod_applied").length, applied], [applies, finished]);
+    assert.equal(offline, answer === "onCancel");
+  }
+});
+
 test("a card with a new version has an Update button, which asks before settings are reset", async () => {
   const tick = () => new Promise((resolve) => setImmediate(resolve));
   const game = listed("Fix", { file_status: "complete", update_available: true, mod_version: "1.1.0" });

@@ -7,17 +7,23 @@ from urllib.error import HTTPError
 from support.builders import app_for, catalog_mod, write_zip
 from support.plugin import PluginTest
 
-from installer import backups
+from installer import backups, file_versions
 from scanner.mod_catalog import ModDefinition, load_mod_catalog
 from store.mod_sources import set_pack_dir
-from utils.network import NetworkError
+from utils.network import NetworkError, OfflineModeError
 
-HASHED = next(mod for mod in load_mod_catalog() if mod.source.sha256 and not mod.file_backups)
+HASHED = next(mod for mod in load_mod_catalog() if mod.source.files_sha256 and mod.ini_file and not mod.file_backups)
+
+
+def version_of(paths, content: bytes) -> str:
+    return file_versions.combined_sha256(dict.fromkeys(paths, hashlib.sha256(content).hexdigest()))
+
+
+def released(entry: ModDefinition, content: bytes, **source: object) -> ModDefinition:
+    return replace(entry, source=replace(entry.source, files_sha256=version_of(entry.files, content), **source))
 
 
 class AppliedVersionTests(PluginTest):
-    """The plugin remembers which archive version was applied, so it can offer updates."""
-
     def scan(self, entry: ModDefinition):
         report = self.report(entry, apps=[app_for(entry, self.game, "Game")])
         with self.catalog(lambda: (entry,), lambda: report):
@@ -31,43 +37,39 @@ class AppliedVersionTests(PluginTest):
         ):
             return self.call("set_mod_applied", entry.mod_id, str(self.game), applied, **options)
 
-    def applied_hashes(self) -> dict:
-        return self.store.load_applied_hashes()
+    def test_the_files_tell_the_version_however_they_got_there(self) -> None:
+        entry = released(HASHED, b"new")
+        fixed = file_versions.fixed_files(entry.files)
+        self.assertTrue(fixed)
+        self.assertNotIn(entry.ini_file, fixed)
 
-    def test_version_is_recorded_only_after_a_full_apply_and_survives_a_cache_clear(self) -> None:
-        self.touch(HASHED.files[0])
-        updated = replace(HASHED, source=replace(HASHED.source, sha256="a" * 64))
-        self.assertFalse(self.scan(updated).update_available)
-        self.set_applied(HASHED, True, [])
-        self.store.clear_local_data()
-        for conflicts, options in (([updated.files[0]], {}), ([updated.files[0]], {"replace_existing_files": False})):
-            with self.subTest(options=options):
-                self.assertTrue(self.scan(updated).update_available)
-                self.set_applied(updated, True, conflicts, **options)
-        self.assertTrue(self.scan(updated).update_available)
-        self.set_applied(updated, True, [], replace_existing_files=True)
-        self.assertFalse(self.scan(updated).update_available)
-
-        self.set_applied(updated, False, [updated.ini_file])
-        self.assertIn(updated.mod_id, self.applied_hashes()[str(self.game)])
-        self.set_applied(updated, False, [])
-        self.assertEqual({}, self.applied_hashes())
-
-    def test_the_installed_version_is_only_claimed_for_the_archive_the_plugin_installed(self) -> None:
-        def versions(entry: ModDefinition) -> tuple[str, str]:
-            game = self.scan(entry)
+        def seen(mod: ModDefinition) -> tuple[bool, str, str]:
+            game = self.scan(mod)
             self.assertEqual(("TLin-Y",), game.mod_authors)
-            return game.installed_version, game.mod_version
+            return game.update_available, game.installed_version, game.mod_version
 
-        latest = HASHED.version
+        latest = entry.version
         self.assertTrue(latest)
-        self.assertEqual(("", latest), versions(HASHED))
-        self.touch(HASHED.files[0])
-        self.assertEqual(("", latest), versions(HASHED), "files the user copied")
-        self.set_applied(HASHED, True, [])
-        self.assertEqual((latest, latest), versions(HASHED))
-        updated = replace(HASHED, source=replace(HASHED.source, sha256="a" * 64, path="Game/Game-v9.8.7.zip"))
-        self.assertEqual(("", "9.8.7"), versions(updated))
+        self.assertEqual((False, "", latest), seen(entry), "not installed")
+        self.write(dict.fromkeys(entry.files, "new"))
+        self.assertEqual((False, latest, latest), seen(entry))
+        self.write({entry.ini_file: "edited by the player"})
+        self.assertEqual((False, latest, latest), seen(entry))
+        self.assertEqual((True, "", "9.8.7"), seen(released(entry, b"newer", path="Game/Game-v9.8.7.zip")))
+        self.assertEqual((False, "", latest), seen(replace(entry, source=replace(entry.source, files_sha256=""))), "older catalog")
+        self.write({fixed[0]: "older"})
+        self.assertEqual((True, "", latest), seen(entry))
+        (self.game / fixed[0]).unlink()
+        self.assertFalse(seen(entry)[0], "incomplete")
+
+    def test_loose_files_without_a_version_are_compared_too(self) -> None:
+        loose = next(mod for mod in load_mod_catalog() if mod.source.file_hashes)
+        hashes = tuple((path, hashlib.sha256(b"new").hexdigest()) for path in loose.files)
+        entry = replace(loose, source=replace(loose.source, file_hashes=hashes))
+        self.write(dict.fromkeys(entry.files, "new"))
+        self.assertFalse(self.scan(entry).update_available)
+        self.write(dict.fromkeys(entry.files, "older"))
+        self.assertTrue(self.scan(entry).update_available)
 
     def test_native_build_refuses_apply_but_not_remove(self) -> None:
         entry = catalog_mod("shogun-showdown")
@@ -98,17 +100,24 @@ class AppliedVersionTests(PluginTest):
             ):
                 if code == 404:
                     self.call("set_mod_applied", HASHED.mod_id, str(self.game), True)
-                    self.assertEqual("b" * 64, self.applied_hashes()[str(self.game)][HASHED.mod_id])
                 else:
                     with self.assertRaisesRegex(NetworkError, "HTTP 500"):
                         self.call("set_mod_applied", HASHED.mod_id, str(self.game), True)
                 self.assertEqual(applies, [call.args[0] for call in apply.call_args_list])
                 self.assertEqual(code == 404, refresh.called)
 
-    def test_lost_backup_is_reported_and_the_mod_is_no_longer_counted_as_applied(self) -> None:
+    def test_offline_mode_is_an_answer_and_no_failure(self) -> None:
+        with (
+            patch.object(self.main.Plugin, "_resolve_mod_game", return_value=(HASHED, str(self.game))),
+            patch.object(self.main, "apply_mod_files", side_effect=OfflineModeError("offline")),
+        ):
+            result = self.call("set_mod_applied", HASHED.mod_id, str(self.game), True)
+        self.assertEqual({"applied": False, "conflicting_files": [], "offline": True}, result)
+
+    def test_lost_backup_is_reported_until_steam_restores_the_file(self) -> None:
         undertale = catalog_mod("undertale")
+        undertale = released(undertale, b"patched")
         self.write({undertale.files[0]: "patched"})
-        self.store.set_applied_hash(str(self.game), undertale.mod_id, undertale.source.sha256)
         applied = self.scan(undertale)
         self.assertEqual("complete", applied.file_status)
         self.assertIn(undertale.files[0], applied.mod_files)
@@ -119,25 +128,42 @@ class AppliedVersionTests(PluginTest):
         ):
             result = self.call("set_mod_applied", undertale.mod_id, str(self.game), False)
         self.assertIn("Verify integrity of game files", result["warning"])
-        self.assertNotIn(undertale.mod_id, self.applied_hashes().get(str(self.game), {}))
+        self.assertEqual("complete", self.scan(undertale).file_status)
+        self.write({undertale.files[0]: "the game's own"})
         restored = self.scan(undertale)
         self.assertEqual("not_detected", restored.file_status)
         self.assertNotIn(undertale.files[0], restored.mod_files)
 
     def test_local_archives_never_offer_updates(self) -> None:
-        local = replace(HASHED, source=replace(HASHED.source, kind="local_archive"))
-        self.set_applied(local, True, [])
-        self.assertEqual({}, self.applied_hashes())
+        local = replace(HASHED, source=replace(HASHED.source, kind="local_archive", files_sha256=""))
+        self.write(dict.fromkeys(local.files, "any"))
         self.assertFalse(self.scan(local).update_available)
 
-    def test_unreadable_version_file_is_reported(self) -> None:
-        self.store.applied_hashes_path.write_text("{", encoding="utf-8")
+    def test_a_file_someone_else_changed_offers_no_update_that_can_never_finish(self) -> None:
+        entry = released(HASHED, b"new")
+        fixed = file_versions.fixed_files(entry.files)
+        record = {path: {"sha256": hashlib.sha256(b"old").hexdigest()} for path in entry.files}
+        self.store.set_installed_files(str(self.game), {entry.mod_id: record})
+        self.write(dict.fromkeys(entry.files, "old"))
+        self.assertTrue(self.scan(entry).update_available, "still what Apply installed")
+        self.write({fixed[0]: "ReShade"})
+        self.assertFalse(self.scan(entry).update_available, "replaced later")
+        self.write({fixed[0]: "old"})
+        self.store.set_installed_files(str(self.game), {entry.mod_id: {path: item for path, item in record.items() if path != fixed[0]}})
+        self.assertFalse(self.scan(entry).update_available, "kept at Apply")
+        self.write(dict.fromkeys(fixed, "new"))
+        self.assertEqual(entry.version, self.scan(entry).installed_version)
+
+    def test_a_file_that_cannot_be_read_is_reported(self) -> None:
+        self.write(dict.fromkeys(HASHED.files, "any"))
         report = self.report(HASHED, apps=[app_for(HASHED, self.game, "Game")])
-        with self.catalog(lambda: (HASHED,), lambda: report):
-            warnings = self.main.Plugin._scan().warnings
-        self.assertTrue(any("Unable to read applied mod hashes" in warning for warning in warnings))
-        with self.assertRaisesRegex(ValueError, "Mod files were applied"):
-            self.set_applied(HASHED, True, [])
+        with (
+            self.catalog(lambda: (HASHED,), lambda: report),
+            patch.object(file_versions.files, "known_sha256", side_effect=PermissionError("in use")),
+        ):
+            result = self.main.Plugin._scan()
+        self.assertFalse(result.supported_games[0].update_available)
+        self.assertTrue(any("Could not check the version" in warning for warning in result.warnings))
 
     def test_an_update_replaces_the_files_and_clears_the_badge_everywhere(self) -> None:
         re2 = catalog_mod("resident-evil-2")
@@ -148,7 +174,7 @@ class AppliedVersionTests(PluginTest):
             write_zip(pack / "mod.zip", dict.fromkeys(re2.files, content))
             return hashlib.sha256((pack / "mod.zip").read_bytes()).hexdigest()
 
-        old = replace(re2, source=replace(re2.source, path="mod.zip", sha256=archive(b"old")))
+        old = released(re2, b"old", path="mod.zip", sha256=archive(b"old"))
         active = [old]
 
         def badge(result) -> bool:
@@ -160,20 +186,17 @@ class AppliedVersionTests(PluginTest):
         with self.catalog(lambda: active, lambda: self.report(active[0], apps=[app_for(re2, self.game, "Game")])):
             self.assertEqual([], self.call("set_mod_applied", old.mod_id, str(self.game), True)["conflicting_files"])
             self.call("scan_supported_games")
-            active[0] = replace(old, source=replace(old.source, sha256=archive(b"new")))
-            self.assertTrue(cached_badge())
+            active[0] = released(old, b"new", sha256=archive(b"new"))
             self.assertTrue(badge(self.call("scan_supported_games")))
+            with patch.object(file_versions.files, "known_sha256", side_effect=AssertionError("the saved list reads no mod files")):
+                self.assertTrue(cached_badge())
             result = self.call("set_mod_applied", old.mod_id, str(self.game), True, False)
             self.assertEqual(set(old.files), set(result["conflicting_files"]))
             stale = self.call("scan_supported_games")
             self.assertTrue(badge(stale), "the user kept the old files")
-            self.assertEqual(old.source.sha256, self.applied_hashes()[str(self.game)][old.mod_id])
 
             self.assertEqual([], self.call("set_mod_applied", old.mod_id, str(self.game), True)["conflicting_files"])
             self.assert_files(dict.fromkeys(old.files, "new"))
-            self.assertEqual(active[0].source.sha256, self.applied_hashes()[str(self.game)][old.mod_id])
             self.assertIsNone(self.call("get_cached_scan"))
-            self.store.save_last_scan(stale)
-            self.assertFalse(cached_badge())
             self.assertFalse(badge(self.call("scan_supported_games")))
             self.assertFalse(cached_badge())

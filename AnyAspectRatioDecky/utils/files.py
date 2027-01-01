@@ -147,14 +147,18 @@ def sha256(path: Path) -> str:
 _known_hashes: dict[Path, tuple[tuple[int, int, int], str]] = {}
 
 
-def matches_sha256(path: Path, expected: str) -> bool:
+def known_sha256(path: Path) -> str:
     status = path.stat()
     signature = (status.st_ino, status.st_size, status.st_mtime_ns)
     known = _known_hashes.get(path)
     if known is None or known[0] != signature:
         known = (signature, sha256(path))
         _known_hashes[path] = known
-    return known[1] == expected
+    return known[1]
+
+
+def matches_sha256(path: Path, expected: str) -> bool:
+    return known_sha256(path) == expected
 
 
 def equal(first: Path, second: Path) -> bool:

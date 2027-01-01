@@ -29,7 +29,8 @@
       "source": {
         "kind": "archive",
         "path": "1000xRESIST/1000xRESIST-v1.1.1.zip",
-        "sha256": "18a3ae341ef34ed7768dc75e04e590c35343a05fed99f34e0218ded0472b05f0"
+        "sha256": "18a3ae341ef34ed7768dc75e04e590c35343a05fed99f34e0218ded0472b05f0",
+        "files_sha256": "8fc91b59c42835ad3d7a3719379d22b9c164c67339be127bc357760f9f704f35"
       },
       "files": ["winhttp.dll", "1000xRESIST_ARFix.asi", "1000xRESIST_ARFix.ini"],
       "ini_file": "1000xRESIST_ARFix.ini",
@@ -47,6 +48,7 @@
         "kind": "archive",
         "path": "Absolum/Absolum-v1.0.0.zip",
         "sha256": "d77f391cecaa2bf7870794e8b482f71d826c58d8d4e40e7ed9dddf304a76a326",
+        "files_sha256": "d9e914a5609902f3bb2120d67196f9468e4d34ca1511b367f8f9fc59bc0e6423",
         "destination": "x64.steam"
       },
       "files": ["x64.steam/winhttp.dll", "x64.steam/Absolum_ARFix.asi", "x64.steam/Absolum_ARFix.ini"],
@@ -65,6 +67,7 @@
         "kind": "archive",
         "path": "ACE COMBAT 8 Wings of Theve/ACE-COMBAT-8-Wings-of-Theve-v1.0.0.zip",
         "sha256": "9083ce1dd27c21110da23cbac88789e882d233cb06faccd8e91f152ce16a5786",
+        "files_sha256": "d4c646c8e1f999e4df282387279dc54d435f2bb22d031c483e8ea3e821358207",
         "destination": "Game/Binaries/Win64"
       },
       "files": ["Game/Binaries/Win64/dinput8.dll", "Game/Binaries/Win64/AceCombat8_ARFix.asi", "Game/Binaries/Win64/AceCombat8_ARFix.ini", "Game/Binaries/Win64/AC8_Launcher.exe"],
@@ -89,6 +92,7 @@
         "kind": "archive",
         "path": "Afterimage/Afterimage-v1.0.0.zip",
         "sha256": "ed902f181c4e06fba5c590155e4c1ae1cc27d959c7ea502da6b79c6e5d8fdea4",
+        "files_sha256": "21e303f108c6395c7d05dfe52cf56a4aca43ae1596724499246b18f9bd5365f9",
         "destination": "Afterimage/Binaries/Win64"
       },
       "files": ["Afterimage/Binaries/Win64/winhttp.dll", "Afterimage/Binaries/Win64/Afterimage_ARFix.asi", "Afterimage/Binaries/Win64/Afterimage_ARFix.ini"],
@@ -105,7 +109,8 @@
       "source": {
         "kind": "archive",
         "path": "AI The Somnium Files/AI-The-Somnium-Files-v1.1.0.zip",
-        "sha256": "544cd7136109b774c1053db65c40557e24b5c4e2abc9c77bbd1a083e0adec24b"
+        "sha256": "544cd7136109b774c1053db65c40557e24b5c4e2abc9c77bbd1a083e0adec24b",
+        "files_sha256": "bc014c9c0c4d80837ef832ed0e0c310e7a0ae4be951d919c636b637b44de4835"
       },
       "files": ["AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll", "AI_TheSomniumFiles_Data/Managed/AI1Resolution.dll", "AI1_ARFix.ini"],
       "backups": [
@@ -124,7 +129,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/AISomniumFiles2Fix/AISomniumFiles2Fix_1.0.7.zip",
-        "sha256": "5880e3029c8f0603d69ce5865c97f7b466f9ff70886d7cd1e19ac56e8d9a30f0"
+        "sha256": "5880e3029c8f0603d69ce5865c97f7b466f9ff70886d7cd1e19ac56e8d9a30f0",
+        "files_sha256": "1b8412480d88a350b91073e55f27dfbf8b61b64257d6e095e67d59493495bf67"
       },
       "files": [
         "BepInEx/config/BepInEx.cfg",
@@ -388,7 +394,8 @@
       "source": {
         "kind": "archive",
         "path": "Alabaster Dawn/Alabaster-Dawn-v1.1.0.zip",
-        "sha256": "b78e9112c24578b61fbd84c481aaefdc2df00b490ad83a16190c35706edf92ec"
+        "sha256": "b78e9112c24578b61fbd84c481aaefdc2df00b490ad83a16190c35706edf92ec",
+        "files_sha256": "364ff0dab78dc44d5281563e12dfd9b9f3f273e2e483c33bcda1a39220a97f43"
       },
       "files": ["package.json", "AlabasterDawn_ARFix.js", "AlabasterDawn_ARFix.ini"],
       "backups": [
@@ -408,6 +415,7 @@
         "kind": "archive",
         "path": "Alice Madness Returns/Alice-Madness-Returns-v1.0.1.zip",
         "sha256": "d27582724c816d51e9d35a475a7163c8d9f68c3bd4c76c149abaa0a867015f4c",
+        "files_sha256": "1adbfc9bb9c1f2d98cb0e5d8a1e558641547c6e5936f3fed22022c6c5a3c2da4",
         "destination": "Binaries/Win32"
       },
       "files": ["Binaries/Win32/winmm.dll", "Binaries/Win32/AliceMadnessReturns_ARFix.asi", "Binaries/Win32/AliceMadnessReturns_ARFix.ini"],
@@ -424,7 +432,8 @@
       "source": {
         "kind": "archive",
         "path": "Animal Well/Animal-Well-v1.0.4.zip",
-        "sha256": "ce4853b69107cfa5c8080aa3b56cde54c1bce05ad254303ef26cf2c86e179983"
+        "sha256": "ce4853b69107cfa5c8080aa3b56cde54c1bce05ad254303ef26cf2c86e179983",
+        "files_sha256": "22cbe131aa94ee04f49beebe467e0485ab901c60fed9b87f14bcd238e2f8d8c8"
       },
       "files": ["dxgi.dll", "AnimalWell_ARFix.asi", "AnimalWell_ARFix.ini"],
       "ini_file": "AnimalWell_ARFix.ini",
@@ -440,7 +449,8 @@
       "source": {
         "kind": "archive",
         "path": "Apollo Justice Ace Attorney Trilogy/Apollo-Justice-Ace-Attorney-Trilogy-v1.1.0.zip",
-        "sha256": "69ad981df4781af072cf9b83e4a53e238fd71a7e8f275f3b96bab2345f832c6f"
+        "sha256": "69ad981df4781af072cf9b83e4a53e238fd71a7e8f275f3b96bab2345f832c6f",
+        "files_sha256": "4cce7c3b3eb27e699079c91946d4e472d8fe13b8075a42cc358b9897a7235f21"
       },
       "files": ["dinput8.dll", "GS456_ARFix.asi", "GS456_ARFix.ini"],
       "ini_file": "GS456_ARFix.ini",
@@ -456,7 +466,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/ACShadowsFix/ACShadowsFix_0.0.8.zip",
-        "sha256": "2d84985ec7a0bd75ceda36d51f8eeb2e7c90a4612fce9d5c3e8f258d2613beea"
+        "sha256": "2d84985ec7a0bd75ceda36d51f8eeb2e7c90a4612fce9d5c3e8f258d2613beea",
+        "files_sha256": "cfe9465537e88de51649c3763b0fa4a87e448b8ad5b983d623287ae53c3a17b3"
       },
       "files": [
         "ACShadowsFix.asi",
@@ -493,7 +504,8 @@
       "source": {
         "kind": "archive",
         "path": "ASTLIBRA Revision/ASTLIBRA-Revision-v1.0.1.zip",
-        "sha256": "ebd9d41147cf4b55b7d80aa3700f8f8147a88077016ab3ec9e69b9416c7c67cf"
+        "sha256": "ebd9d41147cf4b55b7d80aa3700f8f8147a88077016ab3ec9e69b9416c7c67cf",
+        "files_sha256": "9ec80cb82fdde0054054eaf241c4b0052e8ea70b4cf6a5fd6c8e7362c95be002"
       },
       "files": ["xinput1_4.dll", "ASTLIBRA_ARFix.asi", "ASTLIBRA_ARFix.ini"],
       "ini_file": "ASTLIBRA_ARFix.ini",
@@ -510,7 +522,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/AtelierYumiaFix/AtelierYumiaFix_0.0.6.zip",
-        "sha256": "a8a18efb12feaf810353046f5f50880a758cbd5a1b3988e1a47ec65e14f28026"
+        "sha256": "a8a18efb12feaf810353046f5f50880a758cbd5a1b3988e1a47ec65e14f28026",
+        "files_sha256": "8032376049f703475c28caf608e1a043c2457031cb8cf7c448743456a66dccb7"
       },
       "files": [
         "AtelierYumiaFix.asi",
@@ -548,7 +561,8 @@
       "source": {
         "kind": "archive",
         "path": "Bayonetta/Bayonetta-v1.3.0.zip",
-        "sha256": "1475b57c3f2bfdb8461c6f0f7d787ba53541616afed6661310263d7ff833f118"
+        "sha256": "1475b57c3f2bfdb8461c6f0f7d787ba53541616afed6661310263d7ff833f118",
+        "files_sha256": "f5a45d5c269133e256011cf4094b074a65c3227d7365ecff9c70d386b408888e"
       },
       "files": ["dinput8.dll", "Bayonetta_ARFix.asi", "Bayonetta_ARFix.ini"],
       "ini_file": "Bayonetta_ARFix.ini",
@@ -566,6 +580,7 @@
         "kind": "archive",
         "path": "external/Lyall/BeastOfReincarnationFix/BeastOfReincarnationFix_0.0.6.zip",
         "sha256": "0c84d89014864d5e8b106a82ab5d702d4deb44f8eaa548d446d4fdebb9315cc2",
+        "files_sha256": "daad907eee09b937276998816170dbdbe477192adfc60302fd62f37040bcd62d",
         "destination": "BeastOfReincarnation/Binaries/Win64"
       },
       "files": [
@@ -603,7 +618,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/BinaryDomainFix/BinaryDomainFix_0.0.2.zip",
-        "sha256": "082437c0f0a3c5c7e90e595445b16e98f3feb8581b66da9f3449de3ba3551ce3"
+        "sha256": "082437c0f0a3c5c7e90e595445b16e98f3feb8581b66da9f3449de3ba3551ce3",
+        "files_sha256": "45eee8077dcef4855ad451e15fd9be2f717db185177badb9088b5396777a5843"
       },
       "files": [
         "BinaryDomainFix.asi",
@@ -641,7 +657,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/WukongTweak/WukongTweak_0.8.5.zip",
-        "sha256": "ec66494e9e7a4edf72bea0dca1cdd10db0c9e2847329627617c34a3eca6bd74d"
+        "sha256": "ec66494e9e7a4edf72bea0dca1cdd10db0c9e2847329627617c34a3eca6bd74d",
+        "files_sha256": "10c787e66f2860eed677b5aa561f4c8d6f57aaf508c7c235ec15ef2ad99f9c8f"
       },
       "files": [
         "b1/Binaries/Win64/WukongTweak.asi",
@@ -678,7 +695,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/BDFFHDFix/BDFFHDFix_0.0.1.zip",
-        "sha256": "e37027729e70e05190e01d01e8ddf8ca2574201abaee4375c3204ced96e835c7"
+        "sha256": "e37027729e70e05190e01d01e8ddf8ca2574201abaee4375c3204ced96e835c7",
+        "files_sha256": "f102039784097acb7df97543675e1e6dcdb6f2113a9c141d51edad9f1e8feacb"
       },
       "files": [
         "BepInEx/config/BepInEx.cfg",
@@ -941,7 +959,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/BravelyDefault2Fix/BravelyDefault2Fix_0.0.4.zip",
-        "sha256": "1a04aaebbd2f295b04d30b0a361e072412b67f692f05b39bf7d97d54cd6a78c4"
+        "sha256": "1a04aaebbd2f295b04d30b0a361e072412b67f692f05b39bf7d97d54cd6a78c4",
+        "files_sha256": "4b2c91cc676a60569f1e4e2753ba50999f02c55653aa49a3eb5b1205652ba32c"
       },
       "files": [
         "Bravely_Default_II/Binaries/Win64/BravelyDefault2Fix.asi",
@@ -978,7 +997,8 @@
       "source": {
         "kind": "archive",
         "path": "Brotato/Brotato-v1.0.0.zip",
-        "sha256": "70f63a0e6658871ad5a8da3e561d6c82dc1b1aef64db7dc34608d504993ec98b"
+        "sha256": "70f63a0e6658871ad5a8da3e561d6c82dc1b1aef64db7dc34608d504993ec98b",
+        "files_sha256": "c35b527d45d95096ed668992b5935f4de8a890c0b442a7ebad811f2c3ebcb88f"
       },
       "files": ["override.cfg", "AnyAspectRatio.gd"],
       "ini_file": null,
@@ -994,7 +1014,8 @@
       "source": {
         "kind": "archive",
         "path": "Call of Juarez Gunslinger/Call-of-Juarez-Gunslinger-v1.0.0.zip",
-        "sha256": "58df0ef538ab155b8031b14015c30062a3d76a4e93090d067f8c7d662d47e109"
+        "sha256": "58df0ef538ab155b8031b14015c30062a3d76a4e93090d067f8c7d662d47e109",
+        "files_sha256": "5a5ff8580836a24156ab016ac428692b6cc39987e445f34ffd9e113eff355f18"
       },
       "files": ["d3d9.dll", "CoJGunslinger_ARFix.asi", "CoJGunslinger_ARFix.ini"],
       "ini_file": "CoJGunslinger_ARFix.ini",
@@ -1009,7 +1030,8 @@
       "source": {
         "kind": "archive",
         "path": "Castlevania Advance Collection/Castlevania-Advance-Collection-v1.2.2.zip",
-        "sha256": "675d52aea26c9c9e649516ae454130c1e58f7a228e3bf20e7ebdd26c55428422"
+        "sha256": "675d52aea26c9c9e649516ae454130c1e58f7a228e3bf20e7ebdd26c55428422",
+        "files_sha256": "d4ec88e2eabad7c110e83a94a8995326eae1a390aee7eacdecd00bacc67786e6"
       },
       "files": ["winmm.dll", "AdvanceCollection_ARFix.asi", "AdvanceCollection_ARFix.ini"],
       "ini_file": "AdvanceCollection_ARFix.ini",
@@ -1026,7 +1048,8 @@
       "source": {
         "kind": "archive",
         "path": "Castlevania Belmont's Curse/Castlevania-Belmonts-Curse-v1.0.1.zip",
-        "sha256": "a501f0d1d4dd276706b153a848c41a19a6cfaa1cc7b0db2e296e8d1669484b05"
+        "sha256": "a501f0d1d4dd276706b153a848c41a19a6cfaa1cc7b0db2e296e8d1669484b05",
+        "files_sha256": "5375ad333459fde843d02619f1cf21a98533c1682b2c7eafe1a6282ce9395deb"
       },
       "files": ["winhttp.dll", "BelmontsCurse_ARFix.asi", "BelmontsCurse_ARFix.ini"],
       "ini_file": "BelmontsCurse_ARFix.ini",
@@ -1042,7 +1065,8 @@
       "source": {
         "kind": "archive",
         "path": "Castlevania Dominus Collection/Castlevania-Dominus-Collection-v1.0.8.zip",
-        "sha256": "67cbe8e07cd195fe4ae5bbd9589788c398df575d783cea656e3faf28bbff51a8"
+        "sha256": "67cbe8e07cd195fe4ae5bbd9589788c398df575d783cea656e3faf28bbff51a8",
+        "files_sha256": "2ba868bd617a6dfbddf34ac144f35093c65b36843c7acff8cf869818321c1a4b"
       },
       "files": ["winmm.dll", "DominusCollection_ARFix.asi", "DominusCollection_ARFix.ini"],
       "ini_file": "DominusCollection_ARFix.ini",
@@ -1059,7 +1083,8 @@
       "source": {
         "kind": "archive",
         "path": "Celeste/Celeste-v1.2.0.zip",
-        "sha256": "b973868b641ebfe2089404d2ce2f33f13f5c9e7791f653fa1b1bc112b3e1ca3a"
+        "sha256": "b973868b641ebfe2089404d2ce2f33f13f5c9e7791f653fa1b1bc112b3e1ca3a",
+        "files_sha256": "532359ce3a876ddef788f5f6007354839ffefa9971344ff7cd84105c59d71654"
       },
       "files": ["winmm.dll", "global.ini", "Celeste_ARFix.asi", "Celeste_ARFix.dll", "0Harmony.dll", "Celeste_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib", "AARLoader.dll", "AARLoader.ini"],
       "ini_file": "Celeste_ARFix.ini",
@@ -1077,7 +1102,8 @@
       "source": {
         "kind": "archive",
         "path": "Chained Echoes/Chained-Echoes-v1.0.0.zip",
-        "sha256": "d03907e399495f7e101b9afd2f5eaf46bde2ffd45d76d6a301679a27cf133a96"
+        "sha256": "d03907e399495f7e101b9afd2f5eaf46bde2ffd45d76d6a301679a27cf133a96",
+        "files_sha256": "f242eb579cf56b53e6a7a4e8e641014987d03e4cc639f33eb750c34315e20dc5"
       },
       "files": ["winhttp.dll", "ChainedEchoes_ARFix.asi", "ChainedEchoes_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "ChainedEchoes_ARFix.ini",
@@ -1098,6 +1124,7 @@
         "kind": "archive",
         "path": "external/Lyall/ClairObscurFix/ClairObscurFix_0.0.15.zip",
         "sha256": "efccc589592f5aef5efb386d60859c0cc46fa254686b624586b913a6587328c2",
+        "files_sha256": "8c69f2be9085221f96be04c0de7f69b302b15e8c2a5d2bebd454aa790fccada7",
         "destination": "Sandfall/Binaries/Win64"
       },
       "files": [
@@ -1137,6 +1164,7 @@
         "kind": "archive",
         "path": "CODE VEIN/CODE-VEIN-v1.0.0.zip",
         "sha256": "3421af568988f103898b6e056449ed485fb7144941b6ff2f097b188d390045e0",
+        "files_sha256": "7b09fea391181d49d9aaa88cbee7e50a12ba867d3910135190cfb020769327e8",
         "destination": "CodeVein/Binaries/Win64"
       },
       "files": ["CodeVein/Binaries/Win64/winhttp.dll", "CodeVein/Binaries/Win64/CodeVein_ARFix.asi", "CodeVein/Binaries/Win64/CodeVein_ARFix.ini"],
@@ -1154,6 +1182,7 @@
         "kind": "archive",
         "path": "Crisis Core Final Fantasy VII Reunion/Crisis-Core-Final-Fantasy-VII-Reunion-v1.0.0.zip",
         "sha256": "f7ab401e7f5773266c7dbc76467c897790c00b47c9e2ff9986669204c39a385d",
+        "files_sha256": "e19323cd1c4d0f15b6f34cc17b353f7be7025f8016d34ff20df66023106a2071",
         "destination": "CCFF7R/Binaries/Win64"
       },
       "files": ["CCFF7R/Binaries/Win64/dxgi.dll", "CCFF7R/Binaries/Win64/CCFF7R_ARFix.asi", "CCFF7R/Binaries/Win64/CCFF7R_ARFix.ini"],
@@ -1169,7 +1198,8 @@
       "source": {
         "kind": "archive",
         "path": "Cuphead/Cuphead-v1.1.0.zip",
-        "sha256": "1863426442f8af1399a62814e646a84bf1d6d5555497536f32f7b320d39a3d8b"
+        "sha256": "1863426442f8af1399a62814e646a84bf1d6d5555497536f32f7b320d39a3d8b",
+        "files_sha256": "487d3360bc03537ba6fb36d17cb4fae8c7de0862d4ec51cfb1b364986627dd37"
       },
       "files": ["winhttp.dll", "Cuphead_ARFix.asi", "Cuphead_ARFix.ini"],
       "ini_file": "Cuphead_ARFix.ini",
@@ -1188,6 +1218,7 @@
         "kind": "archive",
         "path": "external/Yuki/Daemon X Machina Titanic Scion Widescreen Fix/patch.zip",
         "sha256": "da5f397a73272f9968fe8332f60c9137ae1548e43b355282c4077032afaedec6",
+        "files_sha256": "33dd0561c48c6d27614847b1d0c143c0afe161008a584cdbbd1601395af0bef2",
         "destination": "Game/Binaries/Win64"
       },
       "files": [
@@ -1223,6 +1254,7 @@
         "kind": "archive",
         "path": "Dark Souls II Scholar of the First Sin/Dark-Souls-II-Scholar-of-the-First-Sin-v1.0.1.zip",
         "sha256": "4220b49de14f34f858daff339674ba565790e6e61a3dbea9219e3156940dc68f",
+        "files_sha256": "d1dd96f3e208c8d5956aa7006049a957480f22acd9352ed76324dfd55b6a8f5d",
         "destination": "Game"
       },
       "files": ["Game/dinput8.dll", "Game/DS2_ARFix.asi", "Game/DS2_ARFix.ini"],
@@ -1242,6 +1274,7 @@
         "kind": "archive",
         "path": "Dark Souls III/Dark-Souls-III-v1.2.1.zip",
         "sha256": "2f267c79f7e377d13110b8f8a740db7d7a97c42c879a53ba097e583f12df8801",
+        "files_sha256": "70e995f3a59b8f6e64e0da3abee539c368fcf13a48584c8da5ee6ef1b4d48bd6",
         "destination": "Game"
       },
       "files": ["Game/dinput8.dll", "Game/DS3_ARFix.asi", "Game/DS3_ARFix.ini"],
@@ -1259,7 +1292,8 @@
       "source": {
         "kind": "archive",
         "path": "DARK SOULS REMASTERED FOV/Dark-Souls-Remastered-FOV-v2.0.1.zip",
-        "sha256": "c9243c64513a869a484cc6d098cd17de3f9b8a68adf93619ac4223e0d91e5995"
+        "sha256": "c9243c64513a869a484cc6d098cd17de3f9b8a68adf93619ac4223e0d91e5995",
+        "files_sha256": "399b050605d728f836d9377e0cbfb66b0e7e64e9a99114ae6826f8af5c7f5669"
       },
       "files": ["dinput8.dll", "DSR_FovFix.asi", "DSR_FovFix.ini"],
       "ini_file": "DSR_FovFix.ini",
@@ -1275,7 +1309,8 @@
       "source": {
         "kind": "archive",
         "path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.6.0.zip",
-        "sha256": "ced81976399804347aa9830c08c47151d43feb3645d3ca731b75608d782f9127"
+        "sha256": "ced81976399804347aa9830c08c47151d43feb3645d3ca731b75608d782f9127",
+        "files_sha256": "24daf69cb3d8ec00e36553e567b584887d1e274fc7456ca59d9303249f44e72a"
       },
       "files": ["winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini"],
       "ini_file": "Dave_ARFix.ini",
@@ -1292,7 +1327,8 @@
       "source": {
         "kind": "archive",
         "path": "Dead Cells/Dead-Cells-v1.2.2.zip",
-        "sha256": "7ec3ce5528216b907919371fd030e4962a06ac2bd5eb26cb5100a956e33cd721"
+        "sha256": "7ec3ce5528216b907919371fd030e4962a06ac2bd5eb26cb5100a956e33cd721",
+        "files_sha256": "8a9de4f40cde42d716050795d545f9bb1e8e9d5b850eb9b940a045d5f3b66206"
       },
       "files": ["dinput8.dll", "deadcells_ARFix.asi", "deadcells_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "deadcells_ARFix.ini",
@@ -1310,7 +1346,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DOA5LRFix/DOA5LRFix_0.0.1.zip",
-        "sha256": "7642188afeb66ba16c3093a767ff8bf02bdec7ec2d5a938bf49807d8481227ad"
+        "sha256": "7642188afeb66ba16c3093a767ff8bf02bdec7ec2d5a938bf49807d8481227ad",
+        "files_sha256": "6dd0d9f49cd980c8045f9cdfd3da2cf1df18d1c57385f34cafc5549569e284e9"
       },
       "files": [
         "DOA5LRFix.asi",
@@ -1348,7 +1385,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DOA6Fix/DOA6Fix_0.0.1.zip",
-        "sha256": "2fe02166e54db1e866d076d9d1a0f2f5a1209e6fc5b4badac27c9411f5076996"
+        "sha256": "2fe02166e54db1e866d076d9d1a0f2f5a1209e6fc5b4badac27c9411f5076996",
+        "files_sha256": "390f79e560e87f0398ffa987b7d9c8096ce597fcc66c6c2e857a20440ac490a4"
       },
       "files": [
         "DOA6Fix.asi",
@@ -1386,7 +1424,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DeathStranding2Fix/DeathStranding2Fix_0.0.5.zip",
-        "sha256": "f78768df9acf11a2785ced6c89cd43e9f618c61a8e37454c1a1ecfdde01b3ea2"
+        "sha256": "f78768df9acf11a2785ced6c89cd43e9f618c61a8e37454c1a1ecfdde01b3ea2",
+        "files_sha256": "f8b9054b592443f741d6d8a2e9e60e034a723d26cc74685db3de702d2df78969"
       },
       "files": [
         "DeathStranding2Fix.asi",
@@ -1423,7 +1462,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DeathStrandingDCFix/DeathStrandingDCFix_0.0.2.zip",
-        "sha256": "dd9ec2a39656d246d12e2f01aec77945268594528f556f69e865eb574e1f12a6"
+        "sha256": "dd9ec2a39656d246d12e2f01aec77945268594528f556f69e865eb574e1f12a6",
+        "files_sha256": "2490b5fca02813d3adeefbd04a975a7bf5ab1574603fb17260ac28afa28bb797"
       },
       "files": [
         "DeathStrandingDCFix.asi",
@@ -1463,6 +1503,7 @@
         "kind": "archive",
         "path": "Denshattack/Denshattack-v1.1.0.zip",
         "sha256": "816fb8d361bfa9ac139a27ffb5514d36328a79b769202fa40f9b22c77ef09a11",
+        "files_sha256": "451c7922b45c906c60d64cb3240244a89c0588986095a83eff7b78aae6eb2e5e",
         "destination": "Denshattack_Proto/Binaries/Win64"
       },
       "files": ["Denshattack_Proto/Binaries/Win64/winhttp.dll", "Denshattack_Proto/Binaries/Win64/Denshattack_ARFix.asi", "Denshattack_Proto/Binaries/Win64/Denshattack_ARFix.ini"],
@@ -1480,7 +1521,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DeusExMDFix/DeusExMDFix_0.0.4.zip",
-        "sha256": "179761d11d9462df21df585e639e6a1b33c19e4ae6d0f5a8ee750c395e8b2bb4"
+        "sha256": "179761d11d9462df21df585e639e6a1b33c19e4ae6d0f5a8ee750c395e8b2bb4",
+        "files_sha256": "049d5eea5a479445a05ecae9f7d65b7d4ac6b468680a5623b93c8f4a10bc0a2e"
       },
       "display_tags": ["proton-only"],
       "files": [
@@ -1518,7 +1560,8 @@
       "source": {
         "kind": "archive",
         "path": "Devil May Cry 4 Special Edition/Devil-May-Cry-4-Special-Edition-v1.1.0.zip",
-        "sha256": "e830b86801be692687a53455963b725d59995c32ff58d8dcb8a245514436f4fa"
+        "sha256": "e830b86801be692687a53455963b725d59995c32ff58d8dcb8a245514436f4fa",
+        "files_sha256": "a6242c24085cef8df855ac93b21b1823c790d1f4be21761544ba5773bfcf7d78"
       },
       "files": ["dinput8.dll", "DevilMayCry4SpecialEdition_ARFix.asi", "DevilMayCry4SpecialEdition_ARFix.ini"],
       "ini_file": "DevilMayCry4SpecialEdition_ARFix.ini",
@@ -1534,7 +1577,8 @@
       "source": {
         "kind": "archive",
         "path": "Devil May Cry 5/Devil-May-Cry-5-v1.4.0.zip",
-        "sha256": "b5e57f600ea5938ee876c3dac8c19d199557ce2256123ebf8dd374a2f5e2f37e"
+        "sha256": "b5e57f600ea5938ee876c3dac8c19d199557ce2256123ebf8dd374a2f5e2f37e",
+        "files_sha256": "2b51b8c6e158b9daa3c8786a98a9fdc1aebc618341b4113eea06e6f04e4e22f4"
       },
       "files": ["dinput8.dll", "DevilMayCry5_ARFix.asi", "DevilMayCry5_ARFix.ini"],
       "ini_file": "DevilMayCry5_ARFix.ini",
@@ -1550,7 +1594,8 @@
       "source": {
         "kind": "archive",
         "path": "Devil May Cry HD Collection/Devil-May-Cry-HD-Collection-v1.0.2.zip",
-        "sha256": "a7fa975b697ff76fb4ab05760174a7df5ce4da5d1f06e6f80e428e1bedec2438"
+        "sha256": "a7fa975b697ff76fb4ab05760174a7df5ce4da5d1f06e6f80e428e1bedec2438",
+        "files_sha256": "b2847941102efde848c26cfabf92b8ccbd508e11ea44a989a3f5abcb2e33be18"
       },
       "files": ["dinput8.dll", "DMCHD_ARFix.asi", "DMCHD_ARFix.ini"],
       "ini_file": "DMCHD_ARFix.ini",
@@ -1566,7 +1611,8 @@
       "source": {
         "kind": "archive",
         "path": "Disco Elysium/Disco-Elysium-v1.0.2.zip",
-        "sha256": "459fa0e13cde8fb3ab45601379f1bbfb4798ec8e4c0f918784009f02990bed75"
+        "sha256": "459fa0e13cde8fb3ab45601379f1bbfb4798ec8e4c0f918784009f02990bed75",
+        "files_sha256": "753c4fbb68edab0caca655b32be893c60ffcd4a8b2880c629261acf2f7571100"
       },
       "files": ["winhttp.dll", "DiscoElysium_ARFix.asi", "DiscoElysium_ARFix.ini"],
       "ini_file": "DiscoElysium_ARFix.ini",
@@ -1584,6 +1630,7 @@
         "kind": "archive",
         "path": "DmC Devil May Cry/DmC-Devil-May-Cry-v1.1.0.zip",
         "sha256": "2c53e02d8648e0ddf770c76ebc29d26a2599305c7103abef5282ca603d595550",
+        "files_sha256": "04ddba85fadfb3ebe7a1adcb3adbd3bf3b2b3df071f71880270e50989c4c60d5",
         "destination": "Binaries/Win32"
       },
       "files": ["Binaries/Win32/dinput8.dll", "Binaries/Win32/DMC-DevilMayCry_ARFix.asi", "Binaries/Win32/DMC-DevilMayCry_ARFix.ini"],
@@ -1601,7 +1648,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DAFix/DAFix_0.0.3.zip",
-        "sha256": "ac945464f17c943978ec7198aa9cf3add35bd034046158432af0c4b360d6cccf"
+        "sha256": "ac945464f17c943978ec7198aa9cf3add35bd034046158432af0c4b360d6cccf",
+        "files_sha256": "fd013c30c8ff8404c4e2f882c7f0ed86e0bf2d385261fded724cb92727c07e6f"
       },
       "files": [
         "bin_ship/DAFix.asi",
@@ -1638,7 +1686,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DAFix/DAFix_0.0.3.zip",
-        "sha256": "ac945464f17c943978ec7198aa9cf3add35bd034046158432af0c4b360d6cccf"
+        "sha256": "ac945464f17c943978ec7198aa9cf3add35bd034046158432af0c4b360d6cccf",
+        "files_sha256": "fd013c30c8ff8404c4e2f882c7f0ed86e0bf2d385261fded724cb92727c07e6f"
       },
       "files": [
         "bin_ship/DAFix.asi",
@@ -1676,7 +1725,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DBXV2Fix/DBXV2Fix_0.0.2.zip",
-        "sha256": "072cdddd98a21981fa3bbdd2b75a4bd0ae267d77fce99cd72bf862a259a06f5f"
+        "sha256": "072cdddd98a21981fa3bbdd2b75a4bd0ae267d77fce99cd72bf862a259a06f5f",
+        "files_sha256": "3d072c19fed6b39d0178e544254107413defb2288236781a2a0ef7297fba88a4"
       },
       "files": [
         "bin/DBXV2Fix.asi",
@@ -1713,6 +1763,7 @@
         "kind": "archive",
         "path": "DRAGON BALL Z KAKAROT/DRAGON-BALL-Z-KAKAROT-v1.0.0.zip",
         "sha256": "8f94c381474532d4314d6f828c485e9cc1d9876709f2a95cf4f19783ed865b8b",
+        "files_sha256": "c294c625288bbd6a91a0bdd6a972dcd09c9792c784478eca2bf082b768106461",
         "destination": "AT/Binaries/Win64"
       },
       "files": ["AT/Binaries/Win64/winhttp.dll", "AT/Binaries/Win64/DBZK_ARFix.asi", "AT/Binaries/Win64/DBZK_ARFix.ini"],
@@ -1730,7 +1781,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DQ3Fix/DQ3Fix_0.0.4.zip",
-        "sha256": "cd8d297c5565245aac83e4844c475e8aa8a78e136c543e54ada5d307a74bc31f"
+        "sha256": "cd8d297c5565245aac83e4844c475e8aa8a78e136c543e54ada5d307a74bc31f",
+        "files_sha256": "aa3f61a4c52ac73fd6b37807f4050745ac055642e67c9ccce0a5647e87e69aff"
       },
       "files": [
         "Game/Binaries/Win64/DQ3Fix.asi",
@@ -1767,7 +1819,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DQTreasuresFix/DQTreasuresFix_0.0.4.zip",
-        "sha256": "83d1b4f0770f7139aebaf99a7743912f52dae23f69e52acb569f8eb52125d8ec"
+        "sha256": "83d1b4f0770f7139aebaf99a7743912f52dae23f69e52acb569f8eb52125d8ec",
+        "files_sha256": "81b934e0c280f3e6b4ec2242e55b27ee6b0853b823fa9868b8a1532530b26c76"
       },
       "files": [
         "DragonQuestTreasures/Binaries/Win64/DQTreasuresFix.asi",
@@ -1804,7 +1857,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DQ7RFix/DQ7RFix_0.0.5.zip",
-        "sha256": "1e3c5482a578a08913839c54f5db682783502acef6f7e45482ecafb4c3085daf"
+        "sha256": "1e3c5482a578a08913839c54f5db682783502acef6f7e45482ecafb4c3085daf",
+        "files_sha256": "d8bb15442e471707c42d772745b0514993ff71b754381fdac59ac1de3b7b6bd5"
       },
       "files": [
         "DQ7RFix.asi",
@@ -1843,6 +1897,7 @@
         "kind": "archive",
         "path": "external/Lyall/DQXISFix/DQXISFix_0.9.3.zip",
         "sha256": "3e3d177677b1655efba16c8cfa5c45319ef2870f396f92c02f7a71e8d044893b",
+        "files_sha256": "1a381c606d64ad50b4a6da0b43224f03a1dc22efb346f76afab041d29e8ae900",
         "destination": "Game/Binaries/Win64"
       },
       "files": [
@@ -1881,7 +1936,8 @@
       "source": {
         "kind": "archive",
         "path": "Dragons Dogma 2/Dragons-Dogma-2-v1.1.0.zip",
-        "sha256": "84643988cc68a904dcfb013a627941ab543b72db2b4fced3bfd1589ad22b6479"
+        "sha256": "84643988cc68a904dcfb013a627941ab543b72db2b4fced3bfd1589ad22b6479",
+        "files_sha256": "46a6488e0386e447a1fcfa344a84d00cd6e946490d2bb6caa4f7328f546488b8"
       },
       "files": ["winhttp.dll", "global.ini", "DD2_ARFix.asi", "DD2_ARFix.ini", "DD2_Compat.asi"],
       "ini_file": "DD2_ARFix.ini",
@@ -1897,7 +1953,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DDDAFix/DDDAFix_0.9.1.zip",
-        "sha256": "b44c6cb649c616cbd2cd38e97d0649e638ec747e729da5aacd7faa3130a587f9"
+        "sha256": "b44c6cb649c616cbd2cd38e97d0649e638ec747e729da5aacd7faa3130a587f9",
+        "files_sha256": "08c3904ad221278e8e9f57c29346c812ff52454e2ba33ccf1d18fb8a21592d21"
       },
       "files": [
         "DDDAFix.asi",
@@ -1936,6 +1993,7 @@
         "kind": "archive",
         "path": "DragonSword Awakening/DragonSword-Awakening-v1.1.0.zip",
         "sha256": "ee838f29b939f72f169a4ca1aed6017f839b1550e980620db7e273e675937d52",
+        "files_sha256": "ff71f2a27ee50f839cf6fccd4c8d0f107a108710a0cf609bbc641bafdfd950c1",
         "destination": "DS/Binaries/Win64"
       },
       "files": ["DS/Binaries/Win64/winmm.dll", "DS/Binaries/Win64/DSClient_ARFix.asi", "DS/Binaries/Win64/DSClient_ARFix.ini"],
@@ -1955,6 +2013,7 @@
         "kind": "archive",
         "path": "Dynasty Warriors 3 Remastered/DW3RE-v1.3.0.zip",
         "sha256": "ad8e7f9c714457c8ae5860eb1654a93d3a7b0b9608f8360a128fd5155fd24194",
+        "files_sha256": "747510eabcc35cf623d37e645e6de4073f7e8d6172535adaa248beaba43b75ed",
         "destination": "DW3CE_RE/Binaries/Win64"
       },
       "files": ["DW3CE_RE/Binaries/Win64/dxgi.dll", "DW3CE_RE/Binaries/Win64/DW3RE_ARFix.asi", "DW3CE_RE/Binaries/Win64/DW3RE_ARFix.ini"],
@@ -1971,7 +2030,8 @@
       "source": {
         "kind": "archive",
         "path": "Dynasty Warriors 6/Dynasty-Warriors-6-v1.1.0.zip",
-        "sha256": "3f3af6cc55eb56c5d0c52b67cacecfe05ed65106c5399cb300ff0ad3d0a754d5"
+        "sha256": "3f3af6cc55eb56c5d0c52b67cacecfe05ed65106c5399cb300ff0ad3d0a754d5",
+        "files_sha256": "17c33249a7b85c30ffafa5eb640cdcb16d8cd74a68ce0d1d213a744e0fdfa641"
       },
       "files": ["dinput8.dll", "DW6_ARFix.asi", "DW6_ARFix.ini"],
       "ini_file": "DW6_ARFix.ini",
@@ -1988,7 +2048,8 @@
       "source": {
         "kind": "archive",
         "path": "DYNASTY WARRIORS 7 Xtreme Legends Definitive Edition/Dynasty-Warriors-7-Xtreme-Legends-Definitive-Edition-v1.2.0.zip",
-        "sha256": "2b83aff23c1771699abc209f6ab79677613ec50df75c16da7680ea216cb30b4b"
+        "sha256": "2b83aff23c1771699abc209f6ab79677613ec50df75c16da7680ea216cb30b4b",
+        "files_sha256": "33b35ec5e0c656aa05c82a670c00ab19c26c58ff4d15b601440fe7d284ead37b"
       },
       "files": ["dinput8.dll", "DW7XL_ARFix.asi", "DW7XL_ARFix.ini"],
       "ini_file": "DW7XL_ARFix.ini",
@@ -2004,7 +2065,8 @@
       "source": {
         "kind": "archive",
         "path": "Dynasty Warriors 8 Empires/Dynasty-Warriors-8-Empires-v1.0.0.zip",
-        "sha256": "d8a0ded42313cc6a88513a3660106a937bddadb966ee11d66f098031494601f9"
+        "sha256": "d8a0ded42313cc6a88513a3660106a937bddadb966ee11d66f098031494601f9",
+        "files_sha256": "2e1e2a93582b51e8768f796409db359b0c4068b2508d8370ae7f9073b0190235"
       },
       "files": ["dinput8.dll", "DW8E_ARFix.asi", "DW8E_ARFix.ini"],
       "ini_file": "DW8E_ARFix.ini",
@@ -2020,7 +2082,8 @@
       "source": {
         "kind": "archive",
         "path": "DYNASTY WARRIORS 8 Xtreme Legends Complete Edition/Dynasty-Warriors-8-Xtreme-Legends-Complete-Edition-v1.2.2.zip",
-        "sha256": "7afec08738d680700626938e53457fb6e569047c68424cc26fa24434157bbe3e"
+        "sha256": "7afec08738d680700626938e53457fb6e569047c68424cc26fa24434157bbe3e",
+        "files_sha256": "3b025989008c3553b4f9d7f834b1dbd04afef14ea76b7954727d3ab1b5a2a034"
       },
       "files": ["dinput8.dll", "DW8XL_ARFix.asi", "DW8XL_ARFix.ini"],
       "ini_file": "DW8XL_ARFix.ini",
@@ -2036,7 +2099,8 @@
       "source": {
         "kind": "archive",
         "path": "DYNASTY WARRIORS 9/Dynasty-Warriors-9-v1.0.1.zip",
-        "sha256": "7846ecbb16e61fa6d39ca69cfe5d6e24486bf8213d4eada28ec78cb727283252"
+        "sha256": "7846ecbb16e61fa6d39ca69cfe5d6e24486bf8213d4eada28ec78cb727283252",
+        "files_sha256": "1d66e830a8195ec1de15424835a30b6db66ffb92278cc59bce552c4b00c3f76b"
       },
       "files": ["dinput8.dll", "DW9_ARFix.asi", "DW9_ARFix.ini"],
       "ini_file": "DW9_ARFix.ini",
@@ -2052,7 +2116,8 @@
       "source": {
         "kind": "archive",
         "path": "DYNASTY WARRIORS 9 Empires/Dynasty-Warriors-9-Empires-v1.0.1.zip",
-        "sha256": "eed9d128abd7db3070da0e946ad90c22a297e1c6f88e1fc0384159614053cf18"
+        "sha256": "eed9d128abd7db3070da0e946ad90c22a297e1c6f88e1fc0384159614053cf18",
+        "files_sha256": "6d6c6183decd0cbebad7556618998e33ff4e0d46c466dcf900d9c15da7ea3021"
       },
       "files": ["dinput8.dll", "DW9E_ARFix.asi", "DW9E_ARFix.ini"],
       "ini_file": "DW9E_ARFix.ini",
@@ -2068,7 +2133,8 @@
       "source": {
         "kind": "archive",
         "path": "Dynasty Warriors Origins/Dynasty-Warriors-Origins-v1.2.0.zip",
-        "sha256": "ae4565d3f2b5b6cb6d06562608141ef3c627e817009016d549f5d090e581f574"
+        "sha256": "ae4565d3f2b5b6cb6d06562608141ef3c627e817009016d549f5d090e581f574",
+        "files_sha256": "78c48ac1e9b51739cb507ab3a083407dfd35ac496209fed7d15639da27663be9"
       },
       "files": ["dinput8.dll", "DWOriginsFix.asi", "DWOriginsFix.ini"],
       "ini_file": "DWOriginsFix.ini",
@@ -2084,7 +2150,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/HundredHeroesFix/HundredHeroesFix_0.9.8.zip",
-        "sha256": "4b0009424608524dfd471c2936bdaa4173ce233f294dd72e49e38a2f6fa6ffa5"
+        "sha256": "4b0009424608524dfd471c2936bdaa4173ce233f294dd72e49e38a2f6fa6ffa5",
+        "files_sha256": "bb4c2621f919cf166ddcb0ec30ebca602d2a83eb71ae0c5657c2edf33bc97e15"
       },
       "files": [
         "BepInEx/config/BepInEx.cfg",
@@ -2347,6 +2414,7 @@
         "kind": "archive",
         "path": "external/TechieW/ELDEN RING/Elden Ring Ultrawide Fix-7870-1-0-1-1746293446.zip",
         "sha256": "6859f4c790668b12294d23c3288c09130f5d2257bd2e60c855fccb2e92b8d9d7",
+        "files_sha256": "401320a04f96ad62d7075180f23ed14fe7327dbbd1fbbf0d92023a93cf580215",
         "destination": "Game"
       },
       "files": [
@@ -2402,7 +2470,8 @@
       "source": {
         "kind": "archive",
         "path": "Emperor Rise of the Middle Kingdom/Emperor-Rise-of-the-Middle-Kingdom-v1.0.1.zip",
-        "sha256": "72928cc28de158b2acd5484a7c2da462da7aa11584c122f4b31f60e8a1a3fd9e"
+        "sha256": "72928cc28de158b2acd5484a7c2da462da7aa11584c122f4b31f60e8a1a3fd9e",
+        "files_sha256": "89260f875ad63b4d1a8ba719efb94d7bf756475d9b8619758adc395f0d5685b4"
       },
       "files": ["Emperor_ARFix.asi", "Emperor_ARFix.ini"],
       "ini_file": "Emperor_ARFix.ini",
@@ -2418,7 +2487,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/FF2RFix/FF2RFix_0.0.2.zip",
-        "sha256": "f80005fe04bc345ea0955f7301abbda34e80f40fca9ad203c9e8cbf38b69173d"
+        "sha256": "f80005fe04bc345ea0955f7301abbda34e80f40fca9ad203c9e8cbf38b69173d",
+        "files_sha256": "a988c23ca8f0f1710269a6352bc9d2133e63e86036ce1b2699522cbce25b9fb4"
       },
       "files": [
         "FF2RFix.asi",
@@ -2456,7 +2526,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/FateSamuraiRemnantFix/FateSamuraiRemnantFix_0.0.2.zip",
-        "sha256": "d60daa8296d038f4254791b980373ef8bbdf944f818cb4a9fe966ac0337ad1f1"
+        "sha256": "d60daa8296d038f4254791b980373ef8bbdf944f818cb4a9fe966ac0337ad1f1",
+        "files_sha256": "af68fd0934b68de6a88b26cf27bc5fb3e6fdb932fcb1de28e3f5d5ae7983ec1f"
       },
       "files": [
         "dinput8.dll",
@@ -2497,6 +2568,7 @@
         "kind": "archive",
         "path": "FINAL FANTASY RESONANCE/FINAL-FANTASY-RESONANCE-v1.0.1.zip",
         "sha256": "f59800fd3f16ad210712299458021f39e695e25137f1d7e9659edfe5cf338d86",
+        "files_sha256": "87906767f3dd09d73ed33f6e0ad9f487c739b6d627c92630748752f38d5292c4",
         "destination": "FFRS/Binaries/Win64"
       },
       "files": ["FFRS/Binaries/Win64/winmm.dll", "FFRS/Binaries/Win64/FFRS_ARFix.asi", "FFRS/Binaries/Win64/FFRS_ARFix.ini"],
@@ -2513,7 +2585,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/FF7RebirthFix/FF7RebirthFix_0.0.13.zip",
-        "sha256": "364a076d18da0fa92091160584029119aa544174f1cd81738fffa77e4a028d45"
+        "sha256": "364a076d18da0fa92091160584029119aa544174f1cd81738fffa77e4a028d45",
+        "files_sha256": "c8f39ec0b48c0d294c9a010e08007ebf633c4a86ff326c0d82e1b7a056b9183e"
       },
       "files": [
         "End/Binaries/Win64/FF7RebirthFix.asi",
@@ -2552,6 +2625,7 @@
         "kind": "archive",
         "path": "external/Lyall/FF7RemakeFix/FF7RemakeFix_0.0.3.zip",
         "sha256": "736537af6cd5c610c7ba8d23ba82dbc410536d5236d75cad7fdeb0bae5ac445f",
+        "files_sha256": "0ac413fd7784606e7b76b89de89068b300a0dd941a62e5cdfb93b4dd2fbfcdd6",
         "destination": "End/Binaries/Win64"
       },
       "files": [
@@ -2591,6 +2665,7 @@
         "kind": "archive",
         "path": "Final Fantasy XII The Zodiac Age/Final-Fantasy-XII-The-Zodiac-Age-v1.1.0.zip",
         "sha256": "0dc9a4cc9c8895e152e6b864d9a2da62be8cc376bbd0cdf7af07e32cd9f95926",
+        "files_sha256": "cbbd6e28745774c5f9d28a6b08f72e248348d8e4b0e9d89fb5e0635efbc275b0",
         "destination": "x64"
       },
       "files": ["x64/dinput8.dll", "x64/FFXII_TZA_ARFix.asi", "x64/FFXII_TZA_ARFix.ini"],
@@ -2608,6 +2683,7 @@
         "kind": "archive",
         "path": "external/TEODORMAX/FFXIII2UW/FFXIII2UW_1.4.0.zip",
         "sha256": "29bbdf71b147b5e98ccf178640a21d374b797bc1e7a90e7e618cfdc0c9a66808",
+        "files_sha256": "6ddd3796cbd9a777d1580d1e025477deca4e9b5b9f88af1bfaa60bd72b0a7635",
         "destination": "alba_data/prog/win/bin"
       },
       "files": [
@@ -2641,6 +2717,7 @@
         "kind": "archive",
         "path": "external/rebtd7/FF13Fix/FF13-ARFix-with-FF13Fix-v2.0.0.zip",
         "sha256": "11d1ad1cabd41f3ef35aeae7208c81d60653291c26f1a0cf99c1efdd6a17ea3f",
+        "files_sha256": "def8d83bcac6a3894b57a7ea8bc941bbc971b7960b96a7736f097b5758126de4",
         "destination": "white_data/prog/win/bin"
       },
       "files": [
@@ -2678,7 +2755,8 @@
       "source": {
         "kind": "archive",
         "path": "Final Fantasy XV/Final-Fantasy-XV-v1.0.2.zip",
-        "sha256": "d84fc9cdd0fb312fb350db876872e2515e3dbe93d270ff42feb90f7217e91de1"
+        "sha256": "d84fc9cdd0fb312fb350db876872e2515e3dbe93d270ff42feb90f7217e91de1",
+        "files_sha256": "cbe6e9a76d2d348ba20d0f0e7b9d752873ef483ac0fd21b915b9980b9dfcc382"
       },
       "files": ["dinput8.dll", "FFXV_ARFix.asi", "FFXV_ARFix.ini"],
       "ini_file": "FFXV_ARFix.ini",
@@ -2693,7 +2771,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/FFXVIFix/FFXVIFix_0.8.5.zip",
-        "sha256": "79afccda7e67b6f47d128adf04ff0cc61aa26e208a3be0c2845e0fbfb7e0eeed"
+        "sha256": "79afccda7e67b6f47d128adf04ff0cc61aa26e208a3be0c2845e0fbfb7e0eeed",
+        "files_sha256": "df6e0ac19e65b4036871bc381c096070371f00394fa2ea5ec9ed79001f17d0f6"
       },
       "files": [
         "FFXVIFix.asi",
@@ -2731,7 +2810,8 @@
       "source": {
         "kind": "archive",
         "path": "GOD EATER 2 Rage Burst/GOD-EATER-2-Rage-Burst-v1.0.1.zip",
-        "sha256": "ba48c3f88e891f31caca11da6176629b43d8ea7225d5a7690a3ab3fe2e73c693"
+        "sha256": "ba48c3f88e891f31caca11da6176629b43d8ea7225d5a7690a3ab3fe2e73c693",
+        "files_sha256": "8d427914cc02860f3a3d1f64bbcd92613e8d12cff227c0be19d6817a6e50f629"
       },
       "files": ["dinput8.dll", "GE2RB_ARFix.asi", "GE2RB_ARFix.ini"],
       "ini_file": "GE2RB_ARFix.ini",
@@ -2747,7 +2827,8 @@
       "source": {
         "kind": "archive",
         "path": "GOD EATER 3/GOD-EATER-3-v1.0.0.zip",
-        "sha256": "b6afe490d54e693c8f9078a4dde6d928846a7fda28bb1110c3e6a68476ac075d"
+        "sha256": "b6afe490d54e693c8f9078a4dde6d928846a7fda28bb1110c3e6a68476ac075d",
+        "files_sha256": "b82430aa0b55699fb1225b0a26a87b3fce13ef3b431a6d8f2967b2a55442186e"
       },
       "files": ["dinput8.dll", "ge3_ARFix.asi", "ge3_ARFix.ini"],
       "ini_file": "ge3_ARFix.ini",
@@ -2763,7 +2844,8 @@
       "source": {
         "kind": "archive",
         "path": "GOD EATER RESURRECTION/GOD-EATER-RESURRECTION-v1.0.1.zip",
-        "sha256": "bc36d4cba2f5031f6cdb75397926edf6ea7db9cd97a1d261dcf93df64044693b"
+        "sha256": "bc36d4cba2f5031f6cdb75397926edf6ea7db9cd97a1d261dcf93df64044693b",
+        "files_sha256": "6d15f1d215f0e0c5dfedab0a4d1dd5c5a324436da9f7aa831f325da4ce9f932f"
       },
       "files": ["dinput8.dll", "GER_ARFix.asi", "GER_ARFix.ini"],
       "ini_file": "GER_ARFix.ini",
@@ -2779,7 +2861,8 @@
       "source": {
         "kind": "archive",
         "path": "God of War/God-of-War-v1.0.0.zip",
-        "sha256": "6d02bcc3efc27f2f43c7f8533c7ea7ead93ce8e2947acf0c87a9655700351cd1"
+        "sha256": "6d02bcc3efc27f2f43c7f8533c7ea7ead93ce8e2947acf0c87a9655700351cd1",
+        "files_sha256": "f27aedf64f5c8b48a6b980f3ad96c8de98b0a85d533c9f51e1a293cc02adea3e"
       },
       "files": ["dxgi.dll", "GoW_ARFix.asi", "GoW_ARFix.ini"],
       "ini_file": "GoW_ARFix.ini",
@@ -2794,7 +2877,8 @@
       "source": {
         "kind": "archive",
         "path": "God of War Ragnarok/God-of-War-Ragnarok-v1.0.0.zip",
-        "sha256": "eb5d7d082fd042a3fa0e9b6d4892ff476330ef94c2c5e3111b894e3103214796"
+        "sha256": "eb5d7d082fd042a3fa0e9b6d4892ff476330ef94c2c5e3111b894e3103214796",
+        "files_sha256": "66c5334da6c0049211cb7e3d80d26be6628ecca790d4aa66e95650a9cccb4fa6"
       },
       "files": ["winhttp.dll", "GoWR_ARFix.asi", "GoWR_ARFix.ini"],
       "ini_file": "GoWR_ARFix.ini",
@@ -2809,7 +2893,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/GBFRelinkFix/GBFRelinkFix_1.1.5.zip",
-        "sha256": "22a62d436d0122a7fb2aa4e1d41080fdb59ba0d3de67a2253922b9af5af84639"
+        "sha256": "22a62d436d0122a7fb2aa4e1d41080fdb59ba0d3de67a2253922b9af5af84639",
+        "files_sha256": "f4f43f1da580fb16e3fa6027b95665e25c5afdf80bb2261504a31e29d1035633"
       },
       "files": [
         "scripts/GBFRelinkFix.asi",
@@ -2848,7 +2933,8 @@
       "source": {
         "kind": "archive",
         "path": "Guacamelee 2/Guacamelee-2-v2.1.0.zip",
-        "sha256": "7fd2deff9956d90a940758c410cc9da013f11a1aa3a0eb67ee9676b1c9783b77"
+        "sha256": "7fd2deff9956d90a940758c410cc9da013f11a1aa3a0eb67ee9676b1c9783b77",
+        "files_sha256": "468dc1b0e3069714f5bd0c7a64129f2fa971ff8151c74633b8c7a6ae05d3002f"
       },
       "files": ["dinput8.dll", "Guac2_ARFix.asi", "Guac2_ARFix.ini"],
       "ini_file": "Guac2_ARFix.ini",
@@ -2865,7 +2951,8 @@
       "source": {
         "kind": "archive",
         "path": "Guacamelee Super Turbo Championship Edition/Guacamelee-STCE-v2.1.0.zip",
-        "sha256": "fab464a8466dacf04dae8db433502b0863f0d0ca203a5123274669e141c6d484"
+        "sha256": "fab464a8466dacf04dae8db433502b0863f0d0ca203a5123274669e141c6d484",
+        "files_sha256": "629589f12589b105981e99d770582b8636038473532db744609c1e4647a788e7"
       },
       "files": ["dinput8.dll", "Guac1_ARFix.asi", "Guac1_ARFix.ini"],
       "ini_file": "Guac1_ARFix.ini",
@@ -2883,7 +2970,8 @@
       "source": {
         "kind": "archive",
         "path": "Hades/Hades-v1.3.0.zip",
-        "sha256": "8c5cbb36e36233781ee7794b842a2fb3ff163f4ae22b8619e6a3b351987597da"
+        "sha256": "8c5cbb36e36233781ee7794b842a2fb3ff163f4ae22b8619e6a3b351987597da",
+        "files_sha256": "888552ce16482212cc9a97e4d4e9aa26f5c289159136e13043dbfbfe5544e8a3"
       },
       "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini", "x86/winmm.dll", "x86/Hades_ARFix.asi", "x86/Hades_ARFix.ini", "x64Vk/aar_run.sh", "x64Vk/aar_preload.dylib"],
       "ini_file": "x64Vk/Hades_ARFix.ini",
@@ -2899,7 +2987,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/MegaMixPlusFix/MegaMixPlusFix_0.0.1.zip",
-        "sha256": "1aa841888dddea64f2335d31c132fd536849f1e0adb657d6ad2c24eaf81d2f25"
+        "sha256": "1aa841888dddea64f2335d31c132fd536849f1e0adb657d6ad2c24eaf81d2f25",
+        "files_sha256": "e955f941c469a0f7c4dadf3c289b2802df63c9b53a9d8eba26669fcf7958393b"
       },
       "files": [
         "MegaMixPlusFix.asi",
@@ -2936,7 +3025,8 @@
       "source": {
         "kind": "archive",
         "path": "external/p1xel8ted/Silksong Ultra-Wide/01. Silksong Ultra-Wide - Windows-Wine-Proton-32-0-1-8-1773743500.zip",
-        "sha256": "ed6b2a1f8b1d2c995e3968e723b9c0d56271382875c9756480db818be3296c03"
+        "sha256": "ed6b2a1f8b1d2c995e3968e723b9c0d56271382875c9756480db818be3296c03",
+        "files_sha256": "2dc4a6ec0f398d505fa02a65c555acb484ba51e2fbcf6fa44fa6f0e18275f36f"
       },
       "display_tags": ["proton-only", "ultrawide"],
       "files": [
@@ -2988,7 +3078,8 @@
       "source": {
         "kind": "archive",
         "path": "external/p1xel8ted/Hollow Knight Ultra-Wide/01.HollowKnight_v0.1.2_WindowsProton.zip",
-        "sha256": "aafb2dd576b3126f573f9c9952f71ff66b7b1908a498c0908bb6a5617db67afd"
+        "sha256": "aafb2dd576b3126f573f9c9952f71ff66b7b1908a498c0908bb6a5617db67afd",
+        "files_sha256": "c2479ac8f1173a9fb23d51d29b297e0804f921592646f073a59ff77d736bde90"
       },
       "display_tags": ["proton-only", "ultrawide"],
       "files": [
@@ -3040,7 +3131,8 @@
       "source": {
         "kind": "archive",
         "path": "Hotline Miami 2/Hotline-Miami-2-v1.2.0.zip",
-        "sha256": "16bdfdcc0a526965d3f9c7dbe9494a8e07240afa75003ea91d7d8bef62026b07"
+        "sha256": "16bdfdcc0a526965d3f9c7dbe9494a8e07240afa75003ea91d7d8bef62026b07",
+        "files_sha256": "a75a6e748557c74d146907524157aa247ac685f648facc1f45bc6d9d1de9dc17"
       },
       "files": ["winmm.dll", "HotlineMiami2_ARFix.asi", "HotlineMiami2_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "HotlineMiami2_ARFix.ini",
@@ -3070,7 +3162,8 @@
       "source": {
         "kind": "archive",
         "path": "Hotline Miami/Hotline-Miami-v1.2.0.zip",
-        "sha256": "6393450be028cc96f77a4e5d72ecf49e41690ffc49a0c617f655348abc8dec6a"
+        "sha256": "6393450be028cc96f77a4e5d72ecf49e41690ffc49a0c617f655348abc8dec6a",
+        "files_sha256": "03bc91e4f9e1179e8e0e6987bebca5ba4d71d65cb745ab86ff816d7382000db7"
       },
       "files": ["dinput8.dll", "HotlineMiami_ARFix.asi", "HotlineMiami_ARFix.ini", "aar_run.sh", "aar_preload.so"],
       "ini_file": "HotlineMiami_ARFix.ini",
@@ -3096,7 +3189,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/GreatCircleFix/GreatCircleFix_0.0.8.zip",
-        "sha256": "41ade7902055c10911f98697f0aecf7c7bb6d9345aea0e06515c056d1d560725"
+        "sha256": "41ade7902055c10911f98697f0aecf7c7bb6d9345aea0e06515c056d1d560725",
+        "files_sha256": "3a0fd5f8391857ad902118ba628a92f6eddb9291af9e993770121bf5a6db61e9"
       },
       "files": [
         "GreatCircleFix.asi",
@@ -3134,6 +3228,7 @@
         "kind": "archive",
         "path": "Injustice 2/Injustice-2-v1.1.0.zip",
         "sha256": "98743732788192ab016640d91a5e0d5e00610fed09ee88c7c74e461621dd342b",
+        "files_sha256": "f7b678da0b3255d2e7b2a695b8bb9cc119223c1a3a13fc948fe8ebb8b85e6f86",
         "destination": "Binaries/Retail"
       },
       "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/Injustice2_ARFix.asi", "Binaries/Retail/Injustice2_ARFix.ini"],
@@ -3150,6 +3245,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -3188,7 +3284,8 @@
       "source": {
         "kind": "archive",
         "path": "Kingdom Hearts HD 1.5-2.5 ReMIX/Kingdom-Hearts-HD-1.5-2.5-ReMIX-v1.0.4.zip",
-        "sha256": "aa0f2c67d744321f8bc5d3ca9f7bd6f96d45410a1272f81d8b683ffd5a23c76f"
+        "sha256": "aa0f2c67d744321f8bc5d3ca9f7bd6f96d45410a1272f81d8b683ffd5a23c76f",
+        "files_sha256": "86d6381ff9165edbee96ba39320d8cb03ae847f2f2bda0b83cfe2e1f9f471b1a"
       },
       "files": ["dinput8.dll", "KH_ARFix.asi", "KH_ARFix.ini"],
       "ini_file": "KH_ARFix.ini",
@@ -3204,7 +3301,8 @@
       "source": {
         "kind": "archive",
         "path": "Kingdom Hearts HD 2.8 Final Chapter Prologue/Kingdom-Hearts-HD-2.8-v1.1.0.zip",
-        "sha256": "4ab3e652e63719c1dd5180a57b615ab172db11016fd26beec420efbd76fd0b98"
+        "sha256": "4ab3e652e63719c1dd5180a57b615ab172db11016fd26beec420efbd76fd0b98",
+        "files_sha256": "7271b4e7a03ff51448b9fa877ca18740ef79abed729867d0337a8b7ecf5cd03f"
       },
       "files": ["dinput8.dll", "KH_ARFix.asi", "KH_ARFix.ini", "KINGDOM HEARTS 0.2 Birth by Sleep/Binaries/Win64/dinput8.dll", "KINGDOM HEARTS 0.2 Birth by Sleep/Binaries/Win64/KH3_ARFix.asi"],
       "ini_file": "KH_ARFix.ini",
@@ -3222,6 +3320,7 @@
         "kind": "archive",
         "path": "Kingdom Hearts III/Kingdom-Hearts-III-v1.1.0.zip",
         "sha256": "5315071103d0caa06d78ccdefee2ce69a62fbf37f828b3801eccf4e0c9697bd3",
+        "files_sha256": "c87ca7a9187fb5efbde28c3ba07e05b9dc6fa2096ed5235457ed1245101ebc93",
         "destination": "KINGDOM HEARTS III/Binaries/Win64"
       },
       "files": ["KINGDOM HEARTS III/Binaries/Win64/dinput8.dll", "KINGDOM HEARTS III/Binaries/Win64/KH3_ARFix.asi", "KINGDOM HEARTS III/Binaries/Win64/KH3_ARFix.ini"],
@@ -3238,7 +3337,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/LEGOBatmanLotDKFix/LEGOBatmanLotDKFix_0.0.4.zip",
-        "sha256": "50be68f90711e981a1b948e6b39e97f702874370ead245598ef8aee7fa96709c"
+        "sha256": "50be68f90711e981a1b948e6b39e97f702874370ead245598ef8aee7fa96709c",
+        "files_sha256": "dd08c9721358f7c08074964c5064677b2933928e68e2b65b13151d88b16ab19a"
       },
       "files": [
         "LEGOBatmanLotDKFix.asi",
@@ -3276,6 +3376,7 @@
         "kind": "archive",
         "path": "Life is Strange 2/Life-is-Strange-2-v1.0.1.zip",
         "sha256": "6815418cdffe75939aa9cdd934606ae2fcee3c91b4404ec038796b049c55cfa3",
+        "files_sha256": "c9f113cb39a37722b9c11d265dbda92dea8b35731ffc4b51a2edcb29d00c68c4",
         "destination": "LIS2/Binaries/Win64"
       },
       "display_tags": ["proton-only"],
@@ -3292,7 +3393,8 @@
       "source": {
         "kind": "archive",
         "path": "Life is Strange Before the Storm Remastered/Life-is-Strange-Before-the-Storm-Remastered-v1.0.0.zip",
-        "sha256": "22594efe8caa01b4dfecc2b69219b5e62227201bed7d60fc9b585c6f2eb5dfff"
+        "sha256": "22594efe8caa01b4dfecc2b69219b5e62227201bed7d60fc9b585c6f2eb5dfff",
+        "files_sha256": "2ab503b5107e12aaaf3466d9c7dd21b61438be9f38789be578e6e427ab3bb5cb"
       },
       "files": ["winmm.dll", "LiSBtS_ARFix.asi", "LiSBtS_ARFix.ini"],
       "ini_file": "LiSBtS_ARFix.ini",
@@ -3309,6 +3411,7 @@
         "kind": "archive",
         "path": "Life is Strange Double Exposure/Life-is-Strange-Double-Exposure-v1.0.0.zip",
         "sha256": "e3dcf0f029f90b9b49551edf6b1154861b6d1daad6ddd2ab8dcc7580c9d24895",
+        "files_sha256": "a0eac6676441d1ad0857595e03e89e09dc961597c15a244e1e33e7115df24436",
         "destination": "Chronos/Binaries/Win64"
       },
       "files": ["Chronos/Binaries/Win64/winhttp.dll", "Chronos/Binaries/Win64/LiSDoubleExposure_ARFix.asi", "Chronos/Binaries/Win64/LiSDoubleExposure_ARFix.ini"],
@@ -3327,6 +3430,7 @@
         "kind": "archive",
         "path": "Life is Strange Remastered/Life-is-Strange-Remastered-v1.0.2.zip",
         "sha256": "4dd352dfd9b4686f0e70fe14d32ebb57f7d404d7f76be38a926134b3e395a238",
+        "files_sha256": "abcf112de7ca1f10a127112e250e3cb4d293ff82674f7cba140ea1ccf4d940d8",
         "destination": "LIS/Binaries/Win64"
       },
       "files": ["LIS/Binaries/Win64/dxgi.dll", "LIS/Binaries/Win64/LiS_ARFix.asi", "LIS/Binaries/Win64/LiS_ARFix.ini"],
@@ -3344,6 +3448,7 @@
         "kind": "archive",
         "path": "Life is Strange Reunion/Life-is-Strange-Reunion-v1.0.1.zip",
         "sha256": "b69bdcd85bd9feb6c398f4122e04b969b20e6d84bede9aac523df82ec6c4da7f",
+        "files_sha256": "ca3fff018b447939257f5211adec8d8b0bcacbcb93dec94913cf02045c49d18b",
         "destination": "Iris/Binaries/Win64"
       },
       "files": ["Iris/Binaries/Win64/winhttp.dll", "Iris/Binaries/Win64/LiSReunion_ARFix.asi", "Iris/Binaries/Win64/LiSReunion_ARFix.ini"],
@@ -3360,7 +3465,8 @@
       "source": {
         "kind": "archive",
         "path": "external/TEODORMAX/UltrawideFix-LRFF13/UltrawideFix-LRFF13_1.0.0.zip",
-        "sha256": "c03bc9e1f985e02160542cf92c76ae67cabdaf8ae9eed78f25c7e970667467bd"
+        "sha256": "c03bc9e1f985e02160542cf92c76ae67cabdaf8ae9eed78f25c7e970667467bd",
+        "files_sha256": "3f47f2d5142309cf044c139413cefcc1b0980e36201aae6b9443b5b5e6fa4bee"
       },
       "files": [
         "version.dll",
@@ -3394,6 +3500,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -3432,6 +3539,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -3470,6 +3578,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -3508,6 +3617,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -3545,7 +3655,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/MandragoraFix/MandragoraFix_0.0.2.zip",
-        "sha256": "0dcd232aa051afbe37e099a885b6074e70ca970c09883204a0c2a682b784f15f"
+        "sha256": "0dcd232aa051afbe37e099a885b6074e70ca970c09883204a0c2a682b784f15f",
+        "files_sha256": "613a89e126dde63f792496c7fdbdecc3447414d4ea561a0c616ad2351c685478"
       },
       "files": [
         "man/Binaries/Win64/MandragoraFix.asi",
@@ -3584,6 +3695,7 @@
         "kind": "archive",
         "path": "Mass Effect Legendary Edition/Mass-Effect-Legendary-Edition-v1.0.1.zip",
         "sha256": "5a989347737662d935d4742fc4b7a7c13cf355a785b9121b5703d25061747e6c",
+        "files_sha256": "88ff2d49184e78e9c8464b8da2f77e5572938c839ede544f332b802d19912f31",
         "destination": "Game/ME1/Binaries/Win64"
       },
       "files": ["Game/ME1/Binaries/Win64/dxgi.dll", "Game/ME1/Binaries/Win64/MassEffectLE_ARFix.asi", "Game/ME1/Binaries/Win64/MassEffectLE_ARFix.ini"],
@@ -3601,7 +3713,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/MDARainCodePlusFix/MDARainCodePlusFix_0.0.1.zip",
-        "sha256": "5cf0b71e4e327910e133aa20d49904b3a38a1332625e9f3892120ea7ff81f361"
+        "sha256": "5cf0b71e4e327910e133aa20d49904b3a38a1332625e9f3892120ea7ff81f361",
+        "files_sha256": "788ae97bfff7b5220ff182170b14efa5470e11bc098bf6b8e8e4389013c346ee"
       },
       "files": [
         "RainCodePlus/Binaries/Win64/dsound.dll",
@@ -3638,7 +3751,8 @@
       "source": {
         "kind": "archive",
         "path": "Metal Gear Rising Revengeance/Metal-Gear-Rising-Revengeance-v1.0.1.zip",
-        "sha256": "d0262b31377e17a85c6bcba679d4355dd4adb5ef1922470987e86d8d134ff59d"
+        "sha256": "d0262b31377e17a85c6bcba679d4355dd4adb5ef1922470987e86d8d134ff59d",
+        "files_sha256": "94e6566e995161ed4af7353f028bca69151ef1f17099c6df7539be1ddb6d0724"
       },
       "files": ["dinput8.dll", "MetalGearRisingRevengeance_ARFix.asi", "MetalGearRisingRevengeance_ARFix.ini"],
       "ini_file": "MetalGearRisingRevengeance_ARFix.ini",
@@ -3656,7 +3770,8 @@
       "source": {
         "kind": "archive",
         "path": "METAL GEAR SOLID 2/METAL-GEAR-SOLID-2-v1.1.0.zip",
-        "sha256": "29f65cd8ac9b4759ab17cdabe04112eae51c797c327359a2f57c0acb9b9dbfa5"
+        "sha256": "29f65cd8ac9b4759ab17cdabe04112eae51c797c327359a2f57c0acb9b9dbfa5",
+        "files_sha256": "4d8dc6fc3344b522ecc9fc224c086d653ae7bab7e1c4f83b105974df6ccfe437"
       },
       "files": ["wininet.dll", "MGS2_ARFix.asi", "MGS2_ARFix.ini"],
       "ini_file": "MGS2_ARFix.ini",
@@ -3674,7 +3789,8 @@
       "source": {
         "kind": "archive",
         "path": "METAL GEAR SOLID 3/METAL-GEAR-SOLID-3-v1.1.0.zip",
-        "sha256": "af4db0d11e79f51d22193aaa7274ae40cab2e7acf03d1bead46b418daa7a5c3e"
+        "sha256": "af4db0d11e79f51d22193aaa7274ae40cab2e7acf03d1bead46b418daa7a5c3e",
+        "files_sha256": "5589d7cdb2329b4b305b6a984fc4342c0a526f98ad4dab9917d5fdb1d45e83d5"
       },
       "files": ["wininet.dll", "MGS3_ARFix.asi", "MGS3_ARFix.ini"],
       "ini_file": "MGS3_ARFix.ini",
@@ -3693,6 +3809,7 @@
         "kind": "archive",
         "path": "METAL GEAR SOLID 4/METAL-GEAR-SOLID-4-v1.1.0.zip",
         "sha256": "7d09d53b20525fdfec266715ae0123fcd17d97909194aa6c55c21423650932d6",
+        "files_sha256": "08d32a3e3a4dc66ee6470f574e46de754d88fb2ccd359bf4e75768dc5b9a3b57",
         "destination": "MGS4"
       },
       "files": ["MGS4/winmm.dll", "MGS4/MGS4_ARFix.asi", "MGS4/MGS4_ARFix.ini"],
@@ -3709,7 +3826,8 @@
       "source": {
         "kind": "archive",
         "path": "METAL GEAR SOLID/METAL-GEAR-SOLID-v1.0.2.zip",
-        "sha256": "fb2dab124e942283bf2504290d53d4c0969455dd3ff5bd3997680b6671c0e2c2"
+        "sha256": "fb2dab124e942283bf2504290d53d4c0969455dd3ff5bd3997680b6671c0e2c2",
+        "files_sha256": "ed2ededffad1154bb04ca560c99efb44bcc3fa53e193e09b88673268221558df"
       },
       "files": ["d3d11.dll", "MGS1_ARFix.asi", "MGS1_ARFix.ini"],
       "ini_file": "MGS1_ARFix.ini",
@@ -3727,6 +3845,7 @@
         "kind": "archive",
         "path": "METAL GEAR SOLID Peace Walker/METAL-GEAR-SOLID-PEACE-WALKER-v1.1.0.zip",
         "sha256": "00d17d8198d4b7cb241d03167ae63a1a0015ce8fbda711d0b905806b2352a15c",
+        "files_sha256": "7a47ebb18928ee7c3dfea278742cebf8e29cb34e57faba7bb64e3b69c3a6c67e",
         "destination": "mgspw"
       },
       "files": ["mgspw/winmm.dll", "mgspw/MGSPW_ARFix.asi", "mgspw/MGSPW_ARFix.ini"],
@@ -3742,7 +3861,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/MGSVFix/MGSVFix_0.0.3.zip",
-        "sha256": "e552d512c758d39a9b3c62703ffec9352a498d82509ae503f838398482b65744"
+        "sha256": "e552d512c758d39a9b3c62703ffec9352a498d82509ae503f838398482b65744",
+        "files_sha256": "bf770db039bb04967fa30c5b7b2229b696cf2796dacc688e5626979a78b71a02"
       },
       "files": [
         "MGSVFix.asi",
@@ -3779,7 +3899,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/MGSVFix/MGSVFix_0.0.3.zip",
-        "sha256": "e552d512c758d39a9b3c62703ffec9352a498d82509ae503f838398482b65744"
+        "sha256": "e552d512c758d39a9b3c62703ffec9352a498d82509ae503f838398482b65744",
+        "files_sha256": "bf770db039bb04967fa30c5b7b2229b696cf2796dacc688e5626979a78b71a02"
       },
       "files": [
         "MGSVFix.asi",
@@ -3816,7 +3937,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/MGSDeltaFix/MGSDeltaFix_0.0.6.zip",
-        "sha256": "b57fe2027ece7a3abcc70cc1b08272a42adf6fad2f2b0bc359c02d4c2cefcf9e"
+        "sha256": "b57fe2027ece7a3abcc70cc1b08272a42adf6fad2f2b0bc359c02d4c2cefcf9e",
+        "files_sha256": "38b506e5007fef71b030c9dc094351e1ea7207a2ee2acb871c501e0e4b7ba2da"
       },
       "files": [
         "MGSDeltaFix.asi",
@@ -3853,7 +3975,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/MetaphorFix/MetaphorFix_0.8.5.zip",
-        "sha256": "9325f5d5b2ebdc62a7b7127b69ec4e187a6ec75c8e1aa4efb2f1c65284e9a9fc"
+        "sha256": "9325f5d5b2ebdc62a7b7127b69ec4e187a6ec75c8e1aa4efb2f1c65284e9a9fc",
+        "files_sha256": "b9970a4c2a33c330a660e7afaf51192e38c359ea8c2a93b698f9df6510911bb4"
       },
       "files": [
         "MetaphorFix.asi",
@@ -3890,7 +4013,8 @@
       "source": {
         "kind": "archive",
         "path": "Mina the Hollower/Mina-the-Hollower-v1.2.0.zip",
-        "sha256": "fca6cc650d4e236af507032d4d52f405bc9f6a6f864c65ed5ffab5acf080db86"
+        "sha256": "fca6cc650d4e236af507032d4d52f405bc9f6a6f864c65ed5ffab5acf080db86",
+        "files_sha256": "028aa4ef7b971a677df16d0926e2d47b70bcae6578022169097b1dc8f26c072f"
       },
       "files": ["dxgi.dll", "MinaTheHollower_ARFix.asi", "MinaTheHollower_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "MinaTheHollower_ARFix.ini",
@@ -3908,7 +4032,8 @@
       "source": {
         "kind": "archive",
         "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.5.0.zip",
-        "sha256": "9c3fb469d51a7825c44d175782c887754b64c6db99c5132ccc3f2c1d63d4a60b"
+        "sha256": "9c3fb469d51a7825c44d175782c887754b64c6db99c5132ccc3f2c1d63d4a60b",
+        "files_sha256": "a1d80d01167cc421b74bc7319c5a9e27b1fe5f025237f4936fc6853cda657133"
       },
       "files": ["dinput8.dll", "MHRiseFix.asi", "MHRiseFix.ini"],
       "ini_file": "MHRiseFix.ini",
@@ -3924,7 +4049,8 @@
       "source": {
         "kind": "archive",
         "path": "Monster Hunter Stories 3/Monster-Hunter-Stories-3-v1.2.0.zip",
-        "sha256": "adef373a91605368420b3e15d9affa5cec47db7485e00b533f053e6ec6595ad4"
+        "sha256": "adef373a91605368420b3e15d9affa5cec47db7485e00b533f053e6ec6595ad4",
+        "files_sha256": "bdfba4d826014315dd4210f53463bcf9d29edc840866817a2ecd3c52e84c78e9"
       },
       "files": ["winhttp.dll", "MHStories3_ARFix.asi", "MHStories3_ARFix.ini", "MHStories3_Compat.asi"],
       "ini_file": "MHStories3_ARFix.ini",
@@ -3940,7 +4066,8 @@
       "source": {
         "kind": "archive",
         "path": "Monster Hunter Wilds/Monster-Hunter-Wilds-v1.1.0.zip",
-        "sha256": "f97863c2ef8bab6385c7a7b12f3ee3dd05053a76e581dbc406ad096fc8571546"
+        "sha256": "f97863c2ef8bab6385c7a7b12f3ee3dd05053a76e581dbc406ad096fc8571546",
+        "files_sha256": "741d5933946d4d3321ffeb56a4b0affad8a7dc3df659fd28ec0e732c1dae916c"
       },
       "files": ["winhttp.dll", "MHWilds_ARFix.asi", "MHWilds_ARFix.ini", "MHWilds_Compat.asi"],
       "ini_file": "MHWilds_ARFix.ini",
@@ -3957,7 +4084,8 @@
       "source": {
         "kind": "archive",
         "path": "Monster Hunter World/Monster-Hunter-World-v1.2.0.zip",
-        "sha256": "e3815123593527df4e4db895278606941d12fe71fcb0d8e74305a6accf82879e"
+        "sha256": "e3815123593527df4e4db895278606941d12fe71fcb0d8e74305a6accf82879e",
+        "files_sha256": "d8db7abbaa56b4bf2eeb53b5cff77a1f2f025815fa131182fb436a1f46935557"
       },
       "files": ["dinput8.dll", "MonsterHunterWorld_ARFix.asi", "MonsterHunterWorld_ARFix.ini"],
       "ini_file": "MonsterHunterWorld_ARFix.ini",
@@ -3974,6 +4102,7 @@
         "kind": "archive",
         "path": "Mortal Kombat 1/Mortal-Kombat-1-v1.0.0.zip",
         "sha256": "45a3969c5b880c5d3d4c59ce55d63ae5aaa4d0bf4a687dc1f68a8f4aa950d64e",
+        "files_sha256": "ee761ddbb2bbf1b9f754239320f66ea101e8492da062180fe7438510cd573b27",
         "destination": "MK12/Binaries/Win64"
       },
       "files": ["MK12/Binaries/Win64/winhttp.dll", "MK12/Binaries/Win64/MK1_ARFix.asi", "MK12/Binaries/Win64/MK1_ARFix.ini"],
@@ -3991,6 +4120,7 @@
         "kind": "archive",
         "path": "Mortal Kombat 11/Mortal-Kombat-11-v1.1.1.zip",
         "sha256": "0d147805373552e2adbb02c4a4c57d46338f371b5b87cb16d6aed2dd498a6f37",
+        "files_sha256": "352b79fe9a6f780ebb33e0607cd5853f61fd5c14ee405c54ca1131f7c7316eff",
         "destination": "Binaries/Retail"
       },
       "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/MK11_ARFix.asi", "Binaries/Retail/MK11_ARFix.ini"],
@@ -4006,7 +4136,8 @@
       "source": {
         "kind": "archive",
         "path": "NARUTO SHIPPUDEN Ultimate Ninja STORM 4/NARUTO-SHIPPUDEN-Ultimate-Ninja-STORM-4-v1.0.0.zip",
-        "sha256": "9d47c8e7f56950a3a1d6bfafc1a3baca718c33d25413f7e7609bdf971bff1721"
+        "sha256": "9d47c8e7f56950a3a1d6bfafc1a3baca718c33d25413f7e7609bdf971bff1721",
+        "files_sha256": "a7679d838304f940112e108d7c1c64e6e398c7b44749fb211dc1472e99cec993"
       },
       "files": ["winmm.dll", "NSUNS4_ARFix.asi", "NSUNS4_ARFix.ini"],
       "ini_file": "NSUNS4_ARFix.ini",
@@ -4022,7 +4153,8 @@
       "source": {
         "kind": "archive",
         "path": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS/NARUTO-X-BORUTO-Ultimate-Ninja-STORM-CONNECTIONS-v1.0.0.zip",
-        "sha256": "059eb7a076ddc0275ef593e1e816eeb82ef3f7763abf1f33743bad58dc625c73"
+        "sha256": "059eb7a076ddc0275ef593e1e816eeb82ef3f7763abf1f33743bad58dc625c73",
+        "files_sha256": "29388965d21c4ca8ece4c65b0735a3f3697b9f704c991528171c0f9eef2e111a"
       },
       "files": ["dinput8.dll", "NSUNSC_ARFix.asi", "NSUNSC_ARFix.ini"],
       "ini_file": "NSUNSC_ARFix.ini",
@@ -4038,7 +4170,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/NiNoKuni2Fix/NiNoKuni2Fix_0.0.1.zip",
-        "sha256": "0f90c2f5ea093ec064d209139ed045a404ac666d737f39ee3fddd58527c4551b"
+        "sha256": "0f90c2f5ea093ec064d209139ed045a404ac666d737f39ee3fddd58527c4551b",
+        "files_sha256": "6d1db314a0409f0c27b52ae2482b8ab3fa5ee228e2ed279faae3b703d7e021c1"
       },
       "files": [
         "LICENSES.txt",
@@ -4076,7 +4209,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/NiNoKuniFix/NiNoKuniFix_0.0.1.zip",
-        "sha256": "0bde3aad776091d4c803bb05a58d3338ee717e53cf9cfa1f7fd8b26d32e34510"
+        "sha256": "0bde3aad776091d4c803bb05a58d3338ee717e53cf9cfa1f7fd8b26d32e34510",
+        "files_sha256": "1ac5c6a66255f2340b6ae191f80f4151ee477dca2fd6a46569614dd0bf29f743"
       },
       "files": [
         "NiNoKuniFix.asi",
@@ -4113,7 +4247,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/NierReplicantFix/NierReplicantFix_0.0.1.zip",
-        "sha256": "f968cd2ac313cec6e265c4f5bb36a1209378ee11b0ce612c9763e8a490c7a363"
+        "sha256": "f968cd2ac313cec6e265c4f5bb36a1209378ee11b0ce612c9763e8a490c7a363",
+        "files_sha256": "4b492e216f32ef71bbcdf5579e38d60be2c999e1673054252007c29854524bfd"
       },
       "files": [
         "NierReplicantFix.asi",
@@ -4150,7 +4285,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/NinjaGaidenMCFix/NinjaGaidenMCFix_0.0.1.zip",
-        "sha256": "921b436dd8e1121f82184a7adb388e0738ba016ff9bdbff93584d41eebae5c94"
+        "sha256": "921b436dd8e1121f82184a7adb388e0738ba016ff9bdbff93584d41eebae5c94",
+        "files_sha256": "a814b32a2fb0006391464825bc47567b168de92bcf72fe5c8230f188837c422c"
       },
       "files": [
         "NinjaGaidenMCFix.asi",
@@ -4210,7 +4346,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/NinjaGaidenMCFix/NinjaGaidenMCFix_0.0.1.zip",
-        "sha256": "921b436dd8e1121f82184a7adb388e0738ba016ff9bdbff93584d41eebae5c94"
+        "sha256": "921b436dd8e1121f82184a7adb388e0738ba016ff9bdbff93584d41eebae5c94",
+        "files_sha256": "a814b32a2fb0006391464825bc47567b168de92bcf72fe5c8230f188837c422c"
       },
       "files": [
         "NinjaGaidenMCFix.asi",
@@ -4249,7 +4386,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/Nioh2Fix/Nioh2Fix_0.0.3.zip",
-        "sha256": "75058d2b9f0b254acfe53266e485b692ece7673565986909585393e92379c2dd"
+        "sha256": "75058d2b9f0b254acfe53266e485b692ece7673565986909585393e92379c2dd",
+        "files_sha256": "7b48600897f5201908d3a2bdb8df13cf907e1899ae0f97038c36641123502dcf"
       },
       "files": [
         "Nioh2Fix.asi",
@@ -4287,7 +4425,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/Nioh3Fix/Nioh3Fix_0.0.6.zip",
-        "sha256": "f1ff24cc71351cd82bae9e24ed36795c9b9947552260afd0e0982e65dbf762f4"
+        "sha256": "f1ff24cc71351cd82bae9e24ed36795c9b9947552260afd0e0982e65dbf762f4",
+        "files_sha256": "2070448b3781e7f3b86615f8ce433234abac9869b93c37a21a3760e6cd783559"
       },
       "files": [
         "Nioh3Fix.asi",
@@ -4325,7 +4464,8 @@
       "source": {
         "kind": "archive",
         "path": "Nioh Complete Edition/Nioh-Complete-Edition-v1.2.0.zip",
-        "sha256": "70e64ff171b27419bdf62d53514598ec01dda0cfccb8c605af233d7bd0248ffd"
+        "sha256": "70e64ff171b27419bdf62d53514598ec01dda0cfccb8c605af233d7bd0248ffd",
+        "files_sha256": "d188e042f390d6f1a3c8b68a2fd220149631c60c4f4d803ea45c3de688c6f2da"
       },
       "files": ["dinput8.dll", "Nioh_ARFix.asi", "Nioh_ARFix.ini"],
       "ini_file": "Nioh_ARFix.ini",
@@ -4341,7 +4481,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/NoSleepForKanameDateFix/NoSleepForKanameDateFix_0.0.1.zip",
-        "sha256": "5f3a386efe76440f57ddcbf488b16ddff53663a5efb3adc4cf1cfa378e806a20"
+        "sha256": "5f3a386efe76440f57ddcbf488b16ddff53663a5efb3adc4cf1cfa378e806a20",
+        "files_sha256": "1b22641803f10515f32755700bc61755b2af0e0c74ad6ca2bf3d15254b7c5a97"
       },
       "files": [
         "BepInEx/config/BepInEx.cfg",
@@ -4604,7 +4745,8 @@
       "source": {
         "kind": "archive",
         "path": "Noita/Noita-v1.1.1.zip",
-        "sha256": "d95c39929677024d8d5e02b089769efe84dd94efe66b5de31e7125051b4065ef"
+        "sha256": "d95c39929677024d8d5e02b089769efe84dd94efe66b5de31e7125051b4065ef",
+        "files_sha256": "5d41c82e5e32de450c3c7b98e1d654747032a881a29c7c5e77c7feff48a8a971"
       },
       "files": ["winmm.dll", "Noita_ARFix.asi", "Noita_ARFix.ini"],
       "ini_file": "Noita_ARFix.ini",
@@ -4620,7 +4762,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/Octopath0Fix/Octopath0Fix_0.0.4.zip",
-        "sha256": "f40b5a54847e445d312eda2d0977656fea7b4b63a169913d415809cffdcc9a69"
+        "sha256": "f40b5a54847e445d312eda2d0977656fea7b4b63a169913d415809cffdcc9a69",
+        "files_sha256": "7ee5bfe6e5c9d1a6b349fae340aa5382471c9f800ca70d131323cbd48b61e865"
       },
       "files": [
         "Octopath_Traveler0/Binaries/Win64/Octopath0Fix.asi",
@@ -4659,6 +4802,7 @@
         "kind": "archive",
         "path": "OCTOPATH TRAVELER/OCTOPATH-TRAVELER-v1.1.0.zip",
         "sha256": "70c6ac21dac1ac0a81620283c944ddecbd8bc2546a19279a9dab218f99af0ebc",
+        "files_sha256": "4a2da3302c022f2a6a47166611baa3e98b06267433166ed319d188213e1cba8b",
         "destination": "Octopath_Traveler/Binaries/Win64"
       },
       "files": ["Octopath_Traveler/Binaries/Win64/winhttp.dll", "Octopath_Traveler/Binaries/Win64/OctopathTraveler_ARFix.asi", "Octopath_Traveler/Binaries/Win64/OctopathTraveler_ARFix.ini"],
@@ -4676,6 +4820,7 @@
         "kind": "archive",
         "path": "external/Lyall/Octopath2Fix/Octopath2Fix_0.9.0.zip",
         "sha256": "f36c6c6e8ff0f7410cb92e4277217ec0f1193d5ceafa5f696daace602158b418",
+        "files_sha256": "6fcd197e20b51589b164d62078b6ff110330909a053773f79bc6fad8ff409eab",
         "destination": "Octopath_Traveler2/Binaries/Win64"
       },
       "files": [
@@ -4713,7 +4858,8 @@
       "source": {
         "kind": "archive",
         "path": "ONE PIECE PIRATE WARRIORS 3/One-Piece-Pirate-Warriors-3-v1.0.0.zip",
-        "sha256": "c0dd9642cb39c339cde47185df825ff87d29947aacbf5a31027fd7c14e4a51a8"
+        "sha256": "c0dd9642cb39c339cde47185df825ff87d29947aacbf5a31027fd7c14e4a51a8",
+        "files_sha256": "ed90378d255187e731ed56785d35e4ef2c5dd17000fce11e0d33f2d13282196e"
       },
       "files": ["dinput8.dll", "OPPW3_ARFix.asi", "OPPW3_ARFix.ini"],
       "ini_file": "OPPW3_ARFix.ini",
@@ -4729,7 +4875,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/OPPW4Fix/OPPW4Fix_0.0.4.zip",
-        "sha256": "49206167a08244e112bf6c3a2f409e7de08c847de6db178669b2d9a47a9a06b3"
+        "sha256": "49206167a08244e112bf6c3a2f409e7de08c847de6db178669b2d9a47a9a06b3",
+        "files_sha256": "ef94ee8c8a649e2ca01314b44c21064e76b4341569ca940a2eaa33857034fc32"
       },
       "files": [
         "OPPW4Fix.asi",
@@ -4768,7 +4915,8 @@
       "source": {
         "kind": "archive",
         "path": "Onimusha Way of the Sword/Onimusha-Way-of-the-Sword-v1.2.0.zip",
-        "sha256": "3a963be989362a1877b8d5817a294bf9b5e8b4bd52ab5f32640f14b23a106cb3"
+        "sha256": "3a963be989362a1877b8d5817a294bf9b5e8b4bd52ab5f32640f14b23a106cb3",
+        "files_sha256": "8e2bd7bbc56abcec58d5eb733ff735cea75d96b182b97cb2636da714c99a553c"
       },
       "files": ["winhttp.dll", "global.ini", "OnimushaWotS_ARFix.asi", "OnimushaWotS_ARFix.ini", "OnimushaWotS_Compat.asi"],
       "ini_file": "OnimushaWotS_ARFix.ini",
@@ -4784,7 +4932,8 @@
       "source": {
         "kind": "archive",
         "path": "Ori and the Blind Forest Definitive Edition/Ori-and-the-Blind-Forest-Definitive-Edition-v1.1.2.zip",
-        "sha256": "a14532bbe2bb58ed74bd07bc3bce100beb88d2f2dffbb09b1ca9c27f8aebe669"
+        "sha256": "a14532bbe2bb58ed74bd07bc3bce100beb88d2f2dffbb09b1ca9c27f8aebe669",
+        "files_sha256": "14101123217dd84efe5d6fc8a5c141028e1b5d84775586e2c500dff850d802d6"
       },
       "files": ["oriDE_Data/Managed/Assembly-CSharp.dll", "winmm.dll", "Ori1_ARFix.asi", "Ori1_ARFix.ini"],
       "backups": [
@@ -4803,7 +4952,8 @@
       "source": {
         "kind": "archive",
         "path": "Ori and the Will of the Wisps/Ori-and-the-Will-of-the-Wisps-v1.3.0.zip",
-        "sha256": "ed2409a9a4ba25be18d3027755deea9bdbd7e5cd22b2fab085e195e77ee253ab"
+        "sha256": "ed2409a9a4ba25be18d3027755deea9bdbd7e5cd22b2fab085e195e77ee253ab",
+        "files_sha256": "c5e15e0c4bbb7000c44c25381ac5399314a21933782555539e36f8cd7d718b09"
       },
       "files": ["version.dll", "OriARFix.asi", "OriARFix.ini"],
       "ini_file": "OriARFix.ini",
@@ -4820,6 +4970,7 @@
         "kind": "archive",
         "path": "Palworld/Palworld-v1.2.0.zip",
         "sha256": "43d7a6d3ce1ab68138b7a73c62dda2becea40ba83fbf753062b6b4cbd736edca",
+        "files_sha256": "8e6de79d87e0621185b1bea495706800d729bd18fc41d40d1f157fc7276ebd81",
         "destination": "Pal/Binaries/Win64"
       },
       "files": ["Pal/Binaries/Win64/winmm.dll", "Pal/Binaries/Win64/Palworld_ARFix.asi", "Pal/Binaries/Win64/Palworld_ARFix.ini"],
@@ -4836,7 +4987,8 @@
       "source": {
         "kind": "archive",
         "path": "Pentiment/Pentiment-v0.3.0.zip",
-        "sha256": "86fc4c30e5ab77db5004c913fcddfff4e59a5a5eb9811190b4c1020bf4cb4e7e"
+        "sha256": "86fc4c30e5ab77db5004c913fcddfff4e59a5a5eb9811190b4c1020bf4cb4e7e",
+        "files_sha256": "ac644fb326c48464db425f34714b0b608aa4ae7b795463b6aa442a162228ed16"
       },
       "files": ["winhttp.dll", "Pentiment_ARFix.asi", "Pentiment_ARFix.ini"],
       "ini_file": "Pentiment_ARFix.ini",
@@ -4854,6 +5006,7 @@
         "kind": "archive",
         "path": "external/Lyall/P3RFix/P3RFix_1.2.4.zip",
         "sha256": "992d9b33504950fc62f69c21b2c65eb7300f98ee6787c8795655b5a8322ada29",
+        "files_sha256": "1768acfe0ab8e06824087f072bcb2e46ecdb54244997c22be1eb86647175faf7",
         "destination": "P3R/Binaries/Win64"
       },
       "files": [
@@ -4892,7 +5045,8 @@
       "source": {
         "kind": "archive",
         "path": "Persona 4 Golden/Persona-4-Golden-v1.4.0.zip",
-        "sha256": "f52d1c8f9f891d3943e5416cff8cadab1f86e3fec7f1ad8533a0b955eed9077a"
+        "sha256": "f52d1c8f9f891d3943e5416cff8cadab1f86e3fec7f1ad8533a0b955eed9077a",
+        "files_sha256": "fdc13ab10f56c6b2b510938dccf43f36cc3b299a15a7d923b41888b6254b4d92"
       },
       "files": ["dinput8.dll", "P4G_ARFix.asi", "P4G_ARFix.ini"],
       "ini_file": "P4G_ARFix.ini",
@@ -4908,7 +5062,8 @@
       "source": {
         "kind": "archive",
         "path": "Persona 5 Royal/Persona-5-Royal-v2.5.0.zip",
-        "sha256": "718b5c6283b8ee9315b1ad879081f8162a1a207c7172116982d6d816752b5969"
+        "sha256": "718b5c6283b8ee9315b1ad879081f8162a1a207c7172116982d6d816752b5969",
+        "files_sha256": "405ae9137834ea590d72a8042e0dbce90cd79a642972d6b19985d64d05a295da"
       },
       "files": ["dinput8.dll", "P5R_ARFix.asi", "P5R_ARFix.ini"],
       "ini_file": "P5R_ARFix.ini",
@@ -4925,7 +5080,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/P5StrikersFix/P5StrikersFix_1.0.2.zip",
-        "sha256": "a7a5f48157f87c4e1dace0929c9758be5942a0fc19d85907519619c892300aad"
+        "sha256": "a7a5f48157f87c4e1dace0929c9758be5942a0fc19d85907519619c892300aad",
+        "files_sha256": "a2db566523085470956e134133c291d206447e06e519b18c234c839e04c96168"
       },
       "files": [
         "LICENSES.txt",
@@ -4966,6 +5122,7 @@
         "kind": "archive",
         "path": "Phantom Blade Zero/Phantom-Blade-Zero-v1.1.0.zip",
         "sha256": "34f8b0c8c26bbfee90f7551d1c185282a1cf6b3937134006b722e261977351a0",
+        "files_sha256": "5da65e323e231bf78da43a000925f08687fcbd1641cbed00680b2aa2f364b63d",
         "destination": "platform/steam"
       },
       "files": ["platform/steam/winhttp.dll", "platform/steam/PBZ_ARFix.asi", "platform/steam/PBZ_ARFix.ini"],
@@ -4983,7 +5140,8 @@
       "source": {
         "kind": "archive",
         "path": "Phoenix Wright Ace Attorney Trilogy/Phoenix-Wright-Ace-Attorney-Trilogy-v1.1.0.zip",
-        "sha256": "09f2739e2dc4d376f21dd625ee16e984200336237dec89e6d1db910431da2463"
+        "sha256": "09f2739e2dc4d376f21dd625ee16e984200336237dec89e6d1db910431da2463",
+        "files_sha256": "9b069c558e571aa73949ca84caf1de863138dbcbebe615bfa97366e156ef7d22"
       },
       "files": [
         "PWAAT_Data/Managed/Assembly-CSharp.dll",
@@ -5010,7 +5168,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Twig/PvZWidescreenSteam/PvZWidescreenForSteam.zip",
-        "sha256": "f51f73fc1e6e4bea38fd444258c1042b756abc0491a32d0fc5b2c82d12b22d5d"
+        "sha256": "f51f73fc1e6e4bea38fd444258c1042b756abc0491a32d0fc5b2c82d12b22d5d",
+        "files_sha256": "22a2e242891806814b9fd8a94bfc3903e3d6cf7831854ae24ef9589b82fd1b5b"
       },
       "files": ["PlantsVsZombies.exe", "main.pak", "pvzgame.exe"],
       "backups": [
@@ -5054,7 +5213,8 @@
       "source": {
         "kind": "archive",
         "path": "PRAGMATA/PRAGMATA-v1.2.0.zip",
-        "sha256": "31fb99a814ed9d3d6da46fed3c6ecba199bc4c39955bb2d28a7aad0b98a4e54f"
+        "sha256": "31fb99a814ed9d3d6da46fed3c6ecba199bc4c39955bb2d28a7aad0b98a4e54f",
+        "files_sha256": "e19fad31486f7ef0495fcaeea7447be9434db7f89320621f0c8d76e0b2170475"
       },
       "files": ["dinput8.dll", "PRAGMATA_ARFix.asi", "PRAGMATA_ARFix.ini", "PRAGMATA_Compat.asi"],
       "ini_file": "PRAGMATA_ARFix.ini",
@@ -5070,7 +5230,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/PoPTLCFix/PoPTLCFix_0.8.6.zip",
-        "sha256": "43a8957bec7da9ea9937ea183b3f841f8a5d39dc6d4fa37984be33f3efae3430"
+        "sha256": "43a8957bec7da9ea9937ea183b3f841f8a5d39dc6d4fa37984be33f3efae3430",
+        "files_sha256": "4dc6db479b3545704013bd297fc2519d64f84afc6bec4c3eecfeb60f79b1869c"
       },
       "display_tags": ["may-be-outdated"],
       "files": [
@@ -5332,7 +5493,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/RaidouFix/RaidouFix_0.0.4.zip",
-        "sha256": "576b07ac2008c1d1cd8dc425acb6f7cbe34989b660c5479808b406d5e1b95591"
+        "sha256": "576b07ac2008c1d1cd8dc425acb6f7cbe34989b660c5479808b406d5e1b95591",
+        "files_sha256": "3e566a7245f1c13f2a33dc95950ec29a7567e449a7df997df1042a5c0829d422"
       },
       "files": [
         "BepInEx/config/BepInEx.cfg",
@@ -5595,7 +5757,8 @@
       "source": {
         "kind": "archive",
         "path": "Rain World/Rain-World-v1.0.1.zip",
-        "sha256": "0c5dac5f4c2afbd278b9629a11852fa26099f0854f58a1f88f640f612c9c76c5"
+        "sha256": "0c5dac5f4c2afbd278b9629a11852fa26099f0854f58a1f88f640f612c9c76c5",
+        "files_sha256": "3247ecb0cdadd904211ceef1079b5c3b21422d34a474d196461a8cbdf26aa27d"
       },
       "files": ["winmm.dll", "RainWorld_ARFix.asi", "RainWorld_ARFix.ini"],
       "ini_file": "RainWorld_ARFix.ini",
@@ -5611,7 +5774,8 @@
       "source": {
         "kind": "archive",
         "path": "Rayman Legends/Rayman-Legends-v2.1.0.zip",
-        "sha256": "ff18b29dca90f861f3dc800b57c3041837c588ef852b8ccb3804cc81a56efc33"
+        "sha256": "ff18b29dca90f861f3dc800b57c3041837c588ef852b8ccb3804cc81a56efc33",
+        "files_sha256": "2e339b5e2fa64b11b550d5d3df677c5c8a8b4c26b8308965b0b481cfb6d807fa"
       },
       "files": ["dinput8.dll", "RaymanLegends_ARFix.asi", "RaymanLegends_ARFix.ini"],
       "ini_file": "RaymanLegends_ARFix.ini",
@@ -5627,7 +5791,8 @@
       "source": {
         "kind": "archive",
         "path": "Rayman Legends Retold/Rayman-Legends-Retold-v1.0.1.zip",
-        "sha256": "78e31ae14b685749fd073928996879b703e4207faa73f8e91f1ab9eead44fae4"
+        "sha256": "78e31ae14b685749fd073928996879b703e4207faa73f8e91f1ab9eead44fae4",
+        "files_sha256": "05b50d0f7b5149ecebdf88c8b503a0b8ecde0d46ed724a040328a77ce4996dff"
       },
       "files": ["dinput8.dll", "RaymanLegendsRetold_ARFix.asi", "RaymanLegendsRetold_ARFix.ini"],
       "ini_file": "RaymanLegendsRetold_ARFix.ini",
@@ -5642,7 +5807,8 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil 0/Resident-Evil-0-v1.1.0.zip",
-        "sha256": "01b5882ec5bd72b9b85b57538ec3c0245347f47eeaeda7ebcfb19a674a0671a9"
+        "sha256": "01b5882ec5bd72b9b85b57538ec3c0245347f47eeaeda7ebcfb19a674a0671a9",
+        "files_sha256": "3cf21f4aee23c704782d04e757c2d4658d446216b9b8dc18e5c7e10fd82f9c81"
       },
       "files": ["dinput8.dll", "ResidentEvil0_ARFix.asi", "ResidentEvil0_ARFix.ini"],
       "ini_file": "ResidentEvil0_ARFix.ini",
@@ -5660,7 +5826,8 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil 2 Remake/Resident-Evil-2-Remake-v1.7.0.zip",
-        "sha256": "ccec8a40fd84243c54b22086878fc48965d16100fd0a901c19e32a724f1a847a"
+        "sha256": "ccec8a40fd84243c54b22086878fc48965d16100fd0a901c19e32a724f1a847a",
+        "files_sha256": "2e75afecb96edd17e96114a4cc6b86d3d6866f170c49de1fcf20165b580c64d2"
       },
       "files": ["winhttp.dll", "global.ini", "RE2_ARFix.asi", "RE2_ARFix.ini"],
       "ini_file": "RE2_ARFix.ini",
@@ -5677,7 +5844,8 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil 3 Remake/Resident-Evil-3-Remake-v1.8.0.zip",
-        "sha256": "93411bbfeba98860508a20e45adb1e1a10181252b1415743f15fd4b20490595b"
+        "sha256": "93411bbfeba98860508a20e45adb1e1a10181252b1415743f15fd4b20490595b",
+        "files_sha256": "74f647703716c38e7c8fa4b24458a681822d4c4d1cd0855272968c7366098734"
       },
       "files": ["winhttp.dll", "global.ini", "RE3_ARFix.asi", "RE3_ARFix.ini"],
       "ini_file": "RE3_ARFix.ini",
@@ -5694,6 +5862,7 @@
         "kind": "archive",
         "path": "Resident Evil 4 2005/Resident-Evil-4-2005-v1.1.0.zip",
         "sha256": "bfec6291d054564e4ee1c06df9b24738de8d647a4a921b20d4e81623335872d4",
+        "files_sha256": "084709676d07ae30a00660b9b84b6f700f8a213089b00aa34ddcc1d4a3054546",
         "destination": "Bin32"
       },
       "files": ["Bin32/dinput8.dll", "Bin32/RE4_2005_ARFix.asi", "Bin32/RE4_2005_ARFix.ini"],
@@ -5711,7 +5880,8 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil 4 Remake/Resident-Evil-4-Remake-v1.7.0.zip",
-        "sha256": "62de4ca33d800baddc5fad59dabda056b9c10078e7d42ff12b3f793dc9a110a6"
+        "sha256": "62de4ca33d800baddc5fad59dabda056b9c10078e7d42ff12b3f793dc9a110a6",
+        "files_sha256": "9508ee02d80d65284e69851c4ac6bd200eb27da1495fa28206267928d7633dab"
       },
       "files": ["winhttp.dll", "global.ini", "RE4_ARFix.asi", "RE4_ARFix.ini"],
       "ini_file": "RE4_ARFix.ini",
@@ -5727,7 +5897,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/RE5Fix/RE5Fix_1.0.5.zip",
-        "sha256": "9421bc7876443cc3f0a2553a3ac1b0b1e6c55e56e053b3fb6a260084108d6fa8"
+        "sha256": "9421bc7876443cc3f0a2553a3ac1b0b1e6c55e56e053b3fb6a260084108d6fa8",
+        "files_sha256": "9a806147a80ec5d93c577e9744df10f46eedc358c58b67047a7e7f773b8c6a12"
       },
       "files": [
         "dinput8.dll",
@@ -5765,7 +5936,8 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil 7/Resident-Evil-7-v1.6.0.zip",
-        "sha256": "f7fa20780f552fa6ac79c183d58d6c38c8c6c1cf70babbe84052371e89798ee8"
+        "sha256": "f7fa20780f552fa6ac79c183d58d6c38c8c6c1cf70babbe84052371e89798ee8",
+        "files_sha256": "8be6ab89994999776745fca87faf28ee0ea9ab9915752ad6f3191ba5c86f7fb3"
       },
       "files": ["winhttp.dll", "global.ini", "RE7_ARFix.asi", "RE7_ARFix.ini"],
       "ini_file": "RE7_ARFix.ini",
@@ -5781,7 +5953,8 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil HD Remaster/Resident-Evil-HD-Remaster-v1.1.0.zip",
-        "sha256": "3111a6384373f7193a80e4e5180c797f14672334f739c01b73566a8ae935c691"
+        "sha256": "3111a6384373f7193a80e4e5180c797f14672334f739c01b73566a8ae935c691",
+        "files_sha256": "a912f4e80a65b4586b5e2560374098c48dc93a8066932649b2a47e087d0caf34"
       },
       "files": ["dinput8.dll", "ResidentEvilHD_ARFix.asi", "ResidentEvilHD_ARFix.ini"],
       "ini_file": "ResidentEvilHD_ARFix.ini",
@@ -5798,7 +5971,8 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.4.0.zip",
-        "sha256": "9bad96e3dab74e6821f1105fde83e1195d882d54a3e054ece251a51316f8a860"
+        "sha256": "9bad96e3dab74e6821f1105fde83e1195d882d54a3e054ece251a51316f8a860",
+        "files_sha256": "627f5823bd53d4ca9960e4ec3f56b244f9d7006ac8b29e777bb36c03f36290fb"
       },
       "files": ["dinput8.dll", "RE9_ARFix.asi", "RE9_ARFix.ini", "RE9_Compat.asi"],
       "ini_file": "RE9_ARFix.ini",
@@ -5814,7 +5988,8 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil Village/Resident-Evil-Village-v1.6.0.zip",
-        "sha256": "5a12c1699b2fd8d8d31cdfe13335f24d8813fabab259be8438ed194f69581ec3"
+        "sha256": "5a12c1699b2fd8d8d31cdfe13335f24d8813fabab259be8438ed194f69581ec3",
+        "files_sha256": "449a47df788d6e4f73c60f2b7019dcd9cd709a676dc34fb636f5e8d862ba9c4f"
       },
       "files": [
         "winhttp.dll",
@@ -5835,7 +6010,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/RiseOfTheRoninFix/RiseOfTheRoninFix_0.0.4.zip",
-        "sha256": "78cd3f3d6243f181fb6d9c818adadeb1e2aff9f92404b84ab7ef2a32b5f05b13"
+        "sha256": "78cd3f3d6243f181fb6d9c818adadeb1e2aff9f92404b84ab7ef2a32b5f05b13",
+        "files_sha256": "25a393f2876f05b2e6f5c4dad5202c5029da04265bd8ea641f6e8851d7c604a2"
       },
       "files": [
         "RiseOfTheRoninFix.asi",
@@ -5875,6 +6051,7 @@
         "kind": "archive",
         "path": "Romancing SaGa 2 Revenge of the Seven/Romancing-SaGa-2-Revenge-of-the-Seven-v1.1.0.zip",
         "sha256": "ab729cfc1bca9567861e6ab1eeadca7f4a0fa8c963ce29a388997f631f25f927",
+        "files_sha256": "079e464756475e7dba9a575186b705974e0168e18c6005374354e8d865f328bc",
         "destination": "Game/Binaries/Win64"
       },
       "files": ["Game/Binaries/Win64/dxgi.dll", "Game/Binaries/Win64/RS2RotS_ARFix.asi", "Game/Binaries/Win64/RS2RotS_ARFix.ini"],
@@ -5892,6 +6069,7 @@
         "kind": "archive",
         "path": "Rune Factory Guardians of Azuma/Rune-Factory-Guardians-of-Azuma-v1.0.2.zip",
         "sha256": "97cddd1f083828847fca87150b58fd2d75679f6fdee1e9f3b1e28645f65cca65",
+        "files_sha256": "3dbf604096561817cd696421ac5999777e3f4ba288eb6987da67d276666c2b34",
         "destination": "Game/Binaries/Win64"
       },
       "files": ["Game/Binaries/Win64/dxgi.dll", "Game/Binaries/Win64/RuneFactoryAzuma_ARFix.asi", "Game/Binaries/Win64/RuneFactoryAzuma_ARFix.ini"],
@@ -5908,7 +6086,8 @@
       "source": {
         "kind": "archive",
         "path": "SAMURAI WARRIORS 4 DX/Samurai-Warriors-4-DX-v1.0.1.zip",
-        "sha256": "1b3145d18edfea6735bc4f8b574426b954a885fed962aaa1b1ff679eeb9e4bcc"
+        "sha256": "1b3145d18edfea6735bc4f8b574426b954a885fed962aaa1b1ff679eeb9e4bcc",
+        "files_sha256": "a30ae3e1f467c2f02aeb42bd95fe19af2e4b2ed5372bbd958fbdc3e7330e81da"
       },
       "files": ["dinput8.dll", "SW4DX_ARFix.asi", "SW4DX_ARFix.ini"],
       "ini_file": "SW4DX_ARFix.ini",
@@ -5924,7 +6103,8 @@
       "source": {
         "kind": "archive",
         "path": "SAMURAI WARRIORS 4-II/Samurai-Warriors-4-II-v1.0.0.zip",
-        "sha256": "58c728c5148e1edabbfd2b7e39cc016013c44b1baf353fc3d40feccc69871290"
+        "sha256": "58c728c5148e1edabbfd2b7e39cc016013c44b1baf353fc3d40feccc69871290",
+        "files_sha256": "e52cc4cab21077fc61c346a195481ce6dac80c5c3af26af08708273f86f3a7c3"
       },
       "files": ["dinput8.dll", "SW4II_ARFix.asi", "SW4II_ARFix.ini"],
       "ini_file": "SW4II_ARFix.ini",
@@ -5940,7 +6120,8 @@
       "source": {
         "kind": "archive",
         "path": "SAMURAI WARRIORS 5/Samurai-Warriors-5-v1.0.0.zip",
-        "sha256": "0cd549ad5365a21b058f8a7146f4d39caca637d369fa9679a1b73cdfb1c943e0"
+        "sha256": "0cd549ad5365a21b058f8a7146f4d39caca637d369fa9679a1b73cdfb1c943e0",
+        "files_sha256": "f494778665635d0829b5ca39f892c599e669cb80d315597c15d5a11b3ca86f85"
       },
       "files": ["dinput8.dll", "SW5_ARFix.asi", "SW5_ARFix.ini"],
       "ini_file": "SW5_ARFix.ini",
@@ -5956,7 +6137,8 @@
       "source": {
         "kind": "archive",
         "path": "Samurai Warriors Spirit of Sanada/Samurai-Warriors-Spirit-of-Sanada-v1.2.1.zip",
-        "sha256": "60aa237d6e0f1734160a0447fb4ab96bbb802ba04bf90b6a2fd9cf97d5eaaaad"
+        "sha256": "60aa237d6e0f1734160a0447fb4ab96bbb802ba04bf90b6a2fd9cf97d5eaaaad",
+        "files_sha256": "7d3a4bb6256fe019d593350c635fde77354b34637f96b05cb3b63ec4e774eba8"
       },
       "files": ["dinput8.dll", "SWSanada_ARFix.asi", "SWSanada_ARFix.ini"],
       "ini_file": "SWSanada_ARFix.ini",
@@ -5972,7 +6154,8 @@
       "source": {
         "kind": "archive",
         "path": "SANABI/SANABI-v1.2.0.zip",
-        "sha256": "098081f6dffe1a4d7af40b096e43bc36cfa05927b3d91a483f9d41ff6e4765d2"
+        "sha256": "098081f6dffe1a4d7af40b096e43bc36cfa05927b3d91a483f9d41ff6e4765d2",
+        "files_sha256": "1231073d71f83b6596dc64e19d5b69031e6f58ffcaa51acc6cb5e5a900690108"
       },
       "files": ["winmm.dll", "SNB_ARFix.asi", "SNB_ARFix.ini"],
       "ini_file": "SNB_ARFix.ini",
@@ -5989,6 +6172,7 @@
         "kind": "archive",
         "path": "SCARLET NEXUS/SCARLET-NEXUS-v1.1.0.zip",
         "sha256": "dd07baf653824ab7f34d7c6f436e68f3f8e6c62997631605519ba40a0dbc47a9",
+        "files_sha256": "14f867163aecdbd873b425a96df6d24eec348af7f263a0996d7ab4102874cee8",
         "destination": "ScarletNexus/Binaries/Win64"
       },
       "files": ["ScarletNexus/Binaries/Win64/dxgi.dll", "ScarletNexus/Binaries/Win64/ScarletNexus_ARFix.asi", "ScarletNexus/Binaries/Win64/ScarletNexus_ARFix.ini"],
@@ -6005,7 +6189,8 @@
       "source": {
         "kind": "archive",
         "path": "Sea of Stars/Sea-of-Stars-v1.1.1.zip",
-        "sha256": "abd976db6aa9f98e38a007111c75521f3e8d4b53a942e2e491060a5d3bcbdf9f"
+        "sha256": "abd976db6aa9f98e38a007111c75521f3e8d4b53a942e2e491060a5d3bcbdf9f",
+        "files_sha256": "c0d3beb9d8c8f01900c2155bc72c212644d788e34ec72e47231d3dea06d94e12"
       },
       "files": ["winhttp.dll", "SeaOfStars_ARFix.asi", "SeaOfStars_ARFix.ini"],
       "ini_file": "SeaOfStars_ARFix.ini",
@@ -6021,7 +6206,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/SekiroFix/SekiroFix_0.0.1.zip",
-        "sha256": "712643daba03247537ea8934e916b6c502ee78cb9f1c1dadc9e3e18f40e78ade"
+        "sha256": "712643daba03247537ea8934e916b6c502ee78cb9f1c1dadc9e3e18f40e78ade",
+        "files_sha256": "beb8e98ad372150858461e99f22c439e0b9b52cb913ef513a089f497507e0f7f"
       },
       "files": [
         "SekiroFix.asi",
@@ -6058,7 +6244,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/SotDFix/SotDFix_0.0.3.zip",
-        "sha256": "b3b892ec24ebe8ddf45d402f1763283d93104e989986a18d0135a514913cd405"
+        "sha256": "b3b892ec24ebe8ddf45d402f1763283d93104e989986a18d0135a514913cd405",
+        "files_sha256": "5fdb186c540638c63e16841b3ef6ab9bd9efc881940e434e121d8980ad36ec2c"
       },
       "files": [
         "SotDFix.asi",
@@ -6095,7 +6282,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/SMTVFix/SMTVFix_1.0.0.zip",
-        "sha256": "7d2a3afbd9054a71fa37ea16b01e886e43e75ec17697498dcd17120eaa758dad"
+        "sha256": "7d2a3afbd9054a71fa37ea16b01e886e43e75ec17697498dcd17120eaa758dad",
+        "files_sha256": "4aa3a9d416e732658ec3f9d3c9e05c10d3dd7a48da72f58aec1eabcff8e5cfe9"
       },
       "files": [
         "SMTVFix.asi",
@@ -6132,7 +6320,8 @@
       "source": {
         "kind": "archive",
         "path": "SHINOBI Art of Vengeance/SHINOBI-Art-of-Vengeance-v1.0.1.zip",
-        "sha256": "9497f1d58a196dd02d39ee7c91fc2534196ca5b3493fffda292f7195d273720e"
+        "sha256": "9497f1d58a196dd02d39ee7c91fc2534196ca5b3493fffda292f7195d273720e",
+        "files_sha256": "34447dea5b6798fcedb1b5e1ab88a2406c00a15f7a5115f70c4d70a36d8d1a63"
       },
       "files": ["winhttp.dll", "SHINOBI_AOV_ARFix.asi", "SHINOBI_AOV_ARFix.ini"],
       "ini_file": "SHINOBI_AOV_ARFix.ini",
@@ -6148,7 +6337,8 @@
       "source": {
         "kind": "archive",
         "path": "Shogun Showdown/Shogun-Showdown-v1.1.0.zip",
-        "sha256": "29f5901f1eae58a206ded38af355ed25f7f12979f0983e33d548005864cd99d3"
+        "sha256": "29f5901f1eae58a206ded38af355ed25f7f12979f0983e33d548005864cd99d3",
+        "files_sha256": "64803d4c495d7935db52eb047f9b95f2bfa5c8f2139a59fb0e3791ac90803c9c"
       },
       "files": ["winhttp.dll", "ShogunShowdown_ARFix.asi", "ShogunShowdown_ARFix.ini"],
       "display_tags": ["proton-only", "f9-zoom"],
@@ -6165,7 +6355,8 @@
       "source": {
         "kind": "archive",
         "path": "SIGNALIS/SIGNALIS-v1.1.0.zip",
-        "sha256": "c388d7e1b076c6d7e3ed18cdd124bc27d0d36da2b9778d81c31e7d2104fa08f3"
+        "sha256": "c388d7e1b076c6d7e3ed18cdd124bc27d0d36da2b9778d81c31e7d2104fa08f3",
+        "files_sha256": "b5009c06fd257668c41075219a2b27a3b361d48a4a37c848f70cfd0ee3e32a83"
       },
       "files": ["winhttp.dll", "SIGNALIS_ARFix.asi", "SIGNALIS_ARFix.ini"],
       "ini_file": "SIGNALIS_ARFix.ini",
@@ -6192,7 +6383,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/SHfFix/SHfFix_0.0.1.zip",
-        "sha256": "fc3f7926aaf929b3b72991d4115b4c863fabf431a9393e099dbd8d5e6e198163"
+        "sha256": "fc3f7926aaf929b3b72991d4115b4c863fabf431a9393e099dbd8d5e6e198163",
+        "files_sha256": "d5237083cda482131750670b800da8dc3e8676755cdd35ac871f9345cc562f55"
       },
       "files": [
         "SHfFix.asi",
@@ -6229,7 +6421,8 @@
       "source": {
         "kind": "archive",
         "path": "Sleeping Dogs Definitive Edition/Sleeping-Dogs-Definitive-Edition-v1.0.2.zip",
-        "sha256": "1ad209c0eb3d7f8045ac862d81e8cc6573b65e67988b258446bfd08203a8fc62"
+        "sha256": "1ad209c0eb3d7f8045ac862d81e8cc6573b65e67988b258446bfd08203a8fc62",
+        "files_sha256": "a53d8d3191ed7823777944508c0afa335a35ad78fc88a766e26ad9a9e429755b"
       },
       "files": ["winhttp.dll", "SleepingDogsDE_ARFix.asi", "SleepingDogsDE_ARFix.ini"],
       "ini_file": "SleepingDogsDE_ARFix.ini",
@@ -6246,7 +6439,8 @@
       "source": {
         "kind": "archive",
         "path": "Sonic Frontiers/Sonic-Frontiers-v1.0.0.zip",
-        "sha256": "5400dacd592a3071cfa1e95fbd5d92dbf0241caea4b6c52d42c2a00285d8d8cb"
+        "sha256": "5400dacd592a3071cfa1e95fbd5d92dbf0241caea4b6c52d42c2a00285d8d8cb",
+        "files_sha256": "30dfdd313153b6bc58c827f952a72b2840997ef010db6ca99f86fb22ae3a5751"
       },
       "files": ["dinput8.dll", "SonicFrontiers_ARFix.asi", "SonicFrontiers_ARFix.ini"],
       "ini_file": "SonicFrontiers_ARFix.ini",
@@ -6264,6 +6458,7 @@
         "kind": "archive",
         "path": "Sonic Racing CrossWorlds/Sonic-Racing-CrossWorlds-v1.0.0.zip",
         "sha256": "95a4b06f683408d9d200f1e52ce7e4ec9efc35ff6d098bec4a6902a36de6137d",
+        "files_sha256": "bc11846bcb33f11697002a0e2d1b865cba17c0f53162af3a0bbc45dd30b10578",
         "destination": "UNION/Binaries/Win64"
       },
       "files": ["UNION/Binaries/Win64/winmm.dll", "UNION/Binaries/Win64/CrossWorlds_ARFix.asi", "UNION/Binaries/Win64/CrossWorlds_ARFix.ini"],
@@ -6280,7 +6475,8 @@
       "source": {
         "kind": "archive",
         "path": "SONIC X SHADOW GENERATIONS/SONIC-X-SHADOW-GENERATIONS-v1.0.0.zip",
-        "sha256": "458dcc79611c6cc00dcaae1f02ea740b99c3207c53620830a223255f7a8eafde"
+        "sha256": "458dcc79611c6cc00dcaae1f02ea740b99c3207c53620830a223255f7a8eafde",
+        "files_sha256": "81bae87fce6ad8230fbb27dd254a7ce9c201c30e2659255944c6e20b95ded710"
       },
       "files": ["winmm.dll", "SonicShadow_ARFix.asi", "GenerationsARFix.asi", "SonicShadow_ARFix.ini"],
       "ini_file": "SonicShadow_ARFix.ini",
@@ -6295,7 +6491,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/SoulHackers2Fix/SoulHackers2Fix_v0.0.5.zip",
-        "sha256": "1e7ffbef85ae04f38ad6ced3082dc0fd083e17c1cb74ed9b4129538e08d9c7e2"
+        "sha256": "1e7ffbef85ae04f38ad6ced3082dc0fd083e17c1cb74ed9b4129538e08d9c7e2",
+        "files_sha256": "208bf7e060874d4d6197d828bbe743c0695d1620d122b35291735eb7cf80f4e3"
       },
       "files": [
         "BepInEx/core/BepInEx.Unity.Common.xml",
@@ -6550,6 +6747,7 @@
         "kind": "archive",
         "path": "Spyro Reignited Trilogy/Spyro-Reignited-Trilogy-v1.0.0.zip",
         "sha256": "51ca6e6c881aa2535e461fda605ce63f28721ec98a111779bfbfd0be724b6d01",
+        "files_sha256": "bf93ba40009154f0eb93302e933bfc7bf64f0d3df0d9ad8431934bb261170edd",
         "destination": "Falcon/Binaries/Win64"
       },
       "files": ["Falcon/Binaries/Win64/winhttp.dll", "Falcon/Binaries/Win64/Spyro_ARFix.asi", "Falcon/Binaries/Win64/Spyro_ARFix.ini"],
@@ -6566,7 +6764,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/SO4Fix/SO4Fix_0.9.1.zip",
-        "sha256": "8a145d3d83139a5db75f0564e061d4ea8f2b75b6a9f4d4c8eff7d0422eee7d22"
+        "sha256": "8a145d3d83139a5db75f0564e061d4ea8f2b75b6a9f4d4c8eff7d0422eee7d22",
+        "files_sha256": "2ba1b36ce70ede97236f03cf849721c885f5d0c7376708a385cf2d73445827c1"
       },
       "files": [
         "SO4Fix.asi",
@@ -6604,7 +6803,8 @@
       "source": {
         "kind": "archive",
         "path": "STAR OCEAN THE SECOND STORY R/STAR-OCEAN-THE-SECOND-STORY-R-v1.1.0.zip",
-        "sha256": "8bd23a5136548dd4521a9fae293952afb334e44972c3893db5870af41930f17c"
+        "sha256": "8bd23a5136548dd4521a9fae293952afb334e44972c3893db5870af41930f17c",
+        "files_sha256": "9d86ea4900eb4fd801598d548537df2d72eaeb4f33ef7452159d2fcebe12e800"
       },
       "files": ["winmm.dll", "SO2R_ARFix.asi", "SO2R_ARFix.ini"],
       "ini_file": "SO2R_ARFix.ini",
@@ -6620,7 +6820,8 @@
       "source": {
         "kind": "archive",
         "path": "Stranger of Paradise Final Fantasy Origin/Stranger-of-Paradise-Final-Fantasy-Origin-v1.0.1.zip",
-        "sha256": "b6babe06de8f9e51b3b8d21a937d365f177d8a76cf5e137bff93726282825de1"
+        "sha256": "b6babe06de8f9e51b3b8d21a937d365f177d8a76cf5e137bff93726282825de1",
+        "files_sha256": "3adf7a7394037163226ba5c913c799de0d0c21c9a5368ea632c329074237d3ec"
       },
       "files": ["dinput8.dll", "SOPFFO_ARFix.asi", "SOPFFO_ARFix.ini"],
       "ini_file": "SOPFFO_ARFix.ini",
@@ -6636,7 +6837,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/SyberiaTWBFix/SyberiaTWBFix_1.0.3.zip",
-        "sha256": "05059115ba4726e5c356cf431b02fcdcb85a637db737fc703fb58ba7750b34ed"
+        "sha256": "05059115ba4726e5c356cf431b02fcdcb85a637db737fc703fb58ba7750b34ed",
+        "files_sha256": "674182d0718c850248ab9161041d1344072ad5057cbc59d1259ad6d2541021e5"
       },
       "files": [
         "MelonLoader/Dependencies/CompatibilityLayers/Demeo.dll",
@@ -6770,6 +6972,7 @@
         "kind": "archive",
         "path": "Tales of Arise/Tales-of-Arise-v1.3.1.zip",
         "sha256": "9a9aafa498ac7e140ef1eacdf42f948147781c8b12363aaa711e020b8f2024db",
+        "files_sha256": "e5d39c8b1e210362ab70648fe9cc933e615e75a1f0e18e7a0219c51e15faa14f",
         "destination": "Arise/Binaries/Win64"
       },
       "files": [
@@ -6790,7 +6993,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/ToBRFix/ToBRFix_0.0.1.zip",
-        "sha256": "6981188ebdf6220f1925cd6e6b4f2e2b0bf408e3aafea950888c97301b00ca2d"
+        "sha256": "6981188ebdf6220f1925cd6e6b4f2e2b0bf408e3aafea950888c97301b00ca2d",
+        "files_sha256": "1cd85ca357f3a9cc0f4f1b812a460256c7479c49a498d89e4c67b0b5f7c44f38"
       },
       "files": [
         "ToBRFix.asi",
@@ -6827,7 +7031,8 @@
       "source": {
         "kind": "archive",
         "path": "Tales of Eternia Remastered/Tales-of-Eternia-Remastered-v1.1.1.zip",
-        "sha256": "42fede3678fd216da16358130889a4a09ee6eacc89b032312c05a80b5234f5c3"
+        "sha256": "42fede3678fd216da16358130889a4a09ee6eacc89b032312c05a80b5234f5c3",
+        "files_sha256": "32697984198102dd28ca3f93355f17bbc34b7ce5057f61b72a7c37d6478893e8"
       },
       "files": ["winhttp.dll", "TOERemaster_ARFix.asi", "TOERemaster_ARFix.ini"],
       "ini_file": "TOERemaster_ARFix.ini",
@@ -6843,7 +7048,8 @@
       "source": {
         "kind": "archive",
         "path": "Tales of Graces f Remastered/Tales-of-Graces-f-Remastered-v1.0.1.zip",
-        "sha256": "e8af19b6595a7b29719fe702e4d2b87d128deacbf5be80c10b465d3489d2eaee"
+        "sha256": "e8af19b6595a7b29719fe702e4d2b87d128deacbf5be80c10b465d3489d2eaee",
+        "files_sha256": "3a28c22b8fe48f98863148fefdd4b037c38f1836277d4c903e49b3874fc02baf"
       },
       "files": ["winhttp.dll", "TOGFRemaster_ARFix.asi", "TOGFRemaster_ARFix.ini"],
       "ini_file": "TOGFRemaster_ARFix.ini",
@@ -6859,7 +7065,8 @@
       "source": {
         "kind": "archive",
         "path": "Tales of Symphonia/Tales-of-Symphonia-v1.0.2.zip",
-        "sha256": "9882741b04ba38d75f896e898207322cfbd1dbb8247a11b18d1e3f2e000d33fa"
+        "sha256": "9882741b04ba38d75f896e898207322cfbd1dbb8247a11b18d1e3f2e000d33fa",
+        "files_sha256": "2cc01f049a9867169b6ca2b9a1a1db575ba8f96545bc16c19b660e2833e2e4c7"
       },
       "files": ["dinput8.dll", "TOS_ARFix.asi", "TOS_ARFix.ini"],
       "ini_file": "TOS_ARFix.ini",
@@ -6875,7 +7082,8 @@
       "source": {
         "kind": "archive",
         "path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.4.0.zip",
-        "sha256": "2114deec852c500d7d21e5f41ab6221add926ffe15341489e5f07e9c5d885588"
+        "sha256": "2114deec852c500d7d21e5f41ab6221add926ffe15341489e5f07e9c5d885588",
+        "files_sha256": "587fbb5da9c73238a42550dc49bca094c73af9fca2dfef4ab74509cb6d52fddc"
       },
       "files": ["dinput8.dll", "TOV_DE_ARFix.asi", "TOV_DE_ARFix.ini"],
       "ini_file": "TOV_DE_ARFix.ini",
@@ -6891,7 +7099,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/TalesofXilliaFix/TalesofXilliaFix_0.0.1.zip",
-        "sha256": "0e88a884fc3dbc8dd90b737904cbfc0b131b45f773b10dd023a817100fd36816"
+        "sha256": "0e88a884fc3dbc8dd90b737904cbfc0b131b45f773b10dd023a817100fd36816",
+        "files_sha256": "8ba53f56ed06152349050b842022aa6ba27efd66a491f338b50c311df714d7b5"
       },
       "files": [
         "BepInEx/config/BepInEx.cfg",
@@ -7154,7 +7363,8 @@
       "source": {
         "kind": "archive",
         "path": "Tales of Zestiria/Tales-of-Zestiria-v1.0.1.zip",
-        "sha256": "41572eb51f49e1f466d4ce003a0bebf5bf5732b312b6d44990fbb201e05e57de"
+        "sha256": "41572eb51f49e1f466d4ce003a0bebf5bf5732b312b6d44990fbb201e05e57de",
+        "files_sha256": "9890b8fb19be147d7a9e1dbefa8d23c54883933091d955adab428d4996a76add"
       },
       "files": ["winmm.dll", "TOZ_ARFix.asi", "TOZ_ARFix.ini"],
       "ini_file": "TOZ_ARFix.ini",
@@ -7172,6 +7382,7 @@
         "kind": "archive",
         "path": "TEKKEN 7/TEKKEN-7-v1.1.0.zip",
         "sha256": "d0ba1e1655a08ece555464ffc9f8f1a3b96a50bbca407aacc6ee025e034fb0ce",
+        "files_sha256": "e2d7adf41b090bf2aa4f5b6d56c886ce663b3028041e627afe452297ae588676",
         "destination": "TekkenGame/Binaries/Win64"
       },
       "files": ["TekkenGame/Binaries/Win64/dinput8.dll", "TekkenGame/Binaries/Win64/TEKKEN7_ARFix.asi", "TekkenGame/Binaries/Win64/TEKKEN7_ARFix.ini"],
@@ -7190,6 +7401,7 @@
         "kind": "archive",
         "path": "TEKKEN 8/TEKKEN-8-v1.1.0.zip",
         "sha256": "0aa043ab6029fec0bec9a869fe235b97d819934538d52d34cc625721584de197",
+        "files_sha256": "ae71d210c880e8ac5966bddbf15d5b51194ff98eecdbad1e7282ee0e02194708",
         "destination": "Polaris/Binaries/Win64"
       },
       "files": ["Polaris/Binaries/Win64/dinput8.dll", "Polaris/Binaries/Win64/TEKKEN8_ARFix.asi", "Polaris/Binaries/Win64/TEKKEN8_ARFix.ini"],
@@ -7208,6 +7420,7 @@
         "kind": "archive",
         "path": "The Adventures of Elliot The Millennium Tales/The-Adventures-of-Elliot-The-Millennium-Tales-v1.0.0.zip",
         "sha256": "c83671aa54f1b023f5e3fb98086d1ef752b59762ec4a399f63a89816ff0d6124",
+        "files_sha256": "fbc668ce46c207dbc31436ff913f9095de833ab04202a4078a4487e3b9890502",
         "destination": "Elliot/Binaries/Win64"
       },
       "files": ["Elliot/Binaries/Win64/winhttp.dll", "Elliot/Binaries/Win64/Elliot_ARFix.asi", "Elliot/Binaries/Win64/Elliot_ARFix.ini"],
@@ -7223,7 +7436,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/HundredLineFix/HundredLineFix_0.0.1.zip",
-        "sha256": "3a6a06131736b4a78ec977dac6ba0d7a3343ab9eea77a1edfee5dfe1bb35d3e7"
+        "sha256": "3a6a06131736b4a78ec977dac6ba0d7a3343ab9eea77a1edfee5dfe1bb35d3e7",
+        "files_sha256": "d1df3cfdaca5ee51901546b66cd408db40108fc561bef34891f2c676740f7ebe"
       },
       "files": [
         "HundredLineFix.asi",
@@ -7263,6 +7477,7 @@
         "kind": "archive",
         "path": "THE KING OF FIGHTERS XV/THE-KING-OF-FIGHTERS-XV-v1.2.0.zip",
         "sha256": "bb0bf81bd666ff6931980753caac48313308b7464866e640aa0459240b5b6a4c",
+        "files_sha256": "8d5a7a28b3180868e4d7a1593d1a97153d7e03c5e85e569e192f8db38fdaba63",
         "destination": "KOFXV/Binaries/Win64"
       },
       "files": ["KOFXV/Binaries/Win64/dxgi.dll", "KOFXV/Binaries/Win64/KOFXV_ARFix.asi", "KOFXV/Binaries/Win64/KOFXV_ARFix.ini"],
@@ -7279,7 +7494,8 @@
       "source": {
         "kind": "archive",
         "path": "The Messenger/The-Messenger-v1.2.0.zip",
-        "sha256": "c04c0d7cc330dfa0f400dca57f44777f287a515d8d5ffa603737353ba75354f8"
+        "sha256": "c04c0d7cc330dfa0f400dca57f44777f287a515d8d5ffa603737353ba75354f8",
+        "files_sha256": "ee1bdeef661831193e3ddc1d026609062fb2be693a839e00510b73afee886c06"
       },
       "files": ["winhttp.dll", "TheMessenger_ARFix.asi", "TheMessenger_ARFix.ini"],
       "ini_file": "TheMessenger_ARFix.ini",
@@ -7296,7 +7512,8 @@
       "source": {
         "kind": "archive",
         "path": "To the Moon/To-the-Moon-v1.1.0.zip",
-        "sha256": "774ffc4a9cbb762baca260a3368d374b93d63585c9b7d9ed7889c3bda2fe4423"
+        "sha256": "774ffc4a9cbb762baca260a3368d374b93d63585c9b7d9ed7889c3bda2fe4423",
+        "files_sha256": "58f22eaf4262314f4aa377487eaec7a1bd5715ec506e3a73ae3b7512538713c0"
       },
       "files": ["ToTheMoon_ARFix.ini", "To the Moon/winmm.dll", "To the Moon/ToTheMoon_ARFix.asi", "To the Moon/ToTheMoon_ARFix.rb", "To the Moon (SerenityForge)/winhttp.dll", "To the Moon (SerenityForge)/ToTheMoonSF_ARFix.asi", "Minisode_1 (SerenityForge)/winhttp.dll", "Minisode_1 (SerenityForge)/ToTheMoonSF_ARFix.asi", "Minisode_2 (SerenityForge)/winhttp.dll", "Minisode_2 (SerenityForge)/ToTheMoonSF_ARFix.asi"],
       "display_tags": ["proton-only"],
@@ -7313,7 +7530,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/FutureSoldierFix/FutureSoldierFix_0.0.2.zip",
-        "sha256": "f50fac0b78777384b8f38cd16301e3163c1c6e80fd44fd89e61723f2c94fe558"
+        "sha256": "f50fac0b78777384b8f38cd16301e3163c1c6e80fd44fd89e61723f2c94fe558",
+        "files_sha256": "04f86bd74612bcf593edfbec050a82a9dacc65cb6dce49be5f224ac4ff20539c"
       },
       "files": [
         "FutureSoldierFix.asi",
@@ -7350,7 +7568,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/TormentedSouls2Fix/TormentedSouls2Fix_0.0.1.zip",
-        "sha256": "5f3451876a482f2866eaac478412b633212aa0a2008f0ff291427b7111eb0a08"
+        "sha256": "5f3451876a482f2866eaac478412b633212aa0a2008f0ff291427b7111eb0a08",
+        "files_sha256": "1250fe37b150488aa214d82c9f9918da2f9e6ea4b3276ee82d0ea1d6aeff09fc"
       },
       "files": [
         "TormentedSouls2/Binaries/Win64/TormentedSouls2Fix.asi",
@@ -7387,7 +7606,8 @@
       "source": {
         "kind": "archive",
         "path": "Toy Story 3 Complete Edition/Toy-Story-3-Complete-Edition-v1.1.0.zip",
-        "sha256": "009cf6b34f4fa8180a3bc2e351580a2759d5a98fad7b6e608c2b0cac02603b9a"
+        "sha256": "009cf6b34f4fa8180a3bc2e351580a2759d5a98fad7b6e608c2b0cac02603b9a",
+        "files_sha256": "c0f3a503feaea64d036dd4aac9e0d92abd94ba058766a922ed6fa704f025232f"
       },
       "files": ["dinput8.dll", "ToyStory3_ARFix.asi", "ToyStory3_ARFix.ini"],
       "ini_file": "ToyStory3_ARFix.ini",
@@ -7403,7 +7623,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/Sky1stChapterFix/Sky1stChapterFix_0.0.2.zip",
-        "sha256": "ea26bc1f5a17ea9329fd76292a9eabd77ee79a17e5dc40ed7810281d7892ad5e"
+        "sha256": "ea26bc1f5a17ea9329fd76292a9eabd77ee79a17e5dc40ed7810281d7892ad5e",
+        "files_sha256": "97df866a4ee904d92e1cf7806e0578ed2b19ff7c5ea7931922503aa35a7664ab"
       },
       "files": [
         "Sky1stChapterFix.asi",
@@ -7442,6 +7663,7 @@
         "kind": "archive",
         "path": "Trials of Mana/Trials-of-Mana-v1.1.0.zip",
         "sha256": "9ff55368e3a5647897faa91199c41501a8489c34ee0228bd2a29259ae7364aa6",
+        "files_sha256": "4b91580a8e3ca54e9ede2e694cbcfbe83e502eef310290fbd815236a23d1a25e",
         "destination": "Trials of Mana/Binaries/Win64"
       },
       "files": ["Trials of Mana/Binaries/Win64/dxgi.dll", "Trials of Mana/Binaries/Win64/TrialsOfMana_ARFix.asi", "Trials of Mana/Binaries/Win64/TrialsOfMana_ARFix.ini"],
@@ -7458,7 +7680,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Twig/Undertale/Undertale-Ultrawide-Fix.zip",
-        "sha256": "2da261a1f5de0312a76fcaa6b8883e55d415e054e30f664fc045bed211713e13"
+        "sha256": "2da261a1f5de0312a76fcaa6b8883e55d415e054e30f664fc045bed211713e13",
+        "files_sha256": "24e899d585900ac190a74104b2ce252f38291b2831ad6e07218a80fc1bf713df"
       },
       "files": ["data.win"],
       "backup_file": "data.win.bak",
@@ -7490,7 +7713,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DOAXVVPrismFix/DOAXVVPrismFix_0.0.1.zip",
-        "sha256": "974cc19118277b2cdf3fd514383f45d5048100d1919fd55b5952facbc708c210"
+        "sha256": "974cc19118277b2cdf3fd514383f45d5048100d1919fd55b5952facbc708c210",
+        "files_sha256": "ca4d2a330d1f81daa4f6058c5012abb6d501b4212e91bc66e35aec059fa1bd88"
       },
       "files": [
         "DOAXVVPrismFix.asi",
@@ -7530,6 +7754,7 @@
         "kind": "archive",
         "path": "Virtua Fighter 5 R.E.V.O. World Stage/Virtua-Fighter-5-R.E.V.O.-World-Stage-v1.1.0.zip",
         "sha256": "0791a18eb49dca609b6191602bc7e35de47d2dc49f14013c3a4b9233468d9a48",
+        "files_sha256": "20908b5bd9ba66a7a8ae05ae4bcb6901307f2d85894d36acbf351f0c7bf03c96",
         "destination": "runtime/media"
       },
       "files": ["runtime/media/dinput8.dll", "runtime/media/VFREVO_ARFix.asi", "runtime/media/VFREVO_ARFix.ini"],
@@ -7548,6 +7773,7 @@
         "kind": "archive",
         "path": "Visions of Mana/Visions-of-Mana-v1.2.0.zip",
         "sha256": "69e1d30b655b5a9d015df08f8907a026a7d7950956bb2016567377aa8a2e45a7",
+        "files_sha256": "66a371fea61e879717e5cf6f010f2632bbdd6d9f39f313b95cf6eaca3614c0a5",
         "destination": "VisionsofMana/Binaries/Win64"
       },
       "files": [
@@ -7568,7 +7794,8 @@
       "source": {
         "kind": "archive",
         "path": "Waltz and Jam/Waltz-and-Jam-v1.0.1.zip",
-        "sha256": "3ecdf33901daada12fede31e26ae1e1b47d47470c4f9fe379e1bd31596e25ec7"
+        "sha256": "3ecdf33901daada12fede31e26ae1e1b47d47470c4f9fe379e1bd31596e25ec7",
+        "files_sha256": "d9a3063907bba202df226f8b0e8a5950c839355416645fe08213e6a28d9b8cf0"
       },
       "files": ["winhttp.dll", "WaltzAndJam_ARFix.asi", "WaltzAndJam_ARFix.ini"],
       "ini_file": "WaltzAndJam_ARFix.ini",
@@ -7585,7 +7812,8 @@
       "source": {
         "kind": "archive",
         "path": "Warriors Orochi 3 Ultimate/Warriors-Orochi-3-Ultimate-v1.5.1.zip",
-        "sha256": "31bbe662668fbe7c3c7ae663fa5f6a6b76e4293beeeb32a70ef68b2753502a31"
+        "sha256": "31bbe662668fbe7c3c7ae663fa5f6a6b76e4293beeeb32a70ef68b2753502a31",
+        "files_sha256": "b98224e28f93ad2147d5a1c73b5c360bdb3697e046c807232aac79fca24a3741"
       },
       "files": ["dinput8.dll", "WO3U_ARFix.asi", "WO3U_ARFix.ini"],
       "ini_file": "WO3U_ARFix.ini",
@@ -7601,7 +7829,8 @@
       "source": {
         "kind": "archive",
         "path": "Warriors Orochi 4 Ultimate/Warriors-Orochi-4-Ultimate-v1.5.0.zip",
-        "sha256": "a0c4a431d21bb438a7eee4fb4605a992a6e943cbb51260795426720f595e78e3"
+        "sha256": "a0c4a431d21bb438a7eee4fb4605a992a6e943cbb51260795426720f595e78e3",
+        "files_sha256": "94af52a0dc10cdf7c5a31d2e32ed447071948b7a0afe85a9b64e17d1cbb45cd1"
       },
       "files": ["dinput8.dll", "WO4U_ARFix.asi", "WO4U_ARFix.ini"],
       "ini_file": "WO4U_ARFix.ini",
@@ -7617,7 +7846,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/WatchDogsFix/WatchDogsFix_0.0.1.zip",
-        "sha256": "00e183498a0ce265875ea58c8f4aa9b8a88038a5e53d401157ad34cc5beb0ce0"
+        "sha256": "00e183498a0ce265875ea58c8f4aa9b8a88038a5e53d401157ad34cc5beb0ce0",
+        "files_sha256": "0f96bf0346053861435b5fbefb84bab38538bfa3a6f5e83e20ec5cdd491f1112"
       },
       "files": [
         "bin/WatchDogsFix.asi",
@@ -7654,7 +7884,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/WildHeartsFix/WildHeartsFix_0.0.1.zip",
-        "sha256": "dae952ef448205d49c050c5fb77368a1fbc4d767d0b5ddb6fde86728275bef81"
+        "sha256": "dae952ef448205d49c050c5fb77368a1fbc4d767d0b5ddb6fde86728275bef81",
+        "files_sha256": "84fbe4f6e2c1cf4720d44a5d00c08049ecdc68b182348f28ee4bb03278df94ec"
       },
       "files": [
         "00_game/target_origin/ex/dinput8.dll",
@@ -7691,7 +7922,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/WoLongFix/WoLongFix_0.0.2.zip",
-        "sha256": "9b364cb72c3b25a0208120b0e02b552891ab458956aeb835777504613a20853e"
+        "sha256": "9b364cb72c3b25a0208120b0e02b552891ab458956aeb835777504613a20853e",
+        "files_sha256": "e89391af335cda907063cb4df6834a39ca1dfbf44ba1d81be3dbb026e6a601f8"
       },
       "files": [
         "WoLongFix.asi",
@@ -7729,7 +7961,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/WOFFFix/WOFFFix_0.8.0.zip",
-        "sha256": "6ef1bb4ab145efaa111be5730daa6230d73269788761c251f8906aa1872622b9"
+        "sha256": "6ef1bb4ab145efaa111be5730daa6230d73269788761c251f8906aa1872622b9",
+        "files_sha256": "9873e9a9da5d60be92339c851002b5c249bc8315358d1bef2bfc3da3b399f303"
       },
       "files": [
         "WOFFFix.asi",
@@ -7768,6 +8001,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -7806,6 +8040,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "4b5f9975985c9598291528847d122a2cd36c6e0a156e0384390b006cc06766c2",
         "destination": "media"
       },
       "files": [
@@ -7843,7 +8078,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
-        "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047"
+        "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "d50ecf11810a292cb31b43cc833d908154d9241ab511c1204c5fe12e89895ae4"
       },
       "files": [
         "dinput8.dll",
@@ -7880,7 +8116,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
-        "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047"
+        "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "d50ecf11810a292cb31b43cc833d908154d9241ab511c1204c5fe12e89895ae4"
       },
       "files": [
         "dinput8.dll",
@@ -7918,6 +8155,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "949ec9da8474369aa263e1d4929dc3377b537bcfb263c94adae1e9d0e4ecc7b2",
         "destination": "main"
       },
       "files": [
@@ -7955,7 +8193,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
-        "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047"
+        "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "d50ecf11810a292cb31b43cc833d908154d9241ab511c1204c5fe12e89895ae4"
       },
       "files": [
         "dinput8.dll",
@@ -7993,6 +8232,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -8030,7 +8270,8 @@
       "source": {
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
-        "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047"
+        "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "d50ecf11810a292cb31b43cc833d908154d9241ab511c1204c5fe12e89895ae4"
       },
       "files": [
         "dinput8.dll",
@@ -8068,6 +8309,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -8106,6 +8348,7 @@
         "kind": "archive",
         "path": "external/Mezigore/YakuzaTalkBars/DragonTweak_0.0.6-with-YakuzaTalkBars-v1.0.zip",
         "sha256": "b14c996c76e427724fd0aad30061411544781245eef733d1fbf10a8864b7f517",
+        "files_sha256": "74b6701ca32ebe558c1c8bdeb9cec0c2c5fbff93ab70560b4dedd37996a0873e",
         "destination": "runtime/media"
       },
       "files": [
@@ -8154,6 +8397,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "4b5f9975985c9598291528847d122a2cd36c6e0a156e0384390b006cc06766c2",
         "destination": "media"
       },
       "files": [
@@ -8192,6 +8436,7 @@
         "kind": "archive",
         "path": "external/Lyall/DragonTweak/DragonTweak_0.0.6.zip",
         "sha256": "97a23c3f506f2748b27508412142d1341a56308c9b8882c18f97ffac2e485047",
+        "files_sha256": "9e18883c711bd032f19fb9e50104c689a7ea1d99ede45be0fc733d91837042d7",
         "destination": "runtime/media"
       },
       "files": [
@@ -8229,7 +8474,8 @@
       "source": {
         "kind": "archive",
         "path": "Ys VIII Lacrimosa of DANA/Ys-VIII-Lacrimosa-of-DANA-v1.3.0.zip",
-        "sha256": "01da2a5ff9c0dc4e83f281a0c07c49c1c36ba107634edc60ed3acf2bcdf2d461"
+        "sha256": "01da2a5ff9c0dc4e83f281a0c07c49c1c36ba107634edc60ed3acf2bcdf2d461",
+        "files_sha256": "a270d6f6fdb2e8226f0c47241fcd6bfa26f04ee12a809cfafa8968d3583192ff"
       },
       "files": ["dinput8.dll", "Ys8_AspectPatch.asi", "Ys8_AspectPatch.ini"],
       "ini_file": "Ys8_AspectPatch.ini",

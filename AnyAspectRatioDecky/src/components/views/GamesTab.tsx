@@ -54,8 +54,8 @@ import {
 let updateAllRun: Promise<void> | null = null;
 const updateAllProgress = createStore<{ done: number; total: number; game: string } | null>(null);
 
-function GamesTab({ hiddenRevision = 0, scanRequest = 0, checkingCatalog = false }: {
-  hiddenRevision?: number; scanRequest?: number; checkingCatalog?: boolean;
+function GamesTab({ hiddenRevision = 0, scanRequest = 0, checkingCatalog = false, onOnline }: {
+  hiddenRevision?: number; scanRequest?: number; checkingCatalog?: boolean; onOnline?: () => void;
 }) {
   const manualRefresh = useManualRefresh();
   const { report, setReport, scannedAt, scanning, scanLog, scan, showSavedScan } = useGameList();
@@ -82,6 +82,7 @@ function GamesTab({ hiddenRevision = 0, scanRequest = 0, checkingCatalog = false
   };
   const [sortBy, setSortBy] = useRemembered<"installed" | "name">("games.sort", "installed");
   const detailRequestId = useRef(0);
+  const stopBatch = useRef(false);
   const shownHiddenRevision = useRef(hiddenRevision);
   // After a remount the remembered game's details (INI, Readme or log) are loaded again.
   const restoringDetails = useRef(selectedGameKey !== null);
@@ -186,6 +187,8 @@ function GamesTab({ hiddenRevision = 0, scanRequest = 0, checkingCatalog = false
         }
         return;
       }
+      if (outcome.offlineMode === "left") onOnline?.();
+      stopBatch.current = outcome.offlineMode === "kept";
       if (outcome.cancelled) return;
       if (outcome.warning) {
         showErrorModal(t("Mod removal needs attention"), outcome.warning);
@@ -300,6 +303,7 @@ function GamesTab({ hiddenRevision = 0, scanRequest = 0, checkingCatalog = false
 
   const applyAllMods = () => {
     if (updateAllRun) return;
+    stopBatch.current = false;
     updateAllRun = (async () => {
       try {
         const listed = batchGroups.map((group) =>
@@ -308,6 +312,7 @@ function GamesTab({ hiddenRevision = 0, scanRequest = 0, checkingCatalog = false
         for (const [done, group] of batchGroups.entries()) {
           updateAllProgress.set({ done, total: batchGroups.length, game: gameName(group[0]) });
           await (unresolved(group) ? selectGame(group, true) : changeModApplied(group[0], true, true));
+          if (stopBatch.current) break;
         }
         updateAllProgress.set({ done: batchGroups.length, total: batchGroups.length, game: t("Refreshing status") });
         const refreshError = await scan();

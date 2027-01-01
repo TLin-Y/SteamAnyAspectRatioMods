@@ -1,8 +1,9 @@
-import { setModApplied } from "./callables";
+import { setModApplied, setOfflineMode } from "./callables";
 import { errorText, LaunchCancelled } from "./formatters";
 import { launchWrapper } from "./launchWrapper";
 import {
   confirmFileReplacement,
+  confirmGoOnline,
   confirmModifiedIniRemoval,
   confirmUpdate,
   showLaunchOptionsInfo,
@@ -78,7 +79,7 @@ export async function setPlannedLaunchOptions(game: SupportedGame, launch: Launc
   }
 }
 
-export type ModFilesOutcome = { warning?: string; cancelled?: boolean; conflicts: string[]; iniWarning: string };
+export type ModFilesOutcome = { warning?: string; cancelled?: boolean; offlineMode?: "kept" | "left"; conflicts: string[]; iniWarning: string };
 
 let modFileChanges = 0;
 
@@ -106,6 +107,11 @@ async function changeModFiles(
   applied: boolean,
 ): Promise<ModFilesOutcome> {
   const result = await setModApplied(game.mod_id, game.game_path, applied, null, null);
+  if (result.offline) {
+    if (!await confirmGoOnline()) return { cancelled: true, offlineMode: "kept", conflicts: [], iniWarning: "" };
+    await setOfflineMode(false);
+    return { ...await changeModFiles(game, applied), offlineMode: "left" };
+  }
   if (result.warning) return { warning: result.warning, conflicts: [], iniWarning: "" };
   const iniWarning = result.ini_adjustment_warning ?? "";
   if (result.conflicting_files.length === 0) return { conflicts: [], iniWarning };

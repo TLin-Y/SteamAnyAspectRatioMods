@@ -61,20 +61,19 @@ export type PluginSettingsInfo = {
     offline_mode: boolean;
     ini_resolution_width: number;
     ini_resolution_height: number;
-    ini_resolution_update_pending: boolean;
+    force_ini_resolution: boolean;
     custom_game_dirs: string[];
     /** [key, game name] of each game hidden from the Games list. */
     excluded_games?: [string, string][];
     /** "" follows the Steam / system language. */
     language: string;
   };
-  defaults: Omit<PluginSettingsValues, "local_archive_dir"> & {
-    ini_resolution_width: number;
-    ini_resolution_height: number;
-  };
+  defaults: Omit<PluginSettingsValues, "local_archive_dir">;
+  automatic_resolution: [number, number];
   catalog: {
     origin: "cache" | "bundled";
     mod_count: number;
+    resolution_mod_count: number;
     fetched_at: string | null;
     warning: string | null;
   };

@@ -10,7 +10,7 @@ import { openFilePicker } from "@decky/api";
 import type { FileSelectionType } from "@decky/api";
 import {
   getPluginSettings,
-  updateCurrentResolution,
+  setIniResolution,
   savePluginSettings,
   setOfflineMode,
   updateDependencies,
@@ -34,12 +34,10 @@ import { setManualRefreshShown, useManualRefresh } from "../../services/manualRe
 import type { PluginSettingsInfo, PluginSettingsValues } from "../../services/types";
 import { LANGUAGES, setLanguage, t } from "../../i18n";
 
-type SettingsFormValues = PluginSettingsValues & {
-  ini_resolution_width: string;
-  ini_resolution_height: string;
-};
-
 const ExtraSettings = DESKTOP_ACTIONS?.SettingsSection;
+const DEFAULT_RESOLUTION = ["1280", "800"];
+
+type Resolution = { force: boolean; size: string[] };
 
 function modCount(count: number): string {
   return count === 1 ? t("{count} mod", { count }) : t("{count} mods", { count });
@@ -62,18 +60,17 @@ function DiskUsage() {
 
 export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged: () => void; onHiddenChanged: () => void }) {
   const [info, setInfo] = useState<PluginSettingsInfo | null>(null);
-  const [values, setValues] = useState<SettingsFormValues>({
+  const [values, setValues] = useState<PluginSettingsValues>({
     catalog_repository_url: "",
     catalog_ref: "",
     catalog_path: "",
     local_archive_dir: "",
-    ini_resolution_width: "",
-    ini_resolution_height: "",
   });
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [offlineStatus, setOfflineStatus] = useState("");
   const [resolutionStatus, setResolutionStatus] = useState("");
+  const [draft, setDraft] = useState<Resolution | null>(null);
   const [showGuide, setShowGuide] = useState(false);
   const [showMore, setShowMore] = useRemembered("settings.showMore", false);
   const manualRefresh = useManualRefresh();
@@ -98,8 +95,6 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
       catalog_ref: loaded.settings.catalog_ref || loaded.defaults.catalog_ref,
       catalog_path: loaded.settings.catalog_path || loaded.defaults.catalog_path,
       local_archive_dir: loaded.settings.local_archive_dir,
-      ini_resolution_width: String(loaded.settings.ini_resolution_width),
-      ini_resolution_height: String(loaded.settings.ini_resolution_height),
     };
     setValues(loadedValues);
   };
@@ -117,21 +112,16 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
     onDataChanged();
   };
 
-  const save = async (next: SettingsFormValues) => {
-    const resolutionChanged = next.ini_resolution_width !== values.ini_resolution_width ||
-      next.ini_resolution_height !== values.ini_resolution_height;
+  const save = async (next: PluginSettingsValues) => {
     setValues(next);
     setBusy(true);
     setStatus("");
-    if (resolutionChanged) setResolutionStatus("");
     try {
       const result = await savePluginSettings(
         next.catalog_repository_url,
         next.catalog_ref,
         next.catalog_path,
         next.local_archive_dir,
-        next.ini_resolution_width,
-        next.ini_resolution_height,
       );
       if (result.source_changed && !info?.settings.offline_mode) {
         setStatus(t("Settings saved. Fetching the catalog from the new source..."));
@@ -142,28 +132,33 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
         await load();
         if (archiveDirChanged) onDataChanged();
       }
-      if (resolutionChanged) setResolutionStatus(t("Resolution saved."));
     } catch (error) {
       await load().catch(() => undefined);
-      if (resolutionChanged) setResolutionStatus(t("Could not save the resolution."));
       showError(t("Could not save settings"), error);
     } finally {
       setBusy(false);
     }
   };
 
-  const updateCurrent = async () => {
+  const forced = info?.settings.force_ini_resolution ?? false;
+  const automatic = info?.automatic_resolution.map(String) ?? ["", ""];
+  const custom = info ? [String(info.settings.ini_resolution_width), String(info.settings.ini_resolution_height)] : ["", ""];
+  const saved: Resolution = { force: forced, size: custom };
+  const resolution = draft ?? saved;
+  const [width, height] = resolution.force ? resolution.size : automatic;
+  const resolutionChanged = resolution.force !== saved.force || (resolution.force && resolution.size.join() !== saved.size.join());
+
+  const editResolution = (next: Resolution) => {
+    setDraft(next);
+    setResolutionStatus("");
+  };
+
+  const applyResolution = async ({ force, size }: Resolution) => {
     setBusy(true);
     setResolutionStatus(t("Scanning installed mods..."));
     try {
-      const result = await updateCurrentResolution();
-      setInfo((current) => current && {
-        ...current,
-        settings: {
-          ...current.settings,
-          ini_resolution_update_pending: result.resolution_update_pending,
-        },
-      });
+      const result = await setIniResolution(force, size[0], size[1]);
+      setDraft(null);
       const summary = t("Updated {mods}.", { mods: modCount(result.updated.length) }) +
         (result.unchanged.length ? " " + t("{mods} already up to date.", { mods: modCount(result.unchanged.length) }) : "");
       const problems = [
@@ -173,33 +168,27 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
       setResolutionStatus(problems.length
         ? `${summary} ${t("{count} need attention.", { count: problems.length })}`
         : summary);
-      showModal(
-        <ConfirmModal
-          bAlertDialog
-          strTitle={t("Update current mods")}
-          strDescription={[summary, ...problems].join("\n")}
-          strOKButtonText={t("OK")}
-        />,
-      );
+      if (problems.length) {
+        showModal(
+          <ConfirmModal
+            bAlertDialog
+            strTitle={t("Mod resolution")}
+            strDescription={[summary, ...problems].join("\n")}
+            strOKButtonText={t("OK")}
+          />,
+        );
+      }
     } catch (error) {
-      setResolutionStatus(t("Could not update current mods."));
-      showError(t("Could not update current mods"), error);
+      setResolutionStatus(t("Could not save the resolution."));
+      showError(t("Could not save the resolution."), error);
     } finally {
+      await load().catch(() => undefined);
       setBusy(false);
     }
   };
 
-  const confirmUpdateCurrent = () => showModal(
-    <ConfirmModal
-      strTitle={t("Update current mods?")}
-      strDescription={t(
-        "Scan installed mods and update catalogued INI resolution values to {width} x {height}. Other settings and zero values are kept. This overwrites any existing resolution values in those fields.",
-        { width: info?.settings.ini_resolution_width ?? "", height: info?.settings.ini_resolution_height ?? "" },
-      )}
-      strOKButtonText={t("Update current")}
-      onOK={updateCurrent}
-    />,
-  );
+  const followScreen = (follow: boolean) =>
+    editResolution({ force: !follow, size: !follow && custom.join() === DEFAULT_RESOLUTION.join() ? automatic : custom });
 
   const chooseFolder = async () => {
     try {
@@ -217,13 +206,8 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
 
   const resetToDefaults = async () => {
     if (!info) return;
-    const next: SettingsFormValues = {
-      ...info.defaults,
-      local_archive_dir: "",
-      ini_resolution_width: String(info.defaults.ini_resolution_width),
-      ini_resolution_height: String(info.defaults.ini_resolution_height),
-    };
-    await save(next);
+    await save({ ...info.defaults, local_archive_dir: "" });
+    if (forced) await applyResolution({ force: false, size: DEFAULT_RESOLUTION });
   };
 
   const viewLog = async () => {
@@ -281,20 +265,23 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
   const languageOptions = [{ code: "", name: t("Automatic (Steam language)") }, ...LANGUAGES]
     .map((entry) => ({ data: entry.code, label: entry.name }));
 
-  const field = (label: string, key: keyof SettingsFormValues, numeric = false) => (
+  const field = (label: string, key: keyof PluginSettingsValues) => (
     <PanelSectionRow>
       <EditableValue
         label={label}
         value={values[key]}
-        numeric={numeric}
-        inline={numeric}
         disabled={busy || !info}
         onCommit={(value) => void save({ ...values, [key]: value })}
       />
     </PanelSectionRow>
   );
 
-  const pending = info?.settings.ini_resolution_update_pending;
+  const sizeField = (label: string, value: string, onCommit: (value: string) => void) => (
+    <PanelSectionRow>
+      <EditableValue label={label} value={value} numeric inline disabled={busy || !resolution.force} onCommit={onCommit} />
+    </PanelSectionRow>
+  );
+
   if (showGuide) return <GuidePage onBack={() => setShowGuide(false)} />;
   return (
     <>
@@ -336,22 +323,30 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
         }}
         onError={showError}
       />
-      <Section title={t("Default mod INI resolution")} help={t("Only some mods support this.")}>
-        {field(t("Width (pixels)"), "ini_resolution_width", true)}
-        {field(t("Height (pixels)"), "ini_resolution_height", true)}
-        {resolutionChoices.length > 0 && (
+      <Section
+        title={t("Mod resolution")}
+        help={info && t("{count} mods support this.", { count: info.catalog.resolution_mod_count })}
+      >
+        <PanelSectionRow>
+          <ToggleField
+            bottomSeparator="none"
+            label={<Label>{t("Follow screen size")}</Label>}
+            checked={!resolution.force}
+            disabled={busy || !info}
+            onChange={followScreen}
+          />
+        </PanelSectionRow>
+        {sizeField(t("Width (pixels)"), width, (value) => editResolution({ force: true, size: [value, height] }))}
+        {sizeField(t("Height (pixels)"), height, (value) => editResolution({ force: true, size: [width, value] }))}
+        {resolution.force && resolutionChoices.length > 0 && (
           <PanelSectionRow>
             <ButtonRow wrap>
               {resolutionChoices.map((choice) => (
                 <SmallButton
                   fit
                   key={`${choice.label}-${choice.width}x${choice.height}`}
-                  disabled={busy || !info}
-                  onClick={() => void save({
-                    ...values,
-                    ini_resolution_width: String(choice.width),
-                    ini_resolution_height: String(choice.height),
-                  })}
+                  disabled={busy}
+                  onClick={() => editResolution({ force: true, size: [String(choice.width), String(choice.height)] })}
                 >
                   {t("Use {label}: {width} x {height}", { label: choice.label, width: choice.width, height: choice.height })}
                 </SmallButton>
@@ -360,13 +355,10 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
           </PanelSectionRow>
         )}
         <PanelSectionRow>
-          <Button kind={pending ? "main" : undefined} disabled={busy || !info} onClick={confirmUpdateCurrent}>
-            {t("Update current")}{pending ? " *" : ""}
+          <Button kind={resolutionChanged ? "main" : undefined} disabled={busy || !info} onClick={() => void applyResolution(resolution)}>
+            {t("Update current")}
           </Button>
         </PanelSectionRow>
-        <Status level="warning">
-          {pending && t("Saved resolution has not been used to update current mods. Select Update current to apply it.")}
-        </Status>
         <Status>{resolutionStatus}</Status>
       </Section>
       <GameFoldersSection

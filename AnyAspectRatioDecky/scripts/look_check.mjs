@@ -60,7 +60,7 @@ function answerCalls({ games, ini, language }) {
     return method !== "get_settings" ? real : real.then((info) => ({
       ...info,
       settings: {
-        ...info.settings, ini_resolution_update_pending: true, custom_game_dirs: ["/run/media/deck/games/A long folder name/Games"],
+        ...info.settings, force_ini_resolution: true, custom_game_dirs: ["/run/media/deck/games/A long folder name/Games"],
         excluded_games: [["steam:1", "Metal Gear Solid 4: Guns of the Patriots"], ["steam:2", "Elden Ring"]],
       },
     }));

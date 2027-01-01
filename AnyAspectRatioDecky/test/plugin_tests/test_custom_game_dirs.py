@@ -9,7 +9,7 @@ class CustomGameDirTests(PluginTest):
         self.assertEqual([str(games)], self.call("add_custom_game_dir", f" {games} ")["custom_game_dirs"])
         self.assertEqual([str(games)], self.call("add_custom_game_dir", str(games))["custom_game_dirs"])
 
-        self.call("save_settings", "", "", "", "", "1600", "900")
+        self.call("save_settings", "", "", "", "")
         self.assertEqual((str(games),), self.store.load_settings().custom_game_dirs)
         self.assertEqual([str(games)], list(self.call("get_settings")["settings"]["custom_game_dirs"]))
 

@@ -16,7 +16,7 @@ class ExcludedGameTests(PluginTest):
         hidden = [["steam:1001", "Fix Game"]]
         self.assertEqual(hidden, self.call("exclude_game", "1001", str(self.game), " Fix Game ")["excluded_games"])
         self.assertEqual(hidden, self.call("exclude_game", "1001", "/elsewhere", "Renamed")["excluded_games"])
-        self.call("save_settings", "", "", "", "", "1600", "900")
+        self.call("save_settings", "", "", "", "")
         self.assertEqual((("steam:1001", "Fix Game"),), self.store.load_settings().excluded_games)
         self.assertEqual(hidden, [list(item) for item in self.call("get_settings")["settings"]["excluded_games"]])
         self.assertEqual([], self.call("include_game", "steam:1001")["excluded_games"])

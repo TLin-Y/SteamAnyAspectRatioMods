@@ -16,7 +16,7 @@ const game = (id, extra = {}) => ({
 });
 const settings = {
   catalog_repository_url: "https://github.com/example/repo", catalog_ref: "main", catalog_path: "catalog.json",
-  local_archive_dir: "", offline_mode: false, ini_resolution_width: 1280, ini_resolution_height: 800, language: "",
+  local_archive_dir: "", offline_mode: false, ini_resolution_width: 1280, ini_resolution_height: 800, force_ini_resolution: false, language: "",
 };
 const responses = {
   get_cached_scan: {
@@ -41,7 +41,7 @@ const responses = {
     }],
   },
   get_settings: {
-    settings, defaults: settings, catalog: { origin: "bundled", mod_count: 2, fetched_at: null, warning: null },
+    settings, defaults: settings, automatic_resolution: [1280, 800], catalog: { origin: "bundled", mod_count: 2, resolution_mod_count: 1, fetched_at: null, warning: null },
     local_archives: { count: 0, warnings: [] }, paths: { data_dir: "", log_file: "" },
   },
   get_offline_mode: false, get_language: "", get_disk_usage: 1, refresh_catalog: {}, get_log: { path: "/log", content: "one\ntwo\nthree\nfour\nfive\nsix\nseven" },
@@ -395,7 +395,7 @@ test("what a control did and what it is for stand below it, by the same two help
     assert.ok(!/description=\{<Info/.test(source), `${name}: a switch is explained by help of its Section`);
   }
   const settings = text(await (await openPanel()).open("Settings"));
-  for (const [control, help] of [["Choose games", "This plugin won't touch"], ["Update current", "Only some mods"], ["Add game folder", "For games outside Steam"]]) {
+  for (const [control, help] of [["Choose games", "This plugin won't touch"], ["Update current", "mods support this."], ["Add game folder", "For games outside Steam"]]) {
     assert.ok(settings.indexOf(control) >= 0 && settings.indexOf(control) < settings.indexOf(help), help);
   }
 });

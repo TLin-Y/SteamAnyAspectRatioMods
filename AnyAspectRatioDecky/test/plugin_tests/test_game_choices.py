@@ -67,8 +67,6 @@ class GameChoiceTests(PluginTest):
             self.store.set_matched_game("unrelated", DOMINUS.mod_id, str(self.root))
             failures = (
                 ("removal failed", OSError, patch.object(self.main, "remove_mod_files", side_effect=OSError("removal failed"))),
-                ("applied version could not be saved", ValueError,
-                 patch.object(self.store, "set_applied_hash", side_effect=OSError("hash write failed"))),
                 ("files were removed.*saved game match", ValueError,
                  patch.object(self.store, "remove_matched_game", side_effect=OSError("match write failed"))),
             )

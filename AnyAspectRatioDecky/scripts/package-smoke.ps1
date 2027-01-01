@@ -61,6 +61,7 @@ $runtimeFiles = @(
     "installer\__init__.py",
     "installer\apply.py",
     "installer\backups.py",
+    "installer\file_versions.py",
     "installer\game_folder.py",
     "installer\launcher.py",
     "installer\mod_ini.py",

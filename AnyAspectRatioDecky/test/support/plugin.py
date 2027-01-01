@@ -49,6 +49,8 @@ class PluginTest(PackTest):
         stores = patch.object(self.main, "get_store", return_value=self.store)
         stores.start()
         self.addCleanup(stores.stop)
+        self.screen = patch.object(self.main.platform_hooks, "screen_size", return_value=None).start()
+        self.addCleanup(patch.stopall)
 
     def call(self, method: str, *args: object, **kwargs: object):
         """Run one of the plugin's async RPC methods the way Decky does."""

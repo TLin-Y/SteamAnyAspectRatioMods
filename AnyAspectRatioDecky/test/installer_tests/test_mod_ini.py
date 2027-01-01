@@ -8,6 +8,7 @@ from support.sandbox import GameTest
 from helper.errors import PluginError
 from installer.mod_ini import (
     read_mod_ini,
+    IniResolution,
     rewrite_ini_resolution,
     update_existing_ini_resolution,
     write_mod_ini,
@@ -52,7 +53,7 @@ class ResolutionTests(GameTest):
         self.write({ori.ini_file: original})
         for (width, height), ratio in (((1920, 1080), (b"16.0", b"9.0")), ((1280, 800), (b"8.0", b"5.0"))):
             with self.subTest(resolution=(width, height)):
-                self.assertEqual((True, True), update_existing_ini_resolution(ori, str(self.game), width, height))
+                self.assertEqual((True, True), update_existing_ini_resolution(ori, str(self.game), IniResolution(width, height, True)))
                 self.assert_files({ori.ini_file: original.replace(b"TargetWidth = 16.0", b"TargetWidth = " + ratio[0])
                                    .replace(b"TargetHeight = 10.0", b"TargetHeight = " + ratio[1])})
 
@@ -98,13 +99,50 @@ class ResolutionTests(GameTest):
                 expected = ini.format(*(after or before)).encode()
                 self.assertEqual(expected, rewrite_ini_resolution(ini.format(*before).encode(), 1920, 1080, pairs))
 
+    def test_a_chosen_size_also_replaces_zero_but_never_the_size_picked_in_the_game(self) -> None:
+        pixels = (IniResolutionPair("Resolution", "Width", "Height", "pixels"),)
+        ratio = (IniResolutionPair("Resolution", "Width", "Height", "ratio"),)
+        ini = "[Resolution]\nWidth = {}\nHeight = {}\n"
+        for pairs, before, after in (
+            (pixels, ("0", "0"), ("1156", "720")),
+            (pixels, ("1280", "0"), ("1156", "720")),
+            (pixels, ("1280", "800"), ("1156", "720")),
+            (pixels, ("1", "1"), ("1", "1")),
+            (ratio, ("0", "0"), ("289", "180")),
+            (ratio, ("1.0", "1.0"), ("1.0", "1.0")),
+        ):
+            with self.subTest(kind=pairs[0].kind, before=before):
+                self.assertEqual(ini.format(*after).encode(),
+                                 rewrite_ini_resolution(ini.format(*before).encode(), 1156, 720, pairs, forced=True))
+
+    def test_without_a_forced_size_zero_comes_back_and_fixed_sizes_follow_the_screen(self) -> None:
+        fix = mod(archive_source(), "fix.ini", ini_file="fix.ini", ini_resolution=PIXELS_AND_RATIO)
+        fields = "[Resolution]\nWidth = {}\nHeight = {}\n[Aspect]\nAspectWidth = {}\nAspectHeight = {}\nFOV = {}\n"
+        shipped = fields.format(0, 0, 16, 10, 1)
+        for before, after in (
+            (fields.format(1156, 720, 289, 180, 2), fields.format(0, 0, 16, 9, 2)),
+            (fields.format(1, 1, 289, 180, 2), fields.format(1, 1, 16, 9, 2)),
+            (fields.format(0, 0, 16, 9, 2), None),
+        ):
+            with self.subTest(before=before), serving(zip_bytes({"fix.ini": shipped})):
+                self.write({"fix.ini": before})
+                self.assertEqual((after is not None, True), update_existing_ini_resolution(fix, str(self.game), IniResolution(1920, 1080)))
+                self.assert_files({"fix.ini": after or before})
+
+    def test_an_ini_as_the_mod_came_is_never_called_modified(self) -> None:
+        fix = mod(archive_source(), "fix.ini", ini_file="fix.ini", ini_resolution=PIXELS_AND_RATIO)
+        shipped = "[Resolution]\nWidth = 0\nHeight = 0\n"
+        self.write({"fix.ini": shipped})
+        with serving(zip_bytes({"fix.ini": shipped})):
+            self.assertEqual([], self.remove(fix, ini_resolution=(1156, 720, True)))
+
     def test_update_never_overwrites_a_concurrent_edit(self) -> None:
         fix = mod(archive_source(), "fix.ini", ini_file="fix.ini", ini_resolution=PIXELS_AND_RATIO)
         self.write({"fix.ini": "[Resolution]\nWidth=1280\nHeight=800\n"})
         edited = "[Resolution]\nWidth=1024\nHeight=768\n"
         with patch("utils.files.os.chmod", side_effect=lambda *_: self.write({"fix.ini": edited})):
             with self.assertRaisesRegex(ValueError, "changed during"):
-                update_existing_ini_resolution(fix, str(self.game), 1920, 1080)
+                update_existing_ini_resolution(fix, str(self.game), IniResolution(1920, 1080, True))
         self.assert_files({"fix.ini": edited})
 
     def test_apply_keeps_the_original_ini_when_the_adjustment_fails(self) -> None:

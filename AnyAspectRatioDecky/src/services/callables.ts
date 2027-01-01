@@ -16,13 +16,13 @@ export const getCachedScan = callable<
 
 export const getPluginSettings = callable<[], PluginSettingsInfo>("get_settings");
 
-export const updateCurrentResolution = callable<
-  [],
-  { updated: string[]; unchanged: string[]; skipped: string[]; failures: string[]; resolution_update_pending: boolean }
->("update_current_resolution");
+export const setIniResolution = callable<
+  [force: boolean, width: string, height: string],
+  { updated: string[]; unchanged: string[]; skipped: string[]; failures: string[] }
+>("set_ini_resolution");
 
 export const savePluginSettings = callable<
-  [string, string, string, string, string, string],
+  [string, string, string, string],
   { saved: boolean; source_changed: boolean }
 >("save_settings");
 
@@ -79,6 +79,7 @@ export const setModApplied = callable<
   {
     applied: boolean;
     conflicting_files: string[];
+    offline?: boolean;
     ini_changes?: string[];
     /** Apply is an update that waits: these settings would go back to their defaults. */
     lost_settings?: string[];

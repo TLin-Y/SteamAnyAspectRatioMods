@@ -1,7 +1,8 @@
 """Keep catalog.json and the main README's game table up to date and in step.
 
 Archive sources get the zip's "sha256": the plugin verifies the download and keys its cache on it,
-so run this after changing any mod zip and commit the catalog with it. Loose-file sources
+so run this after changing any mod zip and commit the catalog with it. They also get "files_sha256", the
+version of the installed files (see installer/file_versions.py). Loose-file sources
 ("files"/"directory") get "file_hashes", one checksum per installed file, verified after download.
 Both list the games in the same order. The README takes each game's name, "(Offline)" mark and zip link from the
 catalog; a new zip also sets the release date to today. A game that is in only one of the two is an error.
@@ -17,6 +18,7 @@ import hashlib
 import json
 import re
 import sys
+import zipfile
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -26,6 +28,7 @@ sys.path[:0] = [str(PLUGIN_ROOT), str(PLUGIN_ROOT / "scripts")]
 
 from retired_files import retired_files  # noqa: E402
 
+from installer.file_versions import combined_sha256, fixed_files  # noqa: E402
 from scanner.mod_catalog import ModDefinition, load_mod_catalog  # noqa: E402
 
 REPOSITORY_ROOT = PLUGIN_ROOT.parent
@@ -33,7 +36,7 @@ CATALOG_PATH = PLUGIN_ROOT / "catalog.json"
 README_PATH = REPOSITORY_ROOT / "README.md"
 
 ZIP_PATH_LINE = re.compile(r'^(\s*)"path":\s*"([^"]+\.zip)"(,?)\s*$')
-HASH_LINE = re.compile(r'^\s*"sha256":')
+HASH_LINE = re.compile(r'^\s*"(?:files_)?sha256":')
 LOOSE_KIND_LINE = re.compile(r'^(\s*)"kind":\s*"(files|directory)",\s*$')
 FILE_HASHES_START = re.compile(r'^\s*"file_hashes":\s*\{')
 FILE_HASHES_END = re.compile(r"^\s*\},?\s*$")
@@ -48,6 +51,17 @@ def file_sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def archive_files_sha256(mod: dict) -> str:
+    source = mod["source"]
+    prefix = f"{source['destination']}/" if source.get("destination") else ""
+    with zipfile.ZipFile(REPOSITORY_ROOT / source["path"]) as archive:
+        members = {name.replace("\\", "/"): name for name in archive.namelist()}
+        return combined_sha256({
+            path: hashlib.sha256(archive.read(members[path.removeprefix(prefix)])).hexdigest()
+            for path in fixed_files(mod["files"])
+        })
 
 
 def loose_file_hashes(catalog: dict) -> list[dict[str, str]]:
@@ -85,7 +99,9 @@ def _without_file_hashes(lines: list[str]) -> list[str]:
 
 def updated_catalog_text(text: str) -> str:
     newline = "\r\n" if "\r\n" in text else "\n"
-    loose_hashes = iter(loose_file_hashes(json.loads(text)))
+    catalog = json.loads(text)
+    loose_hashes = iter(loose_file_hashes(catalog))
+    archives = iter([mod for mod in catalog["mods"] if mod["source"]["kind"] == "archive"])
     lines = [line for line in _without_file_hashes(text.splitlines()) if not HASH_LINE.match(line)]
     output: list[str] = []
     for index, line in enumerate(lines):
@@ -112,7 +128,14 @@ def updated_catalog_text(text: str) -> str:
         # The hash follows the path; it only takes a trailing comma when more keys come after it.
         more_keys = not lines[index + 1].lstrip().startswith("}")
         output.append(f'{indent}"path": "{zip_path}",')
-        output.append(f'{indent}"sha256": "{file_sha256(archive)}"{"," if more_keys else ""}')
+        mod = next(archives, None)
+        if mod is None or mod["source"]["path"] != zip_path:
+            raise SystemExit(f"Write \"path\" of every archive on a line of its own: lost track at {zip_path}")
+        digests = {"sha256": file_sha256(archive), "files_sha256": archive_files_sha256(mod)}
+        written = [f'{indent}"{key}": "{digest}"' for key, digest in digests.items() if digest]
+        output.append(",\n".join(written).replace("\n", newline) + ("," if more_keys else ""))
+    if left := next(archives, None):
+        raise SystemExit(f"Write \"path\" of every archive on a line of its own: {left['id']}")
     return newline.join(output) + (newline if text.endswith("\n") else "")
 
 

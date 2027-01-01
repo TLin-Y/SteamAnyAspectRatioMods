@@ -102,7 +102,7 @@ export const InputBox = ({ children, empty, large, ...press }: ButtonProps & { e
   <PlainButton
     style={{
       ...BUTTON, ...(large && LARGE), minWidth: 0, flex: 1, width: "100%", margin: "2px 0", display: "flex", alignItems: "center", gap: "8px", padding: "4px 10px", textAlign: "left",
-      whiteSpace: "pre-wrap", border: "1px solid rgba(255, 255, 255, 0.2)", borderRadius: "4px", ...(empty && { color: MUTED_GRAY }),
+      whiteSpace: "pre-wrap", border: "1px solid rgba(255, 255, 255, 0.2)", borderRadius: "4px", ...(empty && { color: MUTED_GRAY }), ...(press.disabled && { opacity: 0.45 }),
     }}
     {...press}
   >

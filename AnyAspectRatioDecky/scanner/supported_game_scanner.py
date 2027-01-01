@@ -60,7 +60,6 @@ class SupportedGame:
     installed_at: int = 0
     mod_version: str = ""
     mod_authors: tuple[str, ...] = ()
-    # Empty when unknown: the plugin only knows the version it installed itself.
     installed_version: str = ""
 
     @property

@@ -22,7 +22,7 @@ class Settings:
     offline_mode: bool = False
     ini_resolution_width: int = 1280
     ini_resolution_height: int = 800
-    ini_resolution_update_pending: bool = False
+    force_ini_resolution: bool = False
     # Folders outside Steam: each one, and each folder directly inside it, is checked for catalogued games.
     custom_game_dirs: tuple[str, ...] = ()
     language: str = ""
@@ -115,7 +115,6 @@ class PluginStore:
         self.author_downloads_dir = data_dir / "author_downloads"
         self.local_index_path = self.cache_dir / "local_archives.json"
         self.last_scan_path = self.cache_dir / "last_scan.json"
-        self.applied_hashes_path = self.data_dir / "applied_hashes.json"
         self.installed_files_path = self.data_dir / "installed_files.json"
         self.matched_games_path = self.data_dir / "matched_games.json"
         self.log_dir = data_dir / "logs"
@@ -151,6 +150,10 @@ class PluginStore:
         for key in ("ini_resolution_width", "ini_resolution_height"):
             if key in values and not Validator.Settings.resolution(values[key]):
                 del values[key]
+        if "force_ini_resolution" not in document:
+            # Older versions had no switch: there, a size other than the default was the user's choice.
+            chosen = Settings(**{key: values[key] for key in ("ini_resolution_width", "ini_resolution_height") if key in values})
+            values["force_ini_resolution"] = chosen != Settings()
         if not Validator.Settings.language(values.get("language", "")):
             del values["language"]
         return Settings(**values)
@@ -166,39 +169,6 @@ class PluginStore:
             if changed != current:
                 self.save_settings(changed)
             return changed
-
-    def load_applied_hashes(self) -> dict[str, dict[str, str]]:
-        if not self.applied_hashes_path.exists():
-            return {}
-        with errors.wrap("Unable to read applied mod hashes"):
-            document = text_files.load_json(self.applied_hashes_path)
-        if not isinstance(document, dict) or not all(
-            isinstance(path, str)
-            and isinstance(mods, dict)
-            and all(
-                isinstance(mod_id, str)
-                and isinstance(digest, str)
-                and Validator.Hash.sha256(digest)
-                for mod_id, digest in mods.items()
-            )
-            for path, mods in document.items()
-        ):
-            raise PluginError("Applied mod hashes are invalid")
-        return document
-
-    def set_applied_hash(self, game_path: str, mod_id: str, digest: str | None) -> None:
-        hashes = self.load_applied_hashes()
-        if digest is not None:
-            if not Validator.Hash.sha256(digest):
-                raise PluginError("Invalid applied mod SHA-256")
-            hashes.setdefault(game_path, {})[mod_id] = digest
-        elif game_path in hashes:
-            hashes[game_path].pop(mod_id, None)
-            if not hashes[game_path]:
-                del hashes[game_path]
-        else:
-            return
-        text_files.write_json_atomic(self.applied_hashes_path, hashes)
 
     def load_installed_files(self) -> InstalledFiles:
         """A damaged list counts as empty: the next Apply writes a new one."""

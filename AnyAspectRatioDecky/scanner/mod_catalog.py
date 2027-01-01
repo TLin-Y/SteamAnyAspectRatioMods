@@ -78,6 +78,7 @@ class ModSource:
     repository_url: str = json_field(default="", skip=True)
     repository_ref: str = json_field(default="", skip=True)
     sha256: Sha256OrEmpty = ""
+    files_sha256: Sha256OrEmpty = ""
     file_hashes: tuple[tuple[str, str], ...] = json_field(
         default=(), wire=dict[RelativePath, Sha256], convert=_sorted_items,
     )
@@ -262,7 +263,7 @@ def _check_source(mod: ModDefinition) -> None:
     if source.kind == SourceKind.AUTHOR_DOWNLOAD:
         if not source.page:
             raise PluginError("source.page is missing")
-        if source.sha256 or source.path is not None or source.files or source.file_hashes:
+        if source.sha256 or source.path is not None or source.files or source.file_hashes or source.files_sha256:
             raise PluginError("an author download keeps nothing in the repository: only its page and files")
         return
     if source.page:
@@ -279,6 +280,8 @@ def _check_source(mod: ModDefinition) -> None:
         if source.files:
             raise PluginError("source.files is only for files sources")
         
+    if source.files_sha256 and source.kind != SourceKind.ARCHIVE:
+        raise PluginError("source.files_sha256 is only for archive sources")
     if source.file_hashes and source.kind not in _HASHED_SOURCE_KINDS:
         raise PluginError("source.file_hashes is only for files and directory sources")
     if unlisted := sorted({path for path, _ in source.file_hashes} - set(mod.files)):

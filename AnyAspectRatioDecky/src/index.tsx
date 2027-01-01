@@ -157,7 +157,7 @@ function Content() {
         style={{ display: tab === "games" ? "block" : "none" }}
         {...{ childFocusDisabled: tab !== "games" }}
       >
-        <GamesTab hiddenRevision={hiddenRevision} scanRequest={scanRequest} checkingCatalog={checkingCatalog} />
+        <GamesTab hiddenRevision={hiddenRevision} scanRequest={scanRequest} checkingCatalog={checkingCatalog} onOnline={() => setDataRevision((revision) => revision + 1)} />
       </Focusable>
       {tab === "mods" && (
         <ModsTab onDataChanged={onDataChanged} />

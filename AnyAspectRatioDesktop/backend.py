@@ -37,7 +37,7 @@ EXPOSED_METHODS = (
     "select_matched_game",
     "set_mod_applied",
     "set_offline_mode",
-    "update_current_resolution",
+    "set_ini_resolution",
     "update_dependencies",
     "refresh_catalog",
 )
