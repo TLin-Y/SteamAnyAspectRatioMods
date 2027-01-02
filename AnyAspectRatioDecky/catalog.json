@@ -4163,6 +4163,24 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "neva",
+      "name": "Neva - Custom Aspect Ratio",
+      "display_tags": ["proton-only"],
+      "steam_app_id": "2420660",
+      "install_dir": "Neva",
+      "executable": "Neva.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Neva/Neva-v1.0.0.zip",
+        "sha256": "49f5c2d930c14e0f584211a03b7139efec9b3dbcfad387f6fafd9f3ccdad08e0",
+        "files_sha256": "dc272a729934c4c7c65a2e301e143963237ea626f7a9aa50c04b2be678315a52"
+      },
+      "files": ["winhttp.dll", "Neva_ARFix.asi", "Neva_ARFix.ini"],
+      "ini_file": "Neva_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "ninokuni2fix",
       "name": "Ni no Kuni II: Revenant Kingdom - NiNoKuni2Fix",
       "steam_app_id": "589360",
