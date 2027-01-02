@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstring>
 #include <cwchar>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <numbers>
@@ -70,6 +71,7 @@ namespace Settings
 
     constexpr Limits fovLimits{ 0.5f, 2.0f };
     constexpr Limits dashJumpLimits{ 0.7f, 1.3f };
+    constexpr Limits dashJumpHeightLimits{ 1.0f, 1.5f };
     constexpr int maxDimension = 16384;
     constexpr ULONGLONG reloadIntervalMilliseconds = 1000;
 
@@ -81,6 +83,10 @@ namespace Settings
     std::atomic<bool> quickStop = true;
     std::atomic<bool> quickActions = true;
     std::atomic<float> dashJump = 1.0f;
+    std::atomic<float> dashJumpHeight = 1.0f;
+    std::atomic<bool> quickSave = true;
+    std::atomic<int> saveKey = VK_F9;
+    std::atomic<int> loadKey = VK_F10;
     bool skipIntro = true;
     Size customResolution;
     FILETIME loadedWriteTime{};
@@ -113,6 +119,15 @@ namespace Settings
         return 1.0f;
     }
 
+    int ReadFunctionKey(const wchar_t* section, const wchar_t* key, int preset)
+    {
+        constexpr int lastFunctionKey = 24;
+        wchar_t text[8]{};
+        GetPrivateProfileStringW(section, key, L"", text, static_cast<DWORD>(std::size(text)), file.c_str());
+        const int number = text[0] == L'F' || text[0] == L'f' ? std::wcstol(text + 1, nullptr, 10) : 0;
+        return number >= 1 && number <= lastFunctionKey ? VK_F1 + number - 1 : preset;
+    }
+
     Size ReadResolution()
     {
         const Size size{ static_cast<int>(GetPrivateProfileIntW(L"Resolution", L"Width", 0, file.c_str())),
@@ -140,9 +155,13 @@ namespace Settings
         quickStop = ReadSwitch(L"Controls", L"QuickStop", true);
         quickActions = ReadSwitch(L"Controls", L"QuickActions", true);
         dashJump = ReadMultiplier(L"Controls", L"DashJump", L"0.9", dashJumpLimits);
+        dashJumpHeight = ReadMultiplier(L"Controls", L"DashJumpHeight", L"1.25", dashJumpHeightLimits);
+        quickSave = ReadSwitch(L"QuickSave", L"Enable", true);
+        saveKey = ReadFunctionKey(L"QuickSave", L"SaveKey", VK_F9);
+        loadKey = ReadFunctionKey(L"QuickSave", L"LoadKey", VK_F10);
         skipIntro = ReadSwitch(L"Intro", L"Skip", true);
-        SPDLOG_INFO("Resolution {}x{} (0 = in-game), FOV multiplier {:.2f}, HUD max ratio {:.3f}, fill cutscenes {}, stop at room edges {}, quick stop {}, quick actions {}, dash jump {:.2f}, skip intro {}.", customResolution.width,
-                    customResolution.height, fovMultiplier.load(), maxHudRatio.load(), fillCutscenes.load(), stopAtRoomEdges.load(), quickStop.load(), quickActions.load(), dashJump.load(), skipIntro);
+        SPDLOG_INFO("Resolution {}x{} (0 = in-game), FOV multiplier {:.2f}, HUD max ratio {:.3f}, fill cutscenes {}, stop at room edges {}, quick stop {}, quick actions {}, dash jump {:.2f} far {:.2f} high, quick save {}, skip intro {}.", customResolution.width,
+                    customResolution.height, fovMultiplier.load(), maxHudRatio.load(), fillCutscenes.load(), stopAtRoomEdges.load(), quickStop.load(), quickActions.load(), dashJump.load(), dashJumpHeight.load(), quickSave.load(), skipIntro);
     }
 
     void Load(const std::filesystem::path& ini)
@@ -438,20 +457,119 @@ namespace Names
         return pool != nullptr;
     }
 
-    std::string_view Of(void* object)
+    std::string_view At(void* name)
     {
         constexpr std::size_t blocks = 0x10;
         constexpr std::uint32_t blockShift = 16;
         constexpr std::uint32_t entryMask = 0xFFFF;
         constexpr std::uint16_t wideText = 1;
         constexpr std::uint16_t lengthShift = 6;
-        const auto id = Field<std::uint32_t>(object, objectName);
+        const auto id = Field<std::uint32_t>(name, 0);
         const auto block = Field<std::uint8_t*>(pool, blocks + (id >> blockShift) * sizeof(void*));
         const auto entry = block + (id & entryMask) * sizeof(std::uint16_t);
         const auto header = Field<std::uint16_t>(entry, 0);
         if (header & wideText)
             return {};
         return { reinterpret_cast<const char*>(entry + sizeof(header)), static_cast<std::size_t>(header >> lengthShift) };
+    }
+
+    std::string_view Of(void* object)
+    {
+        return At(&Field<std::uint32_t>(object, objectName));
+    }
+}
+
+namespace Script
+{
+    struct Frame
+    {
+        std::uint8_t unused[0x100];
+    };
+
+    using Function = void (*)(void* object, Frame& frame, void* result);
+
+    constexpr std::size_t objectClass = 0x10;
+    constexpr std::size_t objectOuter = 0x20;
+    constexpr std::size_t parentClass = 0x40;
+    constexpr std::size_t firstFunction = 0x48;
+    constexpr std::size_t nextFunction = 0x28;
+    constexpr std::size_t firstProperty = 0x50;
+    constexpr std::size_t nextProperty = 0x20;
+    constexpr std::size_t propertyName = 0x28;
+    constexpr std::size_t propertyOffset = 0x4C;
+
+    Function Find(std::string_view name, std::string_view nextInClass)
+    {
+        struct Entry
+        {
+            const char* name;
+            std::uint8_t* function;
+        };
+        const auto isNamed = [](const Entry& entry, std::string_view wanted) {
+            return Game::IsCode(entry.function, 1) && Game::IsData(entry.name, wanted.size() + 1) &&
+                   std::string_view(entry.name, wanted.size()) == wanted && entry.name[wanted.size()] == '\0';
+        };
+        constexpr std::size_t searchedLength = 0x10;
+        constexpr std::size_t searchedLengthWithParameters = 0x60;
+        const Game::Pattern readScript("48 8B 42 20");
+        const Game::Pattern readScriptAfterParameters("48 8B 43 20");
+        const auto isScriptFunction = [&](std::uint8_t* function) {
+            return readScript.IsIn({ function, searchedLength }) ||
+                   readScriptAfterParameters.IsIn({ function, searchedLengthWithParameters });
+        };
+        std::set<std::uint8_t*> found;
+        for (const Game::Bytes area : Game::data)
+            for (std::size_t at = 0; at + 2 * sizeof(Entry) <= area.size(); at += sizeof(void*))
+            {
+                const auto entries = reinterpret_cast<const Entry*>(&area[at]);
+                if (isNamed(entries[0], name) && isNamed(entries[1], nextInClass) &&
+                    isScriptFunction(entries[0].function))
+                    found.insert(entries[0].function);
+            }
+        return reinterpret_cast<Function>(Game::Only(std::string(name).c_str(), found));
+    }
+
+    std::uint8_t* NativeOf(Function script)
+    {
+        constexpr std::size_t searchedLength = 0x20;
+        const Game::Pattern call("E8 ? ? ? ?");
+        const Game::Pattern jump("E9 ? ? ? ? CC");
+        const auto start = reinterpret_cast<std::uint8_t*>(script);
+        if (!start)
+            return nullptr;
+        const Game::Bytes body = Game::FunctionAt(start);
+        const auto found = body.empty() ? jump.FindAll({ start, searchedLength }) : call.FindAll(body);
+        std::uint8_t* const target = found.empty() ? nullptr : Game::RipRelativeTarget(found.back() + 1);
+        return target && Game::IsCode(target, 1) ? target : nullptr;
+    }
+
+    template <typename Result>
+    Result Get(Function function, void* object)
+    {
+        Frame frame{};
+        std::uint64_t result = 0;
+        function(object, frame, &result);
+        return *reinterpret_cast<Result*>(&result);
+    }
+
+    void Call(void* object, std::string_view name, void* parameters)
+    {
+        constexpr std::size_t processEvent = 68;
+        using ProcessEvent = void (*)(void* object, void* function, void* parameters);
+        for (void* type = Field<void*>(object, objectClass); type; type = Field<void*>(type, parentClass))
+            for (void* function = Field<void*>(type, firstFunction); function; function = Field<void*>(function, nextFunction))
+                if (Names::Of(function) == name)
+                    return Field<ProcessEvent*>(object, 0)[processEvent](object, function, parameters);
+        SPDLOG_WARN("{} not found.", name);
+    }
+
+    void* ObjectIn(void* object, std::string_view name)
+    {
+        for (void* type = Field<void*>(object, objectClass); type; type = Field<void*>(type, parentClass))
+            for (void* property = Field<void*>(type, firstProperty); property; property = Field<void*>(property, nextProperty))
+                if (Names::At(&Field<std::uint8_t>(property, propertyName)) == name)
+                    return Field<void*>(object, Field<std::uint32_t>(property, propertyOffset));
+        return nullptr;
     }
 }
 
@@ -1143,11 +1261,9 @@ namespace Movement
 
     bool IsPlayer(void* character)
     {
-        constexpr std::size_t objectClass = 0x10;
-        constexpr std::size_t parentClass = 0x40;
-        void* type = character ? Field<void*>(character, objectClass) : nullptr;
+        void* type = character ? Field<void*>(character, Script::objectClass) : nullptr;
         while (type && Names::Of(type) != playerClass)
-            type = Field<void*>(type, parentClass);
+            type = Field<void*>(type, Script::parentClass);
         return type != nullptr;
     }
 
@@ -1204,7 +1320,6 @@ namespace DashJump
     {
         std::size_t jumpCount;
         std::size_t jumpHold;
-        std::size_t jumpHeld;
         std::size_t jumpSpeed;
         std::size_t gravityScale;
         std::size_t animation;
@@ -1213,17 +1328,28 @@ namespace DashJump
         std::size_t playedTime;
         std::size_t particles;
         std::size_t restart;
+        std::size_t verticalLimit;
     };
 
     Fields fields{};
-    constexpr float flyingPerRunSpeed = 1.54f;
+    constexpr float flyingPerRunSpeed = 2.0f;
     constexpr float originalSeconds = 0.88f;
+    constexpr float originalGravity = 2499.0f;
 
     float Quickness()
     {
         constexpr float runSpeed = 630.0f;
         constexpr float originalDistance = 581.0f;
         return originalSeconds * runSpeed * flyingPerRunSpeed / (originalDistance * Settings::dashJump);
+    }
+
+    float JumpSpeedFactor()
+    {
+        constexpr float heldShare = 0.5f;
+        constexpr float thrownShare = 1.0f - heldShare;
+        const float height = Settings::dashJumpHeight;
+        const float higher = (std::sqrt(heldShare * heldShare + 4.0f * thrownShare * height) - heldShare) / (2.0f * thrownShare);
+        return Quickness() * higher;
     }
 
     class Scaled
@@ -1238,11 +1364,11 @@ namespace DashJump
             *value = changed;
         }
 
-        void Repeat(float factor)
+        void Change(float wanted)
         {
             if (!value)
                 return;
-            changed *= factor;
+            changed = wanted;
             *value = changed;
         }
 
@@ -1270,21 +1396,14 @@ namespace DashJump
     float groundGravityScale = 1.0f;
     Scaled jumpSpeed;
     Scaled jumpHold;
+    Scaled verticalLimit;
 
     void Stop()
     {
         startedAt = 0;
         jumpSpeed.Restore();
         jumpHold.Restore();
-    }
-
-    void Start()
-    {
-        Stop();
-        startedAt = GetTickCount64();
-        jumper = Movement::playerMovement;
-        jumpSpeed.Apply(Movement::playerMovement, fields.jumpSpeed, Quickness());
-        jumpHold.Apply(Movement::player, fields.jumpHold, 1.0f / Quickness());
+        verticalLimit.Restore();
     }
 
     void ReturnToGround()
@@ -1293,16 +1412,35 @@ namespace DashJump
         Field<int>(Movement::player, fields.jumpCount) = 0;
     }
 
-    void ContinueJump(ULONGLONG heldMilliseconds)
+    float ClimbedAfter(float seconds)
+    {
+        const float fallingSeconds = (std::max)(0.0f, seconds - jumpHold.Original());
+        return jumpSpeed.Original() * seconds - originalGravity * fallingSeconds * fallingSeconds / 2.0f;
+    }
+
+    float SpeedToFinish(ULONGLONG risenMilliseconds)
     {
         constexpr float millisecondsPerSecond = 1000.0f;
         constexpr float originalHeight = 227.0f;
-        constexpr float speedShare = 0.6f;
-        const float heldSeconds = static_cast<float>(heldMilliseconds) / millisecondsPerSecond;
-        const float climbed = heldSeconds * jumpSpeed.Original();
+        constexpr float lowestRest = 40.0f;
+        const float climbed = ClimbedAfter(static_cast<float>(risenMilliseconds) / millisecondsPerSecond);
+        const float restHeight = (std::max)(lowestRest, originalHeight * Settings::dashJumpHeight - climbed);
+        const float hold = jumpHold.Original() / Quickness();
+        const float gravity = originalGravity * Quickness() * Quickness();
+        return gravity * (std::sqrt(hold * hold + 2.0f * restHeight / gravity) - hold);
+    }
+
+    void Start(ULONGLONG risenMilliseconds)
+    {
+        Stop();
         ReturnToGround();
-        jumpSpeed.Repeat(1.0f - speedShare * climbed / originalHeight);
-        Field<float>(Movement::player, fields.jumpHeld) = heldSeconds / Quickness();
+        startedAt = GetTickCount64();
+        jumper = Movement::playerMovement;
+        jumpSpeed.Apply(Movement::playerMovement, fields.jumpSpeed, JumpSpeedFactor());
+        jumpHold.Apply(Movement::player, fields.jumpHold, 1.0f / Quickness());
+        verticalLimit.Apply(Movement::playerMovement, fields.verticalLimit, Quickness());
+        if (risenMilliseconds > 0)
+            jumpSpeed.Change(SpeedToFinish(risenMilliseconds));
     }
 
     bool IsOver()
@@ -1354,6 +1492,7 @@ namespace DashJump
         {
             jumpSpeed.Forget();
             jumpHold.Forget();
+            verticalLimit.Forget();
         }
         if (jumper != Movement::playerMovement || !Settings::quickActions || IsOver())
             Stop();
@@ -1414,7 +1553,6 @@ namespace DashJump
         const Game::Pattern callActivate("0F 95 C2 FF 90 ? ? ? ? 48 8B 5C 24");
         fields = { Offset("JumpCurrentCount", "JumpMaxCount"),
                    Offset("JumpMaxHoldTime", "JumpMaxCount"),
-                   Offset("JumpKeyHoldTime", "JumpMaxHoldTime"),
                    Offset("JumpZVelocity", "MaxStepHeight"),
                    Offset("GravityScale", "MaxStepHeight"),
                    Offset("SpineSkeletonAnimation", "AbilitySystemComponent"),
@@ -1422,12 +1560,13 @@ namespace DashJump
                    Offset("ParticleComp", "RotOffset"),
                    Offset("CurrentTime", "ParticleComp"),
                    Offset("Template", "EmitterMaterials"),
-                   0 };
+                   0,
+                   Offset("MaxFallingZVelocity", "SpiderMoveSpeed") };
         if (activateScript)
             if (const auto calls = callActivate.FindAll(Game::Bytes{ activateScript, searchedLength }); calls.size() == 1)
                 fields.restart = Field<std::uint32_t>(calls.front(), slotInCall);
-        const auto all = { fields.jumpCount, fields.jumpHold,   fields.jumpHeld,  fields.jumpSpeed, fields.gravityScale, fields.animation, fields.effects,
-                           fields.component, fields.playedTime, fields.particles, fields.restart };
+        const auto all = { fields.jumpCount, fields.jumpHold,   fields.jumpSpeed, fields.gravityScale, fields.animation, fields.effects,
+                           fields.component, fields.playedTime, fields.particles, fields.restart, fields.verticalLimit };
         return std::ranges::find(all, std::size_t{}) == all.end() && Game::Hook(speedHook, FindSpeedFunction(), MaxSpeed) &&
                Game::Hook(gravityHook, FindGravityFunction(), Gravity);
     }
@@ -1452,6 +1591,7 @@ namespace Actions
     constexpr int jumpButton = 0;
     constexpr int firstAttackButton = 1;
     constexpr int lastAttackButton = 3;
+    constexpr int dashButton = 6;
     constexpr ULONGLONG shortestDashBeforeAttackMilliseconds = 150;
 
     struct ActiveHits
@@ -1471,13 +1611,6 @@ namespace Actions
         bool operator==(const StoredKey&) const = default;
     };
 
-    struct ScriptFrame
-    {
-        std::uint8_t unused[0x100];
-    };
-
-    using ScriptFunction = void (*)(void* object, ScriptFrame& frame, void* result);
-
     struct Fields
     {
         std::size_t controller;
@@ -1489,6 +1622,7 @@ namespace Actions
         std::size_t activeHits;
         std::size_t chains;
         std::size_t nodeAbility;
+        std::size_t cooldown;
     };
 
     struct Running
@@ -1502,12 +1636,32 @@ namespace Actions
     };
 
     Fields fields{};
-    ScriptFunction endAbility = nullptr;
-    ScriptFunction isHoldingMove = nullptr;
+    constexpr std::size_t specSize = 0xE0;
+    Script::Function endAbility = nullptr;
+    Script::Function isHoldingMove = nullptr;
     std::map<void*, Running> running;
     SafetyHookInline startHook;
     ULONGLONG groundJumpAt = 0;
-    StoredKey* jumpBeforeDash = nullptr;
+    ULONGLONG groundDashEndedAt = 0;
+    bool isJumpBeforeDash = false;
+    constexpr std::size_t storedKeyInChain = 0x3C;
+
+    struct Move
+    {
+        void* chain = nullptr;
+        void* node = nullptr;
+        ULONGLONG seenAt = 0;
+
+        bool IsRecent() const
+        {
+            constexpr ULONGLONG recentMilliseconds = 500;
+            return node && GetTickCount64() - seenAt < recentMilliseconds;
+        }
+    };
+
+    Move lastDash;
+    Move lastJump;
+    ULONGLONG dashAgainAt = 0;
 
     class Stored
     {
@@ -1572,30 +1726,70 @@ namespace Actions
         return name;
     }
 
-    bool Holds(ScriptFunction function, void* object)
+    void GiveDashBack(const Running& action)
     {
-        ScriptFrame frame{};
-        std::uint64_t result = 0;
-        function(object, frame, &result);
-        return (result & 0xFF) != 0;
+        struct Parameters
+        {
+            void* ability;
+            bool allowRemote;
+            bool isActivated;
+        };
+        Parameters parameters{ Script::ObjectIn(action.instance, "GA_DashRecover"), true, false };
+        if (parameters.ability)
+            Script::Call(Field<void*>(Movement::player, fields.abilitySystem), "TryActivateAbilityByClass", &parameters);
     }
 
     void End(Running& action, std::string_view name)
     {
-        ScriptFrame frame{};
+        Script::Frame frame{};
         std::uint64_t result = 0;
         action.isEnded = true;
         SPDLOG_DEBUG("Ended {}.", name);
         endAbility(action.instance, frame, &result);
     }
 
-    void TurnIntoJump(Running& action, std::string_view name)
+    void StartAgain(void* controller, const Move& move)
     {
-        *std::exchange(jumpBeforeDash, nullptr) = { jumpButton, 0.0f };
-        DashJump::Start();
-        DashJump::ReturnToGround();
+        Field<StoredKey>(move.chain, storedKeyInChain).storedAt = 0.0f;
+        startHook.call<bool>(controller, move.chain, move.node);
+    }
+
+    void JumpOutOfDash(Running& action, std::string_view name, void* controller, ULONGLONG risenMilliseconds)
+    {
         End(action, name);
-        DashJump::ContinueJump(GetTickCount64() - groundJumpAt);
+        DashJump::Start(risenMilliseconds);
+        StartAgain(controller, lastJump);
+    }
+
+    bool IsDash(std::string_view name)
+    {
+        return std::ranges::find(dashes, name) != std::end(dashes);
+    }
+
+    bool WantsNewDash(const Running& action, std::string_view name)
+    {
+        return IsDash(name) && !action.isEnded && action.startedOnGround && lastDash.IsRecent() && stored.IsWaitingFor(dashButton, dashButton) &&
+               !stored.IsWaitingFor(jumpButton, jumpButton);
+    }
+
+    void RequestDash(Running& action, std::string_view name)
+    {
+        End(action, name);
+        dashAgainAt = GetTickCount64();
+    }
+
+    void DashAgain(void* controller, void* ability)
+    {
+        constexpr ULONGLONG waitForGroundMilliseconds = 120;
+        if (GetTickCount64() - dashAgainAt > waitForGroundMilliseconds)
+            dashAgainAt = 0;
+        if (dashAgainAt == 0 || !Movement::IsOnGround(Movement::playerMovement))
+            return;
+        dashAgainAt = 0;
+        running.erase(ability);
+        Movement::onGroundAt = GetTickCount64();
+        const Temporary noCooldown(Field<void*>(ability, fields.cooldown), static_cast<void*>(nullptr));
+        StartAgain(controller, lastDash);
     }
 
     void Follow(Running& action, void* instance)
@@ -1610,11 +1804,6 @@ namespace Actions
         if (action.isHitting && !isHitting)
             ++action.finishedHits;
         action.isHitting = isHitting;
-    }
-
-    bool IsDash(std::string_view name)
-    {
-        return std::ranges::find(dashes, name) != std::end(dashes);
     }
 
     bool IsKnown(std::string_view name)
@@ -1632,20 +1821,19 @@ namespace Actions
                     stored.IsWaitingFor(firstAttackButton, lastAttackButton));
         const auto attack = std::ranges::find(attacks, name, &Attack::name);
         return attack != std::end(attacks) && action.finishedHits >= attack->hits &&
-               (stored.Any() || Holds(isHoldingMove, controller));
+               (stored.Any() || Script::Get<bool>(isHoldingMove, controller));
     }
 
     void Update()
     {
         constexpr ULONGLONG playerIsCurrentMilliseconds = 400;
-        constexpr std::size_t specSize = 0xE0;
         const bool isPlayerCurrent = GetTickCount64() - Movement::playerSeenAt <= playerIsCurrentMilliseconds;
         if (fields.chains && isPlayerCurrent)
             DashJump::Update();
         if (!Settings::quickActions || !fields.chains || !isPlayerCurrent)
         {
             running.clear();
-            jumpBeforeDash = nullptr;
+            isJumpBeforeDash = false;
             return;
         }
         void* const controller = Field<void*>(Movement::player, fields.controller);
@@ -1659,9 +1847,16 @@ namespace Actions
             std::uint8_t* const spec = abilities.items + index * specSize;
             void* const ability = Field<void*>(spec, fields.ability);
             const Array instances = Field<Array>(spec, fields.instances);
+            if (ability && dashAgainAt != 0 && NameOf(ability) == dashes[0])
+                DashAgain(controller, ability);
             if (!ability || !Field<std::uint8_t>(spec, fields.activeCount) || instances.count < 1)
             {
-                running.erase(ability);
+                if (const auto ended = running.find(ability); ended != running.end())
+                {
+                    if (IsDash(NameOf(ability)) && ended->second.startedOnGround && !ended->second.isEnded)
+                        groundDashEndedAt = GetTickCount64();
+                    running.erase(ended);
+                }
                 continue;
             }
             const std::string_view name = NameOf(ability);
@@ -1669,15 +1864,22 @@ namespace Actions
                 continue;
             Running& action = running[ability];
             Follow(action, Field<void*>(instances.items, (instances.count - 1) * sizeof(void*)));
-            if (IsDash(name) && jumpBeforeDash)
+            if (IsDash(name) && std::exchange(isJumpBeforeDash, false))
+                return JumpOutOfDash(action, name, controller, GetTickCount64() - groundJumpAt);
+            if (IsDash(name) && !action.isEnded && action.startedOnGround && lastJump.IsRecent() && stored.IsWaitingFor(jumpButton, jumpButton))
             {
-                TurnIntoJump(action, name);
+                GiveDashBack(action);
+                return JumpOutOfDash(action, name, controller, 0);
+            }
+            if (WantsNewDash(action, name))
+            {
+                RequestDash(action, name);
                 return;
             }
             if (CanEnd(action, name, controller))
             {
-                if (IsDash(name) && action.startedOnGround && stored.IsWaitingFor(jumpButton, jumpButton))
-                    DashJump::Start();
+                if (IsDash(name) && action.startedOnGround)
+                    GiveDashBack(action);
                 End(action, name);
                 return;
             }
@@ -1686,20 +1888,29 @@ namespace Actions
 
     bool Start(void* controller, void* chain, void* node)
     {
-        constexpr ULONGLONG togetherMilliseconds = 75;
-        constexpr std::size_t storedKeyInChain = 0x3C;
+        constexpr ULONGLONG togetherMilliseconds = 250;
+        constexpr ULONGLONG afterDashMilliseconds = 150;
         constexpr std::string_view jumpAbility = "GA_Jump_C";
         constexpr std::string_view dashAbility = "GA_Dash_C";
         void* const ability = node ? Field<void*>(node, fields.nodeAbility) : nullptr;
         const std::string_view name = ability ? Names::Of(ability) : std::string_view{};
         const ULONGLONG now = GetTickCount64();
         const bool wasOnGround = Movement::playerMovement && Movement::IsOnGround(Movement::playerMovement);
+        const bool isDashJump = Settings::quickActions && wasOnGround && name == jumpAbility && now - groundDashEndedAt < afterDashMilliseconds;
+        if (isDashJump)
+            DashJump::Start(0);
         const bool isStarted = startHook.call<bool>(controller, chain, node);
-        jumpBeforeDash = nullptr;
+        if (isDashJump && !isStarted)
+            DashJump::Stop();
+        isJumpBeforeDash = false;
+        if (name == jumpAbility)
+            lastJump = { chain, node, now };
+        if (name == dashAbility)
+            lastDash = { chain, node, now };
         if (isStarted && wasOnGround && name == jumpAbility)
             groundJumpAt = now;
         if (isStarted && Settings::quickActions && name == dashAbility && now - groundJumpAt < togetherMilliseconds)
-            jumpBeforeDash = &Field<StoredKey>(chain, storedKeyInChain);
+            isJumpBeforeDash = true;
         return isStarted;
     }
 
@@ -1717,44 +1928,13 @@ namespace Actions
         return Game::Hook(startHook, Game::Only("Action start", found), Start);
     }
 
-    ScriptFunction FindScriptFunction(std::string_view name, std::string_view nextInClass)
-    {
-        struct Entry
-        {
-            const char* name;
-            std::uint8_t* function;
-        };
-        const auto isNamed = [](const Entry& entry, std::string_view wanted) {
-            return Game::IsCode(entry.function, 1) && Game::IsData(entry.name, wanted.size() + 1) &&
-                   std::string_view(entry.name, wanted.size()) == wanted && entry.name[wanted.size()] == '\0';
-        };
-        constexpr std::size_t searchedLength = 0x10;
-        constexpr std::size_t searchedLengthWithParameters = 0x60;
-        const Game::Pattern readScript("48 8B 42 20");
-        const Game::Pattern readScriptAfterParameters("48 8B 43 20");
-        const auto isScriptFunction = [&](std::uint8_t* function) {
-            return readScript.IsIn({ function, searchedLength }) ||
-                   readScriptAfterParameters.IsIn({ function, searchedLengthWithParameters });
-        };
-        std::set<std::uint8_t*> found;
-        for (const Game::Bytes area : Game::data)
-            for (std::size_t at = 0; at + 2 * sizeof(Entry) <= area.size(); at += sizeof(void*))
-            {
-                const auto entries = reinterpret_cast<const Entry*>(&area[at]);
-                if (isNamed(entries[0], name) && isNamed(entries[1], nextInClass) &&
-                    isScriptFunction(entries[0].function))
-                    found.insert(entries[0].function);
-            }
-        return reinterpret_cast<ScriptFunction>(Game::Only(std::string(name).c_str(), found));
-    }
-
     bool Install()
     {
         using Reflection::Offset;
         constexpr std::size_t hitsAfterEquipType = 8;
         const Game::Pattern readStoredKey("83 7A 3C 19 0F 84 ? ? ? ? F3 0F 10 05 ? ? ? ? 0F 2E 42 40");
-        endAbility = FindScriptFunction("K2_EndAbility", "K2_ExecuteGameplayCue");
-        isHoldingMove = FindScriptFunction("IsHoldingMoveButton", "IsKeyPressed");
+        endAbility = Script::Find("K2_EndAbility", "K2_ExecuteGameplayCue");
+        isHoldingMove = Script::Find("IsHoldingMoveButton", "IsKeyPressed");
         Fields wanted{};
         wanted.controller = Offset("Controller", "PlayerState");
         wanted.abilitySystem = Offset("AbilitySystemComponent", "SpineSkeletonAnimation");
@@ -1763,16 +1943,427 @@ namespace Actions
         wanted.activeCount = Offset("ActiveCount", "NonReplicatedInstances");
         wanted.instances = Offset("NonReplicatedInstances", "ReplicatedInstances");
         wanted.activeHits = Offset("EquipType", "RelatedCooldownSkills");
+        wanted.cooldown = Offset("CooldownGameplayEffectClass", "CostGameplayEffectClass");
         const std::size_t abilityList = Offset("Items", "InputID");
         wanted.chains = Offset("ComboChains", "KeyStoreKeepTime");
         if (!endAbility || !isHoldingMove || !wanted.controller || !wanted.abilitySystem || !wanted.abilities || !wanted.ability ||
-            !wanted.activeCount || !wanted.instances || !wanted.activeHits || !abilityList || !wanted.chains || readStoredKey.FindAll(Game::code).empty())
+            !wanted.activeCount || !wanted.instances || !wanted.activeHits || !wanted.cooldown || !abilityList || !wanted.chains || readStoredKey.FindAll(Game::code).empty())
             return false;
         wanted.abilities += abilityList;
         wanted.activeHits += hitsAfterEquipType;
         fields = wanted;
-        const auto activate = FindScriptFunction("Activate", "AddTickPrerequisiteActor");
+        const auto activate = Script::Find("Activate", "AddTickPrerequisiteActor");
         return DashJump::Install(reinterpret_cast<std::uint8_t*>(activate)) && InstallStart();
+    }
+}
+
+namespace QuickSave
+{
+    struct Location
+    {
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = 0.0f;
+    };
+
+    struct Name
+    {
+        std::uint32_t id;
+        std::uint32_t number;
+    };
+
+    struct String
+    {
+        const wchar_t* text;
+        int count;
+        int capacity;
+    };
+
+    struct Text
+    {
+        void* parts[3];
+    };
+
+    struct Fields
+    {
+        std::size_t root;
+        std::size_t location;
+        std::size_t gameMode;
+        std::size_t gameInstance;
+        std::size_t teleportTarget;
+    };
+
+    using MakeText = void* (*)(Text* text, const String& string);
+
+    constexpr std::uint8_t falling = 3;
+    constexpr std::uint8_t swimming = 4;
+    constexpr wchar_t positionSection[] = L"QuickSave";
+
+    Fields fields{};
+    Script::Function getSlot = nullptr;
+    Script::Function getStartTag = nullptr;
+    Script::Function isBossRush = nullptr;
+    MakeText makeText = nullptr;
+    SafetyHookInline saveHook;
+    SafetyHookInline continueHook;
+    SafetyHookInline coveredHook;
+    Location ground;
+    std::optional<int> continuedSlot;
+
+    struct GameSave
+    {
+        int slot = 0;
+        Location location;
+        std::string tag;
+        ULONGLONG savedAt = 0;
+    };
+
+    std::optional<GameSave> lastGameSave;
+    std::map<std::string, Location> trees;
+
+    std::filesystem::path Folder()
+    {
+        wchar_t path[MAX_PATH]{};
+        GetEnvironmentVariableW(L"LOCALAPPDATA", path, MAX_PATH);
+        return std::filesystem::path(path) / "Afterimage" / "Saved" / "SaveGames";
+    }
+
+    std::filesystem::path SaveFile(int slot)
+    {
+        return Folder() / (slot < 0 ? fmt::format("DLCGameSave{}.aisav", -slot) : fmt::format("GameSave{}.aisav", slot));
+    }
+
+    std::filesystem::path PositionFile(int slot)
+    {
+        return SaveFile(slot).replace_extension(".quickpos");
+    }
+
+    std::filesystem::path CopyFile(int slot)
+    {
+        return SaveFile(slot).replace_extension(".quicksave");
+    }
+
+    struct Waiting
+    {
+        int slot = 0;
+        Location location;
+        std::string tag;
+        std::filesystem::file_time_type before;
+        ULONGLONG startedAt = 0;
+    };
+
+    std::optional<Waiting> waiting;
+
+    void* WorldOf(void* actor)
+    {
+        void* const level = Field<void*>(actor, Script::objectOuter);
+        return level ? Field<void*>(level, Script::objectOuter) : nullptr;
+    }
+
+    std::string StartTag(void* gameMode)
+    {
+        Name tag = Script::Get<Name>(getStartTag, gameMode);
+        return fmt::format("{}_{}", Names::At(&tag), tag.number);
+    }
+
+    Location PlayerLocation()
+    {
+        return Field<Location>(Field<void*>(Movement::player, fields.root), fields.location);
+    }
+
+    std::uint8_t MovementMode()
+    {
+        return Field<std::uint8_t>(Movement::playerMovement, Movement::fields.mode);
+    }
+
+    void* Hud()
+    {
+        for (void* const canvas : Interface::hudCanvases)
+        {
+            void* const tree = Field<void*>(canvas, Script::objectOuter);
+            void* const hud = tree ? Field<void*>(tree, Script::objectOuter) : nullptr;
+            if (hud && Names::Of(Field<void*>(hud, Script::objectClass)) == "HPInfo_C")
+                return hud;
+        }
+        return nullptr;
+    }
+
+    void Show(const wchar_t* message)
+    {
+        static std::map<std::wstring, Text> texts;
+        struct Parameters
+        {
+            Text text;
+            int fontSize;
+        };
+        constexpr int fontSize = 28;
+        void* const hud = Hud();
+        if (!hud)
+            return;
+        auto text = texts.find(message);
+        if (text == texts.end())
+        {
+            const int count = static_cast<int>(std::wcslen(message)) + 1;
+            const auto kept = new wchar_t[count];
+            std::wmemcpy(kept, message, count);
+            text = texts.emplace(message, Text{}).first;
+            makeText(&text->second, String{ kept, count, count });
+        }
+        Parameters parameters{ text->second, fontSize };
+        Script::Call(hud, "ShowUpdateTip", &parameters);
+    }
+
+    std::filesystem::file_time_type WriteTime(const std::filesystem::path& file)
+    {
+        std::error_code error;
+        const auto time = std::filesystem::last_write_time(file, error);
+        return error ? std::filesystem::file_time_type{} : time;
+    }
+
+    bool IsWritten(const std::filesystem::path& file)
+    {
+        const HANDLE handle = CreateFileW(file.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (handle == INVALID_HANDLE_VALUE)
+            return false;
+        CloseHandle(handle);
+        return true;
+    }
+
+    void WritePosition(const Waiting& save)
+    {
+        const std::wstring file = PositionFile(save.slot).wstring();
+        const auto write = [&](const wchar_t* key, const std::string& value) {
+            WritePrivateProfileStringW(positionSection, key, std::filesystem::path(value).c_str(), file.c_str());
+        };
+        write(L"X", fmt::format("{}", save.location.x));
+        write(L"Z", fmt::format("{}", save.location.z));
+        write(L"SaveTree", save.tag);
+    }
+
+    std::wstring ReadPosition(int slot, const wchar_t* key)
+    {
+        wchar_t text[128]{};
+        GetPrivateProfileStringW(positionSection, key, L"", text, static_cast<DWORD>(std::size(text)), PositionFile(slot).c_str());
+        return text;
+    }
+
+    void ForgetPosition(int slot)
+    {
+        std::error_code error;
+        if (std::filesystem::remove(PositionFile(slot), error))
+            SPDLOG_INFO("Profile {} starts at the save tree again.", slot);
+    }
+
+    void Save()
+    {
+        void* const world = WorldOf(Movement::player);
+        void* const gameMode = world ? Field<void*>(world, fields.gameMode) : nullptr;
+        void* const gameInstance = world ? Field<void*>(world, fields.gameInstance) : nullptr;
+        void* const hud = Hud();
+        const std::uint8_t mode = MovementMode();
+        const bool canStand = mode == Movement::walking || mode == swimming || (mode == falling && ground.x != 0.0f);
+        if (!gameMode || !gameInstance || !hud || !canStand || waiting)
+            return;
+        if (Script::Get<bool>(isBossRush, gameInstance) || Script::ObjectIn(hud, "BossHPBar"))
+            return Show(L"You cannot save during a boss fight");
+        const int slot = Script::Get<int>(getSlot, gameInstance);
+        waiting = Waiting{ slot, mode == falling ? ground : PlayerLocation(), StartTag(gameMode), WriteTime(SaveFile(slot)), GetTickCount64() };
+        saveHook.call<void>(gameMode, false);
+    }
+
+    void FinishSave()
+    {
+        constexpr ULONGLONG timeoutMilliseconds = 5000;
+        const std::filesystem::path file = SaveFile(waiting->slot);
+        if (WriteTime(file) == waiting->before || !IsWritten(file))
+        {
+            if (GetTickCount64() - waiting->startedAt < timeoutMilliseconds)
+                return;
+            SPDLOG_ERROR("Profile {} was not written.", waiting->slot);
+            waiting.reset();
+            return Show(L"Save failed");
+        }
+        std::error_code error;
+        std::filesystem::copy_file(file, CopyFile(waiting->slot), std::filesystem::copy_options::overwrite_existing, error);
+        WritePosition(*waiting);
+        SPDLOG_INFO("Saved profile {} at {:.0f} {:.0f}, save tree {}.", waiting->slot, waiting->location.x, waiting->location.z, waiting->tag);
+        waiting.reset();
+        Show(error ? L"Save failed" : L"Game saved");
+    }
+
+    void Load()
+    {
+        void* const world = WorldOf(Movement::player);
+        void* const gameMode = world ? Field<void*>(world, fields.gameMode) : nullptr;
+        void* const gameInstance = world ? Field<void*>(world, fields.gameInstance) : nullptr;
+        const std::uint8_t mode = MovementMode();
+        if (!gameMode || !gameInstance || waiting || (mode != Movement::walking && mode != swimming && mode != falling))
+            return;
+        if (Script::Get<bool>(isBossRush, gameInstance))
+            return;
+        const int slot = Script::Get<int>(getSlot, gameInstance);
+        std::error_code error;
+        if (!std::filesystem::exists(CopyFile(slot), error))
+            return Show(L"No quick save");
+        std::filesystem::copy_file(CopyFile(slot), SaveFile(slot), std::filesystem::copy_options::overwrite_existing, error);
+        if (error)
+            return Show(L"Load failed");
+        SPDLOG_INFO("Loading profile {}.", slot);
+        continuedSlot = slot;
+        continueHook.call<void>(gameMode, slot);
+    }
+
+    bool IsAtTree(const std::string& tag, const Location& location)
+    {
+        constexpr float reach = 300.0f;
+        const auto tree = trees.find(tag);
+        return tree != trees.end() && std::hypot(tree->second.x - location.x, tree->second.z - location.z) < reach;
+    }
+
+    void OnSave(void* gameMode, bool isAsync)
+    {
+        void* const world = WorldOf(gameMode);
+        void* const gameInstance = world ? Field<void*>(world, fields.gameInstance) : nullptr;
+        if (gameInstance && Movement::player)
+        {
+            const int slot = Script::Get<int>(getSlot, gameInstance);
+            std::error_code error;
+            if (!std::filesystem::exists(SaveFile(slot), error))
+            {
+                ForgetPosition(slot);
+                std::filesystem::remove(CopyFile(slot), error);
+            }
+            lastGameSave = GameSave{ slot, PlayerLocation(), StartTag(gameMode), GetTickCount64() };
+            if (IsAtTree(lastGameSave->tag, lastGameSave->location))
+                ForgetPosition(slot);
+        }
+        saveHook.call<void>(gameMode, isAsync);
+    }
+
+    void LearnTree()
+    {
+        constexpr ULONGLONG treeMilliseconds = 1000;
+        if (!lastGameSave || GetTickCount64() - lastGameSave->savedAt < treeMilliseconds)
+            return;
+        void* const world = WorldOf(Movement::player);
+        void* const gameMode = world ? Field<void*>(world, fields.gameMode) : nullptr;
+        if (gameMode)
+            if (const std::string tag = StartTag(gameMode); tag != lastGameSave->tag)
+            {
+                trees[tag] = lastGameSave->location;
+                ForgetPosition(lastGameSave->slot);
+            }
+        lastGameSave.reset();
+    }
+
+    void OnContinue(void* gameMode, int slot)
+    {
+        continuedSlot = slot;
+        continueHook.call<void>(gameMode, slot);
+    }
+
+    void OnCovered(void* player)
+    {
+        const std::optional<int> slot = std::exchange(continuedSlot, std::nullopt);
+        void* const world = slot ? WorldOf(player) : nullptr;
+        if (world && Settings::quickSave)
+        {
+            auto& target = Field<Location>(player, fields.teleportTarget);
+            const std::wstring x = ReadPosition(*slot, L"X");
+            const std::wstring z = ReadPosition(*slot, L"Z");
+            const std::string tag = StartTag(Field<void*>(world, fields.gameMode));
+            trees[tag] = target;
+            if (!x.empty() && !z.empty() && std::filesystem::path(ReadPosition(*slot, L"SaveTree")).string() == tag)
+            {
+                SPDLOG_INFO("Profile {} continues at the quick save.", *slot);
+                target.x = std::wcstof(x.c_str(), nullptr);
+                target.z = std::wcstof(z.c_str(), nullptr);
+            }
+        }
+        coveredHook.call<void>(player);
+    }
+
+    bool IsGameInFront()
+    {
+        DWORD process = 0;
+        GetWindowThreadProcessId(GetForegroundWindow(), &process);
+        return process == GetCurrentProcessId();
+    }
+
+    void Update()
+    {
+        constexpr ULONGLONG playerIsCurrentMilliseconds = 400;
+        constexpr ULONGLONG holdToLoadMilliseconds = 600;
+        constexpr SHORT isDown = static_cast<SHORT>(0x8000);
+        static bool wasSaveDown = false;
+        static ULONGLONG loadDownSince = 0;
+        static bool isLoadUsed = false;
+        if (!coveredHook || !Settings::quickSave)
+            return;
+        if (waiting)
+            FinishSave();
+        const bool inFront = IsGameInFront();
+        const bool isSaveDown = inFront && (GetAsyncKeyState(Settings::saveKey) & isDown);
+        const bool isLoadDown = inFront && (GetAsyncKeyState(Settings::loadKey) & isDown);
+        const bool isSavePressed = isSaveDown && !std::exchange(wasSaveDown, isSaveDown);
+        wasSaveDown = isSaveDown;
+        if (!isLoadDown)
+        {
+            loadDownSince = 0;
+            isLoadUsed = false;
+        }
+        else if (loadDownSince == 0)
+            loadDownSince = GetTickCount64();
+        if (GetTickCount64() - Movement::playerSeenAt > playerIsCurrentMilliseconds || !Movement::player)
+            return;
+        if (Movement::IsOnGround(Movement::playerMovement))
+            ground = PlayerLocation();
+        LearnTree();
+        if (isSavePressed)
+            return Save();
+        if (isLoadDown && !isLoadUsed && GetTickCount64() - loadDownSince >= holdToLoadMilliseconds)
+        {
+            isLoadUsed = true;
+            Load();
+        }
+    }
+
+    std::size_t FindTeleportTarget(std::uint8_t* covered)
+    {
+        constexpr std::size_t searchedLength = 0x120;
+        constexpr std::size_t offsetInMove = 3;
+        const Game::Pattern moveToTarget("48 8D 96 ? ? ? ? 48 8B CE E8");
+        const auto found = covered ? moveToTarget.FindAll(Game::Bytes{ covered, searchedLength }) : std::vector<std::uint8_t*>{};
+        return found.size() == 1 ? Field<std::uint32_t>(found.front(), offsetInMove) : 0;
+    }
+
+    MakeText FindMakeText()
+    {
+        constexpr std::size_t callLength = 5;
+        const Game::Pattern passText("48 8D 4C 24 30 40 0F 95 C7 48 03 F8 48 89 7B 20 E8");
+        const auto script = reinterpret_cast<std::uint8_t*>(Script::Find("Conv_StringToText", "Conv_TextToString"));
+        if (!script)
+            return nullptr;
+        const auto found = passText.FindAll(Game::FunctionAt(script));
+        return found.size() == 1 ? reinterpret_cast<MakeText>(Game::RipRelativeTarget(found.front() + passText.bytes.size())) : nullptr;
+    }
+
+    bool Install()
+    {
+        using Reflection::Offset;
+        std::uint8_t* const covered = Script::NativeOf(Script::Find("OnNormalTeleportFirstLoopStart", "OnNormalTeleportLoopEnd"));
+        std::uint8_t* const save = Script::NativeOf(Script::Find("SaveGame", "SetGraphicsQualityLevel"));
+        std::uint8_t* const load = Script::NativeOf(Script::Find("ContinueGame", "GetPlayerStartTagFromSaveData"));
+        getSlot = Script::Find("GetCurrentGameSlot", "GetNickname");
+        getStartTag = Script::Find("GetPlayerStartTagFromSaveData", "GetPlayFromHerePlayerStart");
+        isBossRush = Script::Find("IsInBossRushMode", "OnOpenLevelMediaFirstLoopStart");
+        makeText = FindMakeText();
+        fields = { Offset("RootComponent", "AutoReceiveInput"), Offset("RelativeLocation", "RelativeScale3D"),
+                   Offset("AuthorityGameMode", "GameState"), Offset("OwningGameInstance", "AuthorityGameMode"), FindTeleportTarget(covered) };
+        if (!covered || !save || !load || !getSlot || !getStartTag || !isBossRush || !makeText || !fields.root || !fields.location ||
+            !fields.gameMode || !fields.gameInstance || !fields.teleportTarget)
+            return false;
+        return Game::Hook(saveHook, save, OnSave) && Game::Hook(continueHook, load, OnContinue) && Game::Hook(coveredHook, covered, OnCovered);
     }
 }
 
@@ -1896,6 +2487,7 @@ namespace Camera
             Interface::Update(screen);
         }
         Actions::Update();
+        QuickSave::Update();
         auto& fov = Field<float>(view, layout.fov);
         {
             const Temporary scaled(fov, ScaledFov(fov));
@@ -2066,12 +2658,13 @@ void InstallHooks()
     const bool namesFound = Names::Install();
     const bool movementFound = namesFound && Movement::Install();
     const bool actionsFound = movementFound && Actions::Install();
+    const bool saveFound = movementFound && interfaceFitted && QuickSave::Install();
     const bool frontMatched = FrontCamera::Install();
     const bool roomsFound = frontMatched && namesFound && Room::Install();
     const bool viewFound = namesFound && Camera::Install();
     const bool cameraFixed = AspectLimit::Install();
-    SPDLOG_INFO("Resolution {}, intro {}, startup video {}, interface {}, rooms {}, front camera {}, view {}, camera {}, movement {}, actions {}.", resolutionKept,
-                introSkipped, videoFitted, interfaceFitted, roomsFound, frontMatched, viewFound, cameraFixed, movementFound, actionsFound);
+    SPDLOG_INFO("Resolution {}, intro {}, startup video {}, interface {}, rooms {}, front camera {}, view {}, camera {}, movement {}, actions {}, quick save {}.", resolutionKept,
+                introSkipped, videoFitted, interfaceFitted, roomsFound, frontMatched, viewFound, cameraFixed, movementFound, actionsFound, saveFound);
     if (!cameraFixed)
         MessageBoxA(nullptr, "Unsupported game version. See the log.", sFixName.c_str(), MB_OK | MB_ICONERROR);
 }

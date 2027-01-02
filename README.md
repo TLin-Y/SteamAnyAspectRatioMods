@@ -87,7 +87,7 @@ The [MIT License](./LICENSE) applies only to original code and documentation aut
 | 1000xRESIST | TLin-Y | [1675830](https://store.steampowered.com/app/1675830) | [v1.1.1](./1000xRESIST/1000xRESIST-v1.1.1.zip) | 2026-12-30 | [README](./1000xRESIST/README.md) |
 | Absolum | TLin-Y | [1904480](https://store.steampowered.com/app/1904480) | [v1.0.0](./Absolum/Absolum-v1.0.0.zip) | 2026-11-29 | [README](./Absolum/README.md) |
 | Ace Combat 8: Wings of Theve (Offline) | TLin-Y | [2288340](https://store.steampowered.com/app/2288340) | [v1.0.0](./ACE%20COMBAT%208%20Wings%20of%20Theve/ACE-COMBAT-8-Wings-of-Theve-v1.0.0.zip) | 2026-12-08 | [README](./ACE%20COMBAT%208%20Wings%20of%20Theve/README.md) |
-| Afterimage | TLin-Y | [1701520](https://store.steampowered.com/app/1701520) | [v1.0.0](./Afterimage/Afterimage-v1.0.0.zip) | 2026-12-30 | [README](./Afterimage/README.md) |
+| Afterimage | TLin-Y | [1701520](https://store.steampowered.com/app/1701520) | [v1.1.0](./Afterimage/Afterimage-v1.1.0.zip) | 2027-01-02 | [README](./Afterimage/README.md) |
 | AI: The Somnium Files | TLin-Y | [948740](https://store.steampowered.com/app/948740) | [v1.1.0](./AI%20The%20Somnium%20Files/AI-The-Somnium-Files-v1.1.0.zip) | 2026-12-31 | [README](./AI%20The%20Somnium%20Files/README.md) |
 | AI: The Somnium Files - nirvanA Initiative | Lyall | [1449200](https://store.steampowered.com/app/1449200) | [v1.0.7](./external/Lyall/AISomniumFiles2Fix/AISomniumFiles2Fix_1.0.7.zip) | 2025-07-07 | [AISomniumFiles2Fix](https://codeberg.org/Lyall/AISomniumFiles2Fix) |
 | Alabaster Dawn | TLin-Y | [3110760](https://store.steampowered.com/app/3110760) | [v1.1.0](./Alabaster%20Dawn/Alabaster-Dawn-v1.1.0.zip) | 2026-12-31 | [README](./Alabaster%20Dawn/README.md) |

@@ -83,16 +83,16 @@
     {
       "id": "afterimage",
       "name": "Afterimage - Custom Aspect Ratio + Responsive Controls",
-      "display_tags": ["better-controls"],
+      "display_tags": ["better-controls", "quick-save"],
       "steam_app_id": "1701520",
       "install_dir": "Afterimage",
       "executable": "Afterimage/Binaries/Win64/Afterimage-Win64-Shipping.exe",
       "executable_alternatives": ["Afterimage.exe"],
       "source": {
         "kind": "archive",
-        "path": "Afterimage/Afterimage-v1.0.0.zip",
-        "sha256": "ed902f181c4e06fba5c590155e4c1ae1cc27d959c7ea502da6b79c6e5d8fdea4",
-        "files_sha256": "21e303f108c6395c7d05dfe52cf56a4aca43ae1596724499246b18f9bd5365f9",
+        "path": "Afterimage/Afterimage-v1.1.0.zip",
+        "sha256": "4080faea70d5403afdbc775b201a48a7e88755bc6af9c800fa7a2baf92d301d9",
+        "files_sha256": "4db5f7bef23888620032d398f9f30efb11d13fc93621fc1763ca3f20b81f194b",
         "destination": "Afterimage/Binaries/Win64"
       },
       "files": ["Afterimage/Binaries/Win64/winhttp.dll", "Afterimage/Binaries/Win64/Afterimage_ARFix.asi", "Afterimage/Binaries/Win64/Afterimage_ARFix.ini"],
