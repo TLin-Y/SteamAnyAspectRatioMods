@@ -2,7 +2,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-TLin--Y-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TLin-Y/SteamAnyAspectRatioMods) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lin66961)
 
-The mod needs the Windows version of the game. On macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override; with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
+The mod works with the Windows version and with the native macOS version on Macs with Apple silicon. To play the Windows version on a Mac instead, in macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override; with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
 
 The fix unlocks the game camera viewport for different aspect ratios, with optional text size and field of view settings.
 
@@ -14,10 +14,11 @@ The fix unlocks the game camera viewport for different aspect ratios, with optio
 
 ## Install
 
-1. Extract the archive into the game folder containing `DaveTheDiver.exe`.
-2. On SteamOS / Proton, set the Steam launch option to:
+1. Extract the archive into the game folder containing `DaveTheDiver.exe` (Windows version) or `DaveTheDiver.app` (native macOS version).
+2. Native macOS version: set the Steam launch option to `/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/aar_run.sh" %command%`. The AnyAspectRatio desktop app sets it on Apply.
+3. On SteamOS / Proton, set the Steam launch option to:
    `WINEDLLOVERRIDES="winmm=n,b" %command%`
-3. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winmm=n,b`.
+4. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winmm=n,b`.
 
 ## Custom Aspect Ratio
 
@@ -29,7 +30,7 @@ Edit `Width` and `Height` in `Dave_ARFix.ini`.
 
 After connecting or disconnecting a TV, restart the game.
 
-On macOS (CrossOver / Whisky), `Width` and `Height` are ignored so the game can run fullscreen; choose Fullscreen in the game's settings.
+The native macOS version fills the screen below the camera notch, and shows a forced size in a window. The Windows version on a Mac (CrossOver / Whisky) ignores `Width` and `Height` so the game can run fullscreen. Choose Fullscreen in the game's settings.
 
 ## Text Size and Field of View
 

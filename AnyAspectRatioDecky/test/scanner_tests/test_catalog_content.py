@@ -193,9 +193,9 @@ PINNED = {
     },
     "dave-the-diver": {
         "steam_app_id": "1868140", "install_dir": "Dave the Diver", "executable": "DaveTheDiver.exe",
-        "files": ("winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini"), "ini_file": "Dave_ARFix.ini",
+        "files": ("winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini", "aar_run.sh", "aar_preload.dylib"), "ini_file": "Dave_ARFix.ini",
         "wine_dll_overrides": ("winmm=n,b",), "source.kind": "archive",
-        "source.path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.6.0.zip", "display_tags": ("proton-only", "text-size"),
+        "source.path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.7.0.zip", "display_tags": ("text-size",),
     },
     "brotato": {
         "steam_app_id": "1942280", "install_dir": "Brotato", "executable": "Brotato.exe",

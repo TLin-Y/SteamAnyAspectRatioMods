@@ -1310,15 +1310,16 @@
       "executable": "DaveTheDiver.exe",
       "source": {
         "kind": "archive",
-        "path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.6.0.zip",
-        "sha256": "ced81976399804347aa9830c08c47151d43feb3645d3ca731b75608d782f9127",
-        "files_sha256": "24daf69cb3d8ec00e36553e567b584887d1e274fc7456ca59d9303249f44e72a"
+        "path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.7.0.zip",
+        "sha256": "cebe571536e77bbcb39fdb97c8c25b7987d50d2bb7fe33028e0b71b55bd04835",
+        "files_sha256": "10b8e575668908da1006d30a90cef581c50626836daceb2c15205a3e20d7fb48"
       },
-      "files": ["winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini"],
+      "files": ["winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini", "aar_run.sh", "aar_preload.dylib"],
       "ini_file": "Dave_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["winmm=n,b"],
-      "display_tags": ["proton-only", "text-size"]
+      "display_tags": ["text-size"],
+      "macos": {"executable": "DaveTheDiver.app/Contents/MacOS/DAVE THE DIVER", "launch_wrapper": "aar_run.sh"}
     },
     {
       "id": "dead-cells",
@@ -1612,15 +1613,15 @@
       "executable": "disco.exe",
       "source": {
         "kind": "archive",
-        "path": "Disco Elysium/Disco-Elysium-v1.0.2.zip",
-        "sha256": "459fa0e13cde8fb3ab45601379f1bbfb4798ec8e4c0f918784009f02990bed75",
-        "files_sha256": "753c4fbb68edab0caca655b32be893c60ffcd4a8b2880c629261acf2f7571100"
+        "path": "Disco Elysium/Disco-Elysium-v1.1.0.zip",
+        "sha256": "2f127358c5ef1584d57f6a9e1a442a2257adfe7275a43d7e085639bd2c4649d0",
+        "files_sha256": "e38fdc78728aa7f56cf3d54053b6b01a36154420188548e09498ce76781c43a2"
       },
-      "files": ["winhttp.dll", "DiscoElysium_ARFix.asi", "DiscoElysium_ARFix.ini"],
+      "files": ["winhttp.dll", "DiscoElysium_ARFix.asi", "DiscoElysium_ARFix.ini", "aar_run.sh", "aar_preload.dylib"],
       "ini_file": "DiscoElysium_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["winhttp=n,b"],
-      "display_tags": ["proton-only"]
+      "macos": {"executable": "disco.app/Contents/MacOS/Disco Elysium", "launch_wrapper": "aar_run.sh"}
     },
     {
       "id": "dmc-devil-may-cry",

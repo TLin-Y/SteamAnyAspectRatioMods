@@ -10,7 +10,9 @@ On screens wider than 21:9 the menus and HUD stay in the centre.
 
 ## Install
 
-Extract `DiscoElysium_ARFix.asi`, `DiscoElysium_ARFix.ini`, and `winhttp.dll` into the game folder (beside `disco.exe`).
+Extract the ZIP into the game folder, beside `disco.exe` (Windows version) or `disco.app` (native macOS version).
+
+Native macOS version: set the Steam launch option to `/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/aar_run.sh" %command%`. The AnyAspectRatio desktop app sets it on Apply.
 
 ## SteamOS / Winlator
 
@@ -22,7 +24,7 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 
 ## macOS
 
-The mod needs the Windows version of the game. On macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override; with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
+The mod works with the Windows version and with the native macOS version on Macs with Apple silicon. To play the Windows version on a Mac instead, in macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override; with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
 
 ## Settings
 
@@ -40,7 +42,7 @@ Zoom = 1.0
 Layout = 2
 ```
 
-- `Width`, `Height`: screen resolution. `0` = your screen size (default), any other size is forced. The in-game resolution setting is ignored. After connecting or disconnecting a TV, restart the game.
+- `Width`, `Height`: screen resolution. `0` = your screen size (default), any other size is forced. The in-game resolution setting is ignored. After connecting or disconnecting a TV, restart the game. The native macOS version fills the screen below the camera notch, shows a forced size in a window, and also accepts `1` = the resolution picked in the game.
 - `Zoom`: how much of the world you see, 0.5 to 2.0; above 1.0 shows more
 - `Layout`: menu and HUD area on wide screens
   - `2`: up to 21:9, centered 21:9 on wider screens
