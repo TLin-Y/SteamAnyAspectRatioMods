@@ -6,7 +6,7 @@
 
 The game fills the whole screen with no black bars, from 4:3 up to ultrawide and triple-monitor setups. 4:3 and 16:10 screens see more above and below, wider screens see more at the sides, at the normal pixel size. The battle HUD and the dialogue boxes sit at the top and bottom of 4:3 and 16:10 screens, and on ultrawide they stay in the middle.
 
-The mod works with the Windows version, the native Linux version (tested on the Steam Deck) and the native macOS version on Macs with Apple silicon. To play the Windows version on a Mac instead, in macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override; with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
+The mod works with the Windows version, the native Linux version (tested on the Steam Deck and the Retroid Pocket Nova) and the native macOS version on Macs with Apple silicon. To play the Windows version on a Mac instead, in macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override; with NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
 
 ## 1. Install
 
@@ -18,7 +18,7 @@ Native Linux or macOS version: set the Steam launch option to `/bin/bash -c '[ -
 
 On the Steam Deck and other Linux PCs, Steam installs the native Linux version. Use the launch option from step 1.
 
-ARM handhelds (Retroid Pocket Nova): use the Windows version. Open Properties > Compatibility and select a Proton version first, so Steam installs it.
+To use the Windows version instead, open Properties > Compatibility and select a Proton version first, so Steam installs it.
 
 Launch option for the Windows version: `WINEDLLOVERRIDES="winhttp=n,b" %command%`
 

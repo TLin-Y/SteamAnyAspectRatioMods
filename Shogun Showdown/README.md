@@ -16,11 +16,13 @@ The game's art is made for 16:9. Each room is a strip of pixel art only 148 pixe
 
 ## Install
 
-1. Extract the archive into the game folder containing `ShogunShowdown.exe`.
-2. On SteamOS (Steam Deck): Properties > Compatibility > select a Proton version. The mod needs the Windows version of the game.
-3. On SteamOS / Proton, set the Steam launch option to:
+The mod works with the Windows version, the native Linux version and the native macOS version.
+
+1. Extract the archive into the game folder containing `ShogunShowdown.exe` (Windows version), `ShogunShowdown.x86_64` (native Linux version) or `ShogunShowdown.app` (native macOS version).
+2. Native Linux or macOS version: set the Steam launch option to `/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/aar_run.sh" %command%`. The AnyAspectRatio plugin or desktop app sets it on Apply.
+3. Windows version on SteamOS / Proton: set the Steam launch option to:
    `WINEDLLOVERRIDES="winhttp=n,b" %command%`
-4. On Winlator, add the environment variable `WINEDLLOVERRIDES` with value `winhttp=n,b`.
+4. Windows version on Winlator: add the environment variable `WINEDLLOVERRIDES` with value `winhttp=n,b`.
 
 ## Custom Aspect Ratio
 
@@ -32,13 +34,13 @@ Edit `Width` and `Height` in `ShogunShowdown_ARFix.ini`.
 
 After connecting or disconnecting a TV, restart the game.
 
-Except with `0`, the game's Fullscreen option still applies. On macOS (CrossOver) the values are ignored; choose the resolution in the game.
+Except with `0`, the game's Fullscreen option still applies. On a MacBook with a camera notch, the native version fills the screen below the notch. The Windows version on a Mac (CrossOver) ignores the values, choose the resolution in the game.
 
 ## Zoomed view (F9)
 
 The zoomed view trims the left and right edges of each room. Enemies at the far ends of a long room can sit in the trimmed area; press `F9` to see the whole room, and again to zoom back in. The map always opens in the full view. On 16:9 screens the zoomed room reaches the HUD, so the tile bar can cover the health pips under the characters; the full view avoids that.
 
-On Steam Deck, map a back button to `F9` in the Steam Input layout. Change the key with `ToggleKey`, the zoom with `[Zoom] Ratio` (the share of the 16:9 width shown: `0.75` = the middle 4:3 part, `0.8` = 80%, range 0.5 to 1.0), and start in the full view with `StartZoomed = false`.
+On Steam Deck, map a back button to `F9` in the Steam Input layout. On a MacBook, press `fn` + `F9`. Change the key with `ToggleKey`, the zoom with `[Zoom] Ratio` (the share of the 16:9 width shown: `0.75` = the middle 4:3 part, `0.8` = 80%, range 0.5 to 1.0), and start in the full view with `StartZoomed = false`.
 
 ## Field of View
 

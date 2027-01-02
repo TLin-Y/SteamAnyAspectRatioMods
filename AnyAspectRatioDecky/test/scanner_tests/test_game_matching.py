@@ -196,7 +196,7 @@ class SteamGameMatchTests(MatchingTest):
         return game.native_build, game.needs_windows_build, report.warnings
 
     def test_native_build_is_told_from_the_windows_build(self) -> None:
-        shogun = catalog_mod("shogun-showdown")
+        shogun = replace(catalog_mod("shogun-showdown"), linux=None, macos=None, display_tags=("proton-only",))
         self.assertEqual("unsure", self.native_build("linux", shogun)[0])
         self.assertEqual("", self.native_build("linux")[0])
 

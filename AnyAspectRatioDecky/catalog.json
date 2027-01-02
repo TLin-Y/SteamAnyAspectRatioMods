@@ -1103,9 +1103,9 @@
       "executable": "Chained Echoes.exe",
       "source": {
         "kind": "archive",
-        "path": "Chained Echoes/Chained-Echoes-v1.0.1.zip",
-        "sha256": "511a273d1fcc8255664819fb801f541e3648e7bf0ab101a5d9383f4a9db0945d",
-        "files_sha256": "fdf967ff641fbe7e4fb510e2906e6974bcef85928053e6114b334f41e42ff73a"
+        "path": "Chained Echoes/Chained-Echoes-v1.0.2.zip",
+        "sha256": "db799384aa154c186e1dac682084a36f1786b1a1e7f6c1df17c51fd328ed09da",
+        "files_sha256": "5d5a1fda89695b4df29f074960ed5798368f725e4483bc60bd00a6eae3099ec2"
       },
       "files": ["winhttp.dll", "ChainedEchoes_ARFix.asi", "ChainedEchoes_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "ChainedEchoes_ARFix.ini",
@@ -6357,15 +6357,17 @@
       "executable": "ShogunShowdown.exe",
       "source": {
         "kind": "archive",
-        "path": "Shogun Showdown/Shogun-Showdown-v1.1.0.zip",
-        "sha256": "29f5901f1eae58a206ded38af355ed25f7f12979f0983e33d548005864cd99d3",
-        "files_sha256": "64803d4c495d7935db52eb047f9b95f2bfa5c8f2139a59fb0e3791ac90803c9c"
+        "path": "Shogun Showdown/Shogun-Showdown-v1.2.0.zip",
+        "sha256": "c23ad11e79595200de9cf07d94823e754cdd7d38ee44de36c452b305803f3f9c",
+        "files_sha256": "abbe1f99890dacd2b0943fe2a65ebbb8e3df7af4b3d106c07fbfcb81ac1d7dc5"
       },
-      "files": ["winhttp.dll", "ShogunShowdown_ARFix.asi", "ShogunShowdown_ARFix.ini"],
-      "display_tags": ["proton-only", "f9-zoom"],
+      "files": ["winhttp.dll", "ShogunShowdown_ARFix.asi", "ShogunShowdown_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
+      "display_tags": ["f9-zoom"],
       "ini_file": "ShogunShowdown_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["winhttp=n,b"]
+      "wine_dll_overrides": ["winhttp=n,b"],
+      "linux": {"executable": "ShogunShowdown.x86_64", "launch_wrapper": "aar_run.sh"},
+      "macos": {"executable": "ShogunShowdown.app/Contents/MacOS/ShogunShowdown", "launch_wrapper": "aar_run.sh"}
     },
     {
       "id": "signalis",
