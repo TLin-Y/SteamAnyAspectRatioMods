@@ -1101,9 +1101,9 @@
       "executable": "Chained Echoes.exe",
       "source": {
         "kind": "archive",
-        "path": "Chained Echoes/Chained-Echoes-v1.0.0.zip",
-        "sha256": "d03907e399495f7e101b9afd2f5eaf46bde2ffd45d76d6a301679a27cf133a96",
-        "files_sha256": "f242eb579cf56b53e6a7a4e8e641014987d03e4cc639f33eb750c34315e20dc5"
+        "path": "Chained Echoes/Chained-Echoes-v1.0.1.zip",
+        "sha256": "511a273d1fcc8255664819fb801f541e3648e7bf0ab101a5d9383f4a9db0945d",
+        "files_sha256": "fdf967ff641fbe7e4fb510e2906e6974bcef85928053e6114b334f41e42ff73a"
       },
       "files": ["winhttp.dll", "ChainedEchoes_ARFix.asi", "ChainedEchoes_ARFix.ini", "aar_run.sh", "aar_preload.so", "aar_preload.dylib"],
       "ini_file": "ChainedEchoes_ARFix.ini",
@@ -4165,20 +4165,20 @@
     {
       "id": "neva",
       "name": "Neva - Custom Aspect Ratio",
-      "display_tags": ["proton-only"],
       "steam_app_id": "2420660",
       "install_dir": "Neva",
       "executable": "Neva.exe",
       "source": {
         "kind": "archive",
-        "path": "Neva/Neva-v1.0.0.zip",
-        "sha256": "49f5c2d930c14e0f584211a03b7139efec9b3dbcfad387f6fafd9f3ccdad08e0",
-        "files_sha256": "dc272a729934c4c7c65a2e301e143963237ea626f7a9aa50c04b2be678315a52"
+        "path": "Neva/Neva-v1.1.0.zip",
+        "sha256": "83effe034bd76148b0c681603e9871b781569e5814afd229edb51c28c093e0f1",
+        "files_sha256": "c03e848cc6f6faea76e819d1c6f9cf53baadffbe85ca19b38f518f57d70209b4"
       },
-      "files": ["winhttp.dll", "Neva_ARFix.asi", "Neva_ARFix.ini"],
+      "files": ["winhttp.dll", "Neva_ARFix.asi", "Neva_ARFix.ini", "aar_run.sh", "aar_preload.dylib"],
       "ini_file": "Neva_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["winhttp=n,b"]
+      "wine_dll_overrides": ["winhttp=n,b"],
+      "macos": {"executable": "Neva.app/Contents/MacOS/Neva", "launch_wrapper": "aar_run.sh"}
     },
     {
       "id": "ninokuni2fix",

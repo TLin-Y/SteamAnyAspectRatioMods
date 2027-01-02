@@ -6,11 +6,13 @@
 
 The game fills the whole screen with no black bars, from 4:3 up to ultrawide and triple-monitor setups. 4:3 and 16:10 screens see more above and below, wider screens see more at the sides. The health flowers and the tutorial texts sit at the bottom and top of 4:3 and 16:10 screens, and menus stay in the middle.
 
-The mod needs the Windows version of the game. On macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override. With NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
+The mod works with the Windows version and with the native macOS version on Macs with Apple silicon. To play the Windows version on a Mac instead, in macOS Steam with NotProton: Properties > Compatibility > pick a CrossOver version. Windows Steam in CrossOver or CrossOver Preview already runs the Windows version. CrossOver Preview (CrossArch, not Wine) needs no Wine DLL override. With NotProton or a CrossOver bottle, the AnyAspectRatio desktop app sets it on Apply.
 
 ## 1. Install
 
-Extract the ZIP into the game folder, beside `Neva.exe`.
+Extract the ZIP into the game folder, beside `Neva.exe` (Windows version) or `Neva.app` (native macOS version).
+
+Native macOS version: set the Steam launch option to `/bin/bash -c '[ -f "$0" ] && exec bash "$0" "$@"; exec "$@"' "<game folder>/aar_run.sh" %command%`. The AnyAspectRatio desktop app sets it on Apply.
 
 ## 2. SteamOS / Proton / Winlator
 
@@ -22,13 +24,13 @@ For Winlator / Wine, add the environment variable `WINEDLLOVERRIDES` with the va
 
 Edit `Width` and `Height` in `[Resolution]` in `Neva_ARFix.ini`.
 
-- `0` (default): your screen size, in a borderless window.
+- `0` (default): your screen size, in a borderless window (native macOS version: in full screen).
 - `1`: the resolution picked in the game. Full screen then takes the shape of your screen.
-- Any other size, for example `1280` and `800`: that size is forced.
+- Any other size, for example `1280` and `800`: that size is forced. The native macOS version shows it in a window.
 
 After connecting or disconnecting a TV, restart the game.
 
-With `0` or a forced size, the full screen and resolution settings in the game have no effect. On macOS (CrossOver) the values are ignored, choose the resolution in the game.
+With `0` or a forced size, the full screen and resolution settings in the game have no effect. On a MacBook with a camera notch, the native version fills the screen below the notch. The Windows version on a Mac ignores the values, choose the resolution in the game.
 
 ## 4. Settings (Neva_ARFix.ini)
 

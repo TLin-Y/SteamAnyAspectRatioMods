@@ -7,7 +7,11 @@ if [ "$(uname)" = Darwin ]; then
     if [ -d "$app" ] && [ "${app%.app}" != "$app" ]; then
         set -- "${@:1:$#-1}" "$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
     fi
-    DYLD_INSERT_LIBRARIES="$dir/aar_preload.dylib${steam:+:$steam}" exec "$@"
+    preload="$dir/aar_preload.dylib${steam:+:$steam}"
+    if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && file -b "$1" | grep -q arm64; then
+        exec arch -arm64 -e DYLD_INSERT_LIBRARIES="$preload" "$@"
+    fi
+    DYLD_INSERT_LIBRARIES="$preload" exec "$@"
 fi
 args=("$@")
 last=-1
