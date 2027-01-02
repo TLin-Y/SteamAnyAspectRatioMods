@@ -82,6 +82,7 @@ Map and status:
 Other settings:
 
 - `ClickResizesMap`: `true` lets a click of the right stick resize the map, `false` turns that off.
+- `AutoMagicSeal`: `true` draws the Magic Seal after a boss fight in Dawn of Sorrow for you, without button prompts. The default is `false`.
 - `Skip`: `false` plays the logos and the opening movie.
 
 Restart the game after changing the resolution, `WideMode`, `ExperimentalWide`, `Skip` or `Game`.

@@ -161,6 +161,7 @@ namespace Settings
             bool loadLatestSave = false;
             bool isArcadeWide = false;
             bool isLevelMirrored = true;
+            bool isBossSealAutomatic = false;
         };
 
         std::mutex valuesMutex;
@@ -342,6 +343,7 @@ namespace Settings
             loaded.skipIntro = ReadSwitch(ini.sections["Intro"], "Skip", loaded.skipIntro);
             inipp::get_value(ini.sections["Start"], "Game", loaded.startGame);
             loaded.loadLatestSave = ReadSwitch(ini.sections["Start"], "LoadLatestSave", loaded.loadLatestSave);
+            loaded.isBossSealAutomatic = ReadSwitch(ini.sections["DawnOfSorrow"], "AutoMagicSeal", loaded.isBossSealAutomatic);
             loaded.isArcadeWide = ReadSwitch(ini.sections["HauntedCastle"], "ExperimentalWide", loaded.isArcadeWide);
             loaded.isLevelMirrored = ReadSwitch(ini.sections["HauntedCastle"], "MirrorLevelEnds", loaded.isLevelMirrored);
 
@@ -3127,6 +3129,47 @@ namespace RemakeView
     }
 }
 
+namespace BossSeals
+{
+    namespace
+    {
+        SafetyHookMid sealStartHook;
+        std::uintptr_t automaticSeal = 0;
+
+        void OnSealStart(SafetyHookContext& context)
+        {
+            constexpr std::uint32_t bossSeal = 1;
+            if (static_cast<std::uint32_t>(context.rbp) == bossSeal && Settings::Get().isBossSealAutomatic)
+                context.rip = automaticSeal;
+        }
+
+        void Remove()
+        {
+            sealStartHook = {};
+        }
+
+        void Install(std::uint8_t* game)
+        {
+            constexpr int jumpDistanceOffset = 9;
+            auto* const sealStart = GameCode::FindOnlyMatch(
+                game, "Magic seal", "44 38 35 ? ? ? ? 0F 85 ? ? ? ? 44 38 35 ? ? ? ? 0F 85 ? ? ? ? 4C 8D 05 ? ? ? ? 48 8D 94 24 80 00 00 00");
+            if (!sealStart)
+            {
+                SPDLOG_ERROR("Unknown build of Dawn of Sorrow, AutoMagicSeal is off.");
+                return;
+            }
+            std::int32_t distance = 0;
+            std::memcpy(&distance, sealStart + jumpDistanceOffset, sizeof(distance));
+            automaticSeal = reinterpret_cast<std::uintptr_t>(sealStart + jumpDistanceOffset + sizeof(distance) + distance);
+            sealStartHook = safetyhook::create_mid(sealStart, OnSealStart);
+            if (sealStartHook)
+                SPDLOG_INFO("Magic seals are ready.");
+            else
+                SPDLOG_ERROR("Cannot hook the magic seals, AutoMagicSeal is off.");
+        }
+    }
+}
+
 namespace WideView
 {
     namespace
@@ -3257,6 +3300,7 @@ namespace WideView
             std::optional<std::uint8_t> drawnMapPage;
             std::optional<std::int8_t> drawnMapWorld;
             std::optional<std::uint8_t> titleMode;
+            const char* emblemSwitch = nullptr;
         };
 
         using Context = SafetyHookContext;
@@ -3298,7 +3342,11 @@ namespace WideView
               nullptr,
               { "48 83 EC 28 48 8D 05 ? ? ? ? 85 C9 7E", "40 53 48 83 EC 20 48 8B C1 48 8B D9 48 C1 E8 30",
                 "48 8B 0D ? ? ? ? 8B DF 89 1D", nullptr, nullptr,
-                "F2 0F 10 84 88 ? ? ? ? 8B 84 88 ? ? ? ? F2 0F 11 43 D4", nullptr, 0x38, 16 } },
+                "F2 0F 10 84 88 ? ? ? ? 8B 84 88 ? ? ? ? F2 0F 11 43 D4", nullptr, 0x38, 16 },
+              {},
+              {},
+              {},
+              "0F B6 05 ? ? ? ? 85 DB 0F 44 C7 88 05 ? ? ? ? 83 3D" },
             { L"dra02.dll",
               0x68,
               { "3B AC 24 B0 00 00 00 0F 8D ? ? ? ? 90", &Context::rsi, { &Context::rdi, 0xC8 }, { &Context::r14 },
@@ -3442,6 +3490,7 @@ namespace WideView
 
         const std::uint8_t* shownPage = nullptr;
         const std::uint8_t* wantedPage = nullptr;
+        const std::uint8_t* emblemSwitch = nullptr;
         const std::int8_t* stageTintBlue = nullptr;
         const std::uint16_t* stageColor = nullptr;
         const std::int32_t* screenBrightness = nullptr;
@@ -3719,6 +3768,12 @@ namespace WideView
             return !shownPage || IsMapShown() || *shownPage == profile->statusPage;
         }
 
+        bool IsEmblemInsteadOfMap(int display)
+        {
+            return emblemSwitch && *emblemSwitch != 0 && shownPage && *shownPage == profile->statusPage &&
+                   display == Settings::mapDisplay;
+        }
+
         float OverlayOpacity(int display, const Settings::Values& settings)
         {
             constexpr float fadeMilliseconds = 250.0f;
@@ -3734,7 +3789,8 @@ namespace WideView
             approach(coverings[display], !isEnlarged && CoversCharacter(display, settings));
             const bool isDialogOpen = settings.isOverlayHiddenInDialogs && (hudFramesLeft == 0 || !IsPageUseful());
             approach(visibilities[display], !isDialogOpen);
-            if ((settings.isOverlayHiddenInDialogs && !IsPageUseful()) || (wantedPage && *wantedPage != *shownPage))
+            if ((settings.isOverlayHiddenInDialogs && !IsPageUseful()) || (wantedPage && *wantedPage != *shownPage) ||
+                IsEmblemInsteadOfMap(display))
                 return 0.0f;
             const float opacity = std::lerp(settings.overlayOpacity, settings.coveringOverlayOpacity, coverings[display]);
             return opacity * visibilities[display] * std::min(1.0f + ScreenBrightness(), 1.0f);
@@ -4965,6 +5021,7 @@ namespace WideView
             spriteRangeHooks.clear();
             shownPage = nullptr;
             wantedPage = nullptr;
+            emblemSwitch = nullptr;
             stageTintBlue = nullptr;
             stageColor = nullptr;
             screenBrightness = nullptr;
@@ -5202,6 +5259,8 @@ namespace WideView
                 RemoveGameHooks();
                 return;
             }
+            if (!Locate(emblemSwitch, game, "Map emblem", profile->emblemSwitch))
+                SPDLOG_ERROR("The cross shown without a map stays visible.");
             PrepareNeighbours(game);
             Settings::isWideSupported = true;
             ++Settings::revision;
@@ -5239,8 +5298,11 @@ namespace WideView
             if (found == profiles.end())
                 return;
             RemoveGameHooks();
+            BossSeals::Remove();
             if (reason != loaded)
                 return;
+            if (name == L"dra01.dll")
+                BossSeals::Install(static_cast<std::uint8_t*>(module->base));
             profile = &*found;
             InstallGameHooks(static_cast<std::uint8_t*>(module->base));
         }
