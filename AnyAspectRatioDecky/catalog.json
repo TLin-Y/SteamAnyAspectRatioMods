@@ -996,14 +996,16 @@
       "executable": "Brotato.exe",
       "source": {
         "kind": "archive",
-        "path": "Brotato/Brotato-v1.0.0.zip",
-        "sha256": "70f63a0e6658871ad5a8da3e561d6c82dc1b1aef64db7dc34608d504993ec98b",
-        "files_sha256": "c35b527d45d95096ed668992b5935f4de8a890c0b442a7ebad811f2c3ebcb88f"
+        "path": "Brotato/Brotato-v1.0.1.zip",
+        "sha256": "7738cd367ff75b5f03ef9c1204408583325f90b5e79af8299a369e3170d0d1a6",
+        "files_sha256": "ea3879cdb8f71c7a18c28a9755eb7e4063c330706186525e500de3bbd2bbf47c"
       },
-      "files": ["override.cfg", "AnyAspectRatio.gd"],
+      "files": ["override.cfg", "AnyAspectRatio.gd", "aar_run.sh"],
       "ini_file": null,
       "display_tags": ["set-fullscreen"],
-      "wine_dll_overrides": []
+      "wine_dll_overrides": [],
+      "linux": {"executable": "Brotato.x86_64", "launch_wrapper": "aar_run.sh"},
+      "macos": {"executable": "Brotato.app/Contents/MacOS/Brotato", "launch_wrapper": "aar_run.sh", "mod_folder": "Brotato.app/Contents/MacOS"}
     },
     {
       "id": "call-of-juarez-gunslinger",

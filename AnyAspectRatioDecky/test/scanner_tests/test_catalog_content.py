@@ -199,9 +199,9 @@ PINNED = {
     },
     "brotato": {
         "steam_app_id": "1942280", "install_dir": "Brotato", "executable": "Brotato.exe",
-        "files": ("override.cfg", "AnyAspectRatio.gd"), "ini_file": None, "wine_dll_overrides": (),
+        "files": ("override.cfg", "AnyAspectRatio.gd", "aar_run.sh"), "ini_file": None, "wine_dll_overrides": (),
         "display_tags": ("set-fullscreen",),
-        "source.kind": "archive", "source.path": "Brotato/Brotato-v1.0.0.zip",
+        "source.kind": "archive", "source.path": "Brotato/Brotato-v1.0.1.zip",
     },
     "call-of-juarez-gunslinger": {
         "steam_app_id": "204450", "install_dir": "CoJ Gunslinger", "executable": "CoJGunslinger.exe",
